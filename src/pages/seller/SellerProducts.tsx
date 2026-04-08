@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CheckCircle, Clock, Edit, XCircle, Eye, Pencil, Plus, Filter,
   Star, Search, X, Download, Ban, Send, Trash2, Play, Image as ImageIcon
@@ -18,6 +19,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
+import SellerComboPackages from "./SellerComboPackages";
 
 const statusStats = [
   { title: "Đang bán", value: 14, icon: CheckCircle, color: "bg-success" },
@@ -247,7 +249,13 @@ const SellerProducts = () => {
         </div>
       </div>
 
-      {/* Stats */}
+      <Tabs defaultValue="retail" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
+          <TabsTrigger value="combo">Gói kết hợp</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="retail" className="space-y-6 mt-0">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         {statusStats.map((stat) => (
           <Card key={stat.title}>
@@ -609,6 +617,12 @@ const SellerProducts = () => {
           );
         })}
       </div>
+        </TabsContent>
+
+        <TabsContent value="combo" className="mt-0">
+          <SellerComboPackages />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
