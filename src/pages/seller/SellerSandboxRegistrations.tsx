@@ -35,8 +35,10 @@ interface Registration {
   toDate: string;
   status: RegStatus;
   createdAt: string;
+  createdBy: string;
   approvedAt?: string;
   rejectedAt?: string;
+  rejectedBy?: string;
   rejectReason?: string;
 }
 
@@ -52,28 +54,30 @@ const initialRegistrations: Registration[] = [
     sandboxName: "Phân tích rủi ro tín dụng SME", sandboxCode: "SBX-S-001",
     productName: "Báo cáo tín dụng DN toàn diện", productCode: "SP-TC-001",
     fromDate: "03/04/2026", toDate: "10/04/2026", status: "Chờ duyệt",
-    createdAt: "02/04/2026 10:30",
+    createdAt: "02/04/2026 10:30", createdBy: "nguyenvana@vcb.com.vn",
   },
   {
     id: "REG-002", organization: "Công ty CP Chứng khoán SSI",
     sandboxName: "Load test API credit report", sandboxCode: "SBX-S-002",
     productName: "Chỉ số thị trường CK realtime", productCode: "SP-TC-002",
     fromDate: "01/04/2026", toDate: "15/04/2026", status: "Chờ duyệt",
-    createdAt: "01/04/2026 09:15",
+    createdAt: "01/04/2026 09:15", createdBy: "tranthib@ssi.com.vn",
   },
   {
     id: "REG-003", organization: "Tập đoàn FPT",
     sandboxName: "Validate breaking changes v2.4", sandboxCode: "SBX-S-003",
     productName: "Bộ DL lịch sử CK 2020-2025", productCode: "SP-TC-006",
     fromDate: "28/03/2026", toDate: "05/04/2026", status: "Đã duyệt",
-    createdAt: "27/03/2026 14:00", approvedAt: "27/03/2026 16:30",
+    createdAt: "27/03/2026 14:00", createdBy: "levanc@fpt.com.vn",
+    approvedAt: "27/03/2026 16:30",
   },
   {
     id: "REG-004", organization: "Công ty TNHH Manulife VN",
     sandboxName: "Test schema mới SP-TC-007", sandboxCode: "SBX-S-004",
     productName: "Dữ liệu tỷ giá 28 cặp", productCode: "SP-TC-003",
     fromDate: "01/04/2026", toDate: "08/04/2026", status: "Từ chối",
-    createdAt: "31/03/2026 11:00", rejectedAt: "31/03/2026 15:00",
+    createdAt: "31/03/2026 11:00", createdBy: "phamthid@manulife.com.vn",
+    rejectedAt: "31/03/2026 15:00", rejectedBy: "admin@company.vn",
     rejectReason: "Sản phẩm yêu cầu chưa đủ điều kiện truy cập sandbox. Vui lòng liên hệ bộ phận hỗ trợ.",
   },
   {
@@ -81,7 +85,8 @@ const initialRegistrations: Registration[] = [
     sandboxName: "Phân tích rủi ro tín dụng SME", sandboxCode: "SBX-S-001",
     productName: "Báo cáo tín dụng DN toàn diện", productCode: "SP-TC-001",
     fromDate: "05/04/2026", toDate: "12/04/2026", status: "Đã duyệt",
-    createdAt: "04/04/2026 08:45", approvedAt: "04/04/2026 10:00",
+    createdAt: "04/04/2026 08:45", createdBy: "hoangvane@techcombank.com.vn",
+    approvedAt: "04/04/2026 10:00",
   },
 ];
 
@@ -142,6 +147,7 @@ const SellerSandboxRegistrations = () => {
         ? {
             ...r, status: "Từ chối" as RegStatus,
             rejectedAt: new Date().toLocaleDateString("vi-VN") + " " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            rejectedBy: "admin@company.vn",
             rejectReason: rejectDialog.reason,
           }
         : r
@@ -157,7 +163,6 @@ const SellerSandboxRegistrations = () => {
         <p className="text-base text-muted-foreground mt-2">Quản lý các yêu cầu đăng ký sử dụng sandbox từ các đơn vị</p>
       </div>
 
-      {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="all">Tất cả ({counts.all})</TabsTrigger>
@@ -167,7 +172,6 @@ const SellerSandboxRegistrations = () => {
         </TabsList>
       </Tabs>
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
@@ -190,7 +194,6 @@ const SellerSandboxRegistrations = () => {
         </CardContent>
       </Card>
 
-      {/* Table */}
       <Card>
         <CardContent className="p-0">
           <Table>
@@ -306,6 +309,10 @@ const SellerSandboxRegistrations = () => {
                   <p className="text-xs text-muted-foreground">Ngày tạo đơn</p>
                   <p className="text-sm">{detailDialog.reg.createdAt}</p>
                 </div>
+                <div className="col-span-2">
+                  <p className="text-xs text-muted-foreground">Tài khoản tạo đơn</p>
+                  <p className="text-sm font-medium">{detailDialog.reg.createdBy}</p>
+                </div>
               </div>
               {detailDialog.reg.approvedAt && (
                 <div className="p-3 bg-[hsl(152,60%,95%)] rounded-lg">
@@ -319,6 +326,12 @@ const SellerSandboxRegistrations = () => {
                     <p className="text-xs text-muted-foreground">Thời gian từ chối</p>
                     <p className="text-sm font-medium text-[hsl(0,84%,40%)]">{detailDialog.reg.rejectedAt}</p>
                   </div>
+                  {detailDialog.reg.rejectedBy && (
+                    <div>
+                      <p className="text-xs text-muted-foreground">Tài khoản từ chối</p>
+                      <p className="text-sm font-medium">{detailDialog.reg.rejectedBy}</p>
+                    </div>
+                  )}
                   {detailDialog.reg.rejectReason && (
                     <div>
                       <p className="text-xs text-muted-foreground">Lý do từ chối</p>
