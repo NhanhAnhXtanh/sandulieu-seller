@@ -17,6 +17,9 @@ import SellerProducts from "./pages/seller/SellerProducts.tsx";
 import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
 import SellerPricing from "./pages/seller/SellerPricing.tsx";
 import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
+import SellerSandboxList from "./pages/seller/SellerSandboxList.tsx";
+import SellerSandboxDetail from "./pages/seller/SellerSandboxDetail.tsx";
+import SellerSandboxRegistrations from "./pages/seller/SellerSandboxRegistrations.tsx";
 import SellerProductDetail from "./pages/seller/SellerProductDetail.tsx";
 import SellerAuctions from "./pages/seller/SellerAuctions.tsx";
 import SellerAuctionDetail from "./pages/seller/SellerAuctionDetail.tsx";
@@ -51,7 +54,11 @@ const App = () => (
             <Route path="products/new" element={<SellerProductNew />} />
             <Route path="products/:id" element={<SellerProductDetail />} />
             <Route path="pricing" element={<SellerPricing />} />
-            <Route path="sandbox" element={<SellerSandbox />} />
+            <Route path="sandbox" element={<SellerSandbox />}>
+              <Route index element={<SellerSandboxList />} />
+              <Route path=":id" element={<SellerSandboxDetail />} />
+              <Route path="registrations" element={<SellerSandboxRegistrations />} />
+            </Route>
             <Route path="auctions" element={<SellerAuctions />} />
             <Route path="auctions/:id" element={<SellerAuctionDetail />} />
             <Route path="orders" element={<SellerOrders />} />

@@ -8,13 +8,26 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Home, TrendingUp, Bell, Package, Plus, Tag, Box, Gavel, FileText,
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
-  HelpCircle, LogOut, Shield, ChevronDown
+  HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 
-const sidebarGroups = [
+interface SidebarItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+  badge: string | null;
+  children?: { icon: React.ElementType; label: string; path: string }[];
+}
+
+interface SidebarGroup {
+  label: string;
+  items: SidebarItem[];
+}
+
+const sidebarGroups: SidebarGroup[] = [
   {
     label: "TỔNG QUAN",
     items: [
@@ -29,7 +42,13 @@ const sidebarGroups = [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
       { icon: Plus, label: "Tạo sản phẩm mới", path: "/seller/products/new", badge: null },
       { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
-      { icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null },
+      {
+        icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
+        children: [
+          { icon: List, label: "Danh sách sandbox", path: "/seller/sandbox" },
+          { icon: ClipboardCheck, label: "Đăng ký sử dụng", path: "/seller/sandbox/registrations" },
+        ],
+      },
     ],
   },
   {
@@ -52,6 +71,7 @@ const sidebarGroups = [
   },
 ];
 const SellerLayout = () => {
+  const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -83,34 +103,78 @@ const SellerLayout = () => {
                 {group.label}
               </p>
               <div className="space-y-0.5">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group",
-                      isActive(item.path)
-                        ? "bg-white/15 text-white font-medium"
-                        : "text-white/70 hover:bg-white/10 hover:text-white"
-                    )}
-                  >
-                    <item.icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate flex-1">{item.label}</span>
-                    {item.badge && (
-                      <Badge
-                        variant={item.badge === "Mới" ? "default" : "secondary"}
-                        className={cn(
-                          "text-[10px] px-1.5 py-0 h-5 shrink-0",
-                          item.badge === "Mới"
-                            ? "bg-info text-info-foreground"
-                            : "bg-white/20 text-white"
+                {group.items.map((item) => {
+                  const hasChildren = item.children && item.children.length > 0;
+                  const isExpanded = expandedMenu === item.path || (hasChildren && location.pathname.startsWith(item.path));
+
+                  if (hasChildren) {
+                    return (
+                      <div key={item.path}>
+                        <button
+                          onClick={() => setExpandedMenu(isExpanded ? null : item.path)}
+                          className={cn(
+                            "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group w-full",
+                            isActive(item.path)
+                              ? "bg-white/15 text-white font-medium"
+                              : "text-white/70 hover:bg-white/10 hover:text-white"
+                          )}
+                        >
+                          <item.icon className="w-4 h-4 shrink-0" />
+                          <span className="truncate flex-1 text-left">{item.label}</span>
+                          <ChevronDown className={cn("w-3 h-3 transition-transform", isExpanded && "rotate-180")} />
+                        </button>
+                        {isExpanded && (
+                          <div className="ml-4 mt-0.5 space-y-0.5">
+                            {item.children!.map(child => (
+                              <Link
+                                key={child.path}
+                                to={child.path}
+                                className={cn(
+                                  "flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors",
+                                  location.pathname === child.path
+                                    ? "bg-white/15 text-white font-medium"
+                                    : "text-white/60 hover:bg-white/10 hover:text-white"
+                                )}
+                              >
+                                <child.icon className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{child.label}</span>
+                              </Link>
+                            ))}
+                          </div>
                         )}
-                      >
-                        {item.badge}
-                      </Badge>
-                    )}
-                  </Link>
-                ))}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group",
+                        isActive(item.path)
+                          ? "bg-white/15 text-white font-medium"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
+                      )}
+                    >
+                      <item.icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate flex-1">{item.label}</span>
+                      {item.badge && (
+                        <Badge
+                          variant={item.badge === "Mới" ? "default" : "secondary"}
+                          className={cn(
+                            "text-[10px] px-1.5 py-0 h-5 shrink-0",
+                            item.badge === "Mới"
+                              ? "bg-info text-info-foreground"
+                              : "bg-white/20 text-white"
+                          )}
+                        >
+                          {item.badge}
+                        </Badge>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ))}

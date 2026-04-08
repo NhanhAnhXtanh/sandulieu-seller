@@ -28,20 +28,19 @@ interface PricingItem {
   code: string;
   basePrice: string;
   unit: string;
-  packages: number;
   status: string;
   pricingMethod: "fixed" | "usage";
   productType: ProductType;
 }
 
 const allProducts: PricingItem[] = [
-  { name: "Báo cáo tín dụng DN toàn diện", code: "SP-TC-001", basePrice: "48.000.000 ₫", unit: "/bộ/quý", packages: 3, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
-  { name: "Chỉ số thị trường CK realtime", code: "SP-TC-002", basePrice: "15.000.000 ₫", unit: "/tháng", packages: 3, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
-  { name: "Dữ liệu tỷ giá 28 cặp", code: "SP-TC-003", basePrice: "8.000.000 ₫", unit: "/tháng", packages: 2, status: "Hoạt động", pricingMethod: "usage", productType: "retail" },
-  { name: "Bộ DL lịch sử CK 2020-2025", code: "SP-TC-006", basePrice: "85.000.000 ₫", unit: "/bộ", packages: 1, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
-  { name: "Combo Tài chính toàn diện", code: "GKH-001", basePrice: "125.000.000 ₫", unit: "/gói", packages: 0, status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
-  { name: "Gói Khởi nghiệp FinTech", code: "GKH-002", basePrice: "18.000.000 ₫", unit: "/gói", packages: 0, status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
-  { name: "Enterprise Finance Pack", code: "GKH-003", basePrice: "240.000.000 ₫", unit: "/gói", packages: 0, status: "Ngừng bán", pricingMethod: "fixed", productType: "combo" },
+  { name: "Báo cáo tín dụng DN toàn diện", code: "SP-TC-001", basePrice: "48.000.000 ₫", unit: "/bộ/quý", status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Chỉ số thị trường CK realtime", code: "SP-TC-002", basePrice: "15.000.000 ₫", unit: "/tháng", status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Dữ liệu tỷ giá 28 cặp", code: "SP-TC-003", basePrice: "8.000.000 ₫", unit: "/tháng", status: "Hoạt động", pricingMethod: "usage", productType: "retail" },
+  { name: "Bộ DL lịch sử CK 2020-2025", code: "SP-TC-006", basePrice: "85.000.000 ₫", unit: "/bộ", status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Combo Tài chính toàn diện", code: "GKH-001", basePrice: "125.000.000 ₫", unit: "/gói", status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
+  { name: "Gói Khởi nghiệp FinTech", code: "GKH-002", basePrice: "18.000.000 ₫", unit: "/gói", status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
+  { name: "Enterprise Finance Pack", code: "GKH-003", basePrice: "240.000.000 ₫", unit: "/gói", status: "Ngừng bán", pricingMethod: "fixed", productType: "combo" },
 ];
 
 const unitOptions = [
@@ -53,7 +52,6 @@ const unitOptions = [
 ];
 
 const SellerPricing = () => {
-  // Retail edit dialog
   const [editDialog, setEditDialog] = useState<{
     open: boolean;
     product: PricingItem | null;
@@ -67,7 +65,6 @@ const SellerPricing = () => {
     price: "", unit: "", usagePrice: "", billingCycle: "monthly",
   });
 
-  // Combo price edit dialog
   const [comboEditDialog, setComboEditDialog] = useState<{
     open: boolean;
     product: PricingItem | null;
@@ -114,7 +111,6 @@ const SellerPricing = () => {
     <div className="space-y-8">
       <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
 
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Quản lý giá</h1>
@@ -122,7 +118,6 @@ const SellerPricing = () => {
         </div>
       </div>
 
-      {/* Pricing Table */}
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
@@ -143,7 +138,6 @@ const SellerPricing = () => {
                 <TableHead>LOẠI SẢN PHẨM</TableHead>
                 <TableHead>GIÁ CỐ ĐỊNH</TableHead>
                 <TableHead>ĐƠN VỊ</TableHead>
-                <TableHead className="text-center">SỐ GÓI</TableHead>
                 <TableHead>TRẠNG THÁI</TableHead>
                 <TableHead className="w-24"></TableHead>
               </TableRow>
@@ -167,13 +161,6 @@ const SellerPricing = () => {
                   </TableCell>
                   <TableCell className="font-medium">{p.basePrice}</TableCell>
                   <TableCell className="text-muted-foreground">{p.unit}</TableCell>
-                  <TableCell className="text-center">
-                    {p.productType === "retail" ? (
-                      <Badge variant="secondary">{p.packages} gói</Badge>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
                   <TableCell>
                     <Badge className="bg-success text-success-foreground">{p.status}</Badge>
                   </TableCell>
