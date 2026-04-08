@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,9 @@ import {
 import {
   DollarSign, TrendingUp, FileText, Users, Download, Calendar
 } from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from "recharts";
 
 const stats = [
   {
@@ -153,48 +157,53 @@ const SellerRevenue = () => {
           </div>
         </CardHeader>
         <CardContent>
-          {/* SVG line chart */}
-          <div className="relative h-48 mt-4">
-            <svg viewBox="0 0 1100 200" className="w-full h-full" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(152, 60%, 42%)" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="hsl(152, 60%, 42%)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {/* Area */}
-              <path
-                d={`M ${chartData.map((v, i) => `${i * 100} ${200 - (v / maxChart) * 180}`).join(" L ")} L 1100 200 L 0 200 Z`}
-                fill="url(#chartGrad)"
-              />
-              {/* Line */}
-              <path
-                d={`M ${chartData.map((v, i) => `${i * 100} ${200 - (v / maxChart) * 180}`).join(" L ")}`}
-                fill="none"
-                stroke="hsl(152, 60%, 42%)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Dots */}
-              {chartData.map((v, i) => (
-                <circle
-                  key={i}
-                  cx={i * 100}
-                  cy={200 - (v / maxChart) * 180}
-                  r="4"
-                  fill="white"
-                  stroke="hsl(152, 60%, 42%)"
-                  strokeWidth="2"
+          <div className="h-72 mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={months.map((m, i) => ({ name: m.label, value: chartData[i] }))}
+                margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(152, 60%, 42%)" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="hsl(152, 60%, 42%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-              ))}
-            </svg>
-          </div>
-          {/* X axis labels */}
-          <div className="flex justify-between px-0 mt-2">
-            {months.map((m) => (
-              <span key={m} className="text-xs text-muted-foreground">{m}</span>
-            ))}
+                <YAxis
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v: number) => `${v}tr`}
+                  width={50}
+                />
+                <Tooltip
+                  formatter={(value: number) => [`${value.toLocaleString("vi-VN")} triệu ₫`, "Doanh thu"]}
+                  labelStyle={{ fontWeight: 600 }}
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: "1px solid hsl(var(--border))",
+                    backgroundColor: "hsl(var(--card))",
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="hsl(152, 60%, 42%)"
+                  strokeWidth={3}
+                  fill="url(#chartGrad)"
+                  dot={{ r: 4, fill: "white", stroke: "hsl(152, 60%, 42%)", strokeWidth: 2 }}
+                  activeDot={{ r: 6 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
