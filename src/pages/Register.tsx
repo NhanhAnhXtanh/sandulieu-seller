@@ -81,7 +81,7 @@ const Register = () => {
       <div className="flex items-center justify-center gap-1 mb-6">
         {allSteps.map((s, i) => (
           <div key={s} className="flex items-center gap-1">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
               i < current ? "bg-success text-primary-foreground" :
               i === current ? "bg-gold text-foreground" :
               "bg-muted text-muted-foreground"
@@ -98,7 +98,7 @@ const Register = () => {
   return (
     <div className="min-h-screen bg-navy-gradient flex items-center justify-center p-6">
       <div className="w-full max-w-2xl">
-        <button onClick={() => step === "type" ? navigate("/login") : setStep(step === "role" ? "type" : step === "info" ? "role" : step === "account" ? "info" : step === "otp" ? "account" : "type")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-6 text-sm">
+        <button onClick={() => step === "type" ? navigate("/login") : setStep(step === "role" ? "type" : step === "info" ? "role" : step === "account" ? "info" : step === "otp" ? "account" : "type")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-6 text-base">
           <ArrowLeft className="w-4 h-4" />
           {step === "type" ? "Quay lại đăng nhập" : "Quay lại"}
         </button>
@@ -130,7 +130,7 @@ const Register = () => {
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
                       <p className="font-semibold text-foreground">{opt.title}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{opt.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -153,7 +153,7 @@ const Register = () => {
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
                       <p className="font-semibold text-foreground">{opt.title}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{opt.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -459,7 +459,7 @@ const Register = () => {
             {step === "account" && (
               <div className="space-y-5">
                 <CardTitle className="text-lg text-center">Tạo tài khoản đăng nhập</CardTitle>
-                <p className="text-sm text-muted-foreground text-center">Nhập email và mật khẩu. Hệ thống sẽ gửi mã OTP xác thực.</p>
+                <p className="text-base text-muted-foreground text-center">Nhập email và mật khẩu. Hệ thống sẽ gửi mã OTP xác thực.</p>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label>Email đăng nhập *</Label>
@@ -475,7 +475,7 @@ const Register = () => {
                   </div>
                   <div className="flex items-start gap-2">
                     <Checkbox id="terms" />
-                    <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                    <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
                       Tôi đồng ý với <span className="text-info font-medium">Điều khoản sử dụng</span> và <span className="text-info font-medium">Chính sách bảo mật</span> của Sàn Dữ liệu Quốc gia
                     </Label>
                   </div>
@@ -491,7 +491,7 @@ const Register = () => {
             {step === "otp" && (
               <div className="space-y-5 text-center">
                 <CardTitle className="text-lg">Xác thực OTP</CardTitle>
-                <p className="text-sm text-muted-foreground">Nhập mã OTP 6 số đã gửi tới <strong>{account.email}</strong></p>
+                <p className="text-base text-muted-foreground">Nhập mã OTP 6 số đã gửi tới <strong>{account.email}</strong></p>
                 <div className="flex justify-center">
                   <InputOTP maxLength={6} value={otp} onChange={setOtp}>
                     <InputOTPGroup>
@@ -503,7 +503,7 @@ const Register = () => {
                   {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Xác thực & Đăng ký
                 </Button>
-                <Button variant="ghost" className="w-full text-sm text-muted-foreground" onClick={() => toast.info("Đã gửi lại mã OTP")}>
+                <Button variant="ghost" className="w-full text-base text-muted-foreground" onClick={() => toast.info("Đã gửi lại mã OTP")}>
                   Gửi lại mã OTP
                 </Button>
               </div>
@@ -532,7 +532,7 @@ const Register = () => {
         </Card>
 
         {step === "type" && (
-          <p className="text-center text-xs text-primary-foreground/50 mt-4">
+          <p className="text-center text-sm text-primary-foreground/50 mt-4">
             Đã có tài khoản? <Link to="/login" className="text-gold hover:underline">Đăng nhập</Link>
           </p>
         )}
