@@ -617,6 +617,12 @@ const SellerProducts = () => {
           );
         })}
       </div>
+        </TabsContent>
+
+        <TabsContent value="combo" className="mt-0">
+          <SellerComboPackages />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
