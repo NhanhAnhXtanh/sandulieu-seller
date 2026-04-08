@@ -10,7 +10,7 @@ import ForgotPassword from "./pages/ForgotPassword.tsx";
 import VNeIDLogin from "./pages/VNeIDLogin.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import SellerLayout from "./pages/seller/SellerLayout.tsx";
-import SellerDashboard from "./pages/seller/SellerDashboard.tsx";
+import SellerRevenue from "./pages/seller/SellerRevenue.tsx";
 
 const queryClient = new QueryClient();
 
