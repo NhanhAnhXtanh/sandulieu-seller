@@ -140,7 +140,7 @@ const SellerNotifications = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardContent className="p-5 flex items-start justify-between">
