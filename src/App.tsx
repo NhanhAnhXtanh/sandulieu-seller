@@ -12,6 +12,11 @@ import NotFound from "./pages/NotFound.tsx";
 import SellerLayout from "./pages/seller/SellerLayout.tsx";
 import SellerDashboard from "./pages/seller/SellerDashboard.tsx";
 import SellerRevenue from "./pages/seller/SellerRevenue.tsx";
+import SellerNotifications from "./pages/seller/SellerNotifications.tsx";
+import SellerProducts from "./pages/seller/SellerProducts.tsx";
+import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
+import SellerPricing from "./pages/seller/SellerPricing.tsx";
+import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +35,11 @@ const App = () => (
           <Route path="/seller" element={<SellerLayout />}>
             <Route index element={<SellerDashboard />} />
             <Route path="revenue" element={<SellerRevenue />} />
+            <Route path="notifications" element={<SellerNotifications />} />
+            <Route path="products" element={<SellerProducts />} />
+            <Route path="products/new" element={<SellerProductNew />} />
+            <Route path="pricing" element={<SellerPricing />} />
+            <Route path="sandbox" element={<SellerSandbox />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
