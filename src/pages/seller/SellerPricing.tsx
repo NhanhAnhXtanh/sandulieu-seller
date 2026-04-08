@@ -21,43 +21,27 @@ import { DollarSign, Pencil, Eye, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
-const products = [
-  {
-    name: "Báo cáo tín dụng DN toàn diện",
-    code: "SP-TC-001",
-    basePrice: "48.000.000 ₫",
-    unit: "/bộ/quý",
-    packages: 3,
-    status: "Hoạt động",
-    pricingMethod: "fixed" as const,
-  },
-  {
-    name: "Chỉ số thị trường CK realtime",
-    code: "SP-TC-002",
-    basePrice: "15.000.000 ₫",
-    unit: "/tháng",
-    packages: 3,
-    status: "Hoạt động",
-    pricingMethod: "fixed" as const,
-  },
-  {
-    name: "Dữ liệu tỷ giá 28 cặp",
-    code: "SP-TC-003",
-    basePrice: "8.000.000 ₫",
-    unit: "/tháng",
-    packages: 2,
-    status: "Hoạt động",
-    pricingMethod: "usage" as const,
-  },
-  {
-    name: "Bộ DL lịch sử CK 2020-2025",
-    code: "SP-TC-006",
-    basePrice: "85.000.000 ₫",
-    unit: "/bộ",
-    packages: 1,
-    status: "Hoạt động",
-    pricingMethod: "fixed" as const,
-  },
+type ProductType = "retail" | "combo";
+
+interface PricingItem {
+  name: string;
+  code: string;
+  basePrice: string;
+  unit: string;
+  packages: number;
+  status: string;
+  pricingMethod: "fixed" | "usage";
+  productType: ProductType;
+}
+
+const allProducts: PricingItem[] = [
+  { name: "Báo cáo tín dụng DN toàn diện", code: "SP-TC-001", basePrice: "48.000.000 ₫", unit: "/bộ/quý", packages: 3, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Chỉ số thị trường CK realtime", code: "SP-TC-002", basePrice: "15.000.000 ₫", unit: "/tháng", packages: 3, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Dữ liệu tỷ giá 28 cặp", code: "SP-TC-003", basePrice: "8.000.000 ₫", unit: "/tháng", packages: 2, status: "Hoạt động", pricingMethod: "usage", productType: "retail" },
+  { name: "Bộ DL lịch sử CK 2020-2025", code: "SP-TC-006", basePrice: "85.000.000 ₫", unit: "/bộ", packages: 1, status: "Hoạt động", pricingMethod: "fixed", productType: "retail" },
+  { name: "Combo Tài chính toàn diện", code: "GKH-001", basePrice: "125.000.000 ₫", unit: "/gói", packages: 0, status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
+  { name: "Gói Khởi nghiệp FinTech", code: "GKH-002", basePrice: "18.000.000 ₫", unit: "/gói", packages: 0, status: "Hoạt động", pricingMethod: "fixed", productType: "combo" },
+  { name: "Enterprise Finance Pack", code: "GKH-003", basePrice: "240.000.000 ₫", unit: "/gói", packages: 0, status: "Ngừng bán", pricingMethod: "fixed", productType: "combo" },
 ];
 
 const unitOptions = [
@@ -69,9 +53,10 @@ const unitOptions = [
 ];
 
 const SellerPricing = () => {
+  // Retail edit dialog
   const [editDialog, setEditDialog] = useState<{
     open: boolean;
-    product: typeof products[0] | null;
+    product: PricingItem | null;
     pricingMethod: "fixed" | "usage";
     price: string;
     unit: string;
@@ -82,18 +67,27 @@ const SellerPricing = () => {
     price: "", unit: "", usagePrice: "", billingCycle: "monthly",
   });
 
+  // Combo price edit dialog
+  const [comboEditDialog, setComboEditDialog] = useState<{
+    open: boolean;
+    product: PricingItem | null;
+    price: string;
+  }>({ open: false, product: null, price: "" });
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const openEditDialog = (p: typeof products[0]) => {
-    setEditDialog({
-      open: true,
-      product: p,
-      pricingMethod: p.pricingMethod,
-      price: p.basePrice.replace(" ₫", ""),
-      unit: p.unit,
-      usagePrice: "",
-      billingCycle: "monthly",
-    });
+  const openEditDialog = (p: PricingItem) => {
+    if (p.productType === "combo") {
+      setComboEditDialog({
+        open: true, product: p, price: p.basePrice.replace(" ₫", ""),
+      });
+    } else {
+      setEditDialog({
+        open: true, product: p, pricingMethod: p.pricingMethod,
+        price: p.basePrice.replace(" ₫", ""), unit: p.unit,
+        usagePrice: "", billingCycle: "monthly",
+      });
+    }
   };
 
   const handleSavePrice = () => {
@@ -101,9 +95,12 @@ const SellerPricing = () => {
     setEditDialog(prev => ({ ...prev, open: false }));
   };
 
-  const handleBulkImport = () => {
-    fileInputRef.current?.click();
+  const handleSaveComboPrice = () => {
+    toast.success(`Đã cập nhật giá gói cho ${comboEditDialog.product?.name}`);
+    setComboEditDialog(prev => ({ ...prev, open: false }));
   };
+
+  const handleBulkImport = () => { fileInputRef.current?.click(); };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -115,21 +112,13 @@ const SellerPricing = () => {
 
   return (
     <div className="space-y-8">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".xlsx,.xls,.csv"
-        className="hidden"
-        onChange={handleFileChange}
-      />
+      <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Quản lý giá</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Cấu hình giá sản phẩm
-          </p>
+          <p className="text-base text-muted-foreground mt-2">Cấu hình giá sản phẩm</p>
         </div>
       </div>
 
@@ -139,12 +128,7 @@ const SellerPricing = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-info" />
-              <div>
-                <CardTitle className="text-lg">Giá cơ bản sản phẩm</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Đơn giá theo từng sản phẩm · Mỗi sản phẩm có thể có nhiều gói (Khởi nghiệp/Tiêu chuẩn/Doanh nghiệp)
-                </p>
-              </div>
+              <CardTitle className="text-lg">Giá cơ bản sản phẩm</CardTitle>
             </div>
             <Button variant="outline" className="gap-2" onClick={handleBulkImport}>
               <Upload className="w-4 h-4" /> Cập nhật hàng loạt
@@ -155,7 +139,8 @@ const SellerPricing = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[40%]">SẢN PHẨM</TableHead>
+                <TableHead className="w-[30%]">SẢN PHẨM</TableHead>
+                <TableHead>LOẠI SẢN PHẨM</TableHead>
                 <TableHead>GIÁ CỐ ĐỊNH</TableHead>
                 <TableHead>ĐƠN VỊ</TableHead>
                 <TableHead className="text-center">SỐ GÓI</TableHead>
@@ -164,7 +149,7 @@ const SellerPricing = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {products.map((p) => (
+              {allProducts.map((p) => (
                 <TableRow key={p.code}>
                   <TableCell>
                     <div>
@@ -172,10 +157,22 @@ const SellerPricing = () => {
                       <p className="text-xs text-muted-foreground">{p.code}</p>
                     </div>
                   </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={p.productType === "combo"
+                      ? "bg-[hsl(270,60%,95%)] text-[hsl(270,60%,35%)] border-0"
+                      : "bg-[hsl(210,80%,95%)] text-[hsl(210,80%,35%)] border-0"
+                    }>
+                      {p.productType === "combo" ? "Gói kết hợp" : "Sản phẩm bán lẻ"}
+                    </Badge>
+                  </TableCell>
                   <TableCell className="font-medium">{p.basePrice}</TableCell>
                   <TableCell className="text-muted-foreground">{p.unit}</TableCell>
                   <TableCell className="text-center">
-                    <Badge variant="secondary">{p.packages} gói</Badge>
+                    {p.productType === "retail" ? (
+                      <Badge variant="secondary">{p.packages} gói</Badge>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Badge className="bg-success text-success-foreground">{p.status}</Badge>
@@ -185,7 +182,7 @@ const SellerPricing = () => {
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Link to={`/seller/products/${p.code}`}>
+                            <Link to={p.productType === "combo" ? `/seller/combos/${p.code}` : `/seller/products/${p.code}`}>
                               <Button variant="ghost" size="icon" className="h-8 w-8">
                                 <Eye className="w-4 h-4" />
                               </Button>
@@ -213,7 +210,7 @@ const SellerPricing = () => {
         </CardContent>
       </Card>
 
-      {/* Edit Price Dialog */}
+      {/* Edit Price Dialog - Retail */}
       <Dialog open={editDialog.open} onOpenChange={(open) => setEditDialog(prev => ({ ...prev, open }))}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -240,28 +237,18 @@ const SellerPricing = () => {
                 </div>
               </RadioGroup>
             </div>
-
             {editDialog.pricingMethod === "fixed" ? (
               <>
                 <div>
                   <Label className="text-sm">Giá cố định</Label>
-                  <Input
-                    value={editDialog.price}
-                    onChange={(e) => setEditDialog(prev => ({ ...prev, price: e.target.value }))}
-                    placeholder="Nhập giá"
-                  />
+                  <Input value={editDialog.price} onChange={(e) => setEditDialog(prev => ({ ...prev, price: e.target.value }))} placeholder="Nhập giá" />
                 </div>
                 <div>
                   <Label className="text-sm">Đơn vị tính</Label>
-                  <Select
-                    value={editDialog.unit}
-                    onValueChange={(v) => setEditDialog(prev => ({ ...prev, unit: v }))}
-                  >
+                  <Select value={editDialog.unit} onValueChange={(v) => setEditDialog(prev => ({ ...prev, unit: v }))}>
                     <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
                     <SelectContent>
-                      {unitOptions.map(u => (
-                        <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>
-                      ))}
+                      {unitOptions.map(u => (<SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -270,19 +257,12 @@ const SellerPricing = () => {
               <>
                 <div>
                   <Label className="text-sm">Giá mỗi lượt truy vấn</Label>
-                  <Input
-                    value={editDialog.usagePrice}
-                    onChange={(e) => setEditDialog(prev => ({ ...prev, usagePrice: e.target.value }))}
-                    placeholder="Nhập giá mỗi lượt"
-                  />
+                  <Input value={editDialog.usagePrice} onChange={(e) => setEditDialog(prev => ({ ...prev, usagePrice: e.target.value }))} placeholder="Nhập giá mỗi lượt" />
                   <p className="text-xs text-muted-foreground mt-1">Đơn vị: VND/lượt</p>
                 </div>
                 <div>
                   <Label className="text-sm">Chu kỳ tính tiền</Label>
-                  <Select
-                    value={editDialog.billingCycle}
-                    onValueChange={(v) => setEditDialog(prev => ({ ...prev, billingCycle: v }))}
-                  >
+                  <Select value={editDialog.billingCycle} onValueChange={(v) => setEditDialog(prev => ({ ...prev, billingCycle: v }))}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="weekly">Hàng tuần</SelectItem>
@@ -296,6 +276,32 @@ const SellerPricing = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditDialog(prev => ({ ...prev, open: false }))}>Hủy</Button>
             <Button onClick={handleSavePrice}>Lưu</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Price Dialog - Combo */}
+      <Dialog open={comboEditDialog.open} onOpenChange={(open) => setComboEditDialog(prev => ({ ...prev, open }))}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sửa giá gói kết hợp</DialogTitle>
+            {comboEditDialog.product && (
+              <p className="text-sm text-muted-foreground">{comboEditDialog.product.name} ({comboEditDialog.product.code})</p>
+            )}
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-sm">Giá gói (₫)</Label>
+              <Input
+                value={comboEditDialog.price}
+                onChange={(e) => setComboEditDialog(prev => ({ ...prev, price: e.target.value }))}
+                placeholder="Nhập giá gói"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setComboEditDialog(prev => ({ ...prev, open: false }))}>Hủy</Button>
+            <Button onClick={handleSaveComboPrice}>Lưu</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

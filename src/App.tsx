@@ -28,6 +28,7 @@ import SellerWallet from "./pages/seller/SellerWallet.tsx";
 import SellerSupport from "./pages/seller/SellerSupport.tsx";
 import SellerAuditLog from "./pages/seller/SellerAuditLog.tsx";
 import SellerSettings from "./pages/seller/SellerSettings.tsx";
+import SellerComboDetail from "./pages/seller/SellerComboDetail.tsx";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -61,6 +62,7 @@ const App = () => (
             <Route path="support" element={<SellerSupport />} />
             <Route path="audit" element={<SellerAuditLog />} />
             <Route path="settings" element={<SellerSettings />} />
+            <Route path="combos/:id" element={<SellerComboDetail />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
