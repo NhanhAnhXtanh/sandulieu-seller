@@ -81,12 +81,12 @@ const sortOptions = [
 
 // Action button color styles
 const actionButtonStyles: Record<string, string> = {
-  "Xem chi tiết": "text-[hsl(30,90%,40%)] bg-[hsl(30,90%,94%)] hover:bg-[hsl(30,90%,88%)]",
-  "Chỉnh sửa": "text-[hsl(210,80%,40%)] bg-[hsl(210,80%,93%)] hover:bg-[hsl(210,80%,87%)]",
-  "Ngừng bán": "text-[hsl(215,10%,40%)] bg-[hsl(215,10%,93%)] hover:bg-[hsl(215,10%,87%)]",
-  "Mở bán": "text-[hsl(152,60%,30%)] bg-[hsl(152,60%,90%)] hover:bg-[hsl(152,60%,84%)]",
-  "Xóa": "text-[hsl(0,84%,45%)] bg-[hsl(0,84%,94%)] hover:bg-[hsl(0,84%,88%)]",
-  "Gửi thẩm định": "text-[hsl(270,60%,40%)] bg-[hsl(270,60%,93%)] hover:bg-[hsl(270,60%,87%)]",
+  "Xem chi tiết": "text-white bg-[hsl(30,90%,50%)] hover:bg-[hsl(30,90%,42%)]",
+  "Chỉnh sửa": "text-white bg-[hsl(210,80%,50%)] hover:bg-[hsl(210,80%,42%)]",
+  "Ngừng bán": "text-white bg-[hsl(215,10%,50%)] hover:bg-[hsl(215,10%,42%)]",
+  "Mở bán": "text-white bg-[hsl(152,60%,38%)] hover:bg-[hsl(152,60%,30%)]",
+  "Xóa": "text-white bg-[hsl(0,84%,55%)] hover:bg-[hsl(0,84%,45%)]",
+  "Gửi thẩm định": "text-white bg-[hsl(270,60%,50%)] hover:bg-[hsl(270,60%,42%)]",
 };
 
 interface ActionDef {
