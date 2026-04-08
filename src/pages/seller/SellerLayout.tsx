@@ -8,13 +8,26 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Home, TrendingUp, Bell, Package, Plus, Tag, Box, Gavel, FileText,
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
-  HelpCircle, LogOut, Shield, ChevronDown
+  HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 
-const sidebarGroups = [
+interface SidebarItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+  badge: string | null;
+  children?: { icon: React.ElementType; label: string; path: string }[];
+}
+
+interface SidebarGroup {
+  label: string;
+  items: SidebarItem[];
+}
+
+const sidebarGroups: SidebarGroup[] = [
   {
     label: "TỔNG QUAN",
     items: [
@@ -29,7 +42,13 @@ const sidebarGroups = [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
       { icon: Plus, label: "Tạo sản phẩm mới", path: "/seller/products/new", badge: null },
       { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
-      { icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null },
+      {
+        icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
+        children: [
+          { icon: List, label: "Danh sách sandbox", path: "/seller/sandbox" },
+          { icon: ClipboardCheck, label: "Đăng ký sử dụng", path: "/seller/sandbox/registrations" },
+        ],
+      },
     ],
   },
   {
