@@ -44,11 +44,11 @@ const SellerOrders = () => {
   const filtered = statusFilter === "all" ? orders : orders.filter(o => o.status === statusFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Đơn hàng nhận được</h1>
-          <p className="text-sm text-muted-foreground mt-1">Quản lý và theo dõi đơn hàng từ khách mua dữ liệu</p>
+          <h1 className="text-3xl font-bold text-foreground">Đơn hàng nhận được</h1>
+          <p className="text-base text-muted-foreground mt-2">Quản lý và theo dõi đơn hàng từ khách mua dữ liệu</p>
         </div>
         <Button variant="outline"><Download className="w-4 h-4 mr-2" />Xuất báo cáo</Button>
       </div>
@@ -56,18 +56,18 @@ const SellerOrders = () => {
       <div className="grid grid-cols-4 gap-4">
         {orderStats.map(stat => (
           <Card key={stat.label}>
-            <CardContent className="p-4">
+            <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
                   <div className="flex items-center gap-1 mt-1">
                     <ArrowUpRight className="w-3 h-3 text-[hsl(var(--success))]" />
-                    <span className="text-xs text-[hsl(var(--success))]">{stat.change}</span>
+                    <span className="text-sm text-[hsl(var(--success))]">{stat.change}</span>
                   </div>
                 </div>
-                <div className={`w-10 h-10 rounded-lg bg-muted flex items-center justify-center ${stat.color}`}>
-                  <stat.icon className="w-5 h-5" />
+                <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${stat.color}`}>
+                  <stat.icon className="w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -78,14 +78,14 @@ const SellerOrders = () => {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Danh sách đơn hàng</CardTitle>
+            <CardTitle className="text-lg">Danh sách đơn hàng</CardTitle>
             <div className="flex items-center gap-3">
-              <div className="relative w-64">
+              <div className="relative w-72">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input placeholder="Tìm đơn hàng..." className="pl-9 h-9" />
+                <Input placeholder="Tìm đơn hàng..." className="pl-9 h-10 text-base" />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[160px] h-9">
+                <SelectTrigger className="w-[160px] h-10 text-base">
                   <SelectValue placeholder="Trạng thái" />
                 </SelectTrigger>
                 <SelectContent>
@@ -104,13 +104,13 @@ const SellerOrders = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Mã đơn</TableHead>
-                <TableHead>Sản phẩm</TableHead>
-                <TableHead>Khách mua</TableHead>
-                <TableHead>Loại</TableHead>
-                <TableHead>Ngày đặt</TableHead>
-                <TableHead>Giá trị</TableHead>
-                <TableHead>Trạng thái</TableHead>
+                 <TableHead className="text-base">Mã đơn</TableHead>
+                <TableHead className="text-base">Sản phẩm</TableHead>
+                <TableHead className="text-base">Khách mua</TableHead>
+                <TableHead className="text-base">Loại</TableHead>
+                <TableHead className="text-base">Ngày đặt</TableHead>
+                <TableHead className="text-base">Giá trị</TableHead>
+                <TableHead className="text-base">Trạng thái</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -119,12 +119,12 @@ const SellerOrders = () => {
                 const sc = statusConfig[order.status];
                 return (
                   <TableRow key={order.id}>
-                    <TableCell className="font-mono text-xs text-[hsl(var(--info))]">{order.id}</TableCell>
-                    <TableCell className="font-medium text-foreground max-w-[180px] truncate">{order.product}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{order.buyer}</TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{order.type}</Badge></TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{order.date}</TableCell>
-                    <TableCell className="font-semibold text-foreground">{order.amount}</TableCell>
+                     <TableCell className="font-mono text-sm text-[hsl(var(--info))]">{order.id}</TableCell>
+                    <TableCell className="font-medium text-base text-foreground max-w-[220px] truncate">{order.product}</TableCell>
+                    <TableCell className="text-muted-foreground text-base">{order.buyer}</TableCell>
+                    <TableCell><Badge variant="outline" className="text-sm">{order.type}</Badge></TableCell>
+                    <TableCell className="text-base text-muted-foreground">{order.date}</TableCell>
+                    <TableCell className="font-semibold text-base text-foreground">{order.amount}</TableCell>
                     <TableCell>
                       <Badge className={sc.className}>
                         <sc.icon className="w-3 h-3 mr-1" />{sc.label}

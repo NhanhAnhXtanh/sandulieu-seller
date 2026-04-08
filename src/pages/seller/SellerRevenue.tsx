@@ -75,12 +75,12 @@ const SellerRevenue = () => {
   const maxChart = Math.max(...chartData);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Doanh thu & Báo cáo tài chính</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Doanh thu & Báo cáo tài chính</h1>
+          <p className="text-base text-muted-foreground mt-2">
             Phân tích doanh thu chi tiết, thuế và dự báo dựa trên AI
           </p>
         </div>
@@ -107,18 +107,18 @@ const SellerRevenue = () => {
           <Card key={stat.title}>
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
-                <div className="space-y-2">
+                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">{stat.title}</p>
-                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-3xl font-bold text-foreground">{stat.value}</p>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-success flex items-center gap-1">
                       <TrendingUp className="w-3 h-3" /> {stat.change}
                     </span>
-                    <span className="text-xs text-muted-foreground">{stat.sub}</span>
+                    <span className="text-sm text-muted-foreground">{stat.sub}</span>
                   </div>
                 </div>
-                <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center`}>
-                  <stat.icon className="w-5 h-5 text-primary-foreground" />
+                <div className={`w-12 h-12 rounded-xl ${stat.color} flex items-center justify-center`}>
+                  <stat.icon className="w-6 h-6 text-primary-foreground" />
                 </div>
               </div>
             </CardContent>
