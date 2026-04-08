@@ -6,9 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  Home, TrendingUp, Bell, Package, Plus, Tag, ShieldCheck, Lock, GitBranch,
-  ClipboardCheck, Box, Gavel, FileText, MessageSquare, Users, AlertTriangle,
-  Brain, Wallet, Award, Headphones, FileSearch, Settings, Search,
+  Home, TrendingUp, Bell, Package, Plus, Tag, Box, Gavel, FileText,
+  MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
   HelpCircle, LogOut, Shield, ChevronDown
 } from "lucide-react";
 import {
