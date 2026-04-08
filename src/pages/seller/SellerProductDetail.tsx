@@ -31,25 +31,25 @@ const SellerProductDetail = () => {
                 <Badge className="bg-warning text-warning-foreground">Best Seller</Badge>
                 <Badge variant="outline" className="border-gold text-gold">Gold Certified</Badge>
               </div>
-              <h1 className="text-2xl font-bold mb-2">Báo cáo tín dụng doanh nghiệp toàn diện</h1>
-              <p className="text-sm opacity-80 max-w-2xl">
+              <h1 className="text-3xl font-bold mb-2">Báo cáo tín dụng doanh nghiệp toàn diện</h1>
+              <p className="text-base opacity-80 max-w-2xl">
                 Phân tích tín dụng 360° cho doanh nghiệp · 842.000 DN trong cơ sở dữ liệu · Cập nhật hàng tuần · Phù hợp cho ngân hàng, tổ chức tài chính, quỹ đầu tư.
               </p>
               <div className="flex items-center gap-6 mt-4">
                 <div>
-                  <p className="text-xs opacity-60">Giá</p>
-                  <p className="text-lg font-bold text-gold">48.000.000 ₫/bộ/quý</p>
+                  <p className="text-sm opacity-60">Giá</p>
+                  <p className="text-xl font-bold text-gold">48.000.000 ₫/bộ/quý</p>
                 </div>
                 <div>
-                  <p className="text-xs opacity-60">Đã bán</p>
+                  <p className="text-sm opacity-60">Đã bán</p>
                   <p className="font-bold">142 lượt</p>
                 </div>
                 <div>
-                  <p className="text-xs opacity-60">Doanh thu 2026</p>
+                  <p className="text-sm opacity-60">Doanh thu 2026</p>
                   <p className="font-bold">2.840.000.000 ₫</p>
                 </div>
                 <div>
-                  <p className="text-xs opacity-60">Đánh giá</p>
+                  <p className="text-sm opacity-60">Đánh giá</p>
                   <p className="font-bold flex items-center gap-1">
                     <Star className="w-4 h-4 text-warning fill-warning" /> 4,9/5 (48 reviews)
                   </p>
@@ -83,7 +83,7 @@ const SellerProductDetail = () => {
             <CardContent className="p-5 flex items-start justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{s.title}</p>
-                <p className="text-2xl font-bold mt-1">{s.value}</p>
+                <p className="text-3xl font-bold mt-1">{s.value}</p>
                 <p className="text-sm text-success mt-1 flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" /> {s.change}
                 </p>
