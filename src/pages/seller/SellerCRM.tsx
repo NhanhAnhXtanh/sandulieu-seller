@@ -45,29 +45,29 @@ const SellerCRM = () => {
   const filtered = tierFilter === "all" ? customers : customers.filter(c => c.tier === tierFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Quản lý khách hàng (CRM)</h1>
-          <p className="text-sm text-muted-foreground mt-1">Theo dõi và chăm sóc khách hàng mua dữ liệu</p>
+          <h1 className="text-3xl font-bold text-foreground">Quản lý khách hàng (CRM)</h1>
+          <p className="text-base text-muted-foreground mt-2">Theo dõi và chăm sóc khách hàng mua dữ liệu</p>
         </div>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
         {crmStats.map(stat => (
           <Card key={stat.label}>
-            <CardContent className="p-4">
+            <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
                   <div className="flex items-center gap-1 mt-1">
                     <ArrowUpRight className="w-3 h-3 text-[hsl(var(--success))]" />
-                    <span className="text-xs text-[hsl(var(--success))]">{stat.change}</span>
+                    <span className="text-sm text-[hsl(var(--success))]">{stat.change}</span>
                   </div>
                 </div>
-                <div className={`w-10 h-10 rounded-lg bg-muted flex items-center justify-center ${stat.color}`}>
-                  <stat.icon className="w-5 h-5" />
+                <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${stat.color}`}>
+                  <stat.icon className="w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -102,26 +102,26 @@ const SellerCRM = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center gap-2 text-sm">
+                 <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2 text-base">
                     <Mail className="w-4 h-4 text-muted-foreground" />
                     <span>{selectedCustomer.email}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2 text-base">
                     <Phone className="w-4 h-4 text-muted-foreground" />
                     <span>{selectedCustomer.phone}</span>
                   </div>
                 </div>
-                <div>
-                  <h4 className="text-sm font-semibold mb-2">Sản phẩm đã mua</h4>
+                 <div>
+                  <h4 className="text-base font-semibold mb-2">Sản phẩm đã mua</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedCustomer.products.map((p, i) => (
-                      <Badge key={i} variant="outline" className="text-xs">{p}</Badge>
+                      <Badge key={i} variant="outline" className="text-sm">{p}</Badge>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold mb-2">Mức độ hài lòng</h4>
+                  <h4 className="text-base font-semibold mb-2">Mức độ hài lòng</h4>
                   <div className="flex items-center gap-3">
                     <Progress value={selectedCustomer.satisfaction} className="h-2 flex-1" />
                     <span className="text-sm font-bold text-[hsl(var(--success))]">{selectedCustomer.satisfaction}%</span>
@@ -131,18 +131,18 @@ const SellerCRM = () => {
             </Card>
             <div className="space-y-4">
               <Card>
-                <CardContent className="p-4 space-y-3">
+                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Tổng doanh thu</span>
-                    <span className="text-lg font-bold text-foreground">{selectedCustomer.revenue}</span>
+                    <span className="text-sm text-muted-foreground">Tổng doanh thu</span>
+                    <span className="text-xl font-bold text-foreground">{selectedCustomer.revenue}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Số đơn hàng</span>
-                    <span className="text-lg font-bold text-foreground">{selectedCustomer.orders}</span>
+                    <span className="text-sm text-muted-foreground">Số đơn hàng</span>
+                    <span className="text-xl font-bold text-foreground">{selectedCustomer.orders}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Đơn gần nhất</span>
-                    <span className="text-sm font-medium text-foreground">{selectedCustomer.lastOrder}</span>
+                    <span className="text-sm text-muted-foreground">Đơn gần nhất</span>
+                    <span className="text-base font-medium text-foreground">{selectedCustomer.lastOrder}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -160,14 +160,14 @@ const SellerCRM = () => {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Danh sách khách hàng</CardTitle>
-              <div className="flex items-center gap-3">
-                <div className="relative w-64">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Tìm khách hàng..." className="pl-9 h-9" />
-                </div>
-                <Select value={tierFilter} onValueChange={setTierFilter}>
-                  <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
+             <CardTitle className="text-lg">Danh sách khách hàng</CardTitle>
+            <div className="flex items-center gap-3">
+              <div className="relative w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input placeholder="Tìm khách hàng..." className="pl-9 h-10 text-base" />
+              </div>
+              <Select value={tierFilter} onValueChange={setTierFilter}>
+                <SelectTrigger className="w-[140px] h-10 text-base"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tất cả</SelectItem>
                     <SelectItem value="VIP">VIP</SelectItem>
@@ -182,13 +182,13 @@ const SellerCRM = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Khách hàng</TableHead>
-                  <TableHead>Loại</TableHead>
-                  <TableHead>Hạng</TableHead>
-                  <TableHead>Doanh thu</TableHead>
-                  <TableHead>Đơn hàng</TableHead>
-                  <TableHead>Đơn gần nhất</TableHead>
-                  <TableHead>Hài lòng</TableHead>
+               <TableHead className="text-base">Khách hàng</TableHead>
+                  <TableHead className="text-base">Loại</TableHead>
+                  <TableHead className="text-base">Hạng</TableHead>
+                  <TableHead className="text-base">Doanh thu</TableHead>
+                  <TableHead className="text-base">Đơn hàng</TableHead>
+                  <TableHead className="text-base">Đơn gần nhất</TableHead>
+                  <TableHead className="text-base">Hài lòng</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -201,20 +201,20 @@ const SellerCRM = () => {
                           <AvatarFallback className="bg-[hsl(var(--primary))] text-primary-foreground text-xs font-bold">{c.short}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="text-sm font-medium text-foreground">{c.name}</p>
-                          <p className="text-xs text-muted-foreground">{c.email}</p>
+                         <p className="text-base font-medium text-foreground">{c.name}</p>
+                          <p className="text-sm text-muted-foreground">{c.email}</p>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{c.type}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" className="text-sm">{c.type}</Badge></TableCell>
                     <TableCell>
                       <Badge variant="outline" className={tierConfig[c.tier].className}>
                         {c.tier === "VIP" && <Star className="w-3 h-3 mr-1" />}{c.tier}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-semibold text-foreground">{c.revenue}</TableCell>
-                    <TableCell>{c.orders}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{c.lastOrder}</TableCell>
+                    <TableCell className="font-semibold text-base text-foreground">{c.revenue}</TableCell>
+                    <TableCell className="text-base">{c.orders}</TableCell>
+                    <TableCell className="text-base text-muted-foreground">{c.lastOrder}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Progress value={c.satisfaction} className="h-1.5 w-16" />

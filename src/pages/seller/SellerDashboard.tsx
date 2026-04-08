@@ -133,14 +133,14 @@ const SellerDashboard = () => {
   const maxRevenue = Math.max(...bestSelling.map((p) => p.revenue));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-3xl font-bold text-foreground">
             Chào mừng trở lại, Trần Thị Mai 🌟
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-base text-muted-foreground mt-2">
             Tổng quan hoạt động kinh doanh dữ liệu của CTCP Dữ liệu Tài chính Việt
           </p>
         </div>
@@ -160,9 +160,9 @@ const SellerDashboard = () => {
           <Card key={stat.title} className="relative overflow-hidden">
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
-                <div className="space-y-2">
+               <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">{stat.title}</p>
-                  <p className="text-2xl font-bold text-foreground flex items-center gap-1">
+                  <p className="text-3xl font-bold text-foreground flex items-center gap-1">
                     {stat.value}
                     {stat.showStar && <Star className="w-5 h-5 text-warning fill-warning" />}
                   </p>
@@ -170,11 +170,11 @@ const SellerDashboard = () => {
                     <span className="text-sm font-medium text-success flex items-center gap-1">
                       <TrendingUp className="w-3 h-3" /> {stat.change}
                     </span>
-                    <span className="text-xs text-muted-foreground">{stat.sub}</span>
+                    <span className="text-sm text-muted-foreground">{stat.sub}</span>
                   </div>
                 </div>
-                <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center`}>
-                  <stat.icon className="w-5 h-5 text-primary-foreground" />
+                <div className={`w-12 h-12 rounded-xl ${stat.color} flex items-center justify-center`}>
+                  <stat.icon className="w-6 h-6 text-primary-foreground" />
                 </div>
               </div>
             </CardContent>
@@ -294,19 +294,19 @@ const SellerDashboard = () => {
                       LIVE · {auction.bids} lượt đặt
                     </Badge>
                   </div>
-                  <p className="font-semibold text-foreground">{auction.name}</p>
+                  <p className="text-base font-semibold text-foreground">{auction.name}</p>
                   <div className="grid grid-cols-3 gap-4 mt-2">
                     <div>
-                      <p className="text-xs text-muted-foreground">Giá khởi điểm</p>
-                      <p className="text-sm font-medium">{auction.startPrice}</p>
+                      <p className="text-sm text-muted-foreground">Giá khởi điểm</p>
+                      <p className="text-base font-medium">{auction.startPrice}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Giá hiện tại</p>
-                      <p className="text-sm font-bold text-success">{auction.currentPrice}</p>
+                      <p className="text-sm text-muted-foreground">Giá hiện tại</p>
+                      <p className="text-base font-bold text-success">{auction.currentPrice}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Kết thúc sau</p>
-                      <p className="text-sm font-medium">{auction.remaining}</p>
+                      <p className="text-sm text-muted-foreground">Kết thúc sau</p>
+                      <p className="text-base font-medium">{auction.remaining}</p>
                     </div>
                   </div>
                 </div>
@@ -326,8 +326,8 @@ const SellerDashboard = () => {
           <CardContent className="space-y-3">
             {tasks.map((task, i) => (
               <div key={i} className="p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors cursor-pointer">
-                <p className={`font-semibold text-sm ${task.color}`}>{task.text}</p>
-                <p className="text-xs text-muted-foreground mt-1">{task.sub}</p>
+                <p className={`font-semibold text-base ${task.color}`}>{task.text}</p>
+                <p className="text-sm text-muted-foreground mt-1">{task.sub}</p>
               </div>
             ))}
           </CardContent>
@@ -389,7 +389,7 @@ const SellerDashboard = () => {
                     {order.status}
                   </Badge>
                 </div>
-                <p className="font-semibold text-foreground">{order.name}</p>
+                <p className="text-base font-semibold text-foreground">{order.name}</p>
                 <p className="text-sm text-muted-foreground">{order.customer}</p>
               </div>
               <p className="text-lg font-bold text-info shrink-0">{order.amount}</p>

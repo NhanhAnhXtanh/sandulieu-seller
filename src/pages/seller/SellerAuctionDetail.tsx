@@ -120,44 +120,44 @@ const SellerAuctionDetail = () => {
             </Badge>
             <span className="font-mono text-xs text-muted-foreground">{auction.id}</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">{auction.name}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{auction.description}</p>
+          <h1 className="text-3xl font-bold text-foreground">{auction.name}</h1>
+          <p className="text-base text-muted-foreground mt-2">{auction.description}</p>
         </div>
       </div>
 
       {/* Live Stats */}
       <div className="grid grid-cols-5 gap-4">
         <Card className="border-[hsl(var(--success))]/30">
-          <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground">Giá hiện tại</p>
-            <p className="text-xl font-bold text-[hsl(var(--success))] mt-1">{auction.currentPrice}</p>
+           <CardContent className="p-5 text-center">
+            <p className="text-sm text-muted-foreground">Giá hiện tại</p>
+            <p className="text-2xl font-bold text-[hsl(var(--success))] mt-1">{auction.currentPrice}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground">Giá khởi điểm</p>
-            <p className="text-xl font-bold text-foreground mt-1">{auction.startPrice}</p>
+           <CardContent className="p-5 text-center">
+            <p className="text-sm text-muted-foreground">Giá khởi điểm</p>
+            <p className="text-2xl font-bold text-foreground mt-1">{auction.startPrice}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground">Tổng lượt đấu</p>
-            <p className="text-xl font-bold text-foreground mt-1">{auction.totalBids}</p>
+           <CardContent className="p-5 text-center">
+            <p className="text-sm text-muted-foreground">Tổng lượt đấu</p>
+            <p className="text-2xl font-bold text-foreground mt-1">{auction.totalBids}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-xs text-muted-foreground">Người tham gia</p>
-            <p className="text-xl font-bold text-foreground mt-1">{auction.bidders}</p>
+           <CardContent className="p-5 text-center">
+            <p className="text-sm text-muted-foreground">Người tham gia</p>
+            <p className="text-2xl font-bold text-foreground mt-1">{auction.bidders}</p>
           </CardContent>
         </Card>
         <Card className="border-[hsl(var(--destructive))]/30">
-          <CardContent className="p-4 text-center">
+           <CardContent className="p-5 text-center">
             <div className="flex items-center justify-center gap-1">
               <Timer className="w-4 h-4 text-[hsl(var(--destructive))]" />
-              <p className="text-xs text-muted-foreground">Còn lại</p>
+              <p className="text-sm text-muted-foreground">Còn lại</p>
             </div>
-            <p className="text-xl font-bold text-[hsl(var(--destructive))] mt-1">{auction.timeLeft}</p>
+            <p className="text-2xl font-bold text-[hsl(var(--destructive))] mt-1">{auction.timeLeft}</p>
             <Progress value={auction.progress} className="h-1.5 mt-2" />
           </CardContent>
         </Card>
@@ -168,7 +168,7 @@ const SellerAuctionDetail = () => {
         <div className="col-span-2 space-y-4">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="text-lg flex items-center gap-2">
                 <Activity className="w-4 h-4 text-[hsl(var(--success))]" />
                 Lịch sử đấu giá trực tiếp
                 <Badge variant="outline" className="ml-auto text-xs">{auction.totalBids} lượt</Badge>
@@ -194,8 +194,8 @@ const SellerAuctionDetail = () => {
                           <span className="text-xs text-muted-foreground">{bid.rank}</span>
                         )}
                       </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">{bid.time}</TableCell>
-                      <TableCell className="font-medium text-foreground">{bid.bidder}</TableCell>
+                      <TableCell className="font-mono text-sm text-muted-foreground">{bid.time}</TableCell>
+                      <TableCell className="font-medium text-base text-foreground">{bid.bidder}</TableCell>
                       <TableCell className={`text-right font-semibold ${bid.isHighest ? "text-[hsl(var(--success))]" : "text-foreground"}`}>
                         {bid.amount}
                         {bid.isHighest && <ArrowUpRight className="w-3 h-3 inline ml-1" />}
@@ -213,30 +213,30 @@ const SellerAuctionDetail = () => {
           {/* Auction Info */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Thông tin phiên</CardTitle>
+              <CardTitle className="text-lg">Thông tin phiên</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex justify-between text-sm">
+               <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Bắt đầu</span>
                 <span className="font-medium text-foreground">{auction.startTime}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Kết thúc</span>
                 <span className="font-medium text-foreground">{auction.endTime}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Bước giá</span>
                 <span className="font-medium text-foreground">{auction.bidStep}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Giá tối thiểu tiếp</span>
                 <span className="font-semibold text-[hsl(var(--info))]">{auction.nextMinBid}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Người xem</span>
                 <span className="font-medium text-foreground flex items-center gap-1">
                   <Eye className="w-3 h-3" />{auction.viewers}
@@ -248,25 +248,25 @@ const SellerAuctionDetail = () => {
           {/* Dataset Info */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Thông tin Dataset</CardTitle>
+              <CardTitle className="text-lg">Thông tin Dataset</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex justify-between text-sm">
+               <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Danh mục</span>
                 <Badge variant="outline">{auction.category}</Badge>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Định dạng</span>
                 <span className="font-medium text-foreground">{auction.format}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Số records</span>
                 <span className="font-medium text-foreground">{auction.records}</span>
               </div>
               <Separator />
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted-foreground">Tuân thủ</span>
                 <span className="font-medium text-foreground">{auction.compliance}</span>
               </div>
@@ -276,7 +276,7 @@ const SellerAuctionDetail = () => {
           {/* Top Bidders */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="text-lg flex items-center gap-2">
                 <Users className="w-4 h-4" />Top người đấu giá
               </CardTitle>
             </CardHeader>
@@ -286,9 +286,9 @@ const SellerAuctionDetail = () => {
                   <div className="w-8 h-8 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] flex items-center justify-center text-xs font-bold">
                     {bidder.avatar}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{bidder.name}</p>
-                    <p className="text-xs text-muted-foreground">{bidder.bids} lượt đấu</p>
+                   <div className="flex-1 min-w-0">
+                    <p className="text-base font-medium text-foreground truncate">{bidder.name}</p>
+                    <p className="text-sm text-muted-foreground">{bidder.bids} lượt đấu</p>
                   </div>
                   <span className="text-xs font-semibold text-[hsl(var(--success))]">{bidder.highest}</span>
                 </div>

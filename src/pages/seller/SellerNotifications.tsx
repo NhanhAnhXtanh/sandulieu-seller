@@ -126,12 +126,12 @@ const SellerNotifications = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Trung tâm thông báo</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Trung tâm thông báo</h1>
+          <p className="text-base text-muted-foreground mt-2">
             Tất cả cập nhật về đơn hàng, đấu giá, RFQ, thẩm định và khiếu nại
           </p>
         </div>

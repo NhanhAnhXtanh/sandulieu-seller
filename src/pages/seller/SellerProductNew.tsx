@@ -43,11 +43,11 @@ const SellerProductNew = () => {
   const removeTag = (tag: string) => setTags(tags.filter((t) => t !== tag));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
+        <p className="text-base text-muted-foreground mt-2">
           Quy trình 5 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
         </p>
       </div>

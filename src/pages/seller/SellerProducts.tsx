@@ -97,12 +97,12 @@ const SellerProducts = () => {
   const [statusFilter, setStatusFilter] = useState("all");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Sản phẩm của tôi</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Sản phẩm của tôi</h1>
+          <p className="text-base text-muted-foreground mt-2">
             Quản lý 18 sản phẩm dữ liệu đang chào bán trên Sàn Dữ liệu Quốc gia
           </p>
         </div>
@@ -187,12 +187,12 @@ const SellerProducts = () => {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm text-muted-foreground">{product.code}</span>
-                        <Badge variant="outline" className="text-[11px]">{product.category}</Badge>
-                        <Badge className={`${product.statusColor} text-primary-foreground text-[11px]`}>
+                        <Badge variant="outline" className="text-[12px]">{product.category}</Badge>
+                        <Badge className={`${product.statusColor} text-primary-foreground text-[12px]`}>
                           {product.status}
                         </Badge>
                       </div>
-                      <p className="font-semibold text-foreground mt-1">{product.name}</p>
+                      <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
                     </div>
                   </div>
                   <DropdownMenu>
@@ -210,21 +210,21 @@ const SellerProducts = () => {
                 </div>
 
                 {/* Info row */}
-                <div className="grid grid-cols-3 gap-4 mt-4">
+                 <div className="grid grid-cols-3 gap-4 mt-4">
                   <div>
-                    <p className="text-xs text-muted-foreground">Giá</p>
-                    <p className="text-sm font-bold text-success">{product.price}</p>
-                    <p className="text-xs text-muted-foreground">{product.unit}</p>
+                    <p className="text-sm text-muted-foreground">Giá</p>
+                    <p className="text-base font-bold text-success">{product.price}</p>
+                    <p className="text-sm text-muted-foreground">{product.unit}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Đã bán</p>
-                    <p className="text-sm font-bold">{product.sold}</p>
+                    <p className="text-sm text-muted-foreground">Đã bán</p>
+                    <p className="text-base font-bold">{product.sold}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Đánh giá</p>
-                    <p className="text-sm font-bold flex items-center gap-1">
+                    <p className="text-sm text-muted-foreground">Đánh giá</p>
+                    <p className="text-base font-bold flex items-center gap-1">
                       {product.rating ?? "—"}
-                      {product.rating && <Star className="w-3.5 h-3.5 text-warning fill-warning" />}
+                      {product.rating && <Star className="w-4 h-4 text-warning fill-warning" />}
                     </p>
                   </div>
                 </div>
