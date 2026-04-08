@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CheckCircle, Clock, Edit, XCircle, Eye, Pencil, Plus, Filter,
   Star, Search, X, Download, Ban, Send, Trash2, Play, Image as ImageIcon
@@ -18,6 +19,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
+import SellerComboPackages from "./SellerComboPackages";
 
 const statusStats = [
   { title: "Đang bán", value: 14, icon: CheckCircle, color: "bg-success" },
