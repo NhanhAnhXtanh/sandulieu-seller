@@ -189,7 +189,7 @@ const SellerDashboard = () => {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-lg">Doanh thu 12 tháng gần nhất</CardTitle>
+                <CardTitle className="text-lg">Tổng quan doanh thu 12 tháng gần nhất</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Doanh thu thuần sau phí nền tảng (5%) và thuế
                 </p>
@@ -203,21 +203,13 @@ const SellerDashboard = () => {
             <p className="text-3xl font-bold text-foreground">9.842.000.000 ₫</p>
             <p className="text-sm text-muted-foreground mb-4">· 12 tháng</p>
 
-            {/* Simulated chart */}
-            <div className="h-32 flex items-end gap-1">
-              {[40, 45, 50, 42, 55, 60, 52, 65, 70, 75, 80, 95].map((h, i) => (
-                <div
-                  key={i}
-                  className="flex-1 bg-info/20 rounded-t hover:bg-info/40 transition-colors relative group"
-                  style={{ height: `${h}%` }}
-                >
-                  <div className="absolute inset-x-0 bottom-0 bg-info rounded-t" style={{ height: `${h * 0.7}%` }} />
-                </div>
-              ))}
-            </div>
-
             {/* Bottom stats */}
-            <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t">
+            <div className="grid grid-cols-4 gap-4 pt-4 border-t">
+              <div>
+                <p className="text-sm text-muted-foreground">Tổng doanh thu</p>
+                <p className="text-xl font-bold">9,84 tỷ</p>
+                <p className="text-sm text-success">+32,8% YoY</p>
+              </div>
               <div>
                 <p className="text-sm text-muted-foreground">Tổng giao dịch</p>
                 <p className="text-xl font-bold">2.847</p>
@@ -282,15 +274,19 @@ const SellerDashboard = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             {auctions.map((auction) => (
-              <div key={auction.code} className="flex items-start gap-4 p-4 rounded-lg border bg-card">
+              <Link
+                key={auction.code}
+                to={`/seller/auctions/${auction.code}`}
+                className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:border-warning/60 hover:shadow-md transition-all cursor-pointer"
+              >
                 <div className="w-12 h-12 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
                   <Gavel className="w-6 h-6 text-warning" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm text-muted-foreground">{auction.code}</span>
-                    <Badge className="bg-destructive text-destructive-foreground text-[11px] gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-destructive-foreground animate-pulse" />
+                    <Badge className="bg-destructive/15 text-destructive border-0 text-[11px] gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
                       LIVE · {auction.bids} lượt đặt
                     </Badge>
                   </div>
@@ -310,7 +306,7 @@ const SellerDashboard = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </CardContent>
         </Card>

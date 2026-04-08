@@ -4,14 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  Bell, AlertCircle, CheckCircle, TrendingUp, Search,
+  Bell, CheckCircle, TrendingUp, Search,
   ShoppingCart, Gavel, Star, AlertTriangle, DollarSign, Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const stats = [
   { title: "Chưa đọc", value: 6, icon: Bell, color: "bg-gold" },
-  { title: "Quan trọng", value: 4, icon: AlertCircle, color: "bg-warning" },
   { title: "Hôm nay", value: 6, icon: CheckCircle, color: "bg-success" },
   { title: "Tháng này", value: 284, icon: TrendingUp, color: "bg-info" },
 ];
@@ -19,10 +18,8 @@ const stats = [
 const categories = [
   { label: "Tất cả", count: 30 },
   { label: "Chưa đọc", count: 6 },
-  { label: "Quan trọng", count: 4 },
   { label: "Đơn hàng & RFQ", count: 2 },
   { label: "Đấu giá", count: 1 },
-  { label: "Chất lượng", count: 1 },
   { label: "Khiếu nại", count: 1 },
   { label: "Tài chính", count: 2 },
   { label: "Hệ thống", count: 2 },
@@ -33,8 +30,8 @@ const notifications = [
     icon: ShoppingCart,
     iconColor: "bg-success",
     title: "Đơn hàng mới #ORD-2026-04-12847",
-    badge: "Quan trọng",
-    badgeColor: "bg-warning text-warning-foreground",
+    badge: null,
+    badgeColor: "",
     desc: "Ngân hàng TMCP VIB đã đặt mua 'Báo cáo tín dụng DN Q1/2026' · Giá trị 48M VND. Bàn giao trong 3 ngày.",
     time: "2 phút trước",
     unread: true,
@@ -43,8 +40,8 @@ const notifications = [
     icon: Gavel,
     iconColor: "bg-warning",
     title: "Bid mới trên phiên AUC-2026-0412: 1,24 tỷ",
-    badge: "Quan trọng",
-    badgeColor: "bg-warning text-warning-foreground",
+    badge: null,
+    badgeColor: "",
     desc: "Bidder #3 vừa đặt 1,24 tỷ (+50M so với bid trước). Phiên đã vượt reserve 800M → sẽ thành công.",
     time: "18 phút trước",
     unread: true,
@@ -83,8 +80,8 @@ const notifications = [
     icon: AlertTriangle,
     iconColor: "bg-destructive",
     title: "Khiếu nại mới từ Techcombank",
-    badge: "Quan trọng",
-    badgeColor: "bg-warning text-warning-foreground",
+    badge: null,
+    badgeColor: "",
     desc: "Khách hàng phản ánh chất lượng dữ liệu SP-TC-003 có 3% bản ghi lỗi schema. Cần phản hồi trong 48h.",
     time: "4 giờ trước",
     unread: true,
@@ -113,8 +110,8 @@ const notifications = [
     icon: AlertTriangle,
     iconColor: "bg-warning",
     title: "Đăng nhập mới từ thiết bị khác",
-    badge: "Quan trọng",
-    badgeColor: "bg-warning text-warning-foreground",
+    badge: null,
+    badgeColor: "",
     desc: "Phát hiện đăng nhập từ IP 103.28.xx.xx (TP.HCM). Nếu không phải bạn, hãy đổi mật khẩu ngay.",
     time: "Hôm qua",
     unread: false,
@@ -131,9 +128,6 @@ const SellerNotifications = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Trung tâm thông báo</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Tất cả cập nhật về đơn hàng, đấu giá, RFQ, thẩm định và khiếu nại
-          </p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="gap-2">
