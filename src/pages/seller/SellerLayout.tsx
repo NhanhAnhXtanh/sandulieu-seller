@@ -29,11 +29,7 @@ const sidebarGroups = [
     items: [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
       { icon: Plus, label: "Tạo sản phẩm mới", path: "/seller/products/new", badge: null },
-      { icon: Tag, label: "Giá & Khuyến mãi", path: "/seller/pricing", badge: null },
-      { icon: ShieldCheck, label: "Chất lượng dữ liệu", path: "/seller/quality", badge: null },
-      { icon: Lock, label: "Usage Control Policies", path: "/seller/policies", badge: null },
-      { icon: GitBranch, label: "Data Lineage", path: "/seller/lineage", badge: null },
-      { icon: ClipboardCheck, label: "Thẩm định chất lượng", path: "/seller/assessment", badge: "3" },
+      { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
       { icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null },
     ],
   },
@@ -48,23 +44,14 @@ const sidebarGroups = [
     ],
   },
   {
-    label: "AI/ML & MỞ RỘNG",
-    items: [
-      { icon: Brain, label: "Chợ mô hình AI/ML", path: "/seller/ai-models", badge: "Mới" },
-    ],
-  },
-  {
     label: "TÀI CHÍNH & HỆ THỐNG",
     items: [
       { icon: Wallet, label: "Ví & Rút tiền", path: "/seller/wallet", badge: null },
-      { icon: Award, label: "Chứng nhận & Giải thưởng", path: "/seller/certificates", badge: null },
-      { icon: Headphones, label: "Hỗ trợ Premium", path: "/seller/support", badge: null },
       { icon: FileSearch, label: "Audit log", path: "/seller/audit", badge: null },
       { icon: Settings, label: "Cài đặt tài khoản", path: "/seller/settings", badge: null },
     ],
   },
 ];
-
 const SellerLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
