@@ -170,7 +170,8 @@ const SellerProductDetail = () => {
                 <Badge className={statusBadgeClass[status]}>{status}</Badge>
                 <Badge className="bg-warning text-warning-foreground">Best Seller</Badge>
               </div>
-              <h1 className="text-3xl font-bold mb-2">Báo cáo tín dụng doanh nghiệp toàn diện</h1>
+              <h1 className="text-3xl font-bold mb-1">Báo cáo tín dụng doanh nghiệp toàn diện</h1>
+              <p className="text-base opacity-80 mb-2">(Comprehensive Corporate Credit Report)</p>
               <p className="text-base opacity-80 max-w-2xl">
                 Phân tích tín dụng 360° cho doanh nghiệp · 842.000 DN trong cơ sở dữ liệu · Cập nhật hàng tuần · Phù hợp cho ngân hàng, tổ chức tài chính, quỹ đầu tư.
               </p>
@@ -321,9 +322,37 @@ const SellerProductDetail = () => {
           <CardTitle className="text-lg">Thông tin sản phẩm</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-foreground">
-            <strong>Báo cáo tín dụng doanh nghiệp toàn diện</strong> cung cấp phân tích 360° về sức khỏe tín dụng của hơn 842.000 doanh nghiệp đang hoạt động tại Việt Nam. Bao gồm điểm tín dụng (0-1000), xếp hạng AAA→CCC theo chuẩn S&P, lịch sử thanh toán, nợ xấu, và các chỉ số tài chính trọng yếu.
-          </p>
+          {/* Meta info */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-4 border-b">
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Lĩnh vực</p>
+              <p className="text-sm font-medium">Tài chính - Ngân hàng</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Danh mục</p>
+              <p className="text-sm font-medium">Tín dụng doanh nghiệp</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Tag</p>
+              <div className="flex flex-wrap gap-1">
+                {["Tín dụng", "Doanh nghiệp", "Xếp hạng"].map(t => (
+                  <Badge key={t} variant="outline" className="text-xs">{t}</Badge>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p>
+              <p className="text-sm font-medium">API, CSV</p>
+            </div>
+          </div>
+
+          {/* Detail */}
+          <div>
+            <p className="font-semibold text-sm mb-2">Tổng quan</p>
+            <p className="text-sm text-foreground">
+              <strong>Báo cáo tín dụng doanh nghiệp toàn diện</strong> cung cấp phân tích 360° về sức khỏe tín dụng của hơn 842.000 doanh nghiệp đang hoạt động tại Việt Nam. Bao gồm điểm tín dụng (0-1000), xếp hạng AAA→CCC theo chuẩn S&P, lịch sử thanh toán, nợ xấu, và các chỉ số tài chính trọng yếu.
+            </p>
+          </div>
           <div>
             <p className="font-semibold text-sm mb-2">Nội dung bộ dữ liệu</p>
             <div className="grid grid-cols-2 gap-2">
