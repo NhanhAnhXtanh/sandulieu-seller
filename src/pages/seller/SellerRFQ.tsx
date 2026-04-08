@@ -4,14 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import {
-  MessageSquare, Search, Eye, Send, Clock, CheckCircle, FileText,
+  MessageSquare, Search, Send, Clock, CheckCircle, FileText,
   ArrowUpRight, DollarSign, Users, AlertCircle, ChevronRight
 } from "lucide-react";
 import {
@@ -82,7 +80,6 @@ const SellerRFQ = () => {
       </div>
 
       {selectedRFQ ? (
-        // Detail view
         <div className="space-y-4">
           <Button variant="ghost" size="sm" onClick={() => setSelectedRFQ(null)}>
             ← Quay lại danh sách
@@ -142,70 +139,67 @@ const SellerRFQ = () => {
           </Card>
         </div>
       ) : (
-        // List view
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Danh sách yêu cầu báo giá</CardTitle>
-              <div className="flex items-center gap-3">
-                <div className="relative w-64">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Tìm yêu cầu..." className="pl-9 h-9" />
-                </div>
-                <Select value={filter} onValueChange={setFilter}>
-                  <SelectTrigger className="w-[140px] h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="new">Mới</SelectItem>
-                    <SelectItem value="quoted">Đã chào giá</SelectItem>
-                    <SelectItem value="responded">Đã phản hồi</SelectItem>
-                    <SelectItem value="expired">Hết hạn</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Tìm yêu cầu..." className="pl-9" />
             </div>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã RFQ</TableHead>
-                  <TableHead>Tiêu đề</TableHead>
-                  <TableHead>Khách mua</TableHead>
-                  <TableHead>Danh mục</TableHead>
-                  <TableHead>Ngân sách</TableHead>
-                  <TableHead>Ưu tiên</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(rfq => (
-                  <TableRow key={rfq.id} className="cursor-pointer" onClick={() => setSelectedRFQ(rfq)}>
-                    <TableCell className="font-mono text-xs text-[hsl(var(--info))]">{rfq.id}</TableCell>
-                    <TableCell className="font-medium text-foreground max-w-[200px] truncate">{rfq.title}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{rfq.buyer}</TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{rfq.category}</Badge></TableCell>
-                    <TableCell className="font-semibold text-foreground text-sm">{rfq.budget}</TableCell>
-                    <TableCell>
+            <Select value={filter} onValueChange={setFilter}>
+              <SelectTrigger className="w-[140px] h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả</SelectItem>
+                <SelectItem value="new">Mới</SelectItem>
+                <SelectItem value="quoted">Đã chào giá</SelectItem>
+                <SelectItem value="responded">Đã phản hồi</SelectItem>
+                <SelectItem value="expired">Hết hạn</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {filtered.map(rfq => (
+              <Card key={rfq.id} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setSelectedRFQ(rfq)}>
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <Badge className={statusConfig[rfq.status].className}>{statusConfig[rfq.status].label}</Badge>
                       <Badge variant="outline" className={priorityConfig[rfq.priority].className}>
                         {priorityConfig[rfq.priority].label}
                       </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={statusConfig[rfq.status].className}>{statusConfig[rfq.status].label}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                    </div>
+                    <span className="font-mono text-xs text-muted-foreground">{rfq.id}</span>
+                  </div>
+
+                  <h3 className="font-semibold text-foreground mb-2 line-clamp-2">{rfq.title}</h3>
+
+                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{rfq.description}</p>
+
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    <div className="p-2 rounded-lg bg-muted">
+                      <p className="text-xs text-muted-foreground">Khách mua</p>
+                      <p className="text-sm font-medium text-foreground truncate">{rfq.buyer}</p>
+                    </div>
+                    <div className="p-2 rounded-lg bg-muted">
+                      <p className="text-xs text-muted-foreground">Ngân sách</p>
+                      <p className="text-sm font-semibold text-foreground">{rfq.budget}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="text-xs">{rfq.category}</Badge>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      {rfq.date}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Quote Dialog */}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,12 +20,12 @@ const auctionStats = [
 ];
 
 const auctions = [
-  { id: "AUC-2026-001", name: "Dữ liệu tín dụng ngân hàng Q1/2026", status: "live", startPrice: "500 triệu", currentPrice: "1.2 tỷ", bidders: 18, timeLeft: "2h 15m", progress: 72 },
-  { id: "AUC-2026-002", name: "Dataset giao dịch BĐS TP.HCM", status: "live", startPrice: "800 triệu", currentPrice: "1.8 tỷ", bidders: 24, timeLeft: "4h 30m", progress: 45 },
-  { id: "AUC-2026-003", name: "Dữ liệu y tế ẩn danh 2025", status: "live", startPrice: "300 triệu", currentPrice: "650 triệu", bidders: 12, timeLeft: "1h 05m", progress: 88 },
-  { id: "AUC-2026-004", name: "Dữ liệu thương mại điện tử", status: "upcoming", startPrice: "400 triệu", currentPrice: "—", bidders: 0, timeLeft: "Bắt đầu 15/04", progress: 0 },
-  { id: "AUC-2026-005", name: "Dataset IoT nông nghiệp 2025", status: "ended", startPrice: "200 triệu", currentPrice: "780 triệu", bidders: 15, timeLeft: "Đã kết thúc", progress: 100 },
-  { id: "AUC-2026-006", name: "Dữ liệu logistics vận tải", status: "ended", startPrice: "350 triệu", currentPrice: "920 triệu", bidders: 20, timeLeft: "Đã kết thúc", progress: 100 },
+  { id: "AUC-2026-001", name: "Dữ liệu tín dụng ngân hàng Q1/2026", status: "live", startPrice: "500 triệu", currentPrice: "1.2 tỷ", bidders: 18, timeLeft: "2h 15m", progress: 72, category: "Tài chính" },
+  { id: "AUC-2026-002", name: "Dataset giao dịch BĐS TP.HCM", status: "live", startPrice: "800 triệu", currentPrice: "1.8 tỷ", bidders: 24, timeLeft: "4h 30m", progress: 45, category: "BĐS" },
+  { id: "AUC-2026-003", name: "Dữ liệu y tế ẩn danh 2025", status: "live", startPrice: "300 triệu", currentPrice: "650 triệu", bidders: 12, timeLeft: "1h 05m", progress: 88, category: "Y tế" },
+  { id: "AUC-2026-004", name: "Dữ liệu thương mại điện tử", status: "upcoming", startPrice: "400 triệu", currentPrice: "—", bidders: 0, timeLeft: "Bắt đầu 15/04", progress: 0, category: "TMĐT" },
+  { id: "AUC-2026-005", name: "Dataset IoT nông nghiệp 2025", status: "ended", startPrice: "200 triệu", currentPrice: "780 triệu", bidders: 15, timeLeft: "Đã kết thúc", progress: 100, category: "Nông nghiệp" },
+  { id: "AUC-2026-006", name: "Dữ liệu logistics vận tải", status: "ended", startPrice: "350 triệu", currentPrice: "920 triệu", bidders: 20, timeLeft: "Đã kết thúc", progress: 100, category: "Logistics" },
 ];
 
 const liveBids = [
@@ -36,18 +37,19 @@ const liveBids = [
   { time: "14:27:33", bidder: "MoMo Data Lab", amount: "1.15 tỷ", auction: "AUC-2026-001" },
 ];
 
-const [SellerAuctions] = [() => {
+const statusLabel = (status: string) => {
+  switch (status) {
+    case "live": return { text: "Đang diễn ra", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" };
+    case "upcoming": return { text: "Sắp diễn ra", className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" };
+    case "ended": return { text: "Đã kết thúc", className: "bg-muted text-muted-foreground" };
+    default: return { text: "", className: "" };
+  }
+};
+
+const SellerAuctions = () => {
   const [activeTab, setActiveTab] = useState("list");
   const [filter, setFilter] = useState("all");
-
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case "live": return <Badge className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]"><Activity className="w-3 h-3 mr-1" />Đang diễn ra</Badge>;
-      case "upcoming": return <Badge className="bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]"><Clock className="w-3 h-3 mr-1" />Sắp diễn ra</Badge>;
-      case "ended": return <Badge variant="secondary">Đã kết thúc</Badge>;
-      default: return null;
-    }
-  };
+  const navigate = useNavigate();
 
   const filtered = filter === "all" ? auctions : auctions.filter(a => a.status === filter);
 
@@ -112,58 +114,75 @@ const [SellerAuctions] = [() => {
             </div>
           </div>
 
-          <Card>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã phiên</TableHead>
-                  <TableHead>Tên dataset</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Giá khởi điểm</TableHead>
-                  <TableHead>Giá hiện tại</TableHead>
-                  <TableHead>Người đấu</TableHead>
-                  <TableHead>Thời gian</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(a => (
-                  <TableRow key={a.id}>
-                    <TableCell className="font-mono text-xs text-[hsl(var(--info))]">{a.id}</TableCell>
-                    <TableCell className="font-medium text-foreground max-w-[200px] truncate">{a.name}</TableCell>
-                    <TableCell>{statusBadge(a.status)}</TableCell>
-                    <TableCell className="text-muted-foreground">{a.startPrice}</TableCell>
-                    <TableCell className="font-semibold text-foreground">{a.currentPrice}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Users className="w-3 h-3 text-muted-foreground" />
-                        <span>{a.bidders}</span>
+          {/* Card grid instead of table */}
+          <div className="grid grid-cols-2 gap-4">
+            {filtered.map(a => {
+              const sl = statusLabel(a.status);
+              return (
+                <Card key={a.id} className={`cursor-pointer hover:shadow-md transition-shadow ${a.status === "live" ? "border-[hsl(var(--success))]/30" : ""}`}>
+                  <CardContent className="p-5">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Badge className={sl.className}>
+                          {a.status === "live" && <Activity className="w-3 h-3 mr-1" />}
+                          {a.status === "upcoming" && <Clock className="w-3 h-3 mr-1" />}
+                          {sl.text}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">{a.category}</Badge>
                       </div>
-                    </TableCell>
-                    <TableCell>
+                      <span className="font-mono text-xs text-muted-foreground">{a.id}</span>
+                    </div>
+
+                    <h3 className="font-semibold text-foreground mb-3 line-clamp-2">{a.name}</h3>
+
+                    <div className="grid grid-cols-2 gap-3 mb-3">
+                      <div className="p-2 rounded-lg bg-muted">
+                        <p className="text-xs text-muted-foreground">Giá khởi điểm</p>
+                        <p className="text-sm font-semibold text-foreground">{a.startPrice}</p>
+                      </div>
+                      <div className="p-2 rounded-lg bg-muted">
+                        <p className="text-xs text-muted-foreground">Giá hiện tại</p>
+                        <p className={`text-sm font-bold ${a.status === "live" ? "text-[hsl(var(--success))]" : "text-foreground"}`}>{a.currentPrice}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{a.bidders} người đấu</span>
+                      </div>
                       {a.status === "live" ? (
-                        <div className="space-y-1">
-                          <span className="text-xs font-medium text-[hsl(var(--destructive))]">{a.timeLeft}</span>
-                          <Progress value={a.progress} className="h-1" />
+                        <div className="flex items-center gap-1">
+                          <Timer className="w-3.5 h-3.5 text-[hsl(var(--destructive))]" />
+                          <span className="text-sm font-semibold text-[hsl(var(--destructive))]">Còn {a.timeLeft}</span>
                         </div>
                       ) : (
                         <span className="text-xs text-muted-foreground">{a.timeLeft}</span>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="sm"><Eye className="w-4 h-4" /></Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
+                    </div>
+
+                    {a.status === "live" && <Progress value={a.progress} className="h-1.5 mb-3" />}
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => navigate(`/seller/auctions/${a.id}`)}
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      {a.status === "live" ? "Theo dõi trực tiếp" : "Xem chi tiết"}
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
         </TabsContent>
 
         <TabsContent value="live" className="space-y-4">
           <div className="grid grid-cols-3 gap-4">
             {auctions.filter(a => a.status === "live").map(a => (
-              <Card key={a.id} className="border-[hsl(var(--success))]/30">
+              <Card key={a.id} className="border-[hsl(var(--success))]/30 cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate(`/seller/auctions/${a.id}`)}>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <Badge className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] animate-pulse">
@@ -229,6 +248,6 @@ const [SellerAuctions] = [() => {
       </Tabs>
     </div>
   );
-}];
+};
 
 export default SellerAuctions;
