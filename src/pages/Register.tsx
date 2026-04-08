@@ -81,14 +81,14 @@ const Register = () => {
       <div className="flex items-center justify-center gap-1 mb-6">
         {allSteps.map((s, i) => (
           <div key={s} className="flex items-center gap-1">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
               i < current ? "bg-success text-primary-foreground" :
               i === current ? "bg-gold text-foreground" :
               "bg-muted text-muted-foreground"
             }`}>
               {i < current ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}
             </div>
-            {i < allSteps.length - 1 && <div className={`w-6 h-0.5 ${i < current ? "bg-success" : "bg-muted"}`} />}
+            {i < allSteps.length - 1 && <div className={`w-8 h-0.5 ${i < current ? "bg-success" : "bg-muted"}`} />}
           </div>
         ))}
       </div>
@@ -107,7 +107,7 @@ const Register = () => {
           <div className="w-12 h-12 rounded-full border-2 border-gold flex items-center justify-center mx-auto mb-3">
             <Shield className="w-6 h-6 text-gold" />
           </div>
-          <h1 className="text-xl font-bold text-primary-foreground">Đăng ký tài khoản</h1>
+          <h1 className="text-2xl font-bold text-primary-foreground">Đăng ký tài khoản</h1>
         </div>
 
         {step !== "done" && <StepIndicator />}
@@ -167,35 +167,35 @@ const Register = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Tên đầy đủ *</Label>
+                    <Label>Tên đầy đủ *</Label>
                     <Input placeholder="Công ty Cổ phần FinTech Việt Nam" value={biz.tenDayDu} onChange={(e) => setBiz({...biz, tenDayDu: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Tên tiếng Anh</Label>
+                    <Label>Tên tiếng Anh</Label>
                     <Input placeholder="FinTech Vietnam JSC" value={biz.tenTiengAnh} onChange={(e) => setBiz({...biz, tenTiengAnh: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Mã số thuế *</Label>
+                    <Label>Mã số thuế *</Label>
                     <Input placeholder="0108234567" value={biz.maSoThue} onChange={(e) => setBiz({...biz, maSoThue: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Số ĐKKD *</Label>
+                    <Label>Số ĐKKD *</Label>
                     <Input placeholder="0108234567-001" value={biz.soDKKD} onChange={(e) => setBiz({...biz, soDKKD: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Ngày cấp phép</Label>
+                    <Label>Ngày cấp phép</Label>
                     <Input type="date" value={biz.ngayCapPhep} onChange={(e) => setBiz({...biz, ngayCapPhep: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Nơi cấp phép</Label>
+                    <Label>Nơi cấp phép</Label>
                     <Input placeholder="Sở KH&ĐT Hà Nội" value={biz.noiCapPhep} onChange={(e) => setBiz({...biz, noiCapPhep: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Vốn điều lệ (VNĐ)</Label>
+                    <Label>Vốn điều lệ (VNĐ)</Label>
                     <Input placeholder="50.000.000.000" value={biz.vonDieuLe} onChange={(e) => setBiz({...biz, vonDieuLe: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Loại hình *</Label>
+                    <Label>Loại hình *</Label>
                     <Select value={biz.loaiHinh} onValueChange={(v) => setBiz({...biz, loaiHinh: v})}>
                       <SelectTrigger><SelectValue placeholder="Chọn loại hình" /></SelectTrigger>
                       <SelectContent>
@@ -207,66 +207,128 @@ const Register = () => {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Lĩnh vực chính *</Label>
-                    <Input placeholder="Dịch vụ tài chính công nghệ (8299)" value={biz.linhVucChinh} onChange={(e) => setBiz({...biz, linhVucChinh: e.target.value})} />
+                    <Label>Ngành nghề *</Label>
+                    <Select value={biz.nganhNghe} onValueChange={(v) => setBiz({...biz, nganhNghe: v, linhVucChinh: ""})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn ngành nghề" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="tai_chinh">Tài chính - Ngân hàng</SelectItem>
+                        <SelectItem value="cong_nghe">Công nghệ thông tin</SelectItem>
+                        <SelectItem value="bat_dong_san">Bất động sản</SelectItem>
+                        <SelectItem value="san_xuat">Sản xuất - Chế biến</SelectItem>
+                        <SelectItem value="thuong_mai">Thương mại - Dịch vụ</SelectItem>
+                        <SelectItem value="giao_duc">Giáo dục - Đào tạo</SelectItem>
+                        <SelectItem value="y_te">Y tế - Dược phẩm</SelectItem>
+                        <SelectItem value="nong_nghiep">Nông nghiệp</SelectItem>
+                        <SelectItem value="xay_dung">Xây dựng</SelectItem>
+                        <SelectItem value="van_tai">Vận tải - Logistics</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Số nhân viên</Label>
+                    <Label>Lĩnh vực chính *</Label>
+                    <Select value={biz.linhVucChinh} onValueChange={(v) => setBiz({...biz, linhVucChinh: v})} disabled={!biz.nganhNghe}>
+                      <SelectTrigger><SelectValue placeholder={biz.nganhNghe ? "Chọn lĩnh vực" : "Chọn ngành nghề trước"} /></SelectTrigger>
+                      <SelectContent>
+                        {biz.nganhNghe === "tai_chinh" && <>
+                          <SelectItem value="ngan_hang">Ngân hàng</SelectItem>
+                          <SelectItem value="chung_khoan">Chứng khoán</SelectItem>
+                          <SelectItem value="bao_hiem">Bảo hiểm</SelectItem>
+                          <SelectItem value="fintech">FinTech</SelectItem>
+                        </>}
+                        {biz.nganhNghe === "cong_nghe" && <>
+                          <SelectItem value="phan_mem">Phần mềm</SelectItem>
+                          <SelectItem value="ai_ml">AI / Machine Learning</SelectItem>
+                          <SelectItem value="an_ninh_mang">An ninh mạng</SelectItem>
+                          <SelectItem value="dich_vu_cntt">Dịch vụ CNTT</SelectItem>
+                        </>}
+                        {biz.nganhNghe === "bat_dong_san" && <>
+                          <SelectItem value="du_an">Phát triển dự án</SelectItem>
+                          <SelectItem value="moi_gioi">Môi giới</SelectItem>
+                        </>}
+                        {biz.nganhNghe && !["tai_chinh","cong_nghe","bat_dong_san"].includes(biz.nganhNghe) && <>
+                          <SelectItem value="linh_vuc_1">Lĩnh vực 1</SelectItem>
+                          <SelectItem value="linh_vuc_2">Lĩnh vực 2</SelectItem>
+                          <SelectItem value="linh_vuc_khac">Khác</SelectItem>
+                        </>}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Số nhân viên</Label>
                     <Input placeholder="120" value={biz.soNhanVien} onChange={(e) => setBiz({...biz, soNhanVien: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Năm thành lập</Label>
+                    <Label>Năm thành lập</Label>
                     <Input placeholder="2019" value={biz.namThanhLap} onChange={(e) => setBiz({...biz, namThanhLap: e.target.value})} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Ngành nghề</Label>
-                    <Input placeholder="Tài chính - FinTech" value={biz.nganhNghe} onChange={(e) => setBiz({...biz, nganhNghe: e.target.value})} />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Địa chỉ trụ sở *</Label>
+                  <Label>Địa chỉ trụ sở *</Label>
                   <Input placeholder="Tầng 15, Tòa nhà Việt Tower, Số 88 Láng Hạ..." value={biz.diaChi} onChange={(e) => setBiz({...biz, diaChi: e.target.value})} />
                 </div>
 
                 <Separator />
-                <h3 className="font-semibold text-sm">Người đại diện pháp luật</h3>
+                <h3 className="font-semibold text-base text-info">Người đại diện pháp luật</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Họ và tên *</Label>
+                    <Label>Họ và tên *</Label>
                     <Input placeholder="Nguyễn Văn An" value={biz.nguoiDaiDien} onChange={(e) => setBiz({...biz, nguoiDaiDien: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Chức vụ *</Label>
+                    <Label>Chức vụ *</Label>
                     <Input placeholder="Tổng Giám đốc" value={biz.chucVu} onChange={(e) => setBiz({...biz, chucVu: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">CCCD *</Label>
-                    <Input placeholder="079...xxx" value={biz.cccd} onChange={(e) => setBiz({...biz, cccd: e.target.value})} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Email</Label>
+                    <Label>Email</Label>
                     <Input placeholder="an.nv@fintech.vn" value={biz.emailDD} onChange={(e) => setBiz({...biz, emailDD: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Số điện thoại</Label>
+                    <Label>Số điện thoại</Label>
                     <Input placeholder="+84 912 345 678" value={biz.sdtDD} onChange={(e) => setBiz({...biz, sdtDD: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Sinh năm</Label>
+                    <Label>Quốc tịch</Label>
+                    <Select value={biz.quocTich} onValueChange={(v) => setBiz({...biz, quocTich: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn quốc tịch" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Việt Nam">Việt Nam</SelectItem>
+                        <SelectItem value="Hoa Kỳ">Hoa Kỳ</SelectItem>
+                        <SelectItem value="Nhật Bản">Nhật Bản</SelectItem>
+                        <SelectItem value="Hàn Quốc">Hàn Quốc</SelectItem>
+                        <SelectItem value="Trung Quốc">Trung Quốc</SelectItem>
+                        <SelectItem value="Singapore">Singapore</SelectItem>
+                        <SelectItem value="Khác">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Hộ chiếu / CCCD *</Label>
+                    <Input placeholder="079...xxx" value={biz.cccd} onChange={(e) => setBiz({...biz, cccd: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5 col-span-2 sm:col-span-1">
+                    <Label>Năm sinh</Label>
                     <Input placeholder="1985" value={biz.namSinh} onChange={(e) => setBiz({...biz, namSinh: e.target.value})} />
                   </div>
                 </div>
 
                 <Separator />
-                <h3 className="font-semibold text-sm">Hồ sơ đính kèm</h3>
+                <h3 className="font-semibold text-base text-info">Hồ sơ đính kèm</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {["Giấy chứng nhận ĐKKD", "Điều lệ công ty", "BCTC đã kiểm toán", "CMND/CCCD người đại diện", "Giấy phép hoạt động", "Cam kết tuân thủ NĐ 13/2023"].map((doc) => (
                     <div key={doc} className="flex items-center gap-2 p-3 border border-dashed border-border rounded-lg cursor-pointer hover:border-info/50 hover:bg-muted/30 transition-colors">
                       <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
-                      <span className="text-xs text-muted-foreground truncate">{doc}</span>
+                      <span className="text-sm text-muted-foreground truncate">{doc}</span>
                     </div>
                   ))}
+                </div>
+                <div className="space-y-2">
+                  <Label>Hồ sơ khác</Label>
+                  <div className="flex items-center gap-2 p-3 border border-dashed border-border rounded-lg cursor-pointer hover:border-info/50 hover:bg-muted/30 transition-colors">
+                    <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm text-muted-foreground">Nhấn để tải lên hồ sơ khác (không giới hạn)</span>
+                  </div>
                 </div>
 
                 <Separator />
@@ -329,7 +391,7 @@ const Register = () => {
                       <SelectContent>
                         <SelectItem value="bo">Bộ / Cơ quan ngang Bộ</SelectItem>
                         <SelectItem value="tinh">Cấp Tỉnh / Thành phố</SelectItem>
-                        <SelectItem value="huyen">Cấp Huyện / Quận</SelectItem>
+                        
                         <SelectItem value="xa">Cấp Xã / Phường</SelectItem>
                       </SelectContent>
                     </Select>
@@ -457,14 +519,10 @@ const Register = () => {
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-foreground">Đăng ký thành công!</h2>
-                  <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto">
-                    Hồ sơ của bạn đã được ghi nhận. Hệ thống sẽ xét duyệt và thông báo kết quả qua email trong vòng 1-3 ngày làm việc.
+                  <h2 className="text-2xl font-bold text-foreground">Đăng ký thành công!</h2>
+                  <p className="text-base text-muted-foreground mt-2 max-w-sm mx-auto">
+                    Hồ sơ của bạn đã được ghi nhận. Hệ thống sẽ xét duyệt và thông báo kết quả qua email.
                   </p>
-                </div>
-                <div className="p-4 bg-muted rounded-lg text-left space-y-1">
-                  <p className="text-xs text-muted-foreground">Trạng thái</p>
-                  <Badge className="bg-warning text-warning-foreground">Chờ duyệt</Badge>
                 </div>
                 <Button onClick={() => navigate("/login")} className="w-full h-11">
                   Quay lại đăng nhập
