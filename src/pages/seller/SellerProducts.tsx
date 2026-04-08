@@ -152,6 +152,7 @@ const SellerProducts = () => {
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("retail");
 
   const [advSearch, setAdvSearch] = useState("");
   const [advCategories, setAdvCategories] = useState<string[]>([]);
@@ -227,33 +228,48 @@ const SellerProducts = () => {
     setConfirmDialog(prev => ({ ...prev, open: false }));
   };
 
+  const comboCount = 4; // Static count for demo
+
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Sản phẩm của tôi</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Quản lý {products.length} sản phẩm dữ liệu đang chào bán trên Sàn Dữ liệu Quốc gia
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-            <Link to="/seller/products/new">
-              <Plus className="w-4 h-4" /> Đăng sản phẩm mới
-            </Link>
-          </Button>
-          <Button variant="outline" className="gap-2">
-            <Download className="w-4 h-4" /> Xuất Excel
-          </Button>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Sản phẩm của tôi</h1>
+        <p className="text-base text-muted-foreground mt-2">
+          Quản lý {products.length} sản phẩm dữ liệu đang chào bán trên Sàn Dữ liệu Quốc gia
+        </p>
       </div>
 
-      <Tabs defaultValue="retail" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
-          <TabsTrigger value="combo">Gói kết hợp</TabsTrigger>
-        </TabsList>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <div className="flex items-center justify-between">
+          <TabsList>
+            <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
+            <TabsTrigger value="combo">Gói kết hợp ({comboCount})</TabsTrigger>
+          </TabsList>
+          <div className="flex items-center gap-2">
+            {activeTab === "retail" ? (
+              <>
+                <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
+                  <Link to="/seller/products/new">
+                    <Plus className="w-4 h-4" /> Đăng sản phẩm mới
+                  </Link>
+                </Button>
+                <Button variant="outline" className="gap-2">
+                  <Download className="w-4 h-4" /> Xuất Excel
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" id="combo-create-btn">
+                  <Plus className="w-4 h-4" /> Tạo gói kết hợp
+                </Button>
+                <Button variant="outline" className="gap-2">
+                  <Download className="w-4 h-4" /> Xuất Excel
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
 
         <TabsContent value="retail" className="space-y-6 mt-0">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -280,26 +296,28 @@ const SellerProducts = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Tìm theo tên sản phẩm, mã sản phẩm"
-                className="pl-9 pr-24"
+                className="pl-9 pr-28"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") setAppliedSearch(search); }}
               />
-              {search && (
-                <button
-                  onClick={() => { setSearch(""); setAppliedSearch(""); }}
-                  className="absolute right-20 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {search && (
+                  <button
+                    onClick={() => { setSearch(""); setAppliedSearch(""); }}
+                    className="text-muted-foreground hover:text-foreground p-1"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+                <Button
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => setAppliedSearch(search)}
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <Button
-                size="sm"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 text-xs"
-                onClick={() => setAppliedSearch(search)}
-              >
-                Tìm kiếm
-              </Button>
+                  Tìm kiếm
+                </Button>
+              </div>
             </div>
             <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
               <Filter className="w-4 h-4" /> Lọc nâng cao

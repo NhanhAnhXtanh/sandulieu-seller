@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
@@ -16,11 +17,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Layers, Plus, Eye, Pencil, Trash2, Search, X, Star,
-  DollarSign, ShoppingCart, TrendingUp, BarChart3, Users
+  Plus, Eye, Pencil, Trash2, Search, X
 } from "lucide-react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 type ComboStatus = "Đang bán" | "Ngừng bán" | "Nháp";
 
@@ -33,6 +33,7 @@ interface ComboProduct {
 interface Combo {
   code: string;
   name: string;
+  description: string;
   status: ComboStatus;
   products: ComboProduct[];
   discount: string;
@@ -53,52 +54,24 @@ const availableProducts: ComboProduct[] = [
 
 const initialCombos: Combo[] = [
   {
-    code: "GKH-001",
-    name: "Combo Tài chính toàn diện",
-    status: "Đang bán",
+    code: "GKH-001", name: "Combo Tài chính toàn diện", description: "Gói combo bao gồm các sản phẩm tài chính chủ chốt, phục vụ phân tích toàn diện cho doanh nghiệp.", status: "Đang bán",
     products: [availableProducts[0], availableProducts[1], availableProducts[2], availableProducts[3]],
-    discount: "-20%",
-    oldPrice: "156.000.000 ₫",
-    newPrice: "125.000.000 ₫",
-    comboPrice: 125000000,
-    sold: "Đã bán: 18 lượt",
-    createdAt: "15/01/2026",
+    discount: "-20%", oldPrice: "156.000.000 ₫", newPrice: "125.000.000 ₫", comboPrice: 125000000, sold: "Đã bán: 18 lượt", createdAt: "15/01/2026",
   },
   {
-    code: "GKH-002",
-    name: "Gói Khởi nghiệp FinTech",
-    status: "Đang bán",
+    code: "GKH-002", name: "Gói Khởi nghiệp FinTech", description: "Gói dữ liệu cơ bản dành cho startup trong lĩnh vực FinTech.", status: "Đang bán",
     products: [availableProducts[1], availableProducts[2]],
-    discount: "-22%",
-    oldPrice: "23.000.000 ₫",
-    newPrice: "18.000.000 ₫",
-    comboPrice: 18000000,
-    sold: "Đã bán: 42 lượt",
-    createdAt: "20/02/2026",
+    discount: "-22%", oldPrice: "23.000.000 ₫", newPrice: "18.000.000 ₫", comboPrice: 18000000, sold: "Đã bán: 42 lượt", createdAt: "20/02/2026",
   },
   {
-    code: "GKH-003",
-    name: "Enterprise Finance Pack",
-    status: "Ngừng bán",
+    code: "GKH-003", name: "Enterprise Finance Pack", description: "Gói dữ liệu tài chính toàn diện dành cho doanh nghiệp lớn.", status: "Ngừng bán",
     products: [availableProducts[0], availableProducts[1], availableProducts[2], availableProducts[3], availableProducts[4]],
-    discount: "-25%",
-    oldPrice: "320.000.000 ₫",
-    newPrice: "240.000.000 ₫",
-    comboPrice: 240000000,
-    sold: "Đã bán: 8 lượt",
-    createdAt: "05/03/2026",
+    discount: "-25%", oldPrice: "320.000.000 ₫", newPrice: "240.000.000 ₫", comboPrice: 240000000, sold: "Đã bán: 8 lượt", createdAt: "05/03/2026",
   },
   {
-    code: "GKH-004",
-    name: "Gói Nghiên cứu thị trường",
-    status: "Nháp",
+    code: "GKH-004", name: "Gói Nghiên cứu thị trường", description: "Gói combo phục vụ nghiên cứu thị trường tài chính.", status: "Nháp",
     products: [availableProducts[0], availableProducts[4]],
-    discount: "-15%",
-    oldPrice: "133.000.000 ₫",
-    newPrice: "113.000.000 ₫",
-    comboPrice: 113000000,
-    sold: "—",
-    createdAt: "01/04/2026",
+    discount: "-15%", oldPrice: "133.000.000 ₫", newPrice: "113.000.000 ₫", comboPrice: 113000000, sold: "—", createdAt: "01/04/2026",
   },
 ];
 
@@ -108,53 +81,31 @@ const comboStatusStyles: Record<ComboStatus, string> = {
   "Nháp": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
 };
 
-const topCustomers = [
-  { name: "Ngân hàng TMCP Ngoại thương VN", orders: 5, revenue: "625.000.000 ₫" },
-  { name: "Công ty CP Chứng khoán SSI", orders: 3, revenue: "375.000.000 ₫" },
-  { name: "Tập đoàn FPT", orders: 2, revenue: "250.000.000 ₫" },
-  { name: "Công ty TNHH Manulife VN", orders: 2, revenue: "250.000.000 ₫" },
-  { name: "Ngân hàng TMCP Công Thương VN", orders: 1, revenue: "125.000.000 ₫" },
-];
-
-const comboReviews = [
-  { user: "Nguyễn Văn A - Vietcombank", time: "02/04/2026", rating: 5, content: "Gói combo rất tiện lợi, tiết kiệm chi phí đáng kể so với mua lẻ từng sản phẩm." },
-  { user: "Trần Thị B - SSI", time: "28/03/2026", rating: 4, content: "Dữ liệu chất lượng tốt, giao hàng đúng hạn. Giá combo hợp lý." },
-  { user: "Lê Văn C - FPT", time: "15/03/2026", rating: 5, content: "Rất hài lòng với combo, đặc biệt là phần báo cáo tín dụng và dữ liệu CK." },
-];
-
-const formatCurrency = (n: number) =>
-  n.toLocaleString("vi-VN") + " ₫";
+const formatCurrency = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 
 const SellerComboPackages = () => {
+  const navigate = useNavigate();
   const [combos, setCombos] = useState<Combo[]>(initialCombos);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [productSearch, setProductSearch] = useState("");
 
-  // Create/Edit dialog
   const [formDialog, setFormDialog] = useState<{
     open: boolean;
     mode: "create" | "edit";
     code: string;
     name: string;
+    description: string;
     selectedProducts: string[];
     comboPrice: string;
     editingCode: string | null;
   }>({
-    open: false, mode: "create", code: "", name: "",
+    open: false, mode: "create", code: "", name: "", description: "",
     selectedProducts: [], comboPrice: "", editingCode: null,
   });
 
-  // Detail dialog
-  const [detailDialog, setDetailDialog] = useState<{
-    open: boolean;
-    combo: Combo | null;
-  }>({ open: false, combo: null });
-
-  // Delete dialog
   const [deleteDialog, setDeleteDialog] = useState<{
-    open: boolean;
-    comboCode: string;
-    comboName: string;
+    open: boolean; comboCode: string; comboName: string;
   }>({ open: false, comboCode: "", comboName: "" });
 
   const totalPrice = useMemo(() => {
@@ -180,22 +131,29 @@ const SellerComboPackages = () => {
     return result;
   }, [combos, search, statusFilter]);
 
+  const filteredAvailableProducts = useMemo(() => {
+    if (!productSearch.trim()) return availableProducts;
+    const q = productSearch.toLowerCase();
+    return availableProducts.filter(p =>
+      p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)
+    );
+  }, [productSearch]);
+
   const openCreateDialog = () => {
+    setProductSearch("");
     setFormDialog({
-      open: true, mode: "create", code: "", name: "",
+      open: true, mode: "create", code: "", name: "", description: "",
       selectedProducts: [], comboPrice: "", editingCode: null,
     });
   };
 
   const openEditDialog = (combo: Combo) => {
+    setProductSearch("");
     setFormDialog({
-      open: true,
-      mode: "edit",
-      code: combo.code,
-      name: combo.name,
+      open: true, mode: "edit", code: combo.code, name: combo.name,
+      description: combo.description,
       selectedProducts: combo.products.map(p => p.code),
-      comboPrice: combo.comboPrice.toString(),
-      editingCode: combo.code,
+      comboPrice: combo.comboPrice.toString(), editingCode: combo.code,
     });
   };
 
@@ -212,42 +170,21 @@ const SellerComboPackages = () => {
       toast.error("Vui lòng nhập giá gói hợp lệ");
       return;
     }
+    const codeExists = combos.some(c => c.code === formDialog.code && c.code !== formDialog.editingCode);
+    if (codeExists) { toast.error("Mã gói đã tồn tại"); return; }
+    const nameExists = combos.some(c => c.name === formDialog.name && c.code !== formDialog.editingCode);
+    if (nameExists) { toast.error("Tên gói đã tồn tại"); return; }
 
-    // Check duplicate code
-    const codeExists = combos.some(c =>
-      c.code === formDialog.code && c.code !== formDialog.editingCode
-    );
-    if (codeExists) {
-      toast.error("Mã gói đã tồn tại");
-      return;
-    }
-
-    // Check duplicate name
-    const nameExists = combos.some(c =>
-      c.name === formDialog.name && c.code !== formDialog.editingCode
-    );
-    if (nameExists) {
-      toast.error("Tên gói đã tồn tại");
-      return;
-    }
-
-    const selectedProds = formDialog.selectedProducts.map(code =>
-      availableProducts.find(p => p.code === code)!
-    );
+    const selectedProds = formDialog.selectedProducts.map(code => availableProducts.find(p => p.code === code)!);
     const comboPrice = Number(formDialog.comboPrice);
     const discountPct = Math.round((1 - comboPrice / totalPrice) * 100);
 
     if (formDialog.mode === "create") {
       const newCombo: Combo = {
-        code: formDialog.code,
-        name: formDialog.name,
-        status: "Nháp",
-        products: selectedProds,
-        discount: `-${discountPct}%`,
-        oldPrice: formatCurrency(totalPrice),
-        newPrice: formatCurrency(comboPrice),
-        comboPrice,
-        sold: "—",
+        code: formDialog.code, name: formDialog.name, description: formDialog.description,
+        status: "Nháp", products: selectedProds,
+        discount: `-${discountPct}%`, oldPrice: formatCurrency(totalPrice),
+        newPrice: formatCurrency(comboPrice), comboPrice, sold: "—",
         createdAt: new Date().toLocaleDateString("vi-VN"),
       };
       setCombos(prev => [...prev, newCombo]);
@@ -256,13 +193,9 @@ const SellerComboPackages = () => {
       setCombos(prev => prev.map(c => {
         if (c.code !== formDialog.editingCode) return c;
         return {
-          ...c,
-          name: formDialog.name,
-          products: selectedProds,
-          discount: `-${discountPct}%`,
-          oldPrice: formatCurrency(totalPrice),
-          newPrice: formatCurrency(comboPrice),
-          comboPrice,
+          ...c, name: formDialog.name, description: formDialog.description,
+          products: selectedProds, discount: `-${discountPct}%`,
+          oldPrice: formatCurrency(totalPrice), newPrice: formatCurrency(comboPrice), comboPrice,
         };
       }));
       toast.success("Đã cập nhật gói kết hợp");
@@ -284,6 +217,17 @@ const SellerComboPackages = () => {
         : [...prev.selectedProducts, code],
     }));
   };
+
+  // Listen for create button click from parent
+  const handleCreateFromParent = () => openCreateDialog();
+
+  // Expose create function via DOM event
+  useState(() => {
+    const btn = document.getElementById("combo-create-btn");
+    if (btn) {
+      btn.onclick = handleCreateFromParent;
+    }
+  });
 
   return (
     <div className="space-y-6">
@@ -319,9 +263,6 @@ const SellerComboPackages = () => {
                 <SelectItem value="Nháp">Nháp</SelectItem>
               </SelectContent>
             </Select>
-            <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" onClick={openCreateDialog}>
-              <Plus className="w-4 h-4" /> Tạo gói kết hợp
-            </Button>
           </div>
         </CardContent>
       </Card>
@@ -348,7 +289,7 @@ const SellerComboPackages = () => {
                 </div>
                 <p className="text-xs text-muted-foreground">{combo.sold}</p>
                 <div className="flex items-center gap-1 pt-2 border-t">
-                  <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => setDetailDialog({ open: true, combo })}>
+                  <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => navigate(`/seller/combos/${combo.code}`)}>
                     <Eye className="w-3.5 h-3.5" /> Xem chi tiết
                   </Button>
                   <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => openEditDialog(combo)}>
@@ -356,8 +297,7 @@ const SellerComboPackages = () => {
                   </Button>
                   {canDelete && (
                     <Button
-                      variant="ghost"
-                      size="sm"
+                      variant="ghost" size="sm"
                       className="gap-1 text-xs text-destructive hover:text-destructive"
                       onClick={() => setDeleteDialog({ open: true, comboCode: combo.code, comboName: combo.name })}
                     >
@@ -401,23 +341,46 @@ const SellerComboPackages = () => {
               />
             </div>
             <div>
+              <Label className="text-sm">Mô tả</Label>
+              <Textarea
+                value={formDialog.description}
+                onChange={(e) => setFormDialog(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Nhập mô tả gói kết hợp"
+                rows={3}
+              />
+            </div>
+            <div>
               <Label className="text-sm mb-2 block">Chọn sản phẩm (tối thiểu 2)</Label>
-              <div className="space-y-2 border rounded-lg p-3">
-                {availableProducts.map(p => (
-                  <label key={p.code} className="flex items-center gap-3 cursor-pointer py-1">
-                    <Checkbox
-                      checked={formDialog.selectedProducts.includes(p.code)}
-                      onCheckedChange={() => toggleProduct(p.code)}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{p.name}</p>
-                      <p className="text-xs text-muted-foreground">{p.code}</p>
-                    </div>
-                    <span className="text-sm font-medium text-muted-foreground shrink-0">
-                      {formatCurrency(p.price)}
-                    </span>
-                  </label>
-                ))}
+              <div className="border rounded-lg p-3 space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                  <Input
+                    placeholder="Tìm sản phẩm theo tên, mã..."
+                    className="pl-8 h-8 text-sm"
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                  />
+                </div>
+                <div className="max-h-48 overflow-y-auto space-y-1">
+                  {filteredAvailableProducts.map(p => (
+                    <label key={p.code} className="flex items-center gap-3 cursor-pointer py-1.5 px-1 rounded hover:bg-muted">
+                      <Checkbox
+                        checked={formDialog.selectedProducts.includes(p.code)}
+                        onCheckedChange={() => toggleProduct(p.code)}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">{p.code}</p>
+                      </div>
+                      <span className="text-sm font-medium text-muted-foreground shrink-0">
+                        {formatCurrency(p.price)}
+                      </span>
+                    </label>
+                  ))}
+                  {filteredAvailableProducts.length === 0 && (
+                    <p className="text-sm text-muted-foreground text-center py-2">Không tìm thấy sản phẩm</p>
+                  )}
+                </div>
               </div>
               {formDialog.selectedProducts.length > 0 && (
                 <div className="mt-2 p-3 bg-muted rounded-lg">
@@ -449,128 +412,6 @@ const SellerComboPackages = () => {
               {formDialog.mode === "create" ? "Tạo gói" : "Lưu thay đổi"}
             </Button>
           </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Detail Dialog */}
-      <Dialog open={detailDialog.open} onOpenChange={(open) => setDetailDialog(prev => ({ ...prev, open }))}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-          {detailDialog.combo && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2">
-                  <DialogTitle className="text-xl">{detailDialog.combo.name}</DialogTitle>
-                  <Badge className={comboStatusStyles[detailDialog.combo.status]}>{detailDialog.combo.status}</Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">{detailDialog.combo.code} · Ngày tạo: {detailDialog.combo.createdAt}</p>
-              </DialogHeader>
-
-              <div className="space-y-6">
-                {/* Pricing info */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground">Giá gốc (tổng giá lẻ)</p>
-                    <p className="text-lg font-bold line-through text-muted-foreground">{detailDialog.combo.oldPrice}</p>
-                  </div>
-                  <div className="p-4 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground">Giá combo ({detailDialog.combo.discount})</p>
-                    <p className="text-lg font-bold text-success">{detailDialog.combo.newPrice}</p>
-                  </div>
-                </div>
-
-                {/* Products in combo */}
-                <div>
-                  <h4 className="font-semibold mb-3 flex items-center gap-2">
-                    <Layers className="w-4 h-4" /> Sản phẩm trong gói ({detailDialog.combo.products.length})
-                  </h4>
-                  <div className="space-y-2">
-                    {detailDialog.combo.products.map(p => (
-                      <Link
-                        key={p.code}
-                        to={`/seller/products/${p.code}`}
-                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted transition-colors"
-                      >
-                        <div>
-                          <p className="text-sm font-medium text-foreground hover:underline">{p.name}</p>
-                          <p className="text-xs text-muted-foreground">{p.code}</p>
-                        </div>
-                        <span className="text-sm font-medium">{formatCurrency(p.price)}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Stats */}
-                <div>
-                  <h4 className="font-semibold mb-3 flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4" /> Thống kê
-                  </h4>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {[
-                      { label: "Doanh thu tháng", value: "250.000.000 ₫", icon: DollarSign },
-                      { label: "Tổng doanh thu", value: "1.125.000.000 ₫", icon: TrendingUp },
-                      { label: "Số lượt bán", value: "18 lượt", icon: ShoppingCart },
-                      { label: "Số lượt xem", value: "342 lượt", icon: Eye },
-                      { label: "Đơn trong tháng / Tổng đơn", value: "3 / 18", icon: BarChart3 },
-                      { label: "Tỷ lệ chuyển đổi", value: "5.3%", icon: TrendingUp },
-                    ].map(stat => (
-                      <div key={stat.label} className="p-3 border rounded-lg">
-                        <div className="flex items-center gap-1 text-muted-foreground mb-1">
-                          <stat.icon className="w-3.5 h-3.5" />
-                          <span className="text-xs">{stat.label}</span>
-                        </div>
-                        <p className="text-sm font-bold">{stat.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Top Customers */}
-                <div>
-                  <h4 className="font-semibold mb-3 flex items-center gap-2">
-                    <Users className="w-4 h-4" /> Top 5 khách mua gói
-                  </h4>
-                  <div className="space-y-2">
-                    {topCustomers.map((c, i) => (
-                      <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-bold">{i + 1}</span>
-                          <div>
-                            <p className="text-sm font-medium">{c.name}</p>
-                            <p className="text-xs text-muted-foreground">{c.orders} đơn hàng</p>
-                          </div>
-                        </div>
-                        <span className="text-sm font-medium text-success">{c.revenue}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Reviews */}
-                <div>
-                  <h4 className="font-semibold mb-3 flex items-center gap-2">
-                    <Star className="w-4 h-4" /> Đánh giá sản phẩm
-                  </h4>
-                  <div className="space-y-3">
-                    {comboReviews.map((r, i) => (
-                      <div key={i} className="p-3 border rounded-lg space-y-1">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium">{r.user}</p>
-                          <span className="text-xs text-muted-foreground">{r.time}</span>
-                        </div>
-                        <div className="flex gap-0.5">
-                          {Array.from({ length: 5 }).map((_, si) => (
-                            <Star key={si} className={`w-3.5 h-3.5 ${si < r.rating ? "text-warning fill-warning" : "text-muted"}`} />
-                          ))}
-                        </div>
-                        <p className="text-sm text-muted-foreground">{r.content}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
         </DialogContent>
       </Dialog>
 
