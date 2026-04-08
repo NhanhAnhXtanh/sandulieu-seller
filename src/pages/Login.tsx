@@ -29,18 +29,21 @@ const Login = () => {
       title: "Bên mua",
       desc: "Khai thác, sử dụng dữ liệu",
       color: "bg-info",
+      path: "/",
     },
     {
       icon: TrendingUp,
       title: "Bên bán",
       desc: "Chào bán sản phẩm dữ liệu",
       color: "bg-success",
+      path: "/seller",
     },
     {
       icon: Building2,
       title: "CB-SĐL",
       desc: "Cán bộ vận hành Sàn",
       color: "bg-gold",
+      path: "/",
     },
   ];
 
@@ -174,7 +177,7 @@ const Login = () => {
             {demoRoles.map((role) => (
               <button
                 key={role.title}
-                onClick={() => navigate("/")}
+                onClick={() => navigate(role.path)}
                 className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:border-info/50 hover:bg-muted/50 transition-colors group"
               >
                 <div className={`w-10 h-10 rounded-lg ${role.color} flex items-center justify-center`}>
