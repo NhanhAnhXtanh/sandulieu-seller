@@ -77,12 +77,12 @@ const combos = [
 
 const SellerPricing = () => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Quản lý giá</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Quản lý giá</h1>
+          <p className="text-base text-muted-foreground mt-2">
             Cấu hình giá sản phẩm và gói kết hợp
           </p>
         </div>
