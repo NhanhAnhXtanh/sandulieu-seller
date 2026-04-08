@@ -18,6 +18,7 @@ const stats = [
 const categories = [
   { label: "Tất cả", count: 30 },
   { label: "Chưa đọc", count: 6 },
+  { label: "Sản phẩm", count: 2 },
   { label: "Đơn hàng & RFQ", count: 2 },
   { label: "Đấu giá", count: 1 },
   { label: "Khiếu nại", count: 1 },
@@ -25,13 +26,21 @@ const categories = [
   { label: "Hệ thống", count: 2 },
 ];
 
+const categoryBadgeStyles: Record<string, string> = {
+  "Đơn hàng & RFQ": "bg-success/15 text-success",
+  "Đấu giá": "bg-warning/15 text-warning",
+  "Sản phẩm": "bg-info/15 text-info",
+  "Khiếu nại": "bg-destructive/15 text-destructive",
+  "Tài chính": "bg-gold/15 text-gold",
+  "Hệ thống": "bg-muted text-muted-foreground",
+};
+
 const notifications = [
   {
     icon: ShoppingCart,
     iconColor: "bg-success",
     title: "Đơn hàng mới #ORD-2026-04-12847",
-    badge: null,
-    badgeColor: "",
+    category: "Đơn hàng & RFQ",
     desc: "Ngân hàng TMCP VIB đã đặt mua 'Báo cáo tín dụng DN Q1/2026' · Giá trị 48M VND. Bàn giao trong 3 ngày.",
     time: "2 phút trước",
     unread: true,
@@ -40,8 +49,7 @@ const notifications = [
     icon: Gavel,
     iconColor: "bg-warning",
     title: "Bid mới trên phiên AUC-2026-0412: 1,24 tỷ",
-    badge: null,
-    badgeColor: "",
+    category: "Đấu giá",
     desc: "Bidder #3 vừa đặt 1,24 tỷ (+50M so với bid trước). Phiên đã vượt reserve 800M → sẽ thành công.",
     time: "18 phút trước",
     unread: true,
@@ -50,8 +58,7 @@ const notifications = [
     icon: ShoppingCart,
     iconColor: "bg-info",
     title: "RFQ mới phù hợp (AI Match 95%)",
-    badge: null,
-    badgeColor: "",
+    category: "Đơn hàng & RFQ",
     desc: "Ngân hàng VIB đăng yêu cầu 'Dữ liệu giao dịch thẻ tín dụng 2023-2025' · Ngân sách 2,5B VND.",
     time: "1 giờ trước",
     unread: true,
@@ -60,8 +67,7 @@ const notifications = [
     icon: CheckCircle,
     iconColor: "bg-success",
     title: "Hội đồng đã thẩm định SP-TC-005",
-    badge: null,
-    badgeColor: "",
+    category: "Sản phẩm",
     desc: "Sản phẩm 'Dự báo kinh tế vĩ mô 2026-2027' đạt điểm 92,8/100 · Đủ điều kiện Gold. Chi tiết feedback tại trang thẩm định.",
     time: "2 giờ trước",
     unread: true,
@@ -70,8 +76,7 @@ const notifications = [
     icon: Star,
     iconColor: "bg-gold",
     title: "Đánh giá mới 5★ từ SSI Securities",
-    badge: null,
-    badgeColor: "",
+    category: "Sản phẩm",
     desc: "Khách hàng đánh giá 5 sao cho SP-TC-006: 'Dữ liệu chất lượng xuất sắc, tích hợp nhanh, hỗ trợ tận tình'.",
     time: "3 giờ trước",
     unread: true,
@@ -80,8 +85,7 @@ const notifications = [
     icon: AlertTriangle,
     iconColor: "bg-destructive",
     title: "Khiếu nại mới từ Techcombank",
-    badge: null,
-    badgeColor: "",
+    category: "Khiếu nại",
     desc: "Khách hàng phản ánh chất lượng dữ liệu SP-TC-003 có 3% bản ghi lỗi schema. Cần phản hồi trong 48h.",
     time: "4 giờ trước",
     unread: true,
@@ -90,8 +94,7 @@ const notifications = [
     icon: DollarSign,
     iconColor: "bg-success",
     title: "Thanh toán tự động 185M về Vietcombank",
-    badge: null,
-    badgeColor: "",
+    category: "Tài chính",
     desc: "Đã rút 185.000.000 VND cho 8 đơn hàng hoàn tất (ORD-12798 đến ORD-12806).",
     time: "Hôm qua",
     unread: false,
@@ -100,8 +103,7 @@ const notifications = [
     icon: TrendingUp,
     iconColor: "bg-info",
     title: "Doanh thu tháng 4/2026 +32% MoM",
-    badge: null,
-    badgeColor: "",
+    category: "Tài chính",
     desc: "Tăng trưởng mạnh nhờ 3 phiên đấu giá thành công và 8 đơn hàng enterprise mới.",
     time: "Hôm qua",
     unread: false,
@@ -110,8 +112,7 @@ const notifications = [
     icon: AlertTriangle,
     iconColor: "bg-warning",
     title: "Đăng nhập mới từ thiết bị khác",
-    badge: null,
-    badgeColor: "",
+    category: "Hệ thống",
     desc: "Phát hiện đăng nhập từ IP 103.28.xx.xx (TP.HCM). Nếu không phải bạn, hãy đổi mật khẩu ngay.",
     time: "Hôm qua",
     unread: false,
@@ -215,8 +216,10 @@ const SellerNotifications = () => {
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="font-semibold text-foreground">{n.title}</p>
                   {n.unread && <span className="w-2 h-2 rounded-full bg-success shrink-0" />}
-                  {n.badge && (
-                    <Badge className={`${n.badgeColor} text-[11px]`}>{n.badge}</Badge>
+                  {n.category && (
+                    <Badge className={`${categoryBadgeStyles[n.category] || "bg-muted text-muted-foreground"} border-0 text-[11px]`}>
+                      {n.category}
+                    </Badge>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{n.desc}</p>
