@@ -4,10 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  AlertTriangle, Search, Eye, MessageCircle, Clock, CheckCircle,
-  XCircle, ArrowUpRight, ShieldAlert, BarChart3, ChevronRight
+  AlertTriangle, Search, MessageCircle, Clock, CheckCircle,
+  XCircle, BarChart3
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -131,68 +130,71 @@ const SellerComplaints = () => {
           </Card>
         </div>
       ) : (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Danh sách khiếu nại</CardTitle>
-              <div className="flex items-center gap-3">
-                <div className="relative w-64">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Tìm khiếu nại..." className="pl-9 h-9" />
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[150px] h-9"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="new">Mới</SelectItem>
-                    <SelectItem value="processing">Đang xử lý</SelectItem>
-                    <SelectItem value="resolved">Đã giải quyết</SelectItem>
-                    <SelectItem value="rejected">Từ chối</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Tìm khiếu nại..." className="pl-9 h-9" />
             </div>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã KN</TableHead>
-                  <TableHead>Tiêu đề</TableHead>
-                  <TableHead>Sản phẩm</TableHead>
-                  <TableHead>Khách hàng</TableHead>
-                  <TableHead>Mức độ</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Ngày gửi</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(c => {
-                  const sc = statusConfig[c.status];
-                  return (
-                    <TableRow key={c.id} className="cursor-pointer" onClick={() => setSelectedComplaint(c)}>
-                      <TableCell className="font-mono text-xs text-[hsl(var(--info))]">{c.id}</TableCell>
-                      <TableCell className="font-medium text-foreground max-w-[200px] truncate">{c.title}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.product}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.buyer}</TableCell>
-                      <TableCell>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[150px] h-9"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả</SelectItem>
+                <SelectItem value="new">Mới</SelectItem>
+                <SelectItem value="processing">Đang xử lý</SelectItem>
+                <SelectItem value="resolved">Đã giải quyết</SelectItem>
+                <SelectItem value="rejected">Từ chối</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {filtered.map(c => {
+              const sc = statusConfig[c.status];
+              const StatusIcon = sc.icon;
+              return (
+                <Card key={c.id} className={`cursor-pointer hover:shadow-md transition-shadow ${c.severity === "high" ? "border-[hsl(var(--destructive))]/30" : ""}`} onClick={() => setSelectedComplaint(c)}>
+                  <CardContent className="p-5">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Badge className={sc.className}>
+                          <StatusIcon className="w-3 h-3 mr-1" />{sc.label}
+                        </Badge>
                         <Badge variant="outline" className={severityConfig[c.severity].className}>
                           {severityConfig[c.severity].label}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={sc.className}><sc.icon className="w-3 h-3 mr-1" />{sc.label}</Badge>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.date}</TableCell>
-                      <TableCell><ChevronRight className="w-4 h-4 text-muted-foreground" /></TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                      </div>
+                      <span className="font-mono text-xs text-muted-foreground">{c.id}</span>
+                    </div>
+
+                    <h3 className="font-semibold text-foreground mb-2 line-clamp-2">{c.title}</h3>
+
+                    <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{c.description}</p>
+
+                    <div className="grid grid-cols-2 gap-3 mb-3">
+                      <div className="p-2 rounded-lg bg-muted">
+                        <p className="text-xs text-muted-foreground">Sản phẩm</p>
+                        <p className="text-sm font-medium text-foreground truncate">{c.product}</p>
+                      </div>
+                      <div className="p-2 rounded-lg bg-muted">
+                        <p className="text-xs text-muted-foreground">Khách hàng</p>
+                        <p className="text-sm font-medium text-foreground truncate">{c.buyer}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">{c.category}</Badge>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="w-3 h-3" />
+                        {c.date}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       <Dialog open={replyDialog} onOpenChange={setReplyDialog}>
