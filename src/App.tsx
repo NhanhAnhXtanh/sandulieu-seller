@@ -18,9 +18,13 @@ import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
 import SellerPricing from "./pages/seller/SellerPricing.tsx";
 import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
 import SellerProductDetail from "./pages/seller/SellerProductDetail.tsx";
+import SellerAuctions from "./pages/seller/SellerAuctions.tsx";
+import SellerOrders from "./pages/seller/SellerOrders.tsx";
+import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
+import SellerCRM from "./pages/seller/SellerCRM.tsx";
+import SellerComplaints from "./pages/seller/SellerComplaints.tsx";
 
 const queryClient = new QueryClient();
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
