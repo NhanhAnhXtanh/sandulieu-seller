@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   CheckCircle, Clock, Edit, XCircle, Eye, Pencil, Plus, Filter,
-  Star, Search, X, Download, Ban, Send, Trash2, Play
+  Star, Search, X, Download, Ban, Send, Trash2, Play, Image as ImageIcon
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -37,6 +37,8 @@ interface Product {
   unit: string;
   sold: string;
   rating: number | null;
+  tags: string[];
+  thumbnail?: string;
 }
 
 const statusBadgeStyles: Record<ProductStatus, string> = {
@@ -55,19 +57,33 @@ const categoryBadgeStyles: Record<string, string> = {
   "Giáo dục": "bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0",
 };
 
+const tagBadgeStyles: Record<string, string> = {
+  "Credit Scoring": "bg-[hsl(200,70%,92%)] text-[hsl(200,70%,30%)] border-0",
+  "SME": "bg-[hsl(160,50%,90%)] text-[hsl(160,50%,28%)] border-0",
+  "Realtime": "bg-[hsl(350,60%,92%)] text-[hsl(350,60%,35%)] border-0",
+  "Chứng khoán": "bg-[hsl(45,80%,90%)] text-[hsl(45,80%,30%)] border-0",
+  "Ngoại tệ": "bg-[hsl(280,50%,92%)] text-[hsl(280,50%,35%)] border-0",
+  "Ngân hàng": "bg-[hsl(220,60%,92%)] text-[hsl(220,60%,35%)] border-0",
+  "Vĩ mô": "bg-[hsl(130,50%,90%)] text-[hsl(130,50%,28%)] border-0",
+  "BĐS": "bg-[hsl(25,70%,92%)] text-[hsl(25,70%,32%)] border-0",
+  "Rủi ro": "bg-[hsl(0,60%,92%)] text-[hsl(0,60%,35%)] border-0",
+  "GDP": "bg-[hsl(180,50%,90%)] text-[hsl(180,50%,30%)] border-0",
+};
+
 const initialProducts: Product[] = [
-  { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", name: "Báo cáo tín dụng doanh nghiệp toàn diện", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9 },
-  { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", name: "Chỉ số thị trường chứng khoán realtime", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8 },
-  { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7 },
-  { code: "SP-TC-004", category: "Tài chính", status: "Đang bán", name: "Phân tích ngành ngân hàng Q1/2026", price: "25.000.000 ₫", unit: "/bộ", sold: "48 lượt", rating: 4.6 },
-  { code: "SP-TC-005", category: "Kinh tế", status: "Chờ thẩm định", name: "Dự báo kinh tế vĩ mô 2026-2027", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null },
-  { code: "SP-TC-006", category: "Tài chính", status: "Đang bán", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8 },
-  { code: "SP-TC-007", category: "Bất động sản", status: "Nháp", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null },
-  { code: "SP-TC-008", category: "Tài chính", status: "Đã ngừng", name: "Phân tích rủi ro tín dụng cá nhân 2025", price: "12.000.000 ₫", unit: "/bộ", sold: "67 lượt", rating: 4.3 },
-  { code: "SP-TC-009", category: "Kinh tế", status: "Từ chối", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null },
+  { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", name: "Báo cáo tín dụng doanh nghiệp toàn diện", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9, tags: ["Credit Scoring", "SME", "Ngân hàng"], thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=120&h=80&fit=crop" },
+  { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", name: "Chỉ số thị trường chứng khoán realtime", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8, tags: ["Realtime", "Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=120&h=80&fit=crop" },
+  { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7, tags: ["Ngoại tệ", "Realtime"], thumbnail: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=120&h=80&fit=crop" },
+  { code: "SP-TC-004", category: "Tài chính", status: "Đang bán", name: "Phân tích ngành ngân hàng Q1/2026", price: "25.000.000 ₫", unit: "/bộ", sold: "48 lượt", rating: 4.6, tags: ["Ngân hàng", "SME"], thumbnail: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=120&h=80&fit=crop" },
+  { code: "SP-TC-005", category: "Kinh tế", status: "Chờ thẩm định", name: "Dự báo kinh tế vĩ mô 2026-2027", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Vĩ mô", "GDP"], thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-006", category: "Tài chính", status: "Đang bán", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8, tags: ["Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-007", category: "Bất động sản", status: "Nháp", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["BĐS"], thumbnail: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=120&h=80&fit=crop" },
+  { code: "SP-TC-008", category: "Tài chính", status: "Đã ngừng", name: "Phân tích rủi ro tín dụng cá nhân 2025", price: "12.000.000 ₫", unit: "/bộ", sold: "67 lượt", rating: 4.3, tags: ["Rủi ro", "Credit Scoring"], thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-009", category: "Kinh tế", status: "Từ chối", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["GDP", "Vĩ mô"], thumbnail: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=120&h=80&fit=crop" },
 ];
 
 const categories = ["Tài chính", "Kinh tế", "Bất động sản", "Y tế", "Giáo dục"];
+const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại tệ", "Ngân hàng", "Vĩ mô", "BĐS", "Rủi ro", "GDP"];
 const statusOptions: ProductStatus[] = ["Đang bán", "Chờ thẩm định", "Nháp", "Đã ngừng", "Từ chối"];
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
@@ -79,7 +95,6 @@ const sortOptions = [
   "Doanh thu tăng dần", "Doanh thu giảm dần",
 ];
 
-// Action button color styles
 const actionButtonStyles: Record<string, string> = {
   "Xem chi tiết": "text-[hsl(30,90%,40%)] bg-[hsl(30,90%,94%)] hover:bg-[hsl(30,90%,88%)]",
   "Chỉnh sửa": "text-[hsl(210,80%,40%)] bg-[hsl(210,80%,93%)] hover:bg-[hsl(210,80%,87%)]",
@@ -114,9 +129,7 @@ function getActions(status: ProductStatus): ActionDef[] {
         { label: "Xóa", icon: Trash2 },
       ];
     case "Chờ thẩm định":
-      return [
-        { label: "Xem chi tiết", icon: Eye },
-      ];
+      return [{ label: "Xem chi tiết", icon: Eye }];
     case "Từ chối":
       return [
         { label: "Xem chi tiết", icon: Eye },
@@ -137,7 +150,6 @@ const SellerProducts = () => {
   const [appliedSearch, setAppliedSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
 
-  // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advCategories, setAdvCategories] = useState<string[]>([]);
   const [advStatuses, setAdvStatuses] = useState<string[]>([]);
@@ -149,15 +161,15 @@ const SellerProducts = () => {
   const [advFormats, setAdvFormats] = useState<string[]>([]);
   const [advDateFrom, setAdvDateFrom] = useState("");
   const [advDateTo, setAdvDateTo] = useState("");
+  const [advTags, setAdvTags] = useState<string[]>([]);
 
-  // Applied advanced filters
   const [appliedFilters, setAppliedFilters] = useState<{
     search: string; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
     frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
+    tags: string[];
   } | null>(null);
 
-  // Confirm dialog
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean; title: string; desc: string; productCode: string; newStatus: ProductStatus;
   }>({ open: false, title: "", desc: "", productCode: "", newStatus: "Đang bán" });
@@ -174,20 +186,22 @@ const SellerProducts = () => {
     if (appliedFilters.frequencies.length) count++;
     if (appliedFilters.formats.length) count++;
     if (appliedFilters.dateFrom || appliedFilters.dateTo) count++;
+    if (appliedFilters.tags.length) count++;
     return count;
   }, [appliedFilters]);
 
   const hasAnyAdvFilter = useMemo(() => {
     return !!(advSearch || advCategories.length || advStatuses.length ||
       advPriceFrom || advPriceTo || advRating || advSort ||
-      advFrequencies.length || advFormats.length || advDateFrom || advDateTo);
-  }, [advSearch, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo]);
+      advFrequencies.length || advFormats.length || advDateFrom || advDateTo || advTags.length);
+  }, [advSearch, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
       search: advSearch, categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
       frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
+      tags: [...advTags],
     });
     setFilterOpen(false);
   };
@@ -196,6 +210,7 @@ const SellerProducts = () => {
     setAdvSearch(""); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
     setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
+    setAdvTags([]);
     setAppliedFilters(null);
   };
 
@@ -269,15 +284,13 @@ const SellerProducts = () => {
                   <X className="w-4 h-4" />
                 </button>
               )}
-              {search && (
-                <Button
-                  size="sm"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 text-xs"
-                  onClick={() => setAppliedSearch(search)}
-                >
-                  Tìm kiếm
-                </Button>
-              )}
+              <Button
+                size="sm"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 text-xs"
+                onClick={() => setAppliedSearch(search)}
+              >
+                Tìm kiếm
+              </Button>
             </div>
             <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
               <Filter className="w-4 h-4" /> Lọc nâng cao
@@ -287,9 +300,9 @@ const SellerProducts = () => {
                 </Badge>
               )}
             </Button>
-            {(appliedSearch || appliedFilters) && (
+            {filterCount > 0 && (
               <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={() => {
-                setSearch(""); setAppliedSearch(""); handleClearFilters();
+                handleClearFilters();
               }}>
                 <Trash2 className="w-4 h-4" /> Xóa bộ lọc
               </Button>
@@ -305,13 +318,11 @@ const SellerProducts = () => {
             <SheetTitle>Bộ lọc nâng cao</SheetTitle>
           </SheetHeader>
           <div className="space-y-5 mt-6">
-            {/* Search */}
             <div className="space-y-2">
               <Label>Tìm kiếm</Label>
               <Input placeholder="Tên sản phẩm, mã sản phẩm..." value={advSearch} onChange={(e) => setAdvSearch(e.target.value)} />
             </div>
 
-            {/* Categories */}
             <div className="space-y-2">
               <Label>Danh mục</Label>
               <div className="space-y-2">
@@ -333,7 +344,28 @@ const SellerProducts = () => {
               )}
             </div>
 
-            {/* Statuses */}
+            {/* Tags */}
+            <div className="space-y-2">
+              <Label>Tags</Label>
+              <div className="space-y-2">
+                {allTags.map(tag => (
+                  <label key={tag} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advTags.includes(tag)} onCheckedChange={() => setAdvTags(prev => toggleArrayItem(prev, tag))} />
+                    <span className="text-sm">{tag}</span>
+                  </label>
+                ))}
+              </div>
+              {advTags.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advTags.map(tag => (
+                    <Badge key={tag} variant="secondary" className="gap-1 text-xs">
+                      {tag} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvTags(prev => prev.filter(t => t !== tag))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="space-y-2">
               <Label>Trạng thái</Label>
               <div className="space-y-2">
@@ -355,7 +387,6 @@ const SellerProducts = () => {
               )}
             </div>
 
-            {/* Price range */}
             <div className="space-y-2">
               <Label>Giá (₫)</Label>
               <div className="flex items-center gap-2">
@@ -365,7 +396,6 @@ const SellerProducts = () => {
               </div>
             </div>
 
-            {/* Rating */}
             <div className="space-y-2">
               <Label>Đánh giá</Label>
               <Select value={advRating} onValueChange={setAdvRating}>
@@ -381,7 +411,6 @@ const SellerProducts = () => {
               )}
             </div>
 
-            {/* Frequency */}
             <div className="space-y-2">
               <Label>Tần suất cập nhật</Label>
               <div className="space-y-2">
@@ -403,7 +432,6 @@ const SellerProducts = () => {
               )}
             </div>
 
-            {/* Format */}
             <div className="space-y-2">
               <Label>Định dạng</Label>
               <div className="space-y-2">
@@ -425,7 +453,6 @@ const SellerProducts = () => {
               )}
             </div>
 
-            {/* Date range */}
             <div className="space-y-2">
               <Label>Ngày tạo</Label>
               <div className="flex items-center gap-2">
@@ -435,7 +462,6 @@ const SellerProducts = () => {
               </div>
             </div>
 
-            {/* Sort */}
             <div className="space-y-2">
               <Label>Sắp xếp</Label>
               <Select value={advSort} onValueChange={setAdvSort}>
@@ -446,7 +472,6 @@ const SellerProducts = () => {
               </Select>
             </div>
 
-            {/* Buttons */}
             <div className="flex gap-2 pt-4 border-t">
               <Button className="flex-1" onClick={handleApplyFilters}>Áp dụng</Button>
               <Button variant="outline" className="flex-1" onClick={() => setFilterOpen(false)}>Hủy</Button>
@@ -482,8 +507,17 @@ const SellerProducts = () => {
             <Card key={product.code} className="overflow-hidden">
               <CardContent className="p-0">
                 <div className="p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
+                  <div className="flex items-start gap-4">
+                    {/* Thumbnail */}
+                    <div className="w-20 h-16 rounded-lg overflow-hidden bg-muted shrink-0 flex items-center justify-center">
+                      {product.thumbnail ? (
+                        <img src={product.thumbnail} alt={product.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm text-muted-foreground">{product.code}</span>
                         <Badge className={`${categoryBadgeStyles[product.category] || "bg-secondary text-secondary-foreground border-0"} text-[12px]`}>
@@ -494,6 +528,16 @@ const SellerProducts = () => {
                         </Badge>
                       </div>
                       <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
+                      {/* Tag badges */}
+                      {product.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {product.tags.map(tag => (
+                            <Badge key={tag} className={`${tagBadgeStyles[tag] || "bg-[hsl(210,20%,92%)] text-[hsl(210,20%,35%)] border-0"} text-[11px] font-normal`}>
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -517,7 +561,6 @@ const SellerProducts = () => {
                   </div>
                 </div>
 
-                {/* Actions based on status */}
                 <div className="grid border-t" style={{ gridTemplateColumns: `repeat(${actions.length}, 1fr)` }}>
                   {actions.map((action, idx) => {
                     const colorStyle = actionButtonStyles[action.label] || "";
