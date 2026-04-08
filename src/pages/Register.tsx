@@ -391,7 +391,6 @@ const Register = () => {
                       <SelectContent>
                         <SelectItem value="bo">Bộ / Cơ quan ngang Bộ</SelectItem>
                         <SelectItem value="tinh">Cấp Tỉnh / Thành phố</SelectItem>
-                        
                         <SelectItem value="xa">Cấp Xã / Phường</SelectItem>
                       </SelectContent>
                     </Select>
