@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  FileText, Search, Download, Eye, Clock, CheckCircle, XCircle,
+  Truck, ArrowUpRight, Package, DollarSign, TrendingUp, Filter
+} from "lucide-react";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+} from "@/components/ui/select";
+
+const orderStats = [
+  { label: "Tổng đơn tháng này", value: "156", icon: FileText, change: "+23", color: "text-[hsl(var(--info))]" },
+  { label: "Đang xử lý", value: "12", icon: Clock, change: "3 ưu tiên", color: "text-[hsl(var(--warning))]" },
+  { label: "Đã hoàn thành", value: "138", icon: CheckCircle, change: "88.5%", color: "text-[hsl(var(--success))]" },
+  { label: "Doanh thu đơn hàng", value: "4.2 tỷ", icon: DollarSign, change: "+15%", color: "text-[hsl(var(--gold))]" },
+];
+
+const orders = [
+  { id: "ORD-20260401-001", product: "Dataset tín dụng ngân hàng Q1/2026", buyer: "CTCP Phân tích Dữ liệu Việt", date: "01/04/2026", amount: "120 triệu", status: "completed", type: "API" },
+  { id: "ORD-20260401-002", product: "Dữ liệu BĐS TP.HCM 2025", buyer: "Ngân hàng TMCP Á Châu", date: "01/04/2026", amount: "350 triệu", status: "processing", type: "File" },
+  { id: "ORD-20260402-003", product: "Dataset giao dịch TMĐT", buyer: "Shopee Data Team", date: "02/04/2026", amount: "85 triệu", status: "completed", type: "API" },
+  { id: "ORD-20260402-004", product: "Dữ liệu y tế ẩn danh", buyer: "VinBigdata", date: "02/04/2026", amount: "200 triệu", status: "delivering", type: "File" },
+  { id: "ORD-20260403-005", product: "IoT nông nghiệp dataset", buyer: "TH True Milk", date: "03/04/2026", amount: "95 triệu", status: "pending", type: "Combo" },
+  { id: "ORD-20260403-006", product: "Dữ liệu logistics vận tải", buyer: "Viettel Post", date: "03/04/2026", amount: "150 triệu", status: "cancelled", type: "API" },
+  { id: "ORD-20260404-007", product: "Dataset tài chính doanh nghiệp", buyer: "FPT Data Services", date: "04/04/2026", amount: "280 triệu", status: "completed", type: "File" },
+  { id: "ORD-20260405-008", product: "Dữ liệu khí tượng thủy văn", buyer: "Bộ TN&MT", date: "05/04/2026", amount: "65 triệu", status: "processing", type: "API" },
+];
+
+const statusConfig: Record<string, { label: string; className: string; icon: any }> = {
+  completed: { label: "Hoàn thành", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
+  processing: { label: "Đang xử lý", className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]", icon: Clock },
+  delivering: { label: "Đang giao", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: Truck },
+  pending: { label: "Chờ duyệt", className: "bg-muted text-muted-foreground", icon: Clock },
+  cancelled: { label: "Đã hủy", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: XCircle },
+};
+
+const SellerOrders = () => {
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = statusFilter === "all" ? orders : orders.filter(o => o.status === statusFilter);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Đơn hàng nhận được</h1>
+          <p className="text-sm text-muted-foreground mt-1">Quản lý và theo dõi đơn hàng từ khách mua dữ liệu</p>
+        </div>
+        <Button variant="outline"><Download className="w-4 h-4 mr-2" />Xuất báo cáo</Button>
+      </div>
+
+      <div className="grid grid-cols-4 gap-4">
+        {orderStats.map(stat => (
+          <Card key={stat.label}>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
+                  <div className="flex items-center gap-1 mt-1">
+                    <ArrowUpRight className="w-3 h-3 text-[hsl(var(--success))]" />
+                    <span className="text-xs text-[hsl(var(--success))]">{stat.change}</span>
+                  </div>
+                </div>
+                <div className={`w-10 h-10 rounded-lg bg-muted flex items-center justify-center ${stat.color}`}>
+                  <stat.icon className="w-5 h-5" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">Danh sách đơn hàng</CardTitle>
+            <div className="flex items-center gap-3">
+              <div className="relative w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input placeholder="Tìm đơn hàng..." className="pl-9 h-9" />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[160px] h-9">
+                  <SelectValue placeholder="Trạng thái" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả</SelectItem>
+                  <SelectItem value="pending">Chờ duyệt</SelectItem>
+                  <SelectItem value="processing">Đang xử lý</SelectItem>
+                  <SelectItem value="delivering">Đang giao</SelectItem>
+                  <SelectItem value="completed">Hoàn thành</SelectItem>
+                  <SelectItem value="cancelled">Đã hủy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Mã đơn</TableHead>
+                <TableHead>Sản phẩm</TableHead>
+                <TableHead>Khách mua</TableHead>
+                <TableHead>Loại</TableHead>
+                <TableHead>Ngày đặt</TableHead>
+                <TableHead>Giá trị</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map(order => {
+                const sc = statusConfig[order.status];
+                return (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-mono text-xs text-[hsl(var(--info))]">{order.id}</TableCell>
+                    <TableCell className="font-medium text-foreground max-w-[180px] truncate">{order.product}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{order.buyer}</TableCell>
+                    <TableCell><Badge variant="outline" className="text-xs">{order.type}</Badge></TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{order.date}</TableCell>
+                    <TableCell className="font-semibold text-foreground">{order.amount}</TableCell>
+                    <TableCell>
+                      <Badge className={sc.className}>
+                        <sc.icon className="w-3 h-3 mr-1" />{sc.label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="sm"><Eye className="w-4 h-4" /></Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default SellerOrders;
