@@ -24,6 +24,10 @@ import SellerOrders from "./pages/seller/SellerOrders.tsx";
 import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
 import SellerCRM from "./pages/seller/SellerCRM.tsx";
 import SellerComplaints from "./pages/seller/SellerComplaints.tsx";
+import SellerWallet from "./pages/seller/SellerWallet.tsx";
+import SellerSupport from "./pages/seller/SellerSupport.tsx";
+import SellerAuditLog from "./pages/seller/SellerAuditLog.tsx";
+import SellerSettings from "./pages/seller/SellerSettings.tsx";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -53,6 +57,10 @@ const App = () => (
             <Route path="rfq" element={<SellerRFQ />} />
             <Route path="crm" element={<SellerCRM />} />
             <Route path="complaints" element={<SellerComplaints />} />
+            <Route path="wallet" element={<SellerWallet />} />
+            <Route path="support" element={<SellerSupport />} />
+            <Route path="audit" element={<SellerAuditLog />} />
+            <Route path="settings" element={<SellerSettings />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
