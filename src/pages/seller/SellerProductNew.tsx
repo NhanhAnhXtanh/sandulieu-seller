@@ -10,9 +10,10 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
-  Database, DollarSign, ShieldCheck, Send, X, CheckCircle
+  Database, DollarSign, Send, X, CheckCircle
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -21,8 +22,7 @@ const steps = [
   { num: 1, icon: Database, label: "Thông tin cơ bản" },
   { num: 2, icon: FileText, label: "Schema & Dữ liệu" },
   { num: 3, icon: DollarSign, label: "Định giá & Gói cước" },
-  { num: 4, icon: ShieldCheck, label: "Cam kết chất lượng" },
-  { num: 5, icon: Send, label: "Xuất bản" },
+  { num: 4, icon: Send, label: "Xuất bản" },
 ];
 
 const checklistItems = [
@@ -31,7 +31,6 @@ const checklistItems = [
   "Schema JSON Schema",
   "Sample data upload",
   "Định giá hợp lý",
-  "Cam kết SLA",
   "Tuân thủ NĐ 13/2023",
   "Xuất bản",
 ];
@@ -39,16 +38,32 @@ const checklistItems = [
 const SellerProductNew = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [tags, setTags] = useState(["Báo cáo tín dụng", "SME Analytics", "Credit Scoring", "Xếp hạng tín dụng", "Rủi ro"]);
+  const [pricingMethod, setPricingMethod] = useState<"fixed" | "usage">("fixed");
+  const [dataFormats, setDataFormats] = useState<string[]>([]);
+  const [deliveryFormats, setDeliveryFormats] = useState<string[]>([]);
 
   const removeTag = (tag: string) => setTags(tags.filter((t) => t !== tag));
 
+  const toggleFormat = (fmt: string) => {
+    setDataFormats(prev => prev.includes(fmt) ? prev.filter(f => f !== fmt) : [...prev, fmt]);
+  };
+
+  const toggleDeliveryFormat = (fmt: string) => {
+    setDeliveryFormats(prev => prev.includes(fmt) ? prev.filter(f => f !== fmt) : [...prev, fmt]);
+  };
+
+  const showFileDbFields = dataFormats.includes("File") || dataFormats.includes("DB");
+  const showApiFields = dataFormats.includes("API");
+
+  const descriptionDefault = `## Tổng quan\n\n## Nội dung bộ dữ liệu\n`;
+  const descriptionPlaceholder = `## Tổng quan\nMô tả tổng quan về bộ dữ liệu: nguồn gốc, phạm vi, đối tượng sử dụng...\n\n## Nội dung bộ dữ liệu\nMô tả chi tiết các trường dữ liệu, ý nghĩa, đơn vị, phương pháp thu thập...`;
+
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
         <p className="text-base text-muted-foreground mt-2">
-          Quy trình 5 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
+          Quy trình 4 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
         </p>
       </div>
 
@@ -107,7 +122,7 @@ const SellerProductNew = () => {
                 </Alert>
 
                 <div className="space-y-2">
-                  <Label>Mã sản phẩm (auto-generated)</Label>
+                  <Label>Mã sản phẩm</Label>
                   <Input value="SP-TC-007" disabled className="bg-muted" />
                 </div>
 
@@ -118,7 +133,7 @@ const SellerProductNew = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Tên tiếng Anh (cho giao dịch xuyên biên giới)</Label>
+                  <Label>Tên tiếng Anh</Label>
                   <Input placeholder="SME Credit Report by Industry Q1/2026" />
                 </div>
 
@@ -158,7 +173,8 @@ const SellerProductNew = () => {
                   <Label>Mô tả chi tiết (markdown) *</Label>
                   <Textarea
                     rows={8}
-                    defaultValue={`## Tổng quan\nBộ dữ liệu tín dụng toàn diện cho 200.000 doanh nghiệp SME tại Việt Nam, phân loại theo 21 ngành nghề chính.\n\n## Nội dung bộ dữ liệu\n- Điểm tín dụng 0-1000 (cập nhật hàng quý)\n- Xếp hạng AAA → CCC theo chuẩn S&P\n- Lịch sử thanh toán 3 năm gần nhất`}
+                    defaultValue={descriptionDefault}
+                    placeholder={descriptionPlaceholder}
                   />
                 </div>
 
@@ -201,21 +217,55 @@ const SellerProductNew = () => {
               <CardContent className="space-y-5">
                 <div className="space-y-2">
                   <Label>Định dạng dữ liệu *</Label>
-                  <Select>
-                    <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="api">REST API (JSON)</SelectItem>
-                      <SelectItem value="csv">CSV/Excel</SelectItem>
-                      <SelectItem value="parquet">Parquet</SelectItem>
-                      <SelectItem value="database">Database dump</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="flex gap-4">
+                    {["File", "DB", "API"].map(fmt => (
+                      <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+                        <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
+                        <span className="text-sm font-medium">{fmt}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>JSON Schema (nếu có)</Label>
-                  <Textarea rows={6} placeholder='{"type": "object", "properties": {"company_id": {"type": "string"}, "credit_score": {"type": "integer"}}}' className="font-mono text-sm" />
-                </div>
+                {showFileDbFields && (
+                  <>
+                    <div className="space-y-2">
+                      <Label>Schema định nghĩa (JSON Schema) *</Label>
+                      <Textarea rows={6} placeholder='{"type": "object", "properties": {"company_id": {"type": "string"}, "credit_score": {"type": "integer"}}}' className="font-mono text-sm" />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Upload dữ liệu mẫu *</Label>
+                      <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                        <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-sm font-medium">Tải lên file mẫu</p>
+                        <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
+                        <Button variant="outline" className="mt-3 gap-2">
+                          <Plus className="w-4 h-4" /> Chọn file
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Upload bộ dữ liệu mẫu *</Label>
+                      <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                        <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-sm font-medium">Tải lên bộ dữ liệu mẫu</p>
+                        <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
+                        <Button variant="outline" className="mt-3 gap-2">
+                          <Plus className="w-4 h-4" /> Chọn file
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {showApiFields && (
+                  <div className="space-y-2">
+                    <Label>API Endpoint *</Label>
+                    <Input placeholder="https://api.example.com/v1/data" />
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -228,24 +278,14 @@ const SellerProductNew = () => {
                       <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="realtime">Realtime</SelectItem>
+                        <SelectItem value="hourly">Hàng giờ</SelectItem>
                         <SelectItem value="daily">Hàng ngày</SelectItem>
                         <SelectItem value="weekly">Hàng tuần</SelectItem>
                         <SelectItem value="monthly">Hàng tháng</SelectItem>
                         <SelectItem value="quarterly">Hàng quý</SelectItem>
+                        <SelectItem value="yearly">Hàng năm</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Upload dữ liệu mẫu (sample data)</Label>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm font-medium">Tải lên file mẫu</p>
-                    <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
-                    <Button variant="outline" className="mt-3 gap-2">
-                      <Plus className="w-4 h-4" /> Chọn file
-                    </Button>
                   </div>
                 </div>
 
@@ -272,41 +312,79 @@ const SellerProductNew = () => {
                 <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Giá cơ bản *</Label>
-                    <Input placeholder="vd: 48.000.000" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Đơn vị tính *</Label>
-                    <Select>
-                      <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="bo">/bộ</SelectItem>
-                        <SelectItem value="thang">/tháng</SelectItem>
-                        <SelectItem value="quy">/quý</SelectItem>
-                        <SelectItem value="nam">/năm</SelectItem>
-                        <SelectItem value="luot">/lượt truy vấn</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-3">
+                  <Label>Cách tính giá *</Label>
+                  <div className="flex gap-6">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="pricingMethod"
+                        checked={pricingMethod === "fixed"}
+                        onChange={() => setPricingMethod("fixed")}
+                        className="w-4 h-4 text-primary"
+                      />
+                      <span className="text-sm font-medium">Giá cố định</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="pricingMethod"
+                        checked={pricingMethod === "usage"}
+                        onChange={() => setPricingMethod("usage")}
+                        className="w-4 h-4 text-primary"
+                      />
+                      <span className="text-sm font-medium">Trả theo lượt dùng</span>
+                    </label>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Cho phép đấu giá</Label>
-                  <Select>
-                    <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="yes">Có — Cho phép bên mua đặt giá</SelectItem>
-                      <SelectItem value="no">Không — Chỉ bán giá cố định</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {pricingMethod === "fixed" && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Giá cố định *</Label>
+                        <Input placeholder="vd: 48.000.000" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Đơn vị tính *</Label>
+                        <Select>
+                          <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
+                            <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
+                            <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
+                            <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label>Giá dùng thử (trial)</Label>
-                  <Input placeholder="vd: 5.000.000 (để trống nếu không hỗ trợ trial)" />
-                </div>
+                    <div className="space-y-2">
+                      <Label>Format bàn giao</Label>
+                      <div className="flex gap-4">
+                        {["File", "DB", "API"].map(fmt => (
+                          <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+                            <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
+                            <span className="text-sm font-medium">{fmt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {pricingMethod === "usage" && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Giá mỗi lượt truy vấn *</Label>
+                      <Input placeholder="vd: 50.000" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Đơn vị tính *</Label>
+                      <Input value="VND/lượt" disabled className="bg-muted" />
+                    </div>
+                  </div>
+                )}
 
                 <Alert className="border-info/30 bg-info/5">
                   <Info className="w-4 h-4 text-info" />
@@ -318,59 +396,11 @@ const SellerProductNew = () => {
             </Card>
           )}
 
-          {/* Step 4: SLA */}
+          {/* Step 4: Publish (was step 5) */}
           {currentStep === 4 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 4: Cam kết chất lượng</CardTitle>
-                <p className="text-sm text-muted-foreground">SLA, uptime, thời gian phản hồi</p>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Uptime cam kết (%)</Label>
-                    <Input placeholder="vd: 99.9" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Thời gian phản hồi tối đa</Label>
-                    <Select>
-                      <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1h">&lt; 1 giờ</SelectItem>
-                        <SelectItem value="2h">&lt; 2 giờ</SelectItem>
-                        <SelectItem value="4h">&lt; 4 giờ</SelectItem>
-                        <SelectItem value="24h">&lt; 24 giờ</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>Cam kết độ chính xác dữ liệu (%)</Label>
-                  <Input placeholder="vd: 98.5" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Chính sách hoàn tiền</Label>
-                  <Textarea rows={3} placeholder="Mô tả chính sách hoàn tiền nếu dữ liệu không đạt chất lượng cam kết..." />
-                </div>
-                <div className="space-y-2">
-                  <Label>Tuân thủ Nghị định 13/2023</Label>
-                  <Select>
-                    <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="yes">Đã tuân thủ đầy đủ</SelectItem>
-                      <SelectItem value="partial">Đang hoàn thiện</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Step 5: Publish */}
-          {currentStep === 5 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bước 5: Xác nhận & Xuất bản</CardTitle>
+                <CardTitle className="text-lg">Bước 4: Xác nhận & Xuất bản</CardTitle>
                 <p className="text-sm text-muted-foreground">Kiểm tra lại thông tin trước khi gửi thẩm định</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -401,9 +431,6 @@ const SellerProductNew = () => {
                   <Button className="flex-1 gap-2 bg-info hover:bg-info/90 text-info-foreground">
                     <Send className="w-4 h-4" /> Gửi thẩm định
                   </Button>
-                  <Button variant="outline" className="gap-2">
-                    Lưu bản nháp
-                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -420,10 +447,10 @@ const SellerProductNew = () => {
               <ArrowLeft className="w-4 h-4" /> Bước trước
             </Button>
             <Button variant="outline">Lưu bản nháp</Button>
-            {currentStep < 5 && (
+            {currentStep < 4 && (
               <Button
                 className="gap-2 bg-info hover:bg-info/90 text-info-foreground"
-                onClick={() => setCurrentStep(Math.min(5, currentStep + 1))}
+                onClick={() => setCurrentStep(Math.min(4, currentStep + 1))}
               >
                 Tiếp theo: {steps[currentStep]?.label} <ArrowRight className="w-4 h-4" />
               </Button>
@@ -433,15 +460,14 @@ const SellerProductNew = () => {
 
         {/* Right sidebar */}
         <div className="space-y-4">
-          {/* Progress */}
           <Card>
             <CardContent className="p-5 space-y-3">
               <p className="font-semibold">Tiến trình</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Hoàn thành</span>
-                <span className="font-medium text-info">{currentStep}/5 bước</span>
+                <span className="font-medium text-info">{currentStep}/4 bước</span>
               </div>
-              <Progress value={(currentStep / 5) * 100} className="h-2" />
+              <Progress value={(currentStep / 4) * 100} className="h-2" />
               <div className="space-y-2 mt-2">
                 {steps.map((step) => (
                   <div key={step.num} className="flex items-center gap-2 text-sm">
@@ -458,7 +484,6 @@ const SellerProductNew = () => {
             </CardContent>
           </Card>
 
-          {/* Checklist */}
           <Card>
             <CardContent className="p-5 space-y-3">
               <p className="font-semibold">Checklist DCAT-VN</p>
@@ -473,7 +498,6 @@ const SellerProductNew = () => {
             </CardContent>
           </Card>
 
-          {/* Tips */}
           <Card>
             <CardContent className="p-5 space-y-2">
               <p className="font-semibold">Mẹo</p>
