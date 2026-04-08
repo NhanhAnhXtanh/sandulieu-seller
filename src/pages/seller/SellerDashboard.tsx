@@ -194,36 +194,25 @@ const SellerDashboard = () => {
                   Doanh thu thuần sau phí nền tảng (5%) và thuế
                 </p>
               </div>
-              <Badge variant="outline" className="text-success border-success gap-1">
-                <TrendingUp className="w-3 h-3" /> +32,8% MoM
-              </Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-foreground">9.842.000.000 ₫</p>
-            <p className="text-sm text-muted-foreground mb-4">· 12 tháng</p>
-
-            {/* Bottom stats */}
-            <div className="grid grid-cols-4 gap-4 pt-4 border-t">
+            <div className="grid grid-cols-2 gap-6">
               <div>
                 <p className="text-sm text-muted-foreground">Tổng doanh thu</p>
-                <p className="text-xl font-bold">9,84 tỷ</p>
-                <p className="text-sm text-success">+32,8% YoY</p>
+                <p className="text-2xl font-bold">9,84 tỷ</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Tổng giao dịch</p>
-                <p className="text-xl font-bold">2.847</p>
-                <p className="text-sm text-success">+28% YoY</p>
+                <p className="text-2xl font-bold">2.847</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Giá trị TB / giao dịch</p>
-                <p className="text-xl font-bold">3.458.000 ₫</p>
-                <p className="text-sm text-success">+5,2% YoY</p>
+                <p className="text-2xl font-bold">3.458.000 ₫</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Khách hàng quay lại</p>
-                <p className="text-xl font-bold">68%</p>
-                <p className="text-sm text-success">Tốt</p>
+                <p className="text-2xl font-bold">68%</p>
               </div>
             </div>
           </CardContent>
