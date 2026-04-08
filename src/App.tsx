@@ -17,6 +17,7 @@ import SellerProducts from "./pages/seller/SellerProducts.tsx";
 import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
 import SellerPricing from "./pages/seller/SellerPricing.tsx";
 import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
+import SellerProductDetail from "./pages/seller/SellerProductDetail.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="notifications" element={<SellerNotifications />} />
             <Route path="products" element={<SellerProducts />} />
             <Route path="products/new" element={<SellerProductNew />} />
+            <Route path="products/:id" element={<SellerProductDetail />} />
             <Route path="pricing" element={<SellerPricing />} />
             <Route path="sandbox" element={<SellerSandbox />} />
           </Route>
