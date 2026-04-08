@@ -145,11 +145,11 @@ const SellerDashboard = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="gap-2">
-            <Eye className="w-4 h-4" /> Xem cửa hàng
+          <Button variant="outline" className="gap-2" asChild>
+            <Link to="/seller/products"><Eye className="w-4 h-4" /> Xem cửa hàng</Link>
           </Button>
-          <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-            <Plus className="w-4 h-4" /> Đăng sản phẩm mới
+          <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" asChild>
+            <Link to="/seller/products/new"><Plus className="w-4 h-4" /> Đăng sản phẩm mới</Link>
           </Button>
         </div>
       </div>
@@ -275,8 +275,8 @@ const SellerDashboard = () => {
                   <p className="text-sm text-muted-foreground">2 sản phẩm của bạn đang được đấu giá</p>
                 </div>
               </div>
-              <Button variant="link" className="gap-1 text-info">
-                Xem tất cả <ArrowRight className="w-4 h-4" />
+              <Button variant="link" className="gap-1 text-info" asChild>
+                <Link to="/seller/auctions?tab=active">Xem tất cả <ArrowRight className="w-4 h-4" /></Link>
               </Button>
             </div>
           </CardHeader>
@@ -332,34 +332,6 @@ const SellerDashboard = () => {
             ))}
           </CardContent>
 
-          {/* Seller rank */}
-          <CardContent className="pt-4 border-t">
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Award className="w-5 h-5 text-warning" />
-                <p className="font-semibold">Hạng seller</p>
-              </div>
-              <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-2">
-                <Award className="w-8 h-8 text-gold" />
-              </div>
-              <p className="text-lg font-bold text-foreground">Platinum Seller</p>
-              <p className="text-xs text-muted-foreground">Top 5% nhà cung cấp dữ liệu</p>
-              <div className="mt-3 space-y-1 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Đánh giá</span>
-                  <span className="font-medium">4,82/5</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Tỷ lệ hoàn thành</span>
-                  <span className="font-medium">98,4%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Thời gian phản hồi</span>
-                  <span className="font-medium">&lt; 2 giờ</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
         </Card>
       </div>
 
@@ -371,8 +343,8 @@ const SellerDashboard = () => {
               <CardTitle className="text-lg">Đơn hàng gần đây</CardTitle>
               <p className="text-sm text-muted-foreground">Giao dịch mua bán sản phẩm dữ liệu trong 7 ngày qua</p>
             </div>
-            <Button variant="link" className="gap-1 text-info">
-              Xem tất cả <ArrowRight className="w-4 h-4" />
+            <Button variant="link" className="gap-1 text-info" asChild>
+              <Link to="/seller/orders">Xem tất cả <ArrowRight className="w-4 h-4" /></Link>
             </Button>
           </div>
         </CardHeader>

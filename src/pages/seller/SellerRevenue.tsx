@@ -43,7 +43,20 @@ const stats = [
   },
 ];
 
-const months = ["T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T1", "T2", "T3", "T4"];
+const months = [
+  { label: "T5/2025", short: "T5/25" },
+  { label: "T6/2025", short: "T6/25" },
+  { label: "T7/2025", short: "T7/25" },
+  { label: "T8/2025", short: "T8/25" },
+  { label: "T9/2025", short: "T9/25" },
+  { label: "T10/2025", short: "T10/25" },
+  { label: "T11/2025", short: "T11/25" },
+  { label: "T12/2025", short: "T12/25" },
+  { label: "T1/2026", short: "T1/26" },
+  { label: "T2/2026", short: "T2/26" },
+  { label: "T3/2026", short: "T3/26" },
+  { label: "T4/2026", short: "T4/26" },
+];
 const chartData = [420, 480, 520, 490, 580, 650, 720, 810, 780, 850, 920, 980];
 
 const productRevenue = [
@@ -85,14 +98,14 @@ const SellerRevenue = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select defaultValue="2026">
-            <SelectTrigger className="w-32">
+          <Select defaultValue="year">
+            <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="2026">Năm 2026</SelectItem>
-              <SelectItem value="2025">Năm 2025</SelectItem>
-              <SelectItem value="2024">Năm 2024</SelectItem>
+              <SelectItem value="year">Năm 2026</SelectItem>
+              <SelectItem value="quarter">Quý 2/2026</SelectItem>
+              <SelectItem value="month">Tháng 4/2026</SelectItem>
             </SelectContent>
           </Select>
           <Button variant="outline" className="gap-2">
@@ -192,7 +205,7 @@ const SellerRevenue = () => {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Doanh thu theo sản phẩm</CardTitle>
-            <p className="text-sm text-muted-foreground">Top 6 sản phẩm bán chạy nhất</p>
+            <p className="text-sm text-muted-foreground">Top 6 sản phẩm bán chạy nhất (triệu đồng)</p>
           </CardHeader>
           <CardContent className="space-y-4">
             {productRevenue.map((p) => (
