@@ -1,0 +1,487 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { Separator } from "@/components/ui/separator";
+
+type OrgType = "" | "doanh_nghiep" | "cqnn";
+type Role = "" | "ben_mua" | "ben_ban";
+type Step = "type" | "role" | "info" | "account" | "otp" | "done";
+
+const Register = () => {
+  const navigate = useNavigate();
+  const [step, setStep] = useState<Step>("type");
+  const [orgType, setOrgType] = useState<OrgType>("");
+  const [role, setRole] = useState<Role>("");
+  const [loading, setLoading] = useState(false);
+  const [otp, setOtp] = useState("");
+
+  // Business fields
+  const [biz, setBiz] = useState({
+    tenDayDu: "", tenTiengAnh: "", maSoThue: "", soDKKD: "",
+    ngayCapPhep: "", noiCapPhep: "", vonDieuLe: "", loaiHinh: "",
+    linhVucChinh: "", trangThai: "Đang hoạt động", diaChi: "",
+    nguoiDaiDien: "", chucVu: "", cccd: "", emailDD: "", sdtDD: "",
+    namSinh: "", quocTich: "Việt Nam",
+    soNhanVien: "", namThanhLap: "", nganhNghe: "",
+    vaiTroDangKy: "", dichVuQuanTam: [] as string[],
+    quyMoSuDung: "", mucDichCuThe: "",
+  });
+
+  // Gov fields
+  const [gov, setGov] = useState({
+    tenCoQuan: "", maDinhDanh: "", capCoQuan: "", linhVuc: "",
+    diaChi: "", nguoiDaiDien: "", chucVu: "", email: "", sdt: "",
+    mucDichSuDung: "", quyMoDuKien: "",
+  });
+
+  // Account fields
+  const [account, setAccount] = useState({
+    email: "", password: "", confirmPassword: "",
+  });
+
+  const services = ["Xác thực VNeID", "Mã số thuế cá nhân", "Thông tin doanh nghiệp", "BHXH lookup", "Cư trú điện tử"];
+
+  const handleSendOTP = () => {
+    if (!account.email) { toast.error("Vui lòng nhập email"); return; }
+    if (account.password.length < 8) { toast.error("Mật khẩu tối thiểu 8 ký tự"); return; }
+    if (account.password !== account.confirmPassword) { toast.error("Mật khẩu không khớp"); return; }
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setStep("otp");
+      toast.success("Mã OTP đã gửi tới " + account.email);
+    }, 1500);
+  };
+
+  const handleVerifyOTP = () => {
+    if (otp.length !== 6) return;
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setStep("done");
+      toast.success("Đăng ký thành công!");
+    }, 1500);
+  };
+
+  const StepIndicator = () => {
+    const allSteps = ["Phân loại", "Vai trò", "Thông tin", "Tài khoản", "Xác thực"];
+    const stepMap: Record<Step, number> = { type: 0, role: 1, info: 2, account: 3, otp: 4, done: 5 };
+    const current = stepMap[step];
+    return (
+      <div className="flex items-center justify-center gap-1 mb-6">
+        {allSteps.map((s, i) => (
+          <div key={s} className="flex items-center gap-1">
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+              i < current ? "bg-success text-primary-foreground" :
+              i === current ? "bg-gold text-foreground" :
+              "bg-muted text-muted-foreground"
+            }`}>
+              {i < current ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}
+            </div>
+            {i < allSteps.length - 1 && <div className={`w-6 h-0.5 ${i < current ? "bg-success" : "bg-muted"}`} />}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-navy-gradient flex items-center justify-center p-6">
+      <div className="w-full max-w-2xl">
+        <button onClick={() => step === "type" ? navigate("/login") : setStep(step === "role" ? "type" : step === "info" ? "role" : step === "account" ? "info" : step === "otp" ? "account" : "type")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-6 text-sm">
+          <ArrowLeft className="w-4 h-4" />
+          {step === "type" ? "Quay lại đăng nhập" : "Quay lại"}
+        </button>
+
+        <div className="text-center mb-6">
+          <div className="w-12 h-12 rounded-full border-2 border-gold flex items-center justify-center mx-auto mb-3">
+            <Shield className="w-6 h-6 text-gold" />
+          </div>
+          <h1 className="text-xl font-bold text-primary-foreground">Đăng ký tài khoản</h1>
+        </div>
+
+        {step !== "done" && <StepIndicator />}
+
+        <Card className="border-0 shadow-xl animate-fade-in">
+          <CardContent className="p-6">
+            {/* Step 1: Org Type */}
+            {step === "type" && (
+              <div className="space-y-4">
+                <CardTitle className="text-lg text-center">Chọn loại tổ chức</CardTitle>
+                <div className="grid grid-cols-2 gap-4 pt-2">
+                  {[
+                    { value: "doanh_nghiep" as OrgType, icon: Building2, title: "Doanh nghiệp", desc: "Công ty, tổ chức kinh tế" },
+                    { value: "cqnn" as OrgType, icon: Landmark, title: "Cơ quan nhà nước", desc: "Bộ, Sở, Ban, Ngành" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setOrgType(opt.value); setStep("role"); }}
+                      className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${orgType === opt.value ? "border-info bg-info/5" : "border-border"}`}
+                    >
+                      <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
+                      <p className="font-semibold text-foreground">{opt.title}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: Role */}
+            {step === "role" && (
+              <div className="space-y-4">
+                <CardTitle className="text-lg text-center">Chọn vai trò đăng ký</CardTitle>
+                <div className="grid grid-cols-2 gap-4 pt-2">
+                  {[
+                    { value: "ben_mua" as Role, icon: ShoppingCart, title: "Bên mua", desc: "Khai thác, sử dụng dữ liệu" },
+                    { value: "ben_ban" as Role, icon: Store, title: "Bên bán", desc: "Chào bán sản phẩm dữ liệu" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setRole(opt.value); setStep("info"); }}
+                      className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${role === opt.value ? "border-info bg-info/5" : "border-border"}`}
+                    >
+                      <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
+                      <p className="font-semibold text-foreground">{opt.title}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: Info */}
+            {step === "info" && orgType === "doanh_nghiep" && (
+              <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
+                <CardTitle className="text-lg">Thông tin doanh nghiệp</CardTitle>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Tên đầy đủ *</Label>
+                    <Input placeholder="Công ty Cổ phần FinTech Việt Nam" value={biz.tenDayDu} onChange={(e) => setBiz({...biz, tenDayDu: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Tên tiếng Anh</Label>
+                    <Input placeholder="FinTech Vietnam JSC" value={biz.tenTiengAnh} onChange={(e) => setBiz({...biz, tenTiengAnh: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Mã số thuế *</Label>
+                    <Input placeholder="0108234567" value={biz.maSoThue} onChange={(e) => setBiz({...biz, maSoThue: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Số ĐKKD *</Label>
+                    <Input placeholder="0108234567-001" value={biz.soDKKD} onChange={(e) => setBiz({...biz, soDKKD: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Ngày cấp phép</Label>
+                    <Input type="date" value={biz.ngayCapPhep} onChange={(e) => setBiz({...biz, ngayCapPhep: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Nơi cấp phép</Label>
+                    <Input placeholder="Sở KH&ĐT Hà Nội" value={biz.noiCapPhep} onChange={(e) => setBiz({...biz, noiCapPhep: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Vốn điều lệ (VNĐ)</Label>
+                    <Input placeholder="50.000.000.000" value={biz.vonDieuLe} onChange={(e) => setBiz({...biz, vonDieuLe: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Loại hình *</Label>
+                    <Select value={biz.loaiHinh} onValueChange={(v) => setBiz({...biz, loaiHinh: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn loại hình" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ctcp">Công ty cổ phần</SelectItem>
+                        <SelectItem value="tnhh">Công ty TNHH</SelectItem>
+                        <SelectItem value="dntn">Doanh nghiệp tư nhân</SelectItem>
+                        <SelectItem value="hd">Hợp danh</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Lĩnh vực chính *</Label>
+                    <Input placeholder="Dịch vụ tài chính công nghệ (8299)" value={biz.linhVucChinh} onChange={(e) => setBiz({...biz, linhVucChinh: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Số nhân viên</Label>
+                    <Input placeholder="120" value={biz.soNhanVien} onChange={(e) => setBiz({...biz, soNhanVien: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Năm thành lập</Label>
+                    <Input placeholder="2019" value={biz.namThanhLap} onChange={(e) => setBiz({...biz, namThanhLap: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Ngành nghề</Label>
+                    <Input placeholder="Tài chính - FinTech" value={biz.nganhNghe} onChange={(e) => setBiz({...biz, nganhNghe: e.target.value})} />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Địa chỉ trụ sở *</Label>
+                  <Input placeholder="Tầng 15, Tòa nhà Việt Tower, Số 88 Láng Hạ..." value={biz.diaChi} onChange={(e) => setBiz({...biz, diaChi: e.target.value})} />
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-sm">Người đại diện pháp luật</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Họ và tên *</Label>
+                    <Input placeholder="Nguyễn Văn An" value={biz.nguoiDaiDien} onChange={(e) => setBiz({...biz, nguoiDaiDien: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Chức vụ *</Label>
+                    <Input placeholder="Tổng Giám đốc" value={biz.chucVu} onChange={(e) => setBiz({...biz, chucVu: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">CCCD *</Label>
+                    <Input placeholder="079...xxx" value={biz.cccd} onChange={(e) => setBiz({...biz, cccd: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Email</Label>
+                    <Input placeholder="an.nv@fintech.vn" value={biz.emailDD} onChange={(e) => setBiz({...biz, emailDD: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Số điện thoại</Label>
+                    <Input placeholder="+84 912 345 678" value={biz.sdtDD} onChange={(e) => setBiz({...biz, sdtDD: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Sinh năm</Label>
+                    <Input placeholder="1985" value={biz.namSinh} onChange={(e) => setBiz({...biz, namSinh: e.target.value})} />
+                  </div>
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-sm">Hồ sơ đính kèm</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {["Giấy chứng nhận ĐKKD", "Điều lệ công ty", "BCTC đã kiểm toán", "CMND/CCCD người đại diện", "Giấy phép hoạt động", "Cam kết tuân thủ NĐ 13/2023"].map((doc) => (
+                    <div key={doc} className="flex items-center gap-2 p-3 border border-dashed border-border rounded-lg cursor-pointer hover:border-info/50 hover:bg-muted/30 transition-colors">
+                      <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <span className="text-xs text-muted-foreground truncate">{doc}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-sm">Mục đích sử dụng Sàn DL</h3>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Dịch vụ quan tâm</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {services.map((s) => (
+                        <Badge
+                          key={s}
+                          variant={biz.dichVuQuanTam.includes(s) ? "default" : "outline"}
+                          className="cursor-pointer"
+                          onClick={() => {
+                            setBiz({
+                              ...biz,
+                              dichVuQuanTam: biz.dichVuQuanTam.includes(s)
+                                ? biz.dichVuQuanTam.filter((x) => x !== s)
+                                : [...biz.dichVuQuanTam, s],
+                            });
+                          }}
+                        >
+                          {s}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Quy mô sử dụng dự kiến</Label>
+                    <Input placeholder="Khoảng 200.000-500.000 lượt gọi API/tháng" value={biz.quyMoSuDung} onChange={(e) => setBiz({...biz, quyMoSuDung: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Mục đích cụ thể</Label>
+                    <Textarea placeholder="Mô tả mục đích sử dụng dữ liệu từ Sàn DL..." value={biz.mucDichCuThe} onChange={(e) => setBiz({...biz, mucDichCuThe: e.target.value})} rows={3} />
+                  </div>
+                </div>
+
+                <Button onClick={() => setStep("account")} className="w-full h-11">
+                  Tiếp tục <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            )}
+
+            {step === "info" && orgType === "cqnn" && (
+              <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
+                <CardTitle className="text-lg">Thông tin cơ quan nhà nước</CardTitle>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Tên cơ quan *</Label>
+                    <Input placeholder="Bộ Công an" value={gov.tenCoQuan} onChange={(e) => setGov({...gov, tenCoQuan: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Mã định danh *</Label>
+                    <Input placeholder="BOCONGAN-001" value={gov.maDinhDanh} onChange={(e) => setGov({...gov, maDinhDanh: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Cấp cơ quan *</Label>
+                    <Select value={gov.capCoQuan} onValueChange={(v) => setGov({...gov, capCoQuan: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn cấp" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="bo">Bộ / Cơ quan ngang Bộ</SelectItem>
+                        <SelectItem value="tinh">Cấp Tỉnh / Thành phố</SelectItem>
+                        <SelectItem value="huyen">Cấp Huyện / Quận</SelectItem>
+                        <SelectItem value="xa">Cấp Xã / Phường</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Lĩnh vực *</Label>
+                    <Select value={gov.linhVuc} onValueChange={(v) => setGov({...gov, linhVuc: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn lĩnh vực" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="an_ninh">An ninh - Quốc phòng</SelectItem>
+                        <SelectItem value="tai_chinh">Tài chính - Ngân sách</SelectItem>
+                        <SelectItem value="giao_duc">Giáo dục - Đào tạo</SelectItem>
+                        <SelectItem value="y_te">Y tế</SelectItem>
+                        <SelectItem value="cong_thuong">Công Thương</SelectItem>
+                        <SelectItem value="khcn">Khoa học - Công nghệ</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Địa chỉ *</Label>
+                  <Input placeholder="Số 44 Yết Kiêu, Hoàn Kiếm, Hà Nội" value={gov.diaChi} onChange={(e) => setGov({...gov, diaChi: e.target.value})} />
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-sm">Người đại diện</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Họ và tên *</Label>
+                    <Input value={gov.nguoiDaiDien} onChange={(e) => setGov({...gov, nguoiDaiDien: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Chức vụ *</Label>
+                    <Input value={gov.chucVu} onChange={(e) => setGov({...gov, chucVu: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Email công vụ *</Label>
+                    <Input value={gov.email} onChange={(e) => setGov({...gov, email: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Số điện thoại</Label>
+                    <Input value={gov.sdt} onChange={(e) => setGov({...gov, sdt: e.target.value})} />
+                  </div>
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-sm">Mục đích sử dụng</h3>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Mục đích sử dụng Sàn DL</Label>
+                    <Textarea placeholder="Tra cứu, xác thực thông tin công dân phục vụ giải quyết TTHC..." value={gov.mucDichSuDung} onChange={(e) => setGov({...gov, mucDichSuDung: e.target.value})} rows={3} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Quy mô dự kiến</Label>
+                    <Input placeholder="50.000-100.000 lượt/tháng" value={gov.quyMoDuKien} onChange={(e) => setGov({...gov, quyMoDuKien: e.target.value})} />
+                  </div>
+                </div>
+
+                <Button onClick={() => setStep("account")} className="w-full h-11">
+                  Tiếp tục <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            )}
+
+            {/* Step 4: Account */}
+            {step === "account" && (
+              <div className="space-y-5">
+                <CardTitle className="text-lg text-center">Tạo tài khoản đăng nhập</CardTitle>
+                <p className="text-sm text-muted-foreground text-center">Nhập email và mật khẩu. Hệ thống sẽ gửi mã OTP xác thực.</p>
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Email đăng nhập *</Label>
+                    <Input type="email" placeholder="email@company.vn" value={account.email} onChange={(e) => setAccount({...account, email: e.target.value})} className="h-11" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Mật khẩu *</Label>
+                    <Input type="password" placeholder="Tối thiểu 8 ký tự" value={account.password} onChange={(e) => setAccount({...account, password: e.target.value})} className="h-11" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Xác nhận mật khẩu *</Label>
+                    <Input type="password" placeholder="Nhập lại mật khẩu" value={account.confirmPassword} onChange={(e) => setAccount({...account, confirmPassword: e.target.value})} className="h-11" />
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Checkbox id="terms" />
+                    <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                      Tôi đồng ý với <span className="text-info font-medium">Điều khoản sử dụng</span> và <span className="text-info font-medium">Chính sách bảo mật</span> của Sàn Dữ liệu Quốc gia
+                    </Label>
+                  </div>
+                </div>
+                <Button onClick={handleSendOTP} className="w-full h-11" disabled={loading}>
+                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Gửi mã OTP xác thực
+                </Button>
+              </div>
+            )}
+
+            {/* Step 5: OTP */}
+            {step === "otp" && (
+              <div className="space-y-5 text-center">
+                <CardTitle className="text-lg">Xác thực OTP</CardTitle>
+                <p className="text-sm text-muted-foreground">Nhập mã OTP 6 số đã gửi tới <strong>{account.email}</strong></p>
+                <div className="flex justify-center">
+                  <InputOTP maxLength={6} value={otp} onChange={setOtp}>
+                    <InputOTPGroup>
+                      {[0,1,2,3,4,5].map(i => <InputOTPSlot key={i} index={i} className="w-11 h-11" />)}
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+                <Button onClick={handleVerifyOTP} className="w-full h-11" disabled={loading || otp.length !== 6}>
+                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Xác thực & Đăng ký
+                </Button>
+                <Button variant="ghost" className="w-full text-sm text-muted-foreground" onClick={() => toast.info("Đã gửi lại mã OTP")}>
+                  Gửi lại mã OTP
+                </Button>
+              </div>
+            )}
+
+            {/* Done */}
+            {step === "done" && (
+              <div className="text-center space-y-5 py-4">
+                <div className="flex justify-center">
+                  <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center">
+                    <CheckCircle2 className="w-12 h-12 text-success" />
+                  </div>
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-foreground">Đăng ký thành công!</h2>
+                  <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto">
+                    Hồ sơ của bạn đã được ghi nhận. Hệ thống sẽ xét duyệt và thông báo kết quả qua email trong vòng 1-3 ngày làm việc.
+                  </p>
+                </div>
+                <div className="p-4 bg-muted rounded-lg text-left space-y-1">
+                  <p className="text-xs text-muted-foreground">Trạng thái</p>
+                  <Badge className="bg-warning text-warning-foreground">Chờ duyệt</Badge>
+                </div>
+                <Button onClick={() => navigate("/login")} className="w-full h-11">
+                  Quay lại đăng nhập
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {step === "type" && (
+          <p className="text-center text-xs text-primary-foreground/50 mt-4">
+            Đã có tài khoản? <Link to="/login" className="text-gold hover:underline">Đăng nhập</Link>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Register;
