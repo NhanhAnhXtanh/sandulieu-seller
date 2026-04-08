@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
   DollarSign, Package, Users, Star, TrendingUp, ArrowRight,
-  Gavel, FileText, Eye, Plus, ClipboardCheck, ShoppingCart, Truck, AlertCircle
+  Gavel, FileText, Eye, Plus, ClipboardCheck, ShoppingCart, Truck, AlertCircle, Award
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
