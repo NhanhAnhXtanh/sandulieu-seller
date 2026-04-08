@@ -249,7 +249,13 @@ const SellerProducts = () => {
         </div>
       </div>
 
-      {/* Stats */}
+      <Tabs defaultValue="retail" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
+          <TabsTrigger value="combo">Gói kết hợp</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="retail" className="space-y-6 mt-0">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         {statusStats.map((stat) => (
           <Card key={stat.title}>
