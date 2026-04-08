@@ -200,7 +200,7 @@ const SellerProductDetail = () => {
           </div>
           <div className="flex flex-col gap-2 shrink-0">
             {buttons.map(btn => (
-              <Button key={btn.label} variant="outline" className="border-white/30 text-white hover:bg-white/10 gap-2" onClick={btn.onClick}>
+              <Button key={btn.label} variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 gap-2" onClick={btn.onClick}>
                 <btn.icon className="w-4 h-4" /> {btn.label}
               </Button>
             ))}
