@@ -24,6 +24,7 @@ const statusStats = [
   { title: "Chờ thẩm định", value: 3, icon: Clock, color: "bg-warning" },
   { title: "Bản nháp", value: 1, icon: Edit, color: "bg-info" },
   { title: "Đã ngừng", value: 2, icon: XCircle, color: "bg-destructive" },
+  { title: "Từ chối", value: 1, icon: Ban, color: "bg-muted" },
 ];
 
 type ProductStatus = "Đang bán" | "Chờ thẩm định" | "Nháp" | "Đã ngừng" | "Từ chối";
@@ -247,7 +248,7 @@ const SellerProducts = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         {statusStats.map((stat) => (
           <Card key={stat.title}>
             <CardContent className="p-5 flex items-start justify-between">
@@ -532,7 +533,7 @@ const SellerProducts = () => {
                       {product.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {product.tags.map(tag => (
-                            <Badge key={tag} className={`${tagBadgeStyles[tag] || "bg-[hsl(210,20%,92%)] text-[hsl(210,20%,35%)] border-0"} text-[11px] font-normal`}>
+                            <Badge key={tag} variant="outline" className="bg-background text-foreground border-border text-[11px] font-normal">
                               {tag}
                             </Badge>
                           ))}
