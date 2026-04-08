@@ -64,7 +64,8 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased text-base;
+    font-size: 15px;
   }
 }
 

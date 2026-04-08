@@ -332,10 +332,10 @@ const Register = () => {
                 </div>
 
                 <Separator />
-                <h3 className="font-semibold text-sm">Mục đích sử dụng Sàn DL</h3>
+                <h3 className="font-semibold text-base text-info">Mục đích sử dụng Sàn DL</h3>
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Dịch vụ quan tâm</Label>
+                    <Label>Dịch vụ quan tâm</Label>
                     <div className="flex flex-wrap gap-2">
                       {services.map((s) => (
                         <Badge
@@ -357,11 +357,11 @@ const Register = () => {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Quy mô sử dụng dự kiến</Label>
+                    <Label>Quy mô sử dụng dự kiến</Label>
                     <Input placeholder="Khoảng 200.000-500.000 lượt gọi API/tháng" value={biz.quyMoSuDung} onChange={(e) => setBiz({...biz, quyMoSuDung: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Mục đích cụ thể</Label>
+                    <Label>Mục đích cụ thể</Label>
                     <Textarea placeholder="Mô tả mục đích sử dụng dữ liệu từ Sàn DL..." value={biz.mucDichCuThe} onChange={(e) => setBiz({...biz, mucDichCuThe: e.target.value})} rows={3} />
                   </div>
                 </div>
@@ -377,15 +377,15 @@ const Register = () => {
                 <CardTitle className="text-lg">Thông tin cơ quan nhà nước</CardTitle>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Tên cơ quan *</Label>
+                    <Label>Tên cơ quan *</Label>
                     <Input placeholder="Bộ Công an" value={gov.tenCoQuan} onChange={(e) => setGov({...gov, tenCoQuan: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Mã định danh *</Label>
+                    <Label>Mã định danh *</Label>
                     <Input placeholder="BOCONGAN-001" value={gov.maDinhDanh} onChange={(e) => setGov({...gov, maDinhDanh: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Cấp cơ quan *</Label>
+                    <Label>Cấp cơ quan *</Label>
                     <Select value={gov.capCoQuan} onValueChange={(v) => setGov({...gov, capCoQuan: v})}>
                       <SelectTrigger><SelectValue placeholder="Chọn cấp" /></SelectTrigger>
                       <SelectContent>
@@ -397,7 +397,7 @@ const Register = () => {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Lĩnh vực *</Label>
+                    <Label>Lĩnh vực *</Label>
                     <Select value={gov.linhVuc} onValueChange={(v) => setGov({...gov, linhVuc: v})}>
                       <SelectTrigger><SelectValue placeholder="Chọn lĩnh vực" /></SelectTrigger>
                       <SelectContent>
@@ -412,40 +412,40 @@ const Register = () => {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Địa chỉ *</Label>
+                  <Label>Địa chỉ *</Label>
                   <Input placeholder="Số 44 Yết Kiêu, Hoàn Kiếm, Hà Nội" value={gov.diaChi} onChange={(e) => setGov({...gov, diaChi: e.target.value})} />
                 </div>
 
                 <Separator />
-                <h3 className="font-semibold text-sm">Người đại diện</h3>
+                <h3 className="font-semibold text-base text-info">Người đại diện</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Họ và tên *</Label>
+                    <Label>Họ và tên *</Label>
                     <Input value={gov.nguoiDaiDien} onChange={(e) => setGov({...gov, nguoiDaiDien: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Chức vụ *</Label>
+                    <Label>Chức vụ *</Label>
                     <Input value={gov.chucVu} onChange={(e) => setGov({...gov, chucVu: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Email công vụ *</Label>
+                    <Label>Email công vụ *</Label>
                     <Input value={gov.email} onChange={(e) => setGov({...gov, email: e.target.value})} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Số điện thoại</Label>
+                    <Label>Số điện thoại</Label>
                     <Input value={gov.sdt} onChange={(e) => setGov({...gov, sdt: e.target.value})} />
                   </div>
                 </div>
 
                 <Separator />
-                <h3 className="font-semibold text-sm">Mục đích sử dụng</h3>
+                <h3 className="font-semibold text-base text-info">Mục đích sử dụng</h3>
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Mục đích sử dụng Sàn DL</Label>
+                    <Label>Mục đích sử dụng Sàn DL</Label>
                     <Textarea placeholder="Tra cứu, xác thực thông tin công dân phục vụ giải quyết TTHC..." value={gov.mucDichSuDung} onChange={(e) => setGov({...gov, mucDichSuDung: e.target.value})} rows={3} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Quy mô dự kiến</Label>
+                    <Label>Quy mô dự kiến</Label>
                     <Input placeholder="50.000-100.000 lượt/tháng" value={gov.quyMoDuKien} onChange={(e) => setGov({...gov, quyMoDuKien: e.target.value})} />
                   </div>
                 </div>
@@ -463,15 +463,15 @@ const Register = () => {
                 <p className="text-sm text-muted-foreground text-center">Nhập email và mật khẩu. Hệ thống sẽ gửi mã OTP xác thực.</p>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Email đăng nhập *</Label>
+                    <Label>Email đăng nhập *</Label>
                     <Input type="email" placeholder="email@company.vn" value={account.email} onChange={(e) => setAccount({...account, email: e.target.value})} className="h-11" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Mật khẩu *</Label>
+                    <Label>Mật khẩu *</Label>
                     <Input type="password" placeholder="Tối thiểu 8 ký tự" value={account.password} onChange={(e) => setAccount({...account, password: e.target.value})} className="h-11" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Xác nhận mật khẩu *</Label>
+                    <Label>Xác nhận mật khẩu *</Label>
                     <Input type="password" placeholder="Nhập lại mật khẩu" value={account.confirmPassword} onChange={(e) => setAccount({...account, confirmPassword: e.target.value})} className="h-11" />
                   </div>
                   <div className="flex items-start gap-2">
