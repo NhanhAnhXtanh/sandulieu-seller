@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,9 @@ import {
 import {
   DollarSign, TrendingUp, FileText, Users, Download, Calendar
 } from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from "recharts";
 
 const stats = [
   {
@@ -43,7 +47,20 @@ const stats = [
   },
 ];
 
-const months = ["T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T1", "T2", "T3", "T4"];
+const months = [
+  { label: "T5/2025", short: "T5/25" },
+  { label: "T6/2025", short: "T6/25" },
+  { label: "T7/2025", short: "T7/25" },
+  { label: "T8/2025", short: "T8/25" },
+  { label: "T9/2025", short: "T9/25" },
+  { label: "T10/2025", short: "T10/25" },
+  { label: "T11/2025", short: "T11/25" },
+  { label: "T12/2025", short: "T12/25" },
+  { label: "T1/2026", short: "T1/26" },
+  { label: "T2/2026", short: "T2/26" },
+  { label: "T3/2026", short: "T3/26" },
+  { label: "T4/2026", short: "T4/26" },
+];
 const chartData = [420, 480, 520, 490, 580, 650, 720, 810, 780, 850, 920, 980];
 
 const productRevenue = [
@@ -85,14 +102,14 @@ const SellerRevenue = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select defaultValue="2026">
-            <SelectTrigger className="w-32">
+          <Select defaultValue="year">
+            <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="2026">Năm 2026</SelectItem>
-              <SelectItem value="2025">Năm 2025</SelectItem>
-              <SelectItem value="2024">Năm 2024</SelectItem>
+              <SelectItem value="year">Năm 2026</SelectItem>
+              <SelectItem value="quarter">Quý 2/2026</SelectItem>
+              <SelectItem value="month">Tháng 4/2026</SelectItem>
             </SelectContent>
           </Select>
           <Button variant="outline" className="gap-2">
@@ -140,48 +157,53 @@ const SellerRevenue = () => {
           </div>
         </CardHeader>
         <CardContent>
-          {/* SVG line chart */}
-          <div className="relative h-48 mt-4">
-            <svg viewBox="0 0 1100 200" className="w-full h-full" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(152, 60%, 42%)" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="hsl(152, 60%, 42%)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {/* Area */}
-              <path
-                d={`M ${chartData.map((v, i) => `${i * 100} ${200 - (v / maxChart) * 180}`).join(" L ")} L 1100 200 L 0 200 Z`}
-                fill="url(#chartGrad)"
-              />
-              {/* Line */}
-              <path
-                d={`M ${chartData.map((v, i) => `${i * 100} ${200 - (v / maxChart) * 180}`).join(" L ")}`}
-                fill="none"
-                stroke="hsl(152, 60%, 42%)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Dots */}
-              {chartData.map((v, i) => (
-                <circle
-                  key={i}
-                  cx={i * 100}
-                  cy={200 - (v / maxChart) * 180}
-                  r="4"
-                  fill="white"
-                  stroke="hsl(152, 60%, 42%)"
-                  strokeWidth="2"
+          <div className="h-72 mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={months.map((m, i) => ({ name: m.label, value: chartData[i] }))}
+                margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(152, 60%, 42%)" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="hsl(152, 60%, 42%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-              ))}
-            </svg>
-          </div>
-          {/* X axis labels */}
-          <div className="flex justify-between px-0 mt-2">
-            {months.map((m) => (
-              <span key={m} className="text-xs text-muted-foreground">{m}</span>
-            ))}
+                <YAxis
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v: number) => `${v}tr`}
+                  width={50}
+                />
+                <Tooltip
+                  formatter={(value: number) => [`${value.toLocaleString("vi-VN")} triệu ₫`, "Doanh thu"]}
+                  labelStyle={{ fontWeight: 600 }}
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: "1px solid hsl(var(--border))",
+                    backgroundColor: "hsl(var(--card))",
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="hsl(152, 60%, 42%)"
+                  strokeWidth={3}
+                  fill="url(#chartGrad)"
+                  dot={{ r: 4, fill: "white", stroke: "hsl(152, 60%, 42%)", strokeWidth: 2 }}
+                  activeDot={{ r: 6 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
@@ -192,7 +214,7 @@ const SellerRevenue = () => {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Doanh thu theo sản phẩm</CardTitle>
-            <p className="text-sm text-muted-foreground">Top 6 sản phẩm bán chạy nhất</p>
+            <p className="text-sm text-muted-foreground">Top 6 sản phẩm bán chạy nhất (triệu đồng)</p>
           </CardHeader>
           <CardContent className="space-y-4">
             {productRevenue.map((p) => (
