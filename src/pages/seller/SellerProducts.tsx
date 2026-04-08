@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   CheckCircle, Clock, Edit, XCircle, Eye, Pencil, Plus, Filter,
-  Star, Package, Search, X, Download, Ban, Send, Trash2, Play
+  Star, Search, X, Download, Ban, Send, Trash2, Play
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -14,6 +14,10 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
+} from "@/components/ui/alert-dialog";
 
 const statusStats = [
   { title: "Đang bán", value: 14, icon: CheckCircle, color: "bg-success" },
@@ -36,14 +40,22 @@ interface Product {
 }
 
 const statusBadgeStyles: Record<ProductStatus, string> = {
-  "Đang bán": "bg-success/15 text-[hsl(152,60%,30%)] border-0",
-  "Chờ thẩm định": "bg-warning/15 text-[hsl(38,92%,35%)] border-0",
-  "Nháp": "bg-info/15 text-[hsl(210,80%,40%)] border-0",
-  "Đã ngừng": "bg-destructive/15 text-[hsl(0,84%,45%)] border-0",
-  "Từ chối": "bg-destructive/15 text-[hsl(0,84%,45%)] border-0",
+  "Đang bán": "bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0",
+  "Chờ thẩm định": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+  "Nháp": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
+  "Đã ngừng": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
+  "Từ chối": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
 };
 
-const products: Product[] = [
+const categoryBadgeStyles: Record<string, string> = {
+  "Tài chính": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
+  "Kinh tế": "bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0",
+  "Bất động sản": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+  "Y tế": "bg-[hsl(340,70%,92%)] text-[hsl(340,70%,35%)] border-0",
+  "Giáo dục": "bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0",
+};
+
+const initialProducts: Product[] = [
   { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", name: "Báo cáo tín dụng doanh nghiệp toàn diện", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9 },
   { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", name: "Chỉ số thị trường chứng khoán realtime", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8 },
   { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7 },
@@ -58,6 +70,8 @@ const products: Product[] = [
 const categories = ["Tài chính", "Kinh tế", "Bất động sản", "Y tế", "Giáo dục"];
 const statusOptions: ProductStatus[] = ["Đang bán", "Chờ thẩm định", "Nháp", "Đã ngừng", "Từ chối"];
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
+const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
+const formatOptions = ["API", "DB", "File"];
 const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
@@ -65,40 +79,60 @@ const sortOptions = [
   "Doanh thu tăng dần", "Doanh thu giảm dần",
 ];
 
-function getActions(status: ProductStatus) {
+// Action button color styles
+const actionButtonStyles: Record<string, string> = {
+  "Xem chi tiết": "text-[hsl(30,90%,40%)] bg-[hsl(30,90%,94%)] hover:bg-[hsl(30,90%,88%)]",
+  "Chỉnh sửa": "text-[hsl(210,80%,40%)] bg-[hsl(210,80%,93%)] hover:bg-[hsl(210,80%,87%)]",
+  "Ngừng bán": "text-[hsl(215,10%,40%)] bg-[hsl(215,10%,93%)] hover:bg-[hsl(215,10%,87%)]",
+  "Mở bán": "text-[hsl(152,60%,30%)] bg-[hsl(152,60%,90%)] hover:bg-[hsl(152,60%,84%)]",
+  "Xóa": "text-[hsl(0,84%,45%)] bg-[hsl(0,84%,94%)] hover:bg-[hsl(0,84%,88%)]",
+  "Gửi thẩm định": "text-[hsl(270,60%,40%)] bg-[hsl(270,60%,93%)] hover:bg-[hsl(270,60%,87%)]",
+};
+
+interface ActionDef {
+  label: string;
+  icon: typeof Eye;
+  needsConfirm?: boolean;
+  confirmTitle?: string;
+  confirmDesc?: string;
+  newStatus?: ProductStatus;
+}
+
+function getActions(status: ProductStatus): ActionDef[] {
   switch (status) {
     case "Đang bán":
       return [
-        { label: "Xem chi tiết", icon: Eye, variant: "ghost" as const },
-        { label: "Chỉnh sửa", icon: Pencil, variant: "ghost" as const },
-        { label: "Ngừng bán", icon: Ban, variant: "ghost" as const },
+        { label: "Xem chi tiết", icon: Eye },
+        { label: "Chỉnh sửa", icon: Pencil },
+        { label: "Ngừng bán", icon: Ban, needsConfirm: true, confirmTitle: "Xác nhận ngừng bán", confirmDesc: "Bạn có chắc chắn muốn ngừng bán sản phẩm này?", newStatus: "Đã ngừng" },
       ];
     case "Nháp":
       return [
-        { label: "Xem chi tiết", icon: Eye, variant: "ghost" as const },
-        { label: "Gửi thẩm định", icon: Send, variant: "ghost" as const },
-        { label: "Chỉnh sửa", icon: Pencil, variant: "ghost" as const },
-        { label: "Xóa", icon: Trash2, variant: "ghost" as const },
+        { label: "Xem chi tiết", icon: Eye },
+        { label: "Gửi thẩm định", icon: Send, needsConfirm: true, confirmTitle: "Xác nhận gửi thẩm định", confirmDesc: "Sản phẩm sẽ được gửi đến hội đồng thẩm định. Bạn có muốn tiếp tục?", newStatus: "Chờ thẩm định" },
+        { label: "Chỉnh sửa", icon: Pencil },
+        { label: "Xóa", icon: Trash2 },
       ];
     case "Chờ thẩm định":
       return [
-        { label: "Xem chi tiết", icon: Eye, variant: "ghost" as const },
+        { label: "Xem chi tiết", icon: Eye },
       ];
     case "Từ chối":
       return [
-        { label: "Xem chi tiết", icon: Eye, variant: "ghost" as const },
-        { label: "Chỉnh sửa", icon: Pencil, variant: "ghost" as const },
-        { label: "Xóa", icon: Trash2, variant: "ghost" as const },
+        { label: "Xem chi tiết", icon: Eye },
+        { label: "Chỉnh sửa", icon: Pencil },
+        { label: "Xóa", icon: Trash2 },
       ];
     case "Đã ngừng":
       return [
-        { label: "Xem chi tiết", icon: Eye, variant: "ghost" as const },
-        { label: "Mở bán", icon: Play, variant: "ghost" as const },
+        { label: "Xem chi tiết", icon: Eye },
+        { label: "Mở bán", icon: Play, needsConfirm: true, confirmTitle: "Xác nhận mở bán", confirmDesc: "Sản phẩm sẽ được mở bán trở lại. Bạn có muốn tiếp tục?", newStatus: "Đang bán" },
       ];
   }
 }
 
 const SellerProducts = () => {
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -111,12 +145,22 @@ const SellerProducts = () => {
   const [advPriceTo, setAdvPriceTo] = useState("");
   const [advRating, setAdvRating] = useState("");
   const [advSort, setAdvSort] = useState("");
+  const [advFrequencies, setAdvFrequencies] = useState<string[]>([]);
+  const [advFormats, setAdvFormats] = useState<string[]>([]);
+  const [advDateFrom, setAdvDateFrom] = useState("");
+  const [advDateTo, setAdvDateTo] = useState("");
 
   // Applied advanced filters
   const [appliedFilters, setAppliedFilters] = useState<{
     search: string; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
+    frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
   } | null>(null);
+
+  // Confirm dialog
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean; title: string; desc: string; productCode: string; newStatus: ProductStatus;
+  }>({ open: false, title: "", desc: "", productCode: "", newStatus: "Đang bán" });
 
   const filterCount = useMemo(() => {
     if (!appliedFilters) return 0;
@@ -127,13 +171,23 @@ const SellerProducts = () => {
     if (appliedFilters.priceFrom || appliedFilters.priceTo) count++;
     if (appliedFilters.rating) count++;
     if (appliedFilters.sort) count++;
+    if (appliedFilters.frequencies.length) count++;
+    if (appliedFilters.formats.length) count++;
+    if (appliedFilters.dateFrom || appliedFilters.dateTo) count++;
     return count;
   }, [appliedFilters]);
+
+  const hasAnyAdvFilter = useMemo(() => {
+    return !!(advSearch || advCategories.length || advStatuses.length ||
+      advPriceFrom || advPriceTo || advRating || advSort ||
+      advFrequencies.length || advFormats.length || advDateFrom || advDateTo);
+  }, [advSearch, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
       search: advSearch, categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
+      frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
     });
     setFilterOpen(false);
   };
@@ -141,11 +195,19 @@ const SellerProducts = () => {
   const handleClearFilters = () => {
     setAdvSearch(""); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
+    setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
     setAppliedFilters(null);
   };
 
   const toggleArrayItem = (arr: string[], item: string) =>
     arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
+
+  const handleConfirmAction = () => {
+    setProducts(prev => prev.map(p =>
+      p.code === confirmDialog.productCode ? { ...p, status: confirmDialog.newStatus } : p
+    ));
+    setConfirmDialog(prev => ({ ...prev, open: false }));
+  };
 
   return (
     <div className="space-y-8">
@@ -229,7 +291,7 @@ const SellerProducts = () => {
               <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={() => {
                 setSearch(""); setAppliedSearch(""); handleClearFilters();
               }}>
-                <Trash2 className="w-4 h-4" /> Xóa
+                <Trash2 className="w-4 h-4" /> Xóa bộ lọc
               </Button>
             )}
           </div>
@@ -246,11 +308,7 @@ const SellerProducts = () => {
             {/* Search */}
             <div className="space-y-2">
               <Label>Tìm kiếm</Label>
-              <Input
-                placeholder="Tên sản phẩm, mã sản phẩm..."
-                value={advSearch}
-                onChange={(e) => setAdvSearch(e.target.value)}
-              />
+              <Input placeholder="Tên sản phẩm, mã sản phẩm..." value={advSearch} onChange={(e) => setAdvSearch(e.target.value)} />
             </div>
 
             {/* Categories */}
@@ -259,10 +317,7 @@ const SellerProducts = () => {
               <div className="space-y-2">
                 {categories.map(cat => (
                   <label key={cat} className="flex items-center gap-2 cursor-pointer">
-                    <Checkbox
-                      checked={advCategories.includes(cat)}
-                      onCheckedChange={() => setAdvCategories(prev => toggleArrayItem(prev, cat))}
-                    />
+                    <Checkbox checked={advCategories.includes(cat)} onCheckedChange={() => setAdvCategories(prev => toggleArrayItem(prev, cat))} />
                     <span className="text-sm">{cat}</span>
                   </label>
                 ))}
@@ -271,8 +326,7 @@ const SellerProducts = () => {
                 <div className="flex flex-wrap gap-1 mt-2">
                   {advCategories.map(cat => (
                     <Badge key={cat} variant="secondary" className="gap-1 text-xs">
-                      {cat}
-                      <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvCategories(prev => prev.filter(c => c !== cat))} />
+                      {cat} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvCategories(prev => prev.filter(c => c !== cat))} />
                     </Badge>
                   ))}
                 </div>
@@ -285,10 +339,7 @@ const SellerProducts = () => {
               <div className="space-y-2">
                 {statusOptions.map(st => (
                   <label key={st} className="flex items-center gap-2 cursor-pointer">
-                    <Checkbox
-                      checked={advStatuses.includes(st)}
-                      onCheckedChange={() => setAdvStatuses(prev => toggleArrayItem(prev, st))}
-                    />
+                    <Checkbox checked={advStatuses.includes(st)} onCheckedChange={() => setAdvStatuses(prev => toggleArrayItem(prev, st))} />
                     <span className="text-sm">{st}</span>
                   </label>
                 ))}
@@ -297,8 +348,7 @@ const SellerProducts = () => {
                 <div className="flex flex-wrap gap-1 mt-2">
                   {advStatuses.map(st => (
                     <Badge key={st} variant="secondary" className="gap-1 text-xs">
-                      {st}
-                      <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvStatuses(prev => prev.filter(s => s !== st))} />
+                      {st} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvStatuses(prev => prev.filter(s => s !== st))} />
                     </Badge>
                   ))}
                 </div>
@@ -319,34 +369,79 @@ const SellerProducts = () => {
             <div className="space-y-2">
               <Label>Đánh giá</Label>
               <Select value={advRating} onValueChange={setAdvRating}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Chọn khoảng đánh giá" />
-                </SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Chọn khoảng đánh giá" /></SelectTrigger>
                 <SelectContent>
-                  {ratingOptions.map(r => (
-                    <SelectItem key={r} value={r}>{r}</SelectItem>
-                  ))}
+                  {ratingOptions.map(r => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
                 </SelectContent>
               </Select>
               {advRating && (
                 <Badge variant="secondary" className="gap-1 text-xs mt-1">
-                  {advRating}
-                  <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvRating("")} />
+                  {advRating} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvRating("")} />
                 </Badge>
               )}
+            </div>
+
+            {/* Frequency */}
+            <div className="space-y-2">
+              <Label>Tần suất cập nhật</Label>
+              <div className="space-y-2">
+                {frequencyOptions.map(f => (
+                  <label key={f} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advFrequencies.includes(f)} onCheckedChange={() => setAdvFrequencies(prev => toggleArrayItem(prev, f))} />
+                    <span className="text-sm">{f}</span>
+                  </label>
+                ))}
+              </div>
+              {advFrequencies.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advFrequencies.map(f => (
+                    <Badge key={f} variant="secondary" className="gap-1 text-xs">
+                      {f} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvFrequencies(prev => prev.filter(x => x !== f))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Format */}
+            <div className="space-y-2">
+              <Label>Định dạng</Label>
+              <div className="space-y-2">
+                {formatOptions.map(f => (
+                  <label key={f} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advFormats.includes(f)} onCheckedChange={() => setAdvFormats(prev => toggleArrayItem(prev, f))} />
+                    <span className="text-sm">{f}</span>
+                  </label>
+                ))}
+              </div>
+              {advFormats.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advFormats.map(f => (
+                    <Badge key={f} variant="secondary" className="gap-1 text-xs">
+                      {f} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvFormats(prev => prev.filter(x => x !== f))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Date range */}
+            <div className="space-y-2">
+              <Label>Ngày tạo</Label>
+              <div className="flex items-center gap-2">
+                <Input type="date" placeholder="Từ ngày" value={advDateFrom} onChange={(e) => setAdvDateFrom(e.target.value)} />
+                <span className="text-muted-foreground">—</span>
+                <Input type="date" placeholder="Đến ngày" value={advDateTo} onChange={(e) => setAdvDateTo(e.target.value)} />
+              </div>
             </div>
 
             {/* Sort */}
             <div className="space-y-2">
               <Label>Sắp xếp</Label>
               <Select value={advSort} onValueChange={setAdvSort}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Chọn cách sắp xếp" />
-                </SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Chọn cách sắp xếp" /></SelectTrigger>
                 <SelectContent>
-                  {sortOptions.map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
+                  {sortOptions.map(s => (<SelectItem key={s} value={s}>{s}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -355,13 +450,29 @@ const SellerProducts = () => {
             <div className="flex gap-2 pt-4 border-t">
               <Button className="flex-1" onClick={handleApplyFilters}>Áp dụng</Button>
               <Button variant="outline" className="flex-1" onClick={() => setFilterOpen(false)}>Hủy</Button>
-              <Button variant="ghost" className="gap-1" onClick={handleClearFilters}>
-                <Trash2 className="w-4 h-4" /> Xóa bộ lọc
-              </Button>
+              {hasAnyAdvFilter && (
+                <Button variant="ghost" className="gap-1" onClick={handleClearFilters}>
+                  <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                </Button>
+              )}
             </div>
           </div>
         </SheetContent>
       </Sheet>
+
+      {/* Confirm Dialog */}
+      <AlertDialog open={confirmDialog.open} onOpenChange={(open) => setConfirmDialog(prev => ({ ...prev, open }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmDialog.title}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmDialog.desc}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmAction}>Xác nhận</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -372,20 +483,17 @@ const SellerProducts = () => {
               <CardContent className="p-0">
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                        <Package className="w-6 h-6 text-primary" />
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm text-muted-foreground">{product.code}</span>
+                        <Badge className={`${categoryBadgeStyles[product.category] || "bg-secondary text-secondary-foreground border-0"} text-[12px]`}>
+                          {product.category}
+                        </Badge>
+                        <Badge className={`${statusBadgeStyles[product.status]} text-[12px]`}>
+                          {product.status}
+                        </Badge>
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm text-muted-foreground">{product.code}</span>
-                          <Badge variant="outline" className="text-[12px]">{product.category}</Badge>
-                          <Badge className={`${statusBadgeStyles[product.status]} text-[12px]`}>
-                            {product.status}
-                          </Badge>
-                        </div>
-                        <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
-                      </div>
+                      <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
                     </div>
                   </div>
 
@@ -410,25 +518,47 @@ const SellerProducts = () => {
                 </div>
 
                 {/* Actions based on status */}
-                <div className={`grid border-t`} style={{ gridTemplateColumns: `repeat(${actions.length}, 1fr)` }}>
-                  {actions.map((action, idx) => (
-                    <Button
-                      key={action.label}
-                      variant="ghost"
-                      className={`rounded-none h-11 gap-2 text-sm ${idx > 0 ? "border-l" : ""}`}
-                      asChild={action.label === "Xem chi tiết" ? true : undefined}
-                    >
-                      {action.label === "Xem chi tiết" ? (
-                        <Link to={`/seller/products/${product.code}`}>
-                          <action.icon className="w-4 h-4" /> {action.label}
-                        </Link>
-                      ) : (
-                        <>
-                          <action.icon className="w-4 h-4" /> {action.label}
-                        </>
-                      )}
-                    </Button>
-                  ))}
+                <div className="grid border-t" style={{ gridTemplateColumns: `repeat(${actions.length}, 1fr)` }}>
+                  {actions.map((action, idx) => {
+                    const colorStyle = actionButtonStyles[action.label] || "";
+                    const handleClick = () => {
+                      if (action.needsConfirm && action.newStatus) {
+                        setConfirmDialog({
+                          open: true,
+                          title: action.confirmTitle || "Xác nhận",
+                          desc: action.confirmDesc || "",
+                          productCode: product.code,
+                          newStatus: action.newStatus,
+                        });
+                      }
+                    };
+
+                    if (action.label === "Xem chi tiết") {
+                      return (
+                        <Button
+                          key={action.label}
+                          variant="ghost"
+                          className={`rounded-none h-11 gap-2 text-sm ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                          asChild
+                        >
+                          <Link to={`/seller/products/${product.code}`}>
+                            <action.icon className="w-4 h-4" /> {action.label}
+                          </Link>
+                        </Button>
+                      );
+                    }
+
+                    return (
+                      <Button
+                        key={action.label}
+                        variant="ghost"
+                        className={`rounded-none h-11 gap-2 text-sm ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                        onClick={handleClick}
+                      >
+                        <action.icon className="w-4 h-4" /> {action.label}
+                      </Button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
