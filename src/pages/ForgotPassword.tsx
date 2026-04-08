@@ -62,7 +62,7 @@ const ForgotPassword = () => {
   return (
     <div className="min-h-screen bg-navy-gradient flex items-center justify-center p-6">
       <div className="w-full max-w-md">
-        <button onClick={() => navigate("/login")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-8 text-sm">
+        <button onClick={() => navigate("/login")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-8 text-base">
           <ArrowLeft className="w-4 h-4" />
           Quay lại đăng nhập
         </button>
@@ -120,7 +120,7 @@ const ForgotPassword = () => {
                   {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Xác thực
                 </Button>
-                <Button type="button" variant="ghost" className="w-full text-sm text-muted-foreground" onClick={() => toast.info("Đã gửi lại mã OTP")}>
+                <Button type="button" variant="ghost" className="w-full text-base text-muted-foreground" onClick={() => toast.info("Đã gửi lại mã OTP")}>
                   Gửi lại mã OTP
                 </Button>
               </form>
