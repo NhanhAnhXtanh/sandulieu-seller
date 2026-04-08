@@ -58,20 +58,20 @@ const Login = () => {
               <Shield className="w-6 h-6 text-gold" />
             </div>
             <div>
-              <p className="text-sm font-medium opacity-80">TRUNG TÂM DỮ LIỆU QUỐC GIA</p>
-              <p className="text-lg font-bold">Sàn Dữ liệu Quốc gia</p>
+              <p className="text-base font-medium opacity-80">TRUNG TÂM DỮ LIỆU QUỐC GIA</p>
+              <p className="text-xl font-bold">Sàn Dữ liệu Quốc gia</p>
             </div>
           </div>
 
           <div className="space-y-6">
-            <span className="inline-block px-3 py-1 text-xs font-medium border border-gold rounded-full text-gold">
+            <span className="inline-block px-3 py-1 text-sm font-medium border border-gold rounded-full text-gold">
               Nền tảng dữ liệu quốc gia
             </span>
             <h1 className="text-4xl font-bold leading-tight">
               Đăng nhập vào<br />
               <span className="text-gold">Sàn Dữ liệu Quốc gia</span>
             </h1>
-            <p className="text-sm opacity-80 max-w-md leading-relaxed">
+            <p className="text-base opacity-80 max-w-md leading-relaxed">
               Một tài khoản duy nhất — truy cập toàn bộ dịch vụ dữ liệu CQNN, sản phẩm dữ liệu thương mại và tiện ích nghiệp vụ theo vai trò của bạn.
             </p>
 
@@ -81,7 +81,7 @@ const Login = () => {
                 "Xác thực 2 yếu tố (2FA) cho tài khoản tổ chức",
                 "Tuân thủ Nghị định 13/2023 và Luật BVDLCN 2025",
               ].map((item, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm opacity-90">
+                <div key={i} className="flex items-center gap-2 text-base opacity-90">
                   <CheckCircle2 className="w-4 h-4 text-gold shrink-0" />
                   <span>{item}</span>
                 </div>
@@ -90,15 +90,15 @@ const Login = () => {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs opacity-50">© 2026 Trung tâm Dữ liệu Quốc gia</p>
+        <p className="relative z-10 text-sm opacity-50">© 2026 Trung tâm Dữ liệu Quốc gia</p>
       </div>
 
       {/* Right Panel */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
         <div className="w-full max-w-md space-y-6">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Đăng nhập</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h2 className="text-3xl font-bold text-foreground">Đăng nhập</h2>
+            <p className="text-base text-muted-foreground mt-1">
               Chưa có tài khoản?{" "}
               <Link to="/register" className="font-semibold text-info hover:underline">
                 Đăng ký ngay
@@ -109,7 +109,7 @@ const Login = () => {
           {/* VNeID Button */}
           <Button
             variant="outline"
-            className="w-full h-12 text-sm font-medium border-2"
+            className="w-full h-12 text-base font-medium border-2"
             onClick={handleVNeIDLogin}
           >
             <Shield className="w-5 h-5 mr-2 text-info" />
@@ -118,14 +118,14 @@ const Login = () => {
 
           <div className="flex items-center gap-3">
             <Separator className="flex-1" />
-            <span className="text-xs text-muted-foreground uppercase tracking-wider">Hoặc tiếp tục với tài khoản</span>
+            <span className="text-sm text-muted-foreground uppercase tracking-wider">Hoặc tiếp tục với tài khoản</span>
             <Separator className="flex-1" />
           </div>
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Tên đăng nhập / Email / Số ĐKKD</Label>
+              <Label>Tên đăng nhập / Email / Số ĐKKD</Label>
               <Input
                 placeholder="vd: nguyenvana@company.vn"
                 value={username}
@@ -135,7 +135,7 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Mật khẩu</Label>
+              <Label>Mật khẩu</Label>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -152,23 +152,23 @@ const Login = () => {
                   checked={remember}
                   onCheckedChange={(v) => setRemember(v as boolean)}
                 />
-                <Label htmlFor="remember" className="text-sm text-muted-foreground cursor-pointer">
+                <Label htmlFor="remember" className="text-base text-muted-foreground cursor-pointer">
                   Ghi nhớ đăng nhập
                 </Label>
               </div>
-              <Link to="/forgot-password" className="text-sm font-medium text-info hover:underline">
+              <Link to="/forgot-password" className="text-base font-medium text-info hover:underline">
                 Quên mật khẩu?
               </Link>
             </div>
 
-            <Button type="submit" className="w-full h-12 text-sm font-medium">
+            <Button type="submit" className="w-full h-12 text-base font-medium">
               Đăng nhập
             </Button>
           </form>
 
           {/* Demo Role Cards */}
           <div className="space-y-3 pt-2">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider text-center">
+            <p className="text-sm text-muted-foreground uppercase tracking-wider text-center">
               Truy cập nhanh theo vai trò (DEMO)
             </p>
             {demoRoles.map((role) => (
@@ -181,8 +181,8 @@ const Login = () => {
                   <role.icon className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <div className="text-left flex-1">
-                  <p className="text-sm font-semibold text-foreground">{role.title}</p>
-                  <p className="text-xs text-muted-foreground">{role.desc}</p>
+                  <p className="text-base font-semibold text-foreground">{role.title}</p>
+                  <p className="text-sm text-muted-foreground">{role.desc}</p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-info transition-colors" />
               </button>
