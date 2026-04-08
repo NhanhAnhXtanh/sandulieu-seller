@@ -232,8 +232,10 @@ const SellerProducts = () => {
 
               {/* Actions */}
               <div className="grid grid-cols-2 border-t">
-                <Button variant="ghost" className="rounded-none h-11 gap-2 text-sm">
-                  <Eye className="w-4 h-4" /> Xem
+                <Button variant="ghost" className="rounded-none h-11 gap-2 text-sm" asChild>
+                  <Link to={`/seller/products/${product.code}`}>
+                    <Eye className="w-4 h-4" /> Xem
+                  </Link>
                 </Button>
                 <Button variant="ghost" className="rounded-none h-11 gap-2 text-sm border-l">
                   <Pencil className="w-4 h-4" /> Chỉnh sửa
