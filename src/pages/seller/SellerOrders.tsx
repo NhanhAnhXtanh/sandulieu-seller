@@ -101,24 +101,20 @@ function calcSatisfaction(review: OrderReview): number {
 }
 
 const initialOrders = [
-  { id: "ORD-20260401-001", product: "Dataset tín dụng ngân hàng Q1/2026", productCode: "SP-TD-2026-001", buyer: "CTCP Phân tích Dữ liệu Việt", date: "01/04/2026", amount: "120 triệu", amountNum: 120000000, status: "completed", format: "API", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "02/04/2026", note: "" },
-  { id: "ORD-20260401-002", product: "Dữ liệu BĐS TP.HCM 2025", productCode: "SP-BDS-2025-003", buyer: "Ngân hàng TMCP Á Châu", date: "01/04/2026", amount: "350 triệu", amountNum: 350000000, status: "processing", format: "File", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "", note: "" },
-  { id: "ORD-20260402-003", product: "Dataset giao dịch TMĐT", productCode: "SP-TMDT-2026-008", buyer: "Shopee Data Team", date: "02/04/2026", amount: "85 triệu", amountNum: 85000000, status: "completed", format: "API", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "03/04/2026", note: "" },
-  { id: "ORD-20260402-004", product: "Dữ liệu y tế ẩn danh", productCode: "SP-YT-2025-010", buyer: "VinBigdata", date: "02/04/2026", amount: "200 triệu", amountNum: 200000000, status: "delivering", format: "File", paymentMethod: "Chuyển khoản", deliveryMethod: "Bàn giao trực tiếp", deliveryDate: "", note: "" },
-  { id: "ORD-20260403-005", product: "IoT nông nghiệp dataset", productCode: "SP-IOT-2025-015", buyer: "TH True Milk", date: "03/04/2026", amount: "95 triệu", amountNum: 95000000, status: "pending", format: "Combo", paymentMethod: "Ví", deliveryMethod: "Link download", deliveryDate: "", note: "" },
-  { id: "ORD-20260403-006", product: "Dữ liệu logistics vận tải", productCode: "SP-LOG-2026-002", buyer: "Viettel Post", date: "03/04/2026", amount: "150 triệu", amountNum: 150000000, status: "cancelled", format: "API", paymentMethod: "—", deliveryMethod: "—", deliveryDate: "", note: "Khách hàng yêu cầu hủy" },
-  { id: "ORD-20260404-007", product: "Dataset tài chính doanh nghiệp", productCode: "SP-TC-2025-008", buyer: "FPT Data Services", date: "04/04/2026", amount: "280 triệu", amountNum: 280000000, status: "completed", format: "File", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "05/04/2026", note: "" },
-  { id: "ORD-20260405-008", product: "Dữ liệu khí tượng thủy văn", productCode: "SP-KT-2026-003", buyer: "Bộ TN&MT", date: "05/04/2026", amount: "65 triệu", amountNum: 65000000, status: "rejected", format: "API", paymentMethod: "—", deliveryMethod: "—", deliveryDate: "", note: "Không đủ điều kiện xác minh" },
+  { id: "ORD-20260401-001", product: "Dataset tín dụng ngân hàng Q1/2026", productCode: "SP-TD-2026-001", buyer: "CTCP Phân tích Dữ liệu Việt", date: "01/04/2026", amount: "120 triệu", amountNum: 120000000, status: "completed", orderType: "Đặt mua", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "02/04/2026", note: "" },
+  { id: "ORD-20260401-002", product: "Dữ liệu BĐS TP.HCM 2025", productCode: "SP-BDS-2025-003", buyer: "Ngân hàng TMCP Á Châu", date: "01/04/2026", amount: "350 triệu", amountNum: 350000000, status: "processing", orderType: "Đặt mua", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "", note: "" },
+  { id: "ORD-20260402-003", product: "Dataset giao dịch TMĐT", productCode: "SP-TMDT-2026-008", buyer: "Shopee Data Team", date: "02/04/2026", amount: "85 triệu", amountNum: 85000000, status: "completed", orderType: "Đấu giá", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "03/04/2026", note: "" },
+  { id: "ORD-20260402-004", product: "Dữ liệu y tế ẩn danh", productCode: "SP-YT-2025-010", buyer: "VinBigdata", date: "02/04/2026", amount: "200 triệu", amountNum: 200000000, status: "delivering", orderType: "Đặt mua", paymentMethod: "Chuyển khoản", deliveryMethod: "Bàn giao trực tiếp", deliveryDate: "", note: "" },
+  { id: "ORD-20260403-005", product: "Dữ liệu logistics vận tải", productCode: "SP-LOG-2026-002", buyer: "Viettel Post", date: "03/04/2026", amount: "150 triệu", amountNum: 150000000, status: "cancelled", orderType: "Đặt mua", paymentMethod: "—", deliveryMethod: "—", deliveryDate: "", note: "Khách hàng yêu cầu hủy" },
+  { id: "ORD-20260404-007", product: "Dataset tài chính doanh nghiệp", productCode: "SP-TC-2025-008", buyer: "FPT Data Services", date: "04/04/2026", amount: "280 triệu", amountNum: 280000000, status: "completed", orderType: "Đấu giá", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "05/04/2026", note: "" },
+  { id: "ORD-20260405-008", product: "Dữ liệu khí tượng thủy văn", productCode: "SP-KT-2026-003", buyer: "Bộ TN&MT", date: "05/04/2026", amount: "65 triệu", amountNum: 65000000, status: "processing", orderType: "Đấu giá", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "", note: "" },
 ];
 
 const statusConfig: Record<string, { label: string; className: string; icon: any }> = {
-  completed: { label: "Hoàn thành", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
   processing: { label: "Đang xử lý", className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]", icon: Clock },
-  delivering: { label: "Đang giao", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: Truck },
-  pending: { label: "Chờ duyệt", className: "bg-muted text-muted-foreground", icon: Clock },
-  awaiting_payment: { label: "Chờ thanh toán", className: "bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]", icon: DollarSign },
-  cancelled: { label: "Đã hủy", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: XCircle },
-  rejected: { label: "Từ chối", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: ThumbsDown },
+  delivering: { label: "Đang bàn giao", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: Truck },
+  completed: { label: "Hoàn thành", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
+  cancelled: { label: "Hủy", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: XCircle },
 };
 
 const ReviewSection = ({ review }: { review: OrderReview }) => {
@@ -301,31 +297,6 @@ const SellerOrders = () => {
 
   const getStatusActions = (order: typeof initialOrders[0]) => {
     switch (order.status) {
-      case "pending":
-        return (
-          <div className="flex gap-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => { setApproveTarget(order.id); setApproveOpen(true); }}>
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Duyệt đơn</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))] h-8 px-2" onClick={() => { setRejectTarget(order.id); setRejectOpen(true); }}>
-                    <ThumbsDown className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Từ chối</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        );
       case "processing":
         return (
           <TooltipProvider>
@@ -359,17 +330,6 @@ const SellerOrders = () => {
 
   const getDetailStatusButton = (order: typeof initialOrders[0]) => {
     switch (order.status) {
-      case "pending":
-        return (
-          <div className="flex gap-2">
-            <Button className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" onClick={() => { setDetailOpen(false); setApproveTarget(order.id); setApproveOpen(true); }}>
-              <ThumbsUp className="w-4 h-4 mr-2" />Duyệt đơn
-            </Button>
-            <Button variant="destructive" onClick={() => { setDetailOpen(false); setRejectTarget(order.id); setRejectOpen(true); }}>
-              <ThumbsDown className="w-4 h-4 mr-2" />Từ chối
-            </Button>
-          </div>
-        );
       case "processing":
         return (
           <Button className="bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" onClick={() => { handleStatusChange(order.id, "delivering"); setDetailOpen(false); }}>
@@ -469,13 +429,10 @@ const SellerOrders = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả</SelectItem>
-                  <SelectItem value="awaiting_payment">Chờ thanh toán</SelectItem>
-                  <SelectItem value="pending">Chờ duyệt</SelectItem>
                   <SelectItem value="processing">Đang xử lý</SelectItem>
-                  <SelectItem value="delivering">Đang giao</SelectItem>
+                  <SelectItem value="delivering">Đang bàn giao</SelectItem>
                   <SelectItem value="completed">Hoàn thành</SelectItem>
-                  <SelectItem value="cancelled">Đã hủy</SelectItem>
-                  <SelectItem value="rejected">Từ chối</SelectItem>
+                  <SelectItem value="cancelled">Hủy</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -488,7 +445,7 @@ const SellerOrders = () => {
                 <TableHead className="text-base">Mã đơn</TableHead>
                 <TableHead className="text-base">Sản phẩm</TableHead>
                 <TableHead className="text-base">Khách mua</TableHead>
-                <TableHead className="text-base">Định dạng</TableHead>
+                <TableHead className="text-base">Loại đơn</TableHead>
                 <TableHead className="text-base">Ngày đặt</TableHead>
                 <TableHead className="text-base">Giá trị</TableHead>
                 <TableHead className="text-base">Trạng thái</TableHead>
@@ -504,7 +461,9 @@ const SellerOrders = () => {
                     <TableCell className="font-medium text-base text-foreground max-w-[220px] truncate">{order.product}</TableCell>
                     <TableCell className="text-muted-foreground text-base">{order.buyer}</TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-sm">{order.format}</Badge>
+                      <Badge variant="outline" className={`text-sm ${order.orderType === "Đấu giá" ? "border-[hsl(var(--gold))] text-[hsl(var(--gold))]" : ""}`}>
+                        {order.orderType}
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-base text-muted-foreground">{order.date}</TableCell>
                     <TableCell className="font-semibold text-base text-foreground">{order.amount}</TableCell>
@@ -603,8 +562,8 @@ const SellerOrders = () => {
                   </div>
                   <Separator />
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Định dạng</span>
-                    <Badge variant="outline">{detailOrder.format}</Badge>
+                    <span className="text-muted-foreground">Loại đơn</span>
+                    <Badge variant="outline" className={detailOrder.orderType === "Đấu giá" ? "border-[hsl(var(--gold))] text-[hsl(var(--gold))]" : ""}>{detailOrder.orderType}</Badge>
                   </div>
                   <Separator />
                   <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => { setDetailOpen(false); navigate(`/seller/products/${detailOrder.productCode}`); }}>
