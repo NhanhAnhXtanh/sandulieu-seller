@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -915,60 +916,66 @@ const SellerAuctionDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Rules dialog */}
-      <Dialog open={rulesOpen} onOpenChange={setRulesOpen}>
+      {/* Policy dialog with tabs */}
+      <Dialog open={policyOpen} onOpenChange={setPolicyOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-[hsl(var(--primary))]" />Quy định đấu giá
+              <Shield className="w-5 h-5 text-[hsl(var(--primary))]" />Chính sách đấu giá
             </DialogTitle>
-            <DialogDescription>Quy định chung về đấu giá dữ liệu trên nền tảng</DialogDescription>
+            <DialogDescription>Chính sách, quy định và điều khoản đấu giá dữ liệu trên nền tảng</DialogDescription>
           </DialogHeader>
-          <ScrollArea className="max-h-[500px] pr-4">
-            <div className="space-y-4 text-sm text-foreground">
-              <div>
-                <h3 className="font-bold text-base mb-2">1. Quy định chung</h3>
-                <p>Phiên đấu giá dữ liệu được tổ chức trên nền tảng nhằm đảm bảo tính minh bạch, công bằng và hiệu quả cho tất cả các bên tham gia.</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-2">2. Điều kiện tham gia</h3>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li>
-                  <li>Đối với phiên có yêu cầu ký quỹ, phải thực hiện ký quỹ trước khi tham gia.</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-2">3. Quy định về ký quỹ</h3>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Số tiền ký quỹ sẽ được trừ từ ví khi xác nhận tham gia.</li>
-                  <li>Hoàn trả nếu không đặt giá hoặc không phải người chiến thắng.</li>
-                  <li>Khấu trừ vào tổng thanh toán nếu chiến thắng.</li>
-                  <li>Chủ phiên không phải ký quỹ.</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-2">4. Quy định đặt giá</h3>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Mỗi lần đặt giá phải cao hơn giá hiện tại và tuân theo bước giá.</li>
-                  <li>Không thể rút lại sau khi đã đặt.</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-2">5. Kết quả đấu giá</h3>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li>
-                  <li>Phải thanh toán = Giá đặt - Ký quỹ trong thời hạn quy định.</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Hành vi gian lận sẽ bị khóa tài khoản và tịch thu ký quỹ.</li>
-                </ul>
-              </div>
-            </div>
-          </ScrollArea>
-          <DialogFooter><Button onClick={() => setRulesOpen(false)}>Đã hiểu</Button></DialogFooter>
+          <Tabs value={policyTab} onValueChange={setPolicyTab}>
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="rules">Quy định</TabsTrigger>
+              <TabsTrigger value="terms">Điều khoản</TabsTrigger>
+              <TabsTrigger value="privacy">Chính sách bảo mật</TabsTrigger>
+              <TabsTrigger value="quality">Cam kết chất lượng</TabsTrigger>
+            </TabsList>
+            <TabsContent value="rules">
+              <ScrollArea className="max-h-[400px] pr-4">
+                <div className="space-y-4 text-sm text-foreground">
+                  <div><h3 className="font-bold text-base mb-2">1. Quy định chung</h3><p>Phiên đấu giá dữ liệu được tổ chức trên nền tảng nhằm đảm bảo tính minh bạch, công bằng và hiệu quả cho tất cả các bên tham gia.</p></div>
+                  <div><h3 className="font-bold text-base mb-2">2. Điều kiện tham gia</h3><ul className="list-disc pl-5 space-y-1"><li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li><li>Đối với phiên có yêu cầu ký quỹ, phải thực hiện ký quỹ trước khi tham gia.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">3. Quy định về ký quỹ</h3><ul className="list-disc pl-5 space-y-1"><li>Số tiền ký quỹ sẽ được trừ từ ví khi xác nhận tham gia.</li><li>Hoàn trả nếu không đặt giá hoặc không phải người chiến thắng.</li><li>Khấu trừ vào tổng thanh toán nếu chiến thắng.</li><li>Chủ phiên không phải ký quỹ.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">4. Quy định đặt giá</h3><ul className="list-disc pl-5 space-y-1"><li>Mỗi lần đặt giá phải cao hơn giá hiện tại và tuân theo bước giá.</li><li>Không thể rút lại sau khi đã đặt.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">5. Kết quả đấu giá</h3><ul className="list-disc pl-5 space-y-1"><li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li><li>Phải thanh toán = Giá đặt - Ký quỹ trong thời hạn quy định.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3><ul className="list-disc pl-5 space-y-1"><li>Hành vi gian lận sẽ bị khóa tài khoản và tịch thu ký quỹ.</li></ul></div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
+            <TabsContent value="terms">
+              <ScrollArea className="max-h-[400px] pr-4">
+                <div className="space-y-4 text-sm text-foreground">
+                  <div><h3 className="font-bold text-base mb-2">1. Phạm vi áp dụng</h3><p>Điều khoản này áp dụng cho tất cả người dùng tham gia các phiên đấu giá dữ liệu, bao gồm cả người bán và người mua.</p></div>
+                  <div><h3 className="font-bold text-base mb-2">2. Quyền và nghĩa vụ của người bán</h3><ul className="list-disc pl-5 space-y-1"><li>Đảm bảo tính chính xác và hợp pháp của sản phẩm dữ liệu.</li><li>Bàn giao dữ liệu đầy đủ sau khi người mua thanh toán.</li><li>Không tự đặt giá hoặc nhờ bên thứ ba nâng giá ảo.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">3. Quyền và nghĩa vụ của người mua</h3><ul className="list-disc pl-5 space-y-1"><li>Thanh toán đầy đủ trong 48 giờ kể từ khi phiên kết thúc.</li><li>Có 7 ngày kiểm tra chất lượng dữ liệu.</li><li>Mỗi lần đặt giá là cam kết mua có ràng buộc pháp lý.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">4. Giải quyết tranh chấp</h3><p>Mọi tranh chấp được giải quyết qua bộ phận hỗ trợ. Nếu không hòa giải được, giải quyết tại tòa án theo pháp luật Việt Nam.</p></div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
+            <TabsContent value="privacy">
+              <ScrollArea className="max-h-[400px] pr-4">
+                <div className="space-y-4 text-sm text-foreground">
+                  <div><h3 className="font-bold text-base mb-2">1. Thu thập thông tin</h3><p>Nền tảng thu thập thông tin tài khoản, lịch sử đặt giá, thông tin giao dịch, IP và dữ liệu thiết bị để đảm bảo an toàn phiên đấu giá.</p></div>
+                  <div><h3 className="font-bold text-base mb-2">2. Bảo vệ thông tin cá nhân</h3><ul className="list-disc pl-5 space-y-1"><li>Thông tin được mã hóa theo tiêu chuẩn bảo mật quốc tế.</li><li>Danh tính hiển thị dưới dạng tên tổ chức/doanh nghiệp.</li><li>Không chia sẻ với bên thứ ba mà không có đồng ý.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">3. Bảo mật giao dịch</h3><ul className="list-disc pl-5 space-y-1"><li>Giao dịch qua kênh SSL/TLS bảo mật.</li><li>Mọi thay đổi được ghi nhận trong nhật ký audit.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">4. Lưu trữ dữ liệu</h3><p>Dữ liệu giao dịch được lưu trữ tối thiểu 5 năm theo quy định pháp luật.</p></div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
+            <TabsContent value="quality">
+              <ScrollArea className="max-h-[400px] pr-4">
+                <div className="space-y-4 text-sm text-foreground">
+                  <div><h3 className="font-bold text-base mb-2">1. Cam kết về sản phẩm</h3><ul className="list-disc pl-5 space-y-1"><li>Tất cả sản phẩm được thẩm định chất lượng trước khi đấu giá.</li><li>Dữ liệu phải đáp ứng tiêu chuẩn về tính chính xác và đầy đủ.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">2. Quy trình thẩm định</h3><ul className="list-disc pl-5 space-y-1"><li>Ít nhất 2 vòng kiểm duyệt: kỹ thuật và nội dung.</li><li>Sản phẩm không đạt sẽ bị từ chối.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">3. Bảo hành sau mua</h3><ul className="list-disc pl-5 space-y-1"><li>7 ngày kiểm tra chất lượng sau bàn giao.</li><li>Hỗ trợ giải quyết khiếu nại trong 5 ngày làm việc.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">4. Tuân thủ pháp luật</h3><p>Tuân thủ Luật An toàn thông tin mạng và Nghị định bảo vệ dữ liệu cá nhân Việt Nam.</p></div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
+          <DialogFooter><Button onClick={() => setPolicyOpen(false)}>Đã hiểu</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
