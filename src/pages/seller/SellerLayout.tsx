@@ -64,7 +64,14 @@ const sidebarGroups: SidebarGroup[] = [
   {
     label: "TÀI CHÍNH & HỆ THỐNG",
     items: [
-      { icon: Wallet, label: "Ví & Rút tiền", path: "/seller/wallet", badge: null },
+      { icon: Wallet, label: "Ví & Thanh toán", path: "/seller/wallet", badge: null },
+      {
+        icon: List, label: "Danh mục", path: "/seller/categories", badge: null,
+        children: [
+          { icon: Tag, label: "Tag", path: "/seller/categories?tab=tags" },
+          { icon: List, label: "Lĩnh vực", path: "/seller/categories?tab=categories" },
+        ],
+      },
       { icon: FileSearch, label: "Audit log", path: "/seller/audit", badge: null },
       { icon: Settings, label: "Cài đặt tài khoản", path: "/seller/settings", badge: null },
     ],
