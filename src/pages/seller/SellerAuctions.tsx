@@ -307,23 +307,23 @@ const SellerAuctions = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-[hsl(var(--warning))]" />
-              Phiên đấu giá yêu cầu ký quỹ
+              Phiên đấu giá yêu cầu đặt cọc
             </DialogTitle>
             <DialogDescription>
-              Phiên đấu giá <strong>{depositAuction?.name}</strong> yêu cầu ký quỹ để tham gia.
+              Phiên đấu giá <strong>{depositAuction?.name}</strong> yêu cầu đặt cọc để tham gia.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="p-4 rounded-lg bg-[hsl(var(--warning))]/10 border border-[hsl(var(--warning))]/20">
               <p className="text-base text-foreground">
-                Bạn cần ký quỹ <strong className="text-[hsl(var(--warning))]">{depositAuction?.deposit}</strong> để tham gia vào phiên đấu giá này.
+                Bạn cần đặt cọc <strong className="text-[hsl(var(--warning))]">{depositAuction?.deposit}</strong> để tham gia vào phiên đấu giá này.
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                Số tiền ký quỹ sẽ được hoàn trả lại nếu bạn không đặt giá hoặc không phải là người chiến thắng đấu giá.
+                Số tiền đặt cọc sẽ được hoàn trả lại nếu bạn không đặt giá hoặc không phải là người chiến thắng đấu giá.
               </p>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Số tiền ký quỹ</span>
+              <span className="text-muted-foreground">Số tiền đặt cọc</span>
               <span className="font-bold text-foreground">{depositAuction?.deposit}</span>
             </div>
             <div className="flex justify-between text-sm">
@@ -333,7 +333,7 @@ const SellerAuctions = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDepositOpen(false)}>Hủy</Button>
-            <Button onClick={handleDepositConfirm}>Xác nhận ký quỹ & tham gia</Button>
+            <Button onClick={handleDepositConfirm}>Xác nhận đặt cọc & tham gia</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -439,17 +439,17 @@ const SellerAuctions = () => {
                     <ul className="list-disc pl-5 space-y-1">
                       <li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li>
                       <li>Người tham gia phải đồng ý với các điều khoản sử dụng và quy định đấu giá.</li>
-                      <li>Đối với phiên có yêu cầu ký quỹ, người tham gia phải thực hiện ký quỹ trước khi tham gia đấu giá.</li>
+                      <li>Đối với phiên có yêu cầu đặt cọc, người tham gia phải thực hiện đặt cọc trước khi tham gia đấu giá.</li>
                     </ul>
                   </div>
                   <div>
-                    <h3 className="font-bold text-base mb-2">3. Quy định về ký quỹ</h3>
+                    <h3 className="font-bold text-base mb-2">3. Quy định về đặt cọc</h3>
                     <ul className="list-disc pl-5 space-y-1">
-                      <li>Một số phiên đấu giá yêu cầu người tham gia phải ký quỹ một khoản tiền nhất định trước khi đặt giá.</li>
-                      <li>Số tiền ký quỹ sẽ được trừ từ ví của người tham gia khi xác nhận tham gia phiên.</li>
-                      <li>Tiền ký quỹ sẽ được hoàn trả nếu người tham gia không đặt giá hoặc không phải là người chiến thắng.</li>
-                      <li>Đối với người chiến thắng, tiền ký quỹ sẽ được khấu trừ vào tổng số tiền cần thanh toán.</li>
-                      <li>Chủ phiên đấu giá (người bán) không phải thực hiện ký quỹ.</li>
+                      <li>Một số phiên đấu giá yêu cầu người tham gia phải đặt cọc một khoản tiền nhất định trước khi đặt giá.</li>
+                      <li>Số tiền đặt cọc sẽ được trừ từ ví của người tham gia khi xác nhận tham gia phiên.</li>
+                      <li>Tiền đặt cọc sẽ được hoàn trả nếu người tham gia không đặt giá hoặc không phải là người chiến thắng.</li>
+                      <li>Đối với người chiến thắng, tiền đặt cọc sẽ được khấu trừ vào tổng số tiền cần thanh toán.</li>
+                      <li>Chủ phiên đấu giá (người bán) không phải thực hiện đặt cọc.</li>
                     </ul>
                   </div>
                   <div>
@@ -465,14 +465,14 @@ const SellerAuctions = () => {
                     <ul className="list-disc pl-5 space-y-1">
                       <li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li>
                       <li>Phiên đấu giá chỉ thành công khi giá cao nhất đạt hoặc vượt giá bán tối thiểu.</li>
-                      <li>Người chiến thắng phải thanh toán số tiền còn lại (= Giá đặt - Ký quỹ) trong thời hạn quy định.</li>
+                      <li>Người chiến thắng phải thanh toán số tiền còn lại (= Giá đặt - Đặt cọc) trong thời hạn quy định.</li>
                     </ul>
                   </div>
                   <div>
                     <h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3>
                     <ul className="list-disc pl-5 space-y-1">
                       <li>Hành vi thao túng giá, thông đồng hoặc gian lận sẽ bị xử lý theo quy định.</li>
-                      <li>Người vi phạm có thể bị khóa tài khoản và tịch thu tiền ký quỹ.</li>
+                      <li>Người vi phạm có thể bị khóa tài khoản và tịch thu tiền đặt cọc.</li>
                       <li>Mọi hành vi đáng ngờ có thể được báo cáo thông qua chức năng "Báo cáo gian lận".</li>
                     </ul>
                   </div>
@@ -537,7 +537,7 @@ const SellerAuctions = () => {
                   <div>
                     <h3 className="font-bold text-base mb-2">3. Bảo mật giao dịch</h3>
                     <ul className="list-disc pl-5 space-y-1">
-                      <li>Toàn bộ giao dịch ký quỹ và thanh toán được thực hiện qua kênh bảo mật SSL/TLS.</li>
+                      <li>Toàn bộ giao dịch đặt cọc và thanh toán được thực hiện qua kênh bảo mật SSL/TLS.</li>
                       <li>Thông tin ví và số dư tài khoản chỉ người dùng mới có quyền truy cập.</li>
                       <li>Mọi thay đổi trạng thái tài khoản đều được ghi nhận trong nhật ký audit.</li>
                     </ul>
@@ -625,7 +625,7 @@ const SellerAuctions = () => {
                 <ul className="list-disc pl-5 space-y-1">
                   <li><strong>Nạp tiền vào ví:</strong> Vào menu <em>Ví</em> → chọn <em>Nạp tiền</em> → chọn phương thức thanh toán (chuyển khoản ngân hàng, VNPay, MoMo...) → nhập số tiền → xác nhận.</li>
                   <li><strong>Rút tiền từ ví:</strong> Vào menu <em>Ví</em> → chọn <em>Rút tiền</em> → nhập số tài khoản ngân hàng → nhập số tiền → xác nhận. Tiền sẽ được chuyển trong 1-3 ngày làm việc.</li>
-                  <li><strong>Ký quỹ:</strong> Đối với phiên yêu cầu ký quỹ, số tiền ký quỹ sẽ tự động trừ từ ví khi bạn xác nhận tham gia. Số dư ví phải đủ để ký quỹ.</li>
+                  <li><strong>Đặt cọc:</strong> Đối với phiên yêu cầu đặt cọc, số tiền đặt cọc sẽ tự động trừ từ ví khi bạn xác nhận tham gia. Số dư ví phải đủ để đặt cọc.</li>
                 </ul>
               </div>
               <div>
@@ -643,16 +643,16 @@ const SellerAuctions = () => {
                 <ul className="list-disc pl-5 space-y-1">
                   <li>Khi phiên kết thúc, nếu bạn là người đặt giá cao nhất, hệ thống sẽ thông báo chiến thắng.</li>
                   <li>Đơn hàng sẽ tự động được tạo trong mục <em>Đơn hàng nhận được</em> với trạng thái <strong>"Chờ thanh toán"</strong>.</li>
-                  <li>Số tiền cần thanh toán = Giá đặt thành công - Tiền ký quỹ (nếu có).</li>
+                  <li>Số tiền cần thanh toán = Giá đặt thành công - Tiền đặt cọc (nếu có).</li>
                   <li>Thanh toán qua ví hoặc phương thức khác trong thời hạn quy định.</li>
                   <li>Sau khi thanh toán, sản phẩm dữ liệu sẽ được bàn giao cho bạn.</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-bold text-base mb-2">💰 Hoàn ký quỹ</h3>
+                <h3 className="font-bold text-base mb-2">💰 Hoàn đặt cọc</h3>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li>Nếu bạn không đặt giá hoặc không phải người chiến thắng, tiền ký quỹ sẽ được hoàn lại vào ví.</li>
-                  <li>Hoàn ký quỹ được thực hiện tự động ngay khi phiên đấu giá kết thúc.</li>
+                  <li>Nếu bạn không đặt giá hoặc không phải người chiến thắng, tiền đặt cọc sẽ được hoàn lại vào ví.</li>
+                  <li>Hoàn đặt cọc được thực hiện tự động ngay khi phiên đấu giá kết thúc.</li>
                 </ul>
               </div>
             </div>

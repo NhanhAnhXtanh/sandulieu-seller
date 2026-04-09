@@ -133,21 +133,21 @@ const SellerAuctionNew = () => {
                 </div>
               </div>
               <div>
-                <Label>Ký quỹ <span className="text-[hsl(var(--destructive))]">*</span></Label>
+                <Label>Đặt cọc <span className="text-[hsl(var(--destructive))]">*</span></Label>
                 <Select value={depositType} onValueChange={setDepositType}>
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="no">Không ký quỹ</SelectItem>
-                    <SelectItem value="yes">Có ký quỹ</SelectItem>
+                    <SelectItem value="no">Không đặt cọc</SelectItem>
+                    <SelectItem value="yes">Có đặt cọc</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {depositType === "yes" && (
                 <div>
-                  <Label>Số tiền ký quỹ (đ) <span className="text-[hsl(var(--destructive))]">*</span></Label>
-                  <Input value={depositAmount} onChange={e => setDepositAmount(e.target.value)} placeholder="Nhập số tiền ký quỹ" className="mt-1" />
+                  <Label>Số tiền đặt cọc (đ) <span className="text-[hsl(var(--destructive))]">*</span></Label>
+                  <Input value={depositAmount} onChange={e => setDepositAmount(e.target.value)} placeholder="Nhập số tiền đặt cọc" className="mt-1" />
                 </div>
               )}
               <div>
@@ -251,7 +251,7 @@ const SellerAuctionNew = () => {
               </div>
               <Separator />
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Ký quỹ</span>
+                <span className="text-muted-foreground">Đặt cọc</span>
                 <span className="font-medium text-foreground">{depositType === "yes" ? `${depositAmount} đ` : "Không"}</span>
               </div>
             </CardContent>

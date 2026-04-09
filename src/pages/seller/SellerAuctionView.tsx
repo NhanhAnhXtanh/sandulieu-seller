@@ -189,7 +189,7 @@ const SellerAuctionView = () => {
               </div>
               <Separator />
               <div className="flex justify-between text-base">
-                <span className="text-muted-foreground">Ký quỹ</span>
+                <span className="text-muted-foreground">Đặt cọc</span>
                 <span className="font-medium text-foreground">{auction.depositType === "yes" ? auction.depositAmount : "Không"}</span>
               </div>
             </CardContent>

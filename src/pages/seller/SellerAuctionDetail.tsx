@@ -615,7 +615,7 @@ const SellerAuctionDetail = () => {
               </div>
               <Separator />
               <div className="flex justify-between text-base">
-                <span className="text-muted-foreground">Ký quỹ</span>
+                <span className="text-muted-foreground">Đặt cọc</span>
                 <span className="font-medium text-foreground">{auction.deposit}</span>
               </div>
             </CardContent>
@@ -790,7 +790,7 @@ const SellerAuctionDetail = () => {
               </div>
               <Separator />
               <div className="flex justify-between text-base">
-                <span className="text-muted-foreground">Tiền ký quỹ đã đặt</span>
+                <span className="text-muted-foreground">Tiền đặt cọc đã đặt</span>
                 <span className="font-medium text-foreground">{auction.depositNum > 0 ? formatNum(auction.depositNum) : "0 đ"}</span>
               </div>
               <Separator />
@@ -936,11 +936,11 @@ const SellerAuctionDetail = () => {
               <ScrollArea className="max-h-[400px] pr-4">
                 <div className="space-y-4 text-sm text-foreground">
                   <div><h3 className="font-bold text-base mb-2">1. Quy định chung</h3><p>Phiên đấu giá dữ liệu được tổ chức trên nền tảng nhằm đảm bảo tính minh bạch, công bằng và hiệu quả cho tất cả các bên tham gia.</p></div>
-                  <div><h3 className="font-bold text-base mb-2">2. Điều kiện tham gia</h3><ul className="list-disc pl-5 space-y-1"><li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li><li>Đối với phiên có yêu cầu ký quỹ, phải thực hiện ký quỹ trước khi tham gia.</li></ul></div>
-                  <div><h3 className="font-bold text-base mb-2">3. Quy định về ký quỹ</h3><ul className="list-disc pl-5 space-y-1"><li>Số tiền ký quỹ sẽ được trừ từ ví khi xác nhận tham gia.</li><li>Hoàn trả nếu không đặt giá hoặc không phải người chiến thắng.</li><li>Khấu trừ vào tổng thanh toán nếu chiến thắng.</li><li>Chủ phiên không phải ký quỹ.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">2. Điều kiện tham gia</h3><ul className="list-disc pl-5 space-y-1"><li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li><li>Đối với phiên có yêu cầu đặt cọc, phải thực hiện đặt cọc trước khi tham gia.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">3. Quy định về đặt cọc</h3><ul className="list-disc pl-5 space-y-1"><li>Số tiền đặt cọc sẽ được trừ từ ví khi xác nhận tham gia.</li><li>Hoàn trả nếu không đặt giá hoặc không phải người chiến thắng.</li><li>Khấu trừ vào tổng thanh toán nếu chiến thắng.</li><li>Chủ phiên không phải đặt cọc.</li></ul></div>
                   <div><h3 className="font-bold text-base mb-2">4. Quy định đặt giá</h3><ul className="list-disc pl-5 space-y-1"><li>Mỗi lần đặt giá phải cao hơn giá hiện tại và tuân theo bước giá.</li><li>Không thể rút lại sau khi đã đặt.</li></ul></div>
-                  <div><h3 className="font-bold text-base mb-2">5. Kết quả đấu giá</h3><ul className="list-disc pl-5 space-y-1"><li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li><li>Phải thanh toán = Giá đặt - Ký quỹ trong thời hạn quy định.</li></ul></div>
-                  <div><h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3><ul className="list-disc pl-5 space-y-1"><li>Hành vi gian lận sẽ bị khóa tài khoản và tịch thu ký quỹ.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">5. Kết quả đấu giá</h3><ul className="list-disc pl-5 space-y-1"><li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li><li>Phải thanh toán = Giá đặt - Đặt cọc trong thời hạn quy định.</li></ul></div>
+                  <div><h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3><ul className="list-disc pl-5 space-y-1"><li>Hành vi gian lận sẽ bị khóa tài khoản và tịch thu đặt cọc.</li></ul></div>
                 </div>
               </ScrollArea>
             </TabsContent>
@@ -991,11 +991,11 @@ const SellerAuctionDetail = () => {
           <ScrollArea className="max-h-[500px] pr-4">
             <div className="space-y-4 text-sm text-foreground">
               <div>
-                <h3 className="font-bold text-base mb-2">📋 Bước 1: Chuẩn bị ví & ký quỹ</h3>
+                <h3 className="font-bold text-base mb-2">📋 Bước 1: Chuẩn bị ví & đặt cọc</h3>
                 <ul className="list-disc pl-5 space-y-1">
                   <li><strong>Nạp tiền:</strong> Ví → Nạp tiền → chọn phương thức → xác nhận.</li>
                   <li><strong>Rút tiền:</strong> Ví → Rút tiền → nhập tài khoản → xác nhận.</li>
-                  <li><strong>Ký quỹ:</strong> Tự động trừ từ ví khi xác nhận tham gia phiên có yêu cầu.</li>
+                  <li><strong>Đặt cọc:</strong> Tự động trừ từ ví khi xác nhận tham gia phiên có yêu cầu.</li>
                 </ul>
               </div>
               <div>
@@ -1009,11 +1009,11 @@ const SellerAuctionDetail = () => {
                 <h3 className="font-bold text-base mb-2">🏆 Bước 3: Thanh toán</h3>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>Chiến thắng → đơn hàng tự động tạo trạng thái "Chờ thanh toán".</li>
-                  <li>Thanh toán = Giá đặt - Ký quỹ.</li>
+                  <li>Thanh toán = Giá đặt - Đặt cọc.</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-bold text-base mb-2">💰 Hoàn ký quỹ</h3>
+                <h3 className="font-bold text-base mb-2">💰 Hoàn đặt cọc</h3>
                 <p>Tự động hoàn vào ví khi phiên kết thúc nếu bạn không chiến thắng.</p>
               </div>
             </div>
