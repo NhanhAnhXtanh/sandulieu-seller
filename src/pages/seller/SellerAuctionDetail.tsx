@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from "@/components/ui/dialog";
@@ -18,7 +19,8 @@ import {
 import {
   Activity, ArrowLeft, Timer, Users, DollarSign, TrendingUp,
   Gavel, Eye, Clock, ArrowUpRight, AlertTriangle, Settings,
-  Bell, FileText, CheckCircle, XCircle, Upload, Plus, Minus
+  Bell, FileText, CheckCircle, XCircle, Upload, Plus, Minus,
+  Shield, HelpCircle, Trophy, PartyPopper
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
@@ -41,6 +43,7 @@ const auctionData: Record<string, any> = {
     bidStep: "50.000.000 đ",
     bidStepNum: 50000000,
     deposit: "100.000.000 đ",
+    depositNum: 100000000,
     timeLeft: "2d 14h 32m",
     progress: 62,
     startTime: "08:00 - 01/04/2026",
@@ -48,6 +51,7 @@ const auctionData: Record<string, any> = {
     productCode: "SP-CK-2025-001",
     productName: "Lịch sử giao dịch CK 2020-2025",
     records: "5.200.000",
+    nearEnd: false,
   },
   "AUC-2026-0418": {
     id: "AUC-2026-0418",
@@ -66,6 +70,7 @@ const auctionData: Record<string, any> = {
     bidStep: "30.000.000 đ",
     bidStepNum: 30000000,
     deposit: "Không",
+    depositNum: 0,
     timeLeft: "5d 2h 11m",
     progress: 38,
     startTime: "08:00 - 03/04/2026",
@@ -73,8 +78,36 @@ const auctionData: Record<string, any> = {
     productCode: "SP-TD-2026-005",
     productName: "Báo cáo tín dụng SME Q1/2026",
     records: "1.850.000",
+    nearEnd: false,
   },
-  // Ended auctions
+  "AUC-2026-0430": {
+    id: "AUC-2026-0430",
+    name: "Dữ liệu giao dịch TMĐT Shopee/Lazada Q1/2026",
+    description: "Dataset giao dịch thương mại điện tử trên Shopee, Lazada quý 1/2026.",
+    status: "live",
+    isOwner: false,
+    startPrice: "200.000.000 đ",
+    currentPrice: "450.000.000 đ",
+    currentPriceNum: 450000000,
+    reservePrice: "350.000.000 đ",
+    reservePriceNum: 350000000,
+    bidders: 6,
+    totalBids: 12,
+    realtimeViewers: 42,
+    bidStep: "25.000.000 đ",
+    bidStepNum: 25000000,
+    deposit: "50.000.000 đ",
+    depositNum: 50000000,
+    timeLeft: "0d 0h 15m",
+    progress: 98,
+    startTime: "08:00 - 05/04/2026",
+    endTime: "16:00 - 09/04/2026",
+    productCode: "SP-TMDT-2026-008",
+    productName: "Giao dịch TMĐT Shopee/Lazada Q1/2026",
+    records: "12.500.000",
+    nearEnd: true, // Near ending - I am top bidder
+    iAmTopBidder: true,
+  },
   "AUC-2026-0401": {
     id: "AUC-2026-0401",
     name: "Dữ liệu giao dịch thẻ tín dụng 2024-2025",
@@ -92,6 +125,7 @@ const auctionData: Record<string, any> = {
     bidStep: "50.000.000 đ",
     bidStepNum: 50000000,
     deposit: "200.000.000 đ",
+    depositNum: 200000000,
     timeLeft: "Kết thúc 28/03/2026",
     progress: 100,
     startTime: "08:00 - 20/03/2026",
@@ -99,6 +133,7 @@ const auctionData: Record<string, any> = {
     productCode: "SP-CARD-2025-002",
     productName: "Giao dịch thẻ tín dụng 2024-2025",
     records: "8.500.000",
+    nearEnd: false,
   },
   "AUC-2026-0395": {
     id: "AUC-2026-0395",
@@ -117,6 +152,7 @@ const auctionData: Record<string, any> = {
     bidStep: "50.000.000 đ",
     bidStepNum: 50000000,
     deposit: "150.000.000 đ",
+    depositNum: 150000000,
     timeLeft: "Kết thúc 25/03/2026",
     progress: 100,
     startTime: "08:00 - 17/03/2026",
@@ -124,6 +160,7 @@ const auctionData: Record<string, any> = {
     productCode: "SP-BDS-2025-003",
     productName: "Giao dịch BĐS TP.HCM 2023-2025",
     records: "3.400.000",
+    nearEnd: false,
   },
 };
 
@@ -140,12 +177,28 @@ const bidHistory = [
   { rank: 10, time: "13:58:30", bidder: "VNPay Data", amount: "800.000.000 đ", amountNum: 800000000, isHighest: false },
 ];
 
+const bidHistory0430 = [
+  { rank: 1, time: "15:45:00", bidder: "Công ty của bạn", amount: "450.000.000 đ", amountNum: 450000000, isHighest: true },
+  { rank: 2, time: "15:40:12", bidder: "FPT Data Services", amount: "425.000.000 đ", amountNum: 425000000, isHighest: false },
+  { rank: 3, time: "15:35:30", bidder: "Công ty của bạn", amount: "400.000.000 đ", amountNum: 400000000, isHighest: false },
+  { rank: 4, time: "15:28:45", bidder: "MoMo Data Lab", amount: "375.000.000 đ", amountNum: 375000000, isHighest: false },
+  { rank: 5, time: "15:20:10", bidder: "Công ty của bạn", amount: "350.000.000 đ", amountNum: 350000000, isHighest: false },
+  { rank: 6, time: "15:12:22", bidder: "VNPay Data", amount: "325.000.000 đ", amountNum: 325000000, isHighest: false },
+];
+
 const topBidders = [
   { name: "CTCP Phân tích Dữ liệu Việt", bids: 5, highest: "1.240.000.000 đ", avatar: "PV" },
   { name: "Ngân hàng TMCP Á Châu", bids: 4, highest: "1.180.000.000 đ", avatar: "AC" },
   { name: "MoMo Data Lab", bids: 3, highest: "1.150.000.000 đ", avatar: "MM" },
   { name: "FPT Data Services", bids: 3, highest: "1.100.000.000 đ", avatar: "FP" },
   { name: "VinBigdata", bids: 2, highest: "1.050.000.000 đ", avatar: "VB" },
+];
+
+const topBidders0430 = [
+  { name: "Công ty của bạn", bids: 3, highest: "450.000.000 đ", avatar: "BN" },
+  { name: "FPT Data Services", bids: 2, highest: "425.000.000 đ", avatar: "FP" },
+  { name: "MoMo Data Lab", bids: 1, highest: "375.000.000 đ", avatar: "MM" },
+  { name: "VNPay Data", bids: 1, highest: "325.000.000 đ", avatar: "VN" },
 ];
 
 const priceChartData = [
@@ -163,6 +216,18 @@ const priceChartData = [
   { time: "14:32", price: 1240 },
 ];
 
+const priceChartData0430 = [
+  { time: "14:00", price: 200 },
+  { time: "14:30", price: 250 },
+  { time: "14:50", price: 300 },
+  { time: "15:12", price: 325 },
+  { time: "15:20", price: 350 },
+  { time: "15:28", price: 375 },
+  { time: "15:35", price: 400 },
+  { time: "15:40", price: 425 },
+  { time: "15:45", price: 450 },
+];
+
 const formatNum = (n: number) => n.toLocaleString("vi-VN") + " đ";
 
 const SellerAuctionDetail = () => {
@@ -171,12 +236,15 @@ const SellerAuctionDetail = () => {
   const auction = auctionData[id || "AUC-2026-0412"] || auctionData["AUC-2026-0412"];
 
   const isEnded = auction.status === "ended";
+  const is0430 = id === "AUC-2026-0430";
 
   // Intervention dialogs
   const [extendOpen, setExtendOpen] = useState(false);
   const [reserveOpen, setReserveOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [fraudOpen, setFraudOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const [reservePrice, setReservePrice] = useState(auction.reservePrice);
   const [notifyContent, setNotifyContent] = useState("");
@@ -189,9 +257,28 @@ const SellerAuctionDetail = () => {
 
   // Current auction state (mutable for bid updates)
   const [currentPrice, setCurrentPrice] = useState(auction.currentPriceNum);
-  const [localBidHistory, setLocalBidHistory] = useState(bidHistory);
+  const [localBidHistory, setLocalBidHistory] = useState(is0430 ? bidHistory0430 : bidHistory);
+  const currentTopBidders = is0430 ? topBidders0430 : topBidders;
+  const currentChartData = is0430 ? priceChartData0430 : priceChartData;
+
+  // Winner popup for near-end auction
+  const [winnerOpen, setWinnerOpen] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
 
   const reserveMet = currentPrice >= auction.reservePriceNum;
+
+  // Simulate session ending for AUC-2026-0430
+  useEffect(() => {
+    if (is0430 && auction.nearEnd && !sessionEnded) {
+      const timer = setTimeout(() => {
+        setSessionEnded(true);
+        if (auction.iAmTopBidder) {
+          setWinnerOpen(true);
+        }
+      }, 10000); // 10 seconds after page load
+      return () => clearTimeout(timer);
+    }
+  }, [is0430, auction.nearEnd, sessionEnded, auction.iAmTopBidder]);
 
   // Fraud report state
   const [fraudReports, setFraudReports] = useState<Array<{ bidder: string; reason: string }>>([
@@ -216,7 +303,6 @@ const SellerAuctionDetail = () => {
     const num = parseInt(val.replace(/\D/g, ""), 10);
     if (!isNaN(num)) {
       setBidAmount(num);
-      // Validate step multiple
       const diff = num - currentPrice;
       if (diff <= 0) {
         setBidError("Số tiền phải lớn hơn giá hiện tại");
@@ -229,7 +315,6 @@ const SellerAuctionDetail = () => {
   };
 
   const handleBidConfirm = () => {
-    // Check if someone already bid this amount
     const exists = localBidHistory.some(b => b.amountNum === bidAmount);
     if (exists) {
       setBidError("Đã có người đặt mức giá này. Vui lòng chọn mức giá khác.");
@@ -240,7 +325,6 @@ const SellerAuctionDetail = () => {
       setBidError(`Số tiền phải tăng theo bội số của bước giá (${auction.bidStep})`);
       return;
     }
-    // Success - update state
     const newBid = {
       rank: 1,
       time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
@@ -259,6 +343,12 @@ const SellerAuctionDetail = () => {
     }, 1500);
   };
 
+  const handleWinnerConfirm = () => {
+    setWinnerOpen(false);
+    // Navigate to orders - the order is created
+    navigate("/seller/orders");
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -271,7 +361,7 @@ const SellerAuctionDetail = () => {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            {isEnded ? (
+            {isEnded || sessionEnded ? (
               <Badge className="bg-muted text-muted-foreground">Đã kết thúc</Badge>
             ) : (
               <Badge className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] animate-pulse">
@@ -288,16 +378,32 @@ const SellerAuctionDetail = () => {
           <h1 className="text-3xl font-bold text-foreground">{auction.name}</h1>
           <p className="text-base text-muted-foreground mt-2">{auction.description}</p>
         </div>
-        {/* Bid button for non-owner live auctions */}
-        {!auction.isOwner && !isEnded && (
-          <Button
-            size="lg"
-            className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))] text-lg px-8 py-6 shadow-lg"
-            onClick={() => { setBidAmount(currentPrice + auction.bidStepNum); setBidError(""); setBidSuccess(false); setBidOpen(true); }}
-          >
-            <Gavel className="w-5 h-5 mr-2" />Đặt giá
+        <div className="flex gap-2">
+          <Button variant="outline" size="default" onClick={() => setRulesOpen(true)}>
+            <Shield className="w-4 h-4 mr-2" />Quy định
           </Button>
-        )}
+          <Button variant="outline" size="default" onClick={() => setGuideOpen(true)}>
+            <HelpCircle className="w-4 h-4 mr-2" />Hướng dẫn
+          </Button>
+          {/* Bid button for non-owner live auctions */}
+          {!auction.isOwner && !isEnded && !sessionEnded && (
+            <Button
+              size="lg"
+              className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))] text-lg px-8 py-6 shadow-lg"
+              onClick={() => { setBidAmount(currentPrice + auction.bidStepNum); setBidError(""); setBidSuccess(false); setBidOpen(true); }}
+            >
+              <Gavel className="w-5 h-5 mr-2" />Đặt giá
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Note about rules */}
+      <div className="text-sm text-muted-foreground">
+        Khi tham gia vào phiên đấu giá là đồng ý với{" "}
+        <button onClick={() => setRulesOpen(true)} className="text-[hsl(var(--primary))] underline hover:no-underline font-medium">
+          Quy định đấu giá
+        </button>
       </div>
 
       {/* 8 Stat Cards - 2 rows x 4 */}
@@ -360,25 +466,27 @@ const SellerAuctionDetail = () => {
           <CardContent className="p-5 text-center">
             <div className="flex items-center justify-center gap-1">
               <Timer className="w-4 h-4 text-[hsl(var(--destructive))]" />
-              <p className="text-sm text-muted-foreground">{isEnded ? "Trạng thái" : "Còn lại"}</p>
+              <p className="text-sm text-muted-foreground">{isEnded || sessionEnded ? "Trạng thái" : "Còn lại"}</p>
             </div>
-            <p className={`text-2xl font-bold mt-1 ${isEnded ? "text-muted-foreground" : "text-[hsl(var(--destructive))]"}`}>{auction.timeLeft}</p>
-            {!isEnded && <Progress value={auction.progress} className="h-1.5 mt-2" />}
+            <p className={`text-2xl font-bold mt-1 ${isEnded || sessionEnded ? "text-muted-foreground" : "text-[hsl(var(--destructive))]"}`}>
+              {sessionEnded ? "Đã kết thúc" : auction.timeLeft}
+            </p>
+            {!isEnded && !sessionEnded && <Progress value={auction.progress} className="h-1.5 mt-2" />}
           </CardContent>
         </Card>
       </div>
 
-      {/* Chart: Diễn biến đấu giá */}
+      {/* Chart */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-[hsl(var(--success))]" />
-            Diễn biến đấu giá {isEnded ? "" : "(realtime)"}
+            Diễn biến đấu giá {isEnded || sessionEnded ? "" : "(realtime)"}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={priceChartData}>
+            <LineChart data={currentChartData}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
               <XAxis dataKey="time" className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
               <YAxis tickFormatter={(v) => `${v}M`} className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
@@ -436,8 +544,8 @@ const SellerAuctionDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Công cụ can thiệp - only for owner & live */}
-          {auction.isOwner && !isEnded && (
+          {/* Intervention tools - only for owner & live */}
+          {auction.isOwner && !isEnded && !sessionEnded && (
             <Card className="border-[hsl(var(--info))]/20 bg-[hsl(var(--info))]/5">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -448,40 +556,28 @@ const SellerAuctionDetail = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-4">
-                  <button
-                    onClick={() => setExtendOpen(true)}
-                    className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left"
-                  >
+                  <button onClick={() => setExtendOpen(true)} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left">
                     <Clock className="w-5 h-5 text-muted-foreground mt-0.5" />
                     <div>
                       <p className="font-semibold text-foreground">Gia hạn thời gian</p>
                       <p className="text-sm text-muted-foreground">Thêm 24h vào phiên đấu giá</p>
                     </div>
                   </button>
-                  <button
-                    onClick={() => setReserveOpen(true)}
-                    className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left"
-                  >
+                  <button onClick={() => setReserveOpen(true)} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left">
                     <FileText className="w-5 h-5 text-muted-foreground mt-0.5" />
                     <div>
                       <p className="font-semibold text-foreground">Điều chỉnh giá tối thiểu</p>
                       <p className="text-sm text-muted-foreground">Thay đổi giá bán tối thiểu</p>
                     </div>
                   </button>
-                  <button
-                    onClick={() => setNotifyOpen(true)}
-                    className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left"
-                  >
+                  <button onClick={() => setNotifyOpen(true)} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left">
                     <Bell className="w-5 h-5 text-muted-foreground mt-0.5" />
                     <div>
                       <p className="font-semibold text-foreground">Gửi thông báo đẩy</p>
                       <p className="text-sm text-muted-foreground">Tới tất cả bidders đang theo dõi</p>
                     </div>
                   </button>
-                  <button
-                    onClick={() => setFraudOpen(true)}
-                    className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left"
-                  >
+                  <button onClick={() => setFraudOpen(true)} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-left">
                     <AlertTriangle className="w-5 h-5 text-[hsl(var(--destructive))] mt-0.5" />
                     <div>
                       <p className="font-semibold text-[hsl(var(--destructive))]">Báo cáo gian lận</p>
@@ -496,7 +592,6 @@ const SellerAuctionDetail = () => {
 
         {/* Right sidebar */}
         <div className="space-y-4">
-          {/* Thông tin phiên */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Thông tin phiên</CardTitle>
@@ -524,7 +619,6 @@ const SellerAuctionDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Sản phẩm đấu giá */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Sản phẩm đấu giá</CardTitle>
@@ -551,7 +645,6 @@ const SellerAuctionDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Top Bidders */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center gap-2">
@@ -559,7 +652,7 @@ const SellerAuctionDetail = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {topBidders.map((bidder, i) => (
+              {currentTopBidders.map((bidder, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] flex items-center justify-center text-xs font-bold">
                     {bidder.avatar}
@@ -601,12 +694,7 @@ const SellerAuctionDetail = () => {
                 <div>
                   <Label>Số tiền đặt giá (đ)</Label>
                   <div className="flex items-center gap-2 mt-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleBidStep(-1)}
-                      disabled={bidAmount - auction.bidStepNum <= currentPrice}
-                    >
+                    <Button variant="outline" size="icon" onClick={() => handleBidStep(-1)} disabled={bidAmount - auction.bidStepNum <= currentPrice}>
                       <Minus className="w-4 h-4" />
                     </Button>
                     <Input
@@ -666,14 +754,68 @@ const SellerAuctionDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Gia hạn thời gian */}
+      {/* Winner celebration dialog */}
+      <Dialog open={winnerOpen} onOpenChange={setWinnerOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-[hsl(var(--gold))]">
+              <Trophy className="w-6 h-6" />
+              🎉 Chúc mừng bạn chiến thắng!
+            </DialogTitle>
+            <DialogDescription>
+              Bạn là người đặt giá cao nhất trong phiên đấu giá này
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="text-center py-4">
+              <PartyPopper className="w-16 h-16 text-[hsl(var(--gold))] mx-auto mb-3" />
+              <p className="text-xl font-bold text-foreground">Bạn đã chiến thắng phiên đấu giá!</p>
+            </div>
+            <div className="p-4 rounded-lg bg-muted space-y-3">
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Sản phẩm</span>
+                <span className="font-semibold text-foreground text-right max-w-[250px]">{auction.productName}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Mã sản phẩm</span>
+                <span className="font-mono font-medium text-foreground">{auction.productCode}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Giá đặt thành công</span>
+                <span className="font-bold text-[hsl(var(--success))] text-lg">{formatNum(currentPrice)}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Tiền ký quỹ đã đặt</span>
+                <span className="font-medium text-foreground">{auction.depositNum > 0 ? formatNum(auction.depositNum) : "0 đ"}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground font-semibold">Số tiền cần thanh toán</span>
+                <span className="font-bold text-[hsl(var(--destructive))] text-lg">{formatNum(currentPrice - (auction.depositNum || 0))}</span>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Đơn hàng đã được tạo trong mục <strong>Đơn hàng nhận được</strong> với trạng thái <strong>Chờ thanh toán</strong>. Vui lòng thanh toán trong thời hạn quy định.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWinnerOpen(false)}>Đóng</Button>
+            <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]" onClick={handleWinnerConfirm}>
+              Xem đơn hàng
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Extend time */}
       <Dialog open={extendOpen} onOpenChange={setExtendOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Gia hạn thời gian phiên đấu giá</DialogTitle>
-            <DialogDescription>
-              Thời gian kết thúc hiện tại: <strong>{auction.endTime}</strong>
-            </DialogDescription>
+            <DialogDescription>Thời gian kết thúc hiện tại: <strong>{auction.endTime}</strong></DialogDescription>
           </DialogHeader>
           <p className="text-base text-foreground">
             Xác nhận gia hạn thêm <strong>24 giờ</strong> cho phiên đấu giá này? Hành động sẽ được ghi vào nhật ký audit.
@@ -685,7 +827,7 @@ const SellerAuctionDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Điều chỉnh giá tối thiểu */}
+      {/* Reserve price */}
       <Dialog open={reserveOpen} onOpenChange={setReserveOpen}>
         <DialogContent>
           <DialogHeader>
@@ -705,7 +847,7 @@ const SellerAuctionDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Gửi thông báo đẩy */}
+      {/* Notify */}
       <Dialog open={notifyOpen} onOpenChange={setNotifyOpen}>
         <DialogContent>
           <DialogHeader>
@@ -714,12 +856,7 @@ const SellerAuctionDetail = () => {
           </DialogHeader>
           <div>
             <Label>Nội dung thông báo</Label>
-            <Textarea
-              value={notifyContent}
-              onChange={e => setNotifyContent(e.target.value)}
-              placeholder="Nhập nội dung thông báo..."
-              className="mt-1 min-h-[100px]"
-            />
+            <Textarea value={notifyContent} onChange={e => setNotifyContent(e.target.value)} placeholder="Nhập nội dung thông báo..." className="mt-1 min-h-[100px]" />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setNotifyOpen(false)}>Hủy</Button>
@@ -728,7 +865,7 @@ const SellerAuctionDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Báo cáo gian lận */}
+      {/* Fraud report */}
       <Dialog open={fraudOpen} onOpenChange={setFraudOpen}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
@@ -747,11 +884,9 @@ const SellerAuctionDetail = () => {
                 <div>
                   <Label>Người đấu giá nghi ngờ</Label>
                   <Select value={report.bidder} onValueChange={v => updateFraudReport(i, "bidder", v)}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Chọn người đấu giá" />
-                    </SelectTrigger>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Chọn người đấu giá" /></SelectTrigger>
                     <SelectContent>
-                      {topBidders.map(b => (
+                      {currentTopBidders.map(b => (
                         <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -759,12 +894,7 @@ const SellerAuctionDetail = () => {
                 </div>
                 <div>
                   <Label>Lý do nghi ngờ</Label>
-                  <Textarea
-                    value={report.reason}
-                    onChange={e => updateFraudReport(i, "reason", e.target.value)}
-                    placeholder="Mô tả lý do nghi ngờ gian lận..."
-                    className="mt-1"
-                  />
+                  <Textarea value={report.reason} onChange={e => updateFraudReport(i, "reason", e.target.value)} placeholder="Mô tả lý do nghi ngờ gian lận..." className="mt-1" />
                 </div>
                 <div>
                   <Label>Ảnh minh chứng (nếu có)</Label>
@@ -775,14 +905,112 @@ const SellerAuctionDetail = () => {
                 </div>
               </div>
             ))}
-            <Button variant="outline" size="sm" onClick={addFraudReport} className="w-full">
-              + Thêm người nghi ngờ
-            </Button>
+            <Button variant="outline" size="sm" onClick={addFraudReport} className="w-full">+ Thêm người nghi ngờ</Button>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setFraudOpen(false)}>Hủy</Button>
             <Button variant="destructive" onClick={() => setFraudOpen(false)}>Gửi báo cáo</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rules dialog */}
+      <Dialog open={rulesOpen} onOpenChange={setRulesOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-[hsl(var(--primary))]" />Quy định đấu giá
+            </DialogTitle>
+            <DialogDescription>Quy định chung về đấu giá dữ liệu trên nền tảng</DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[500px] pr-4">
+            <div className="space-y-4 text-sm text-foreground">
+              <div>
+                <h3 className="font-bold text-base mb-2">1. Quy định chung</h3>
+                <p>Phiên đấu giá dữ liệu được tổ chức trên nền tảng nhằm đảm bảo tính minh bạch, công bằng và hiệu quả cho tất cả các bên tham gia.</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">2. Điều kiện tham gia</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Người tham gia phải có tài khoản đã xác minh trên nền tảng.</li>
+                  <li>Đối với phiên có yêu cầu ký quỹ, phải thực hiện ký quỹ trước khi tham gia.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">3. Quy định về ký quỹ</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Số tiền ký quỹ sẽ được trừ từ ví khi xác nhận tham gia.</li>
+                  <li>Hoàn trả nếu không đặt giá hoặc không phải người chiến thắng.</li>
+                  <li>Khấu trừ vào tổng thanh toán nếu chiến thắng.</li>
+                  <li>Chủ phiên không phải ký quỹ.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">4. Quy định đặt giá</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Mỗi lần đặt giá phải cao hơn giá hiện tại và tuân theo bước giá.</li>
+                  <li>Không thể rút lại sau khi đã đặt.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">5. Kết quả đấu giá</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Người đặt giá cao nhất khi phiên kết thúc là người chiến thắng.</li>
+                  <li>Phải thanh toán = Giá đặt - Ký quỹ trong thời hạn quy định.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">6. Vi phạm & xử lý</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Hành vi gian lận sẽ bị khóa tài khoản và tịch thu ký quỹ.</li>
+                </ul>
+              </div>
+            </div>
+          </ScrollArea>
+          <DialogFooter><Button onClick={() => setRulesOpen(false)}>Đã hiểu</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Guide dialog */}
+      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-[hsl(var(--info))]" />Hướng dẫn tham gia
+            </DialogTitle>
+            <DialogDescription>Hướng dẫn chi tiết quy trình tham gia đấu giá</DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[500px] pr-4">
+            <div className="space-y-4 text-sm text-foreground">
+              <div>
+                <h3 className="font-bold text-base mb-2">📋 Bước 1: Chuẩn bị ví & ký quỹ</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li><strong>Nạp tiền:</strong> Ví → Nạp tiền → chọn phương thức → xác nhận.</li>
+                  <li><strong>Rút tiền:</strong> Ví → Rút tiền → nhập tài khoản → xác nhận.</li>
+                  <li><strong>Ký quỹ:</strong> Tự động trừ từ ví khi xác nhận tham gia phiên có yêu cầu.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">🔨 Bước 2: Đặt giá</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Click "Đặt giá" → dùng +/- hoặc nhập trực tiếp → Xác nhận.</li>
+                  <li>Số tiền phải là bội số bước giá và lớn hơn giá hiện tại.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">🏆 Bước 3: Thanh toán</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Chiến thắng → đơn hàng tự động tạo trạng thái "Chờ thanh toán".</li>
+                  <li>Thanh toán = Giá đặt - Ký quỹ.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-base mb-2">💰 Hoàn ký quỹ</h3>
+                <p>Tự động hoàn vào ví khi phiên kết thúc nếu bạn không chiến thắng.</p>
+              </div>
+            </div>
+          </ScrollArea>
+          <DialogFooter><Button onClick={() => setGuideOpen(false)}>Đã hiểu</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
