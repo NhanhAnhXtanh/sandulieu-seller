@@ -1,21 +1,28 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   MessageSquare, Search, Send, Clock, CheckCircle, FileText,
   ArrowUpRight, DollarSign, Users, AlertCircle, TrendingUp,
-  Building2, Eye
+  Building2, Eye, Filter, X, Trash2, History
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+} from "@/components/ui/table";
 
 const rfqStats = [
   { label: "Nhu cầu mới (7 ngày)", value: "42", icon: Clock, color: "text-[hsl(var(--info))]" },
@@ -25,12 +32,18 @@ const rfqStats = [
 ];
 
 const rfqList = [
-  { id: "RFQ-2026-04-0842", title: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", date: "Đăng 2 giờ trước", budget: "2.500.000.000 đ", deadline: "15/04/2026", status: "new", matchScore: 95, category: "Tài chính", tier: "Enterprise", sellersQuoted: 4, description: "Cần dataset giao dịch thẻ tín dụng bao gồm mã danh mục, giá trị giao dịch, thời gian, vùng miền. Phục vụ phân tích hành vi chi tiêu và mô hình rủi ro.", requirements: ["Ẩn danh hóa PDPA", "≥ 5 triệu records", "Chuẩn ISO 8583", "SLA 99.9%"] },
-  { id: "RFQ-2026-04-0838", title: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", date: "Đăng 5 giờ trước", budget: "800.000.000 đ", deadline: "20/04/2026", status: "new", matchScore: 72, category: "Y tế", tier: "Enterprise", sellersQuoted: 2, description: "Yêu cầu dữ liệu sức khỏe cộng đồng phân theo vùng địa lý, phục vụ định giá bảo hiểm sức khỏe.", requirements: ["Ẩn danh hóa", "Phân vùng 63 tỉnh", "Cập nhật hàng quý"] },
-  { id: "RFQ-2026-04-0832", title: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", date: "Đăng 1 ngày trước", budget: "1.200.000.000 đ", deadline: "30/04/2026", status: "quoted", matchScore: 45, category: "Xây dựng", tier: "Enterprise", sellersQuoted: 6, description: "Cần dữ liệu quy hoạch sử dụng đất, giao thông, hạ tầng của 5 thành phố lớn nhất Việt Nam.", requirements: ["Bản đồ GIS", "Dữ liệu 2020-2026", "Format GeoJSON"] },
-  { id: "RFQ-2026-04-0825", title: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", date: "Đăng 2 ngày trước", budget: "600.000.000 đ", deadline: "10/04/2026", status: "quoted", matchScore: 88, category: "TMĐT", tier: "Enterprise", sellersQuoted: 8, description: "Dữ liệu hành vi mua sắm, tìm kiếm, click-through trên nền tảng TMĐT Việt Nam.", requirements: ["Ẩn danh hóa", "≥ 10 triệu sessions", "Real-time API"] },
-  { id: "RFQ-2026-04-0818", title: "Dữ liệu logistics và vận chuyển toàn quốc", buyer: "Viettel Post", date: "Đăng 3 ngày trước", budget: "450.000.000 đ", deadline: "08/04/2026", status: "responded", matchScore: 60, category: "Logistics", tier: "Enterprise", sellersQuoted: 3, description: "Yêu cầu dữ liệu tuyến đường vận chuyển, thời gian giao hàng, và chi phí logistics toàn quốc.", requirements: ["63 tỉnh thành", "API batch", "Cập nhật hàng tuần"] },
-  { id: "RFQ-2026-04-0810", title: "Dữ liệu IoT nông nghiệp thông minh", buyer: "TH True Milk", date: "Đăng 5 ngày trước", budget: "350.000.000 đ", deadline: "05/04/2026", status: "expired", matchScore: 30, category: "Nông nghiệp", tier: "Standard", sellersQuoted: 1, description: "Dataset IoT sensor từ các trang trại bao gồm nhiệt độ, độ ẩm, pH đất, ánh sáng.", requirements: ["12 tháng dữ liệu", "Tần suất 5p/lần", "CSV/Parquet"] },
+  { id: "RFQ-2026-04-0842", title: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", date: "Đăng 2 giờ trước", budget: "2.500.000.000 đ", budgetNum: 2500000000, deadline: "15/04/2026", status: "new", matchScore: 95, category: "Tài chính", sellersQuoted: 4, description: "Cần dataset giao dịch thẻ tín dụng bao gồm mã danh mục, giá trị giao dịch, thời gian, vùng miền. Phục vụ phân tích hành vi chi tiêu và mô hình rủi ro.", requirements: ["Ẩn danh hóa PDPA", "≥ 5 triệu records", "Chuẩn ISO 8583", "SLA 99.9%"], quoted: false },
+  { id: "RFQ-2026-04-0838", title: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", date: "Đăng 5 giờ trước", budget: "800.000.000 đ", budgetNum: 800000000, deadline: "20/04/2026", status: "new", matchScore: 72, category: "Y tế", sellersQuoted: 2, description: "Yêu cầu dữ liệu sức khỏe cộng đồng phân theo vùng địa lý, phục vụ định giá bảo hiểm sức khỏe.", requirements: ["Ẩn danh hóa", "Phân vùng 63 tỉnh", "Cập nhật hàng quý"], quoted: true },
+  { id: "RFQ-2026-04-0832", title: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", date: "Đăng 1 ngày trước", budget: "1.200.000.000 đ", budgetNum: 1200000000, deadline: "30/04/2026", status: "quoted", matchScore: 45, category: "Xây dựng", sellersQuoted: 6, description: "Cần dữ liệu quy hoạch sử dụng đất, giao thông, hạ tầng của 5 thành phố lớn nhất Việt Nam.", requirements: ["Bản đồ GIS", "Dữ liệu 2020-2026", "Format GeoJSON"], quoted: true },
+  { id: "RFQ-2026-04-0825", title: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", date: "Đăng 2 ngày trước", budget: "600.000.000 đ", budgetNum: 600000000, deadline: "10/04/2026", status: "quoted", matchScore: 88, category: "TMĐT", sellersQuoted: 8, description: "Dữ liệu hành vi mua sắm, tìm kiếm, click-through trên nền tảng TMĐT Việt Nam.", requirements: ["Ẩn danh hóa", "≥ 10 triệu sessions", "Real-time API"], quoted: true },
+  { id: "RFQ-2026-04-0818", title: "Dữ liệu logistics và vận chuyển toàn quốc", buyer: "Viettel Post", date: "Đăng 3 ngày trước", budget: "450.000.000 đ", budgetNum: 450000000, deadline: "08/04/2026", status: "responded", matchScore: 60, category: "Logistics", sellersQuoted: 3, description: "Yêu cầu dữ liệu tuyến đường vận chuyển, thời gian giao hàng, và chi phí logistics toàn quốc.", requirements: ["63 tỉnh thành", "API batch", "Cập nhật hàng tuần"], quoted: false },
+  { id: "RFQ-2026-04-0810", title: "Dữ liệu IoT nông nghiệp thông minh", buyer: "TH True Milk", date: "Đăng 5 ngày trước", budget: "350.000.000 đ", budgetNum: 350000000, deadline: "05/04/2026", status: "expired", matchScore: 30, category: "Nông nghiệp", sellersQuoted: 1, description: "Dataset IoT sensor từ các trang trại bao gồm nhiệt độ, độ ẩm, pH đất, ánh sáng.", requirements: ["12 tháng dữ liệu", "Tần suất 5p/lần", "CSV/Parquet"], quoted: false },
+];
+
+const quoteHistory = [
+  { id: "QH-001", rfqId: "RFQ-2026-04-0838", rfqTitle: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", quotedPrice: "750.000.000 đ", quotedDate: "06/04/2026", validity: "14 ngày", validUntil: "20/04/2026", description: "Cung cấp dataset sức khỏe cộng đồng phân vùng 63 tỉnh, cập nhật hàng quý, ẩn danh hóa đầy đủ.", product: "SP-YT-001 - Dataset Sức khỏe Cộng đồng", rfqDeadline: "20/04/2026", expired: false },
+  { id: "QH-002", rfqId: "RFQ-2026-04-0832", rfqTitle: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", quotedPrice: "1.100.000.000 đ", quotedDate: "03/04/2026", validity: "7 ngày", validUntil: "10/04/2026", description: "Dữ liệu quy hoạch GIS 5 TP lớn, format GeoJSON, bao gồm dữ liệu từ 2020-2026.", product: "SP-BDS-003 - Dữ liệu Quy hoạch Đô thị", rfqDeadline: "30/04/2026", expired: true },
+  { id: "QH-003", rfqId: "RFQ-2026-04-0825", rfqTitle: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", quotedPrice: "550.000.000 đ", quotedDate: "05/04/2026", validity: "30 ngày", validUntil: "05/05/2026", description: "Dataset hành vi TMĐT với ≥ 10 triệu sessions, API real-time, ẩn danh hóa hoàn chỉnh.", product: "SP-TMDT-002 - Dataset Hành vi TMĐT", rfqDeadline: "10/04/2026", expired: false },
 ];
 
 const statusConfig: Record<string, { label: string; className: string }> = {
@@ -40,12 +53,105 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   expired: { label: "Hết hạn", className: "bg-muted text-muted-foreground" },
 };
 
+const categoryOptions = ["Tài chính", "Y tế", "Xây dựng", "TMĐT", "Logistics", "Nông nghiệp"];
+
 const SellerRFQ = () => {
+  const location = useLocation();
   const [selectedRFQ, setSelectedRFQ] = useState<typeof rfqList[0] | null>(null);
   const [showQuoteDialog, setShowQuoteDialog] = useState(false);
   const [filter, setFilter] = useState("all");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [showQuoteHistory, setShowQuoteHistory] = useState(false);
+  const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
 
-  const filtered = filter === "all" ? rfqList : rfqList.filter(r => r.status === filter);
+  // Reset detail view when navigating to this page via sidebar
+  useEffect(() => {
+    setSelectedRFQ(null);
+  }, [location.key]);
+  // Advanced filter state
+  const [advSearch, setAdvSearch] = useState("");
+  const [advStatuses, setAdvStatuses] = useState<string[]>([]);
+  const [advCategories, setAdvCategories] = useState<string[]>([]);
+  const [advBudgetFrom, setAdvBudgetFrom] = useState("");
+  const [advBudgetTo, setAdvBudgetTo] = useState("");
+  const [advScoreFrom, setAdvScoreFrom] = useState("");
+  const [advScoreTo, setAdvScoreTo] = useState("");
+  const [advSort, setAdvSort] = useState("");
+
+  const [appliedFilters, setAppliedFilters] = useState<{
+    search: string; statuses: string[]; categories: string[];
+    budgetFrom: string; budgetTo: string; scoreFrom: string; scoreTo: string; sort: string;
+  } | null>(null);
+
+  const toggleArrayItem = (arr: string[], item: string) =>
+    arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
+
+  const filterCount = useMemo(() => {
+    if (!appliedFilters) return 0;
+    let count = 0;
+    if (appliedFilters.search) count++;
+    if (appliedFilters.statuses.length) count++;
+    if (appliedFilters.categories.length) count++;
+    if (appliedFilters.budgetFrom || appliedFilters.budgetTo) count++;
+    if (appliedFilters.scoreFrom || appliedFilters.scoreTo) count++;
+    if (appliedFilters.sort) count++;
+    return count;
+  }, [appliedFilters]);
+
+  const hasAnyAdvFilter = useMemo(() => {
+    return !!(advSearch || advStatuses.length || advCategories.length ||
+      advBudgetFrom || advBudgetTo || advScoreFrom || advScoreTo || advSort);
+  }, [advSearch, advStatuses, advCategories, advBudgetFrom, advBudgetTo, advScoreFrom, advScoreTo, advSort]);
+
+  const handleApplyFilters = () => {
+    setAppliedFilters({
+      search: advSearch, statuses: [...advStatuses], categories: [...advCategories],
+      budgetFrom: advBudgetFrom, budgetTo: advBudgetTo, scoreFrom: advScoreFrom, scoreTo: advScoreTo, sort: advSort,
+    });
+    setFilterOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    setAdvSearch(""); setAdvStatuses([]); setAdvCategories([]);
+    setAdvBudgetFrom(""); setAdvBudgetTo(""); setAdvScoreFrom(""); setAdvScoreTo("");
+    setAdvSort("");
+    setAppliedFilters(null);
+  };
+
+  // Apply filters
+  let filtered = filter === "all" ? rfqList : rfqList.filter(r => r.status === filter);
+
+  if (appliedFilters) {
+    if (appliedFilters.search) {
+      const q = appliedFilters.search.toLowerCase();
+      filtered = filtered.filter(r =>
+        r.id.toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || r.buyer.toLowerCase().includes(q)
+      );
+    }
+    if (appliedFilters.statuses.length) {
+      filtered = filtered.filter(r => appliedFilters.statuses.includes(r.status));
+    }
+    if (appliedFilters.categories.length) {
+      filtered = filtered.filter(r => appliedFilters.categories.includes(r.category));
+    }
+    if (appliedFilters.budgetFrom) {
+      filtered = filtered.filter(r => r.budgetNum >= Number(appliedFilters.budgetFrom));
+    }
+    if (appliedFilters.budgetTo) {
+      filtered = filtered.filter(r => r.budgetNum <= Number(appliedFilters.budgetTo));
+    }
+    if (appliedFilters.scoreFrom) {
+      filtered = filtered.filter(r => r.matchScore >= Number(appliedFilters.scoreFrom));
+    }
+    if (appliedFilters.scoreTo) {
+      filtered = filtered.filter(r => r.matchScore <= Number(appliedFilters.scoreTo));
+    }
+    if (appliedFilters.sort === "score_asc") {
+      filtered = [...filtered].sort((a, b) => a.matchScore - b.matchScore);
+    } else if (appliedFilters.sort === "score_desc") {
+      filtered = [...filtered].sort((a, b) => b.matchScore - a.matchScore);
+    }
+  }
 
   const getMatchColor = (score: number) => {
     if (score >= 70) return "text-[hsl(var(--success))]";
@@ -59,6 +165,13 @@ const SellerRFQ = () => {
     return "bg-muted text-muted-foreground";
   };
 
+  const getQuoteForRFQ = (rfqId: string) => quoteHistory.find(q => q.rfqId === rfqId);
+
+  const isDeadlinePassed = (deadline: string) => {
+    const [d, m, y] = deadline.split("/");
+    return new Date(`${y}-${m}-${d}`) < new Date();
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -66,14 +179,9 @@ const SellerRFQ = () => {
           <h1 className="text-3xl font-bold text-foreground">Nhu cầu mua từ thị trường</h1>
           <p className="text-base text-muted-foreground mt-2">Khám phá 247 yêu cầu dữ liệu đang mở · Chào giá trực tiếp đến khách hàng</p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" size="default">
-            <Search className="w-4 h-4 mr-2" />Bộ lọc nâng cao
-          </Button>
-          <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]">
-            <TrendingUp className="w-4 h-4 mr-2" />AI Match cho tôi
-          </Button>
-        </div>
+        <Button variant="outline" onClick={() => setShowQuoteHistory(true)}>
+          <History className="w-4 h-4 mr-2" />Lịch sử chào giá
+        </Button>
       </div>
 
       {/* Stats */}
@@ -108,10 +216,14 @@ const SellerRFQ = () => {
                     <span className="font-mono text-sm text-muted-foreground">{selectedRFQ.id}</span>
                     <Badge className={statusConfig[selectedRFQ.status].className}>{statusConfig[selectedRFQ.status].label}</Badge>
                     <Badge variant="outline">{selectedRFQ.category}</Badge>
-                    <Badge variant="outline">{selectedRFQ.tier}</Badge>
                     <Badge variant="outline" className={getMatchBadge(selectedRFQ.matchScore)}>
                       Phù hợp {selectedRFQ.matchScore}%
                     </Badge>
+                    {selectedRFQ.quoted && (
+                      <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" variant="outline">
+                        Đã chào giá
+                      </Badge>
+                    )}
                   </div>
                   <h2 className="text-2xl font-bold text-foreground">{selectedRFQ.title}</h2>
                   <div className="flex items-center gap-4 mt-2 text-base text-muted-foreground">
@@ -156,49 +268,103 @@ const SellerRFQ = () => {
                     <p className={`text-xl font-bold mt-1 ${getMatchColor(selectedRFQ.matchScore)}`}>{selectedRFQ.matchScore}/100</p>
                   </div>
                 </div>
+
+                {/* Show quote info if already quoted */}
+                {selectedRFQ.quoted && getQuoteForRFQ(selectedRFQ.id) && (
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground mb-2">Thông tin chào giá đã gửi</h3>
+                    <div className="p-4 rounded-lg border border-[hsl(var(--success))]/30 bg-[hsl(var(--success))]/5 space-y-2">
+                      {(() => {
+                        const q = getQuoteForRFQ(selectedRFQ.id)!;
+                        return (
+                          <>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">Giá chào</span>
+                              <span className="font-bold text-foreground">{q.quotedPrice}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">Ngày chào</span>
+                              <span className="text-foreground">{q.quotedDate}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">Hiệu lực</span>
+                              <span className="text-foreground">{q.validity} (đến {q.validUntil})</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">Sản phẩm đề xuất</span>
+                              <span className="text-foreground">{q.product}</span>
+                            </div>
+                            <div className="text-sm">
+                              <span className="text-muted-foreground">Mô tả: </span>
+                              <span className="text-foreground">{q.description}</span>
+                            </div>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Tìm yêu cầu..." className="pl-9 h-10 text-base" />
-            </div>
-            <Select value={filter} onValueChange={setFilter}>
-              <SelectTrigger className="w-[160px] h-10 text-base">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả</SelectItem>
-                <SelectItem value="new">Mới</SelectItem>
-                <SelectItem value="quoted">Đã chào giá</SelectItem>
-                <SelectItem value="responded">Đã phản hồi</SelectItem>
-                <SelectItem value="expired">Hết hạn</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Search + Filter bar - matching SellerProducts format */}
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input placeholder="Tìm theo mã nhu cầu, tên nhu cầu, đơn vị đăng..." className="pl-9 h-10 text-base" />
+                </div>
+                <Select value={filter} onValueChange={setFilter}>
+                  <SelectTrigger className="w-[160px] h-10 text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tất cả</SelectItem>
+                    <SelectItem value="new">Mới</SelectItem>
+                    <SelectItem value="quoted">Đã chào giá</SelectItem>
+                    <SelectItem value="responded">Đã phản hồi</SelectItem>
+                    <SelectItem value="expired">Hết hạn</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
+                  <Filter className="w-4 h-4" /> Lọc nâng cao
+                  {filterCount > 0 && (
+                    <Badge className="bg-info text-info-foreground h-5 w-5 p-0 flex items-center justify-center text-[11px] rounded-full">
+                      {filterCount}
+                    </Badge>
+                  )}
+                </Button>
+                {filterCount > 0 && (
+                  <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={handleClearFilters}>
+                    <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 gap-4">
             {filtered.map(rfq => (
               <Card key={rfq.id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-6">
-                  {/* Header row */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-[hsl(var(--primary))] flex items-center justify-center text-[hsl(var(--primary-foreground))]">
-                        <FileText className="w-6 h-6" />
-                      </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-mono text-sm text-muted-foreground">{rfq.id}</span>
                           <Badge variant="outline" className="text-sm">{rfq.category}</Badge>
-                          <Badge variant="outline" className="text-sm">{rfq.tier}</Badge>
                           <Badge variant="outline" className={`text-sm ${getMatchBadge(rfq.matchScore)}`}>
                             {rfq.matchScore >= 70 ? "🎯" : ""} Phù hợp {rfq.matchScore}%
                           </Badge>
+                          {rfq.quoted && (
+                            <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" variant="outline">
+                              Đã chào giá
+                            </Badge>
+                          )}
                         </div>
                         <h3 className="text-lg font-bold text-foreground">{rfq.title}</h3>
                         <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
@@ -208,12 +374,8 @@ const SellerRFQ = () => {
                         </div>
                       </div>
                     </div>
-                    <Button variant="outline" size="default" onClick={() => setSelectedRFQ(rfq)}>
-                      Theo dõi trực tiếp <ArrowUpRight className="w-4 h-4 ml-1" />
-                    </Button>
                   </div>
 
-                  {/* 3-column info */}
                   <div className="grid grid-cols-3 gap-4 mt-4 mb-4">
                     <div className="p-4 rounded-lg bg-muted">
                       <p className="text-sm text-muted-foreground">Ngân sách</p>
@@ -229,14 +391,22 @@ const SellerRFQ = () => {
                     </div>
                   </div>
 
-                  {/* Action buttons */}
                   <div className="grid grid-cols-2 gap-3">
                     <Button variant="outline" size="default" className="w-full text-base" onClick={() => setSelectedRFQ(rfq)}>
                       <Eye className="w-4 h-4 mr-2" />Xem chi tiết yêu cầu
                     </Button>
-                    <Button className="w-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-base" onClick={() => { setSelectedRFQ(rfq); setShowQuoteDialog(true); }}>
-                      <Send className="w-4 h-4 mr-2" />Gửi chào giá
-                    </Button>
+                    {rfq.quoted ? (
+                      <Button variant="outline" className="w-full text-base" onClick={() => {
+                        const q = getQuoteForRFQ(rfq.id);
+                        if (q) setShowQuoteDetail(q);
+                      }}>
+                        <Eye className="w-4 h-4 mr-2" />Xem chào giá
+                      </Button>
+                    ) : (
+                      <Button className="w-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-base" onClick={() => { setSelectedRFQ(rfq); setShowQuoteDialog(true); }}>
+                        <Send className="w-4 h-4 mr-2" />Gửi chào giá
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -244,6 +414,102 @@ const SellerRFQ = () => {
           </div>
         </div>
       )}
+
+      {/* Advanced Filter Sheet */}
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent className="w-[400px] sm:w-[440px] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Bộ lọc nâng cao</SheetTitle>
+          </SheetHeader>
+          <div className="space-y-5 mt-6">
+            <div className="space-y-2">
+              <Label>Tìm kiếm</Label>
+              <Input placeholder="Mã nhu cầu, tên nhu cầu, đơn vị đăng..." value={advSearch} onChange={(e) => setAdvSearch(e.target.value)} />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Trạng thái</Label>
+              <div className="space-y-2">
+                {["new", "quoted", "responded", "expired"].map(st => (
+                  <label key={st} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advStatuses.includes(st)} onCheckedChange={() => setAdvStatuses(prev => toggleArrayItem(prev, st))} />
+                    <span className="text-sm">{statusConfig[st].label}</span>
+                  </label>
+                ))}
+              </div>
+              {advStatuses.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advStatuses.map(st => (
+                    <Badge key={st} variant="secondary" className="gap-1 text-xs">
+                      {statusConfig[st].label} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvStatuses(prev => prev.filter(s => s !== st))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Lĩnh vực</Label>
+              <div className="space-y-2">
+                {categoryOptions.map(cat => (
+                  <label key={cat} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advCategories.includes(cat)} onCheckedChange={() => setAdvCategories(prev => toggleArrayItem(prev, cat))} />
+                    <span className="text-sm">{cat}</span>
+                  </label>
+                ))}
+              </div>
+              {advCategories.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advCategories.map(cat => (
+                    <Badge key={cat} variant="secondary" className="gap-1 text-xs">
+                      {cat} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvCategories(prev => prev.filter(c => c !== cat))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Ngân sách (đ)</Label>
+              <div className="flex items-center gap-2">
+                <Input placeholder="Từ" value={advBudgetFrom} onChange={(e) => setAdvBudgetFrom(e.target.value)} />
+                <span className="text-muted-foreground">—</span>
+                <Input placeholder="Đến" value={advBudgetTo} onChange={(e) => setAdvBudgetTo(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Điểm phù hợp</Label>
+              <div className="flex items-center gap-2">
+                <Input placeholder="Từ" value={advScoreFrom} onChange={(e) => setAdvScoreFrom(e.target.value)} />
+                <span className="text-muted-foreground">—</span>
+                <Input placeholder="Đến" value={advScoreTo} onChange={(e) => setAdvScoreTo(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Sắp xếp</Label>
+              <Select value={advSort} onValueChange={setAdvSort}>
+                <SelectTrigger><SelectValue placeholder="Chọn cách sắp xếp" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="score_asc">Điểm tăng dần</SelectItem>
+                  <SelectItem value="score_desc">Điểm giảm dần</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-2 pt-4 border-t">
+              <Button className="flex-1" onClick={handleApplyFilters}>Áp dụng</Button>
+              <Button variant="outline" className="flex-1" onClick={() => setFilterOpen(false)}>Hủy</Button>
+              {hasAnyAdvFilter && (
+                <Button variant="ghost" className="gap-1" onClick={handleClearFilters}>
+                  <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                </Button>
+              )}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Quote Dialog */}
       <Dialog open={showQuoteDialog} onOpenChange={setShowQuoteDialog}>
@@ -295,6 +561,116 @@ const SellerRFQ = () => {
               <Send className="w-4 h-4 mr-2" />Gửi chào giá
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quote History Dialog */}
+      <Dialog open={showQuoteHistory} onOpenChange={setShowQuoteHistory}>
+        <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl flex items-center gap-2">
+              <History className="w-5 h-5" />Lịch sử chào giá
+            </DialogTitle>
+          </DialogHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nhu cầu</TableHead>
+                <TableHead>Đơn vị mua</TableHead>
+                <TableHead>Giá chào</TableHead>
+                <TableHead>Ngày chào</TableHead>
+                <TableHead>Hiệu lực</TableHead>
+                <TableHead>Sản phẩm đề xuất</TableHead>
+                <TableHead>Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {quoteHistory.map(q => {
+                const deadlinePassed = isDeadlinePassed(q.rfqDeadline);
+                const validityPassed = isDeadlinePassed(q.validUntil);
+                return (
+                  <TableRow key={q.id}>
+                    <TableCell>
+                      <div>
+                        <p className="font-mono text-xs text-muted-foreground">{q.rfqId}</p>
+                        <p className="text-sm font-medium text-foreground">{q.rfqTitle}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm">{q.buyer}</TableCell>
+                    <TableCell className="font-semibold text-sm">{q.quotedPrice}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{q.quotedDate}</TableCell>
+                    <TableCell>
+                      <span className={`text-sm ${validityPassed ? "text-[hsl(var(--destructive))]" : "text-[hsl(var(--success))]"}`}>
+                        {q.validity} {validityPassed ? "(Hết)" : `(đến ${q.validUntil})`}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm max-w-[180px] truncate">{q.product}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setShowQuoteDetail(q)}>
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                        {!deadlinePassed && validityPassed && (
+                          <Button size="sm" className="h-7 px-2 bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]">
+                            <Send className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quote Detail Dialog */}
+      <Dialog open={!!showQuoteDetail} onOpenChange={() => setShowQuoteDetail(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Chi tiết chào giá</DialogTitle>
+          </DialogHeader>
+          {showQuoteDetail && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-lg bg-muted space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Nhu cầu</span>
+                  <span className="font-medium text-foreground text-right max-w-[250px]">{showQuoteDetail.rfqTitle}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Đơn vị mua</span>
+                  <span className="font-medium text-foreground">{showQuoteDetail.buyer}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Giá chào</span>
+                  <span className="font-bold text-foreground">{showQuoteDetail.quotedPrice}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Ngày chào</span>
+                  <span className="text-foreground">{showQuoteDetail.quotedDate}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hiệu lực</span>
+                  <span className="text-foreground">{showQuoteDetail.validity} (đến {showQuoteDetail.validUntil})</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Sản phẩm đề xuất</span>
+                  <span className="text-foreground text-right max-w-[250px]">{showQuoteDetail.product}</span>
+                </div>
+                <Separator />
+                <div className="text-sm">
+                  <span className="text-muted-foreground">Mô tả: </span>
+                  <span className="text-foreground">{showQuoteDetail.description}</span>
+                </div>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
