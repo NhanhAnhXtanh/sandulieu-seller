@@ -33,6 +33,7 @@ import SellerWallet from "./pages/seller/SellerWallet.tsx";
 import SellerSupport from "./pages/seller/SellerSupport.tsx";
 import SellerAuditLog from "./pages/seller/SellerAuditLog.tsx";
 import SellerSettings from "./pages/seller/SellerSettings.tsx";
+import SellerCategories from "./pages/seller/SellerCategories.tsx";
 import SellerComboDetail from "./pages/seller/SellerComboDetail.tsx";
 
 const queryClient = new QueryClient();
@@ -73,6 +74,7 @@ const App = () => (
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="support" element={<SellerSupport />} />
             <Route path="audit" element={<SellerAuditLog />} />
+            <Route path="categories" element={<SellerCategories />} />
             <Route path="settings" element={<SellerSettings />} />
             <Route path="combos/:id" element={<SellerComboDetail />} />
           </Route>
