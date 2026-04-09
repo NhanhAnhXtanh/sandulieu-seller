@@ -720,6 +720,29 @@ const SellerSettings = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Add Role Dialog */}
+      <Dialog open={showAddRole} onOpenChange={setShowAddRole}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Thêm vai trò mới</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Tên vai trò</Label>
+              <Input className="mt-1 h-10" placeholder="VD: Manager" value={newRoleName} onChange={e => setNewRoleName(e.target.value)} />
+            </div>
+            <div>
+              <Label>Mô tả</Label>
+              <Input className="mt-1 h-10" placeholder="VD: Quản lý sản phẩm và đơn hàng" value={newRoleDesc} onChange={e => setNewRoleDesc(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddRole(false)}>Hủy</Button>
+            <Button onClick={() => setShowAddRole(false)}>Tạo vai trò</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
