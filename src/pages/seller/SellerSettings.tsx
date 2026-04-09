@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -84,8 +85,15 @@ const loginHistory = [
 ];
 
 const SellerSettings = () => {
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("profile");
   const [showAddTag, setShowAddTag] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab);
+    }
+  }, [location.state]);
   const [newTagNames, setNewTagNames] = useState("");
   const [showAddMember, setShowAddMember] = useState(false);
   const [teamSubTab, setTeamSubTab] = useState("members");

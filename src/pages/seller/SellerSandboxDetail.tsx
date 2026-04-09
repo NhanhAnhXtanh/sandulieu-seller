@@ -155,9 +155,6 @@ const SellerSandboxDetail = () => {
               <Badge className={sandboxStatusStyles[sandbox.status]}>{sandbox.status}</Badge>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="text-white border-white/30 hover:bg-white/10 gap-2">
-                <Download className="w-4 h-4" /> Export kết quả
-              </Button>
               {sandbox.status === "Hoạt động" && (
                 <Button className="bg-destructive hover:bg-destructive/90 gap-2">Kết thúc session</Button>
               )}
