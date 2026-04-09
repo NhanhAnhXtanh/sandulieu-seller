@@ -121,6 +121,7 @@ const notifications = [
 ];
 
 const SellerNotifications = () => {
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState("Tất cả");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -135,7 +136,7 @@ const SellerNotifications = () => {
           <Button variant="outline" className="gap-2">
             <CheckCircle className="w-4 h-4" /> Đánh dấu tất cả đã đọc
           </Button>
-          <Button variant="outline" className="gap-2">
+          <Button variant="outline" className="gap-2" onClick={() => navigate("/seller/settings", { state: { tab: "notifications" } })}>
             <Settings className="w-4 h-4" /> Cấu hình
           </Button>
         </div>
