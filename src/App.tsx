@@ -23,6 +23,8 @@ import SellerSandboxRegistrations from "./pages/seller/SellerSandboxRegistration
 import SellerProductDetail from "./pages/seller/SellerProductDetail.tsx";
 import SellerAuctions from "./pages/seller/SellerAuctions.tsx";
 import SellerAuctionDetail from "./pages/seller/SellerAuctionDetail.tsx";
+import SellerAuctionNew from "./pages/seller/SellerAuctionNew.tsx";
+import SellerAuctionView from "./pages/seller/SellerAuctionView.tsx";
 import SellerOrders from "./pages/seller/SellerOrders.tsx";
 import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
 import SellerCRM from "./pages/seller/SellerCRM.tsx";
