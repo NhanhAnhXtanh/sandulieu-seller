@@ -3,17 +3,28 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
+} from "@/components/ui/dialog";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import {
-  Building, Globe, Users, CreditCard, Shield, Bell, Monitor,
-  Camera
+  Building, Users, CreditCard, Shield, Bell, Monitor,
+  Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
+  Mail, Eye, EyeOff, Lock
 } from "lucide-react";
 
 const tabs = [
   { id: "profile", label: "Hồ sơ nhà cung cấp", icon: Building },
-  { id: "storefront", label: "Storefront & SEO", icon: Globe },
   { id: "team", label: "Thành viên & Phân quyền", icon: Users },
   { id: "billing", label: "Thanh toán & Thuế", icon: CreditCard },
   { id: "security", label: "Bảo mật", icon: Shield },
@@ -23,21 +34,42 @@ const tabs = [
 
 const tags = ["Báo cáo tín dụng", "Chỉ số thị trường", "Phân tích rủi ro", "Chứng khoán", "Ngân hàng", "Fintech", "SME Analytics"];
 
+const teamMembers = [
+  { id: 1, name: "Trần Thị Mai", email: "mai.tran@dltc.vn", role: "Admin", status: "Hoạt động", lastLogin: "09/04/2026 10:30" },
+  { id: 2, name: "Nguyễn Văn Hùng", email: "hung.nguyen@dltc.vn", role: "Editor", status: "Hoạt động", lastLogin: "09/04/2026 09:15" },
+  { id: 3, name: "Lê Hoàng Anh", email: "anh.le@dltc.vn", role: "Viewer", status: "Hoạt động", lastLogin: "08/04/2026 16:45" },
+  { id: 4, name: "Phạm Minh Tuấn", email: "tuan.pham@dltc.vn", role: "Editor", status: "Đã mời", lastLogin: "—" },
+];
+
+const roles = [
+  { value: "Admin", desc: "Toàn quyền quản lý" },
+  { value: "Editor", desc: "Quản lý sản phẩm, đơn hàng" },
+  { value: "Viewer", desc: "Chỉ xem" },
+];
+
+const loginHistory = [
+  { date: "09/04/2026 10:30", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
+  { date: "08/04/2026 08:15", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
+  { date: "07/04/2026 14:22", ip: "42.112.xxx.xxx", device: "Safari / macOS", status: "Thành công" },
+  { date: "06/04/2026 09:00", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
+];
+
 const SellerSettings = () => {
   const [activeTab, setActiveTab] = useState("profile");
+  const [showAddTag, setShowAddTag] = useState(false);
+  const [newTagNames, setNewTagNames] = useState("");
+  const [showAddMember, setShowAddMember] = useState(false);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
         <h1 className="text-3xl font-bold">Cài đặt tài khoản nhà cung cấp</h1>
         <p className="text-base text-muted-foreground mt-2">
-          Quản lý hồ sơ doanh nghiệp, storefront, team, thanh toán & bảo mật
+          Quản lý hồ sơ doanh nghiệp, team, thanh toán & bảo mật
         </p>
       </div>
 
       <div className="flex gap-6">
-        {/* Sidebar tabs */}
         <div className="w-64 shrink-0 space-y-1">
           {tabs.map((tab) => (
             <button
@@ -56,113 +88,537 @@ const SellerSettings = () => {
           ))}
         </div>
 
-        {/* Content */}
         <div className="flex-1">
-          {activeTab === "profile" && <ProfileTab />}
-          {activeTab === "storefront" && <PlaceholderTab title="Storefront & SEO" desc="Cấu hình trang giới thiệu công khai và tối ưu SEO" />}
-          {activeTab === "team" && <PlaceholderTab title="Thành viên & Phân quyền" desc="Quản lý thành viên team và phân quyền truy cập" />}
-          {activeTab === "billing" && <PlaceholderTab title="Thanh toán & Thuế" desc="Cấu hình phương thức thanh toán và thông tin thuế" />}
-          {activeTab === "security" && <PlaceholderTab title="Bảo mật" desc="Cài đặt xác thực 2 lớp, quản lý phiên đăng nhập" />}
-          {activeTab === "notifications" && <PlaceholderTab title="Thông báo" desc="Tùy chỉnh cách nhận thông báo qua email, SMS, in-app" />}
-          {activeTab === "display" && <PlaceholderTab title="Hiển thị & Ngôn ngữ" desc="Cài đặt ngôn ngữ, múi giờ, đơn vị tiền tệ" />}
+          {activeTab === "profile" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2">
+                  <Building className="w-5 h-5" /> Hồ sơ nhà cung cấp dữ liệu
+                </CardTitle>
+                <CardDescription className="text-base">Thông tin hiển thị công khai trên sàn</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">DTC</div>
+                  <Button variant="outline" className="text-base h-10"><Camera className="w-4 h-4 mr-2" /> Đổi logo</Button>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-base font-medium mb-2 block">Tên nhà cung cấp *</label>
+                    <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="h-10 text-base" />
+                  </div>
+                  <div>
+                    <label className="text-base font-medium mb-2 block">
+                      MST <Badge className="ml-2 bg-emerald-100 text-emerald-700 text-xs">DMDC ✓</Badge>
+                    </label>
+                    <Input defaultValue="0316789012" className="h-10 text-base" readOnly />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-base font-medium mb-2 block">Website</label>
+                    <Input defaultValue="https://dltc.vn" className="h-10 text-base" />
+                  </div>
+                  <div>
+                    <label className="text-base font-medium mb-2 block">Lĩnh vực chính</label>
+                    <Select defaultValue="finance">
+                      <SelectTrigger className="h-10 text-base"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="finance">Tài chính - Ngân hàng</SelectItem>
+                        <SelectItem value="health">Y tế</SelectItem>
+                        <SelectItem value="transport">Giao thông</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-base font-medium mb-2 block">Giới thiệu ngắn</label>
+                  <Textarea defaultValue="CTCP Dữ liệu Tài chính Việt là nhà cung cấp dữ liệu hàng đầu về tài chính - ngân hàng - chứng khoán tại Việt Nam với hơn 18 sản phẩm dữ liệu được chứng nhận Gold bởi Hội đồng thẩm định SDL." className="min-h-[100px] text-base" />
+                </div>
+                <div>
+                  <label className="text-base font-medium mb-2 block">Phân loại tự đánh giá</label>
+                  <div className="flex flex-wrap gap-2">
+                    {tags.map((t) => (
+                      <Badge key={t} variant="outline" className="text-sm px-3 py-1">{t}</Badge>
+                    ))}
+                    <Button variant="ghost" size="sm" className="text-sm" onClick={() => setShowAddTag(true)}>+ Thêm tag</Button>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "team" && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl flex items-center gap-2"><Users className="w-5 h-5" /> Thành viên & Phân quyền</CardTitle>
+                    <CardDescription className="text-base">Quản lý tài khoản thuộc đơn vị và phân quyền truy cập</CardDescription>
+                  </div>
+                  <Button className="gap-2" onClick={() => setShowAddMember(true)}><Plus className="w-4 h-4" /> Thêm thành viên</Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Thành viên</TableHead>
+                      <TableHead>Vai trò</TableHead>
+                      <TableHead>Trạng thái</TableHead>
+                      <TableHead>Lần đăng nhập cuối</TableHead>
+                      <TableHead className="text-right">Thao tác</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {teamMembers.map(m => (
+                      <TableRow key={m.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium text-foreground">{m.name}</p>
+                            <p className="text-sm text-muted-foreground">{m.email}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={cn("text-xs",
+                            m.role === "Admin" && "border-[hsl(var(--primary))] text-[hsl(var(--primary))]",
+                            m.role === "Editor" && "border-[hsl(var(--info))] text-[hsl(var(--info))]"
+                          )}>{m.role}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={cn("text-xs",
+                            m.status === "Hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
+                          )}>{m.status}</Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{m.lastLogin}</TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button variant="ghost" size="sm" className="h-7 px-2"><Pencil className="w-3.5 h-3.5" /></Button>
+                            {m.role !== "Admin" && (
+                              <Button variant="ghost" size="sm" className="h-7 px-2 text-[hsl(var(--destructive))]"><Trash2 className="w-3.5 h-3.5" /></Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+
+                <Separator className="my-6" />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Mô tả vai trò</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {roles.map(r => (
+                      <div key={r.value} className="p-3 rounded-lg border">
+                        <p className="font-medium text-foreground">{r.value}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{r.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "billing" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><CreditCard className="w-5 h-5" /> Thanh toán & Thuế</CardTitle>
+                <CardDescription className="text-base">Cấu hình phương thức thanh toán và thông tin thuế</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Tài khoản ngân hàng</h3>
+                  <div className="space-y-3">
+                    <div className="p-4 rounded-lg border flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"><CreditCard className="w-4 h-4" /></div>
+                        <div>
+                          <p className="font-medium text-foreground">Vietcombank</p>
+                          <p className="text-sm text-muted-foreground">•••• 3847 · CTCP Dữ liệu Tài chính Việt</p>
+                        </div>
+                      </div>
+                      <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]">Mặc định</Badge>
+                    </div>
+                    <div className="p-4 rounded-lg border flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"><CreditCard className="w-4 h-4" /></div>
+                        <div>
+                          <p className="font-medium text-foreground">Techcombank</p>
+                          <p className="text-sm text-muted-foreground">•••• 9821 · CTCP Dữ liệu Tài chính Việt</p>
+                        </div>
+                      </div>
+                      <Button variant="outline" size="sm">Đặt mặc định</Button>
+                    </div>
+                  </div>
+                  <Button variant="outline" className="mt-3 gap-2"><Plus className="w-4 h-4" /> Thêm tài khoản</Button>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Thông tin thuế</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Mã số thuế</Label>
+                      <Input defaultValue="0316789012" className="mt-1 h-10" readOnly />
+                    </div>
+                    <div>
+                      <Label>Loại hình doanh nghiệp</Label>
+                      <Select defaultValue="ctcp">
+                        <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ctcp">Công ty cổ phần</SelectItem>
+                          <SelectItem value="tnhh">Công ty TNHH</SelectItem>
+                          <SelectItem value="canhan">Cá nhân</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Tên đơn vị (trên hóa đơn)</Label>
+                      <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="mt-1 h-10" />
+                    </div>
+                    <div>
+                      <Label>Địa chỉ đăng ký kinh doanh</Label>
+                      <Input defaultValue="Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM" className="mt-1 h-10" />
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Phí nền tảng</h3>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="p-4 rounded-lg bg-muted">
+                      <p className="text-sm text-muted-foreground">Phí hoa hồng</p>
+                      <p className="text-xl font-bold text-foreground mt-1">5%</p>
+                    </div>
+                    <div className="p-4 rounded-lg bg-muted">
+                      <p className="text-sm text-muted-foreground">Thuế VAT giữ lại</p>
+                      <p className="text-xl font-bold text-foreground mt-1">8%</p>
+                    </div>
+                    <div className="p-4 rounded-lg bg-muted">
+                      <p className="text-sm text-muted-foreground">Thuế TNDN</p>
+                      <p className="text-xl font-bold text-foreground mt-1">20%</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "security" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><Shield className="w-5 h-5" /> Bảo mật</CardTitle>
+                <CardDescription className="text-base">Quản lý mật khẩu, xác thực 2 lớp và phiên đăng nhập</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><Lock className="w-4 h-4" /> Đổi mật khẩu</h3>
+                  <div className="space-y-3 max-w-md">
+                    <div>
+                      <Label>Mật khẩu hiện tại</Label>
+                      <Input type="password" className="mt-1 h-10" placeholder="••••••••" />
+                    </div>
+                    <div>
+                      <Label>Mật khẩu mới</Label>
+                      <Input type="password" className="mt-1 h-10" placeholder="••••••••" />
+                    </div>
+                    <div>
+                      <Label>Xác nhận mật khẩu mới</Label>
+                      <Input type="password" className="mt-1 h-10" placeholder="••••••••" />
+                    </div>
+                    <Button>Cập nhật mật khẩu</Button>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><Smartphone className="w-4 h-4" /> Xác thực hai lớp (2FA)</h3>
+                  <div className="flex items-center justify-between p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium text-foreground">Xác thực qua ứng dụng (TOTP)</p>
+                      <p className="text-sm text-muted-foreground">Sử dụng Google Authenticator hoặc tương tự</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className="border-[hsl(var(--success))] text-[hsl(var(--success))]">Đã bật</Badge>
+                      <Switch defaultChecked />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between p-4 rounded-lg border mt-2">
+                    <div>
+                      <p className="font-medium text-foreground">Xác thực qua SMS</p>
+                      <p className="text-sm text-muted-foreground">Gửi OTP qua số điện thoại đăng ký</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className="text-muted-foreground">Chưa bật</Badge>
+                      <Switch />
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><History className="w-4 h-4" /> Lịch sử đăng nhập</h3>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Thời gian</TableHead>
+                        <TableHead>IP</TableHead>
+                        <TableHead>Thiết bị</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {loginHistory.map((h, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="text-sm">{h.date}</TableCell>
+                          <TableCell className="text-sm font-mono text-muted-foreground">{h.ip}</TableCell>
+                          <TableCell className="text-sm">{h.device}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs border-[hsl(var(--success))] text-[hsl(var(--success))]">{h.status}</Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><Key className="w-4 h-4" /> API Keys</h3>
+                  <div className="p-4 rounded-lg border space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-foreground">Production API Key</p>
+                        <p className="text-sm text-muted-foreground font-mono">sk-prod-••••••••••••••••</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm"><Eye className="w-3.5 h-3.5 mr-1" /> Hiện</Button>
+                        <Button variant="outline" size="sm" className="text-[hsl(var(--destructive))]">Tạo lại</Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "notifications" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><Bell className="w-5 h-5" /> Cài đặt thông báo</CardTitle>
+                <CardDescription className="text-base">Tùy chỉnh cách nhận thông báo</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {[
+                  { label: "Đơn hàng mới", desc: "Thông báo khi có đơn hàng mới cần xử lý", email: true, sms: false, inApp: true },
+                  { label: "Nhu cầu mua phù hợp", desc: "RFQ mới phù hợp với sản phẩm của bạn", email: true, sms: false, inApp: true },
+                  { label: "Đấu giá", desc: "Cập nhật về phiên đấu giá bạn tham gia", email: false, sms: false, inApp: true },
+                  { label: "Khiếu nại", desc: "Thông báo khi có khiếu nại từ khách hàng", email: true, sms: true, inApp: true },
+                  { label: "Thanh toán", desc: "Cập nhật về giao dịch nạp/rút tiền", email: true, sms: true, inApp: true },
+                  { label: "Hệ thống", desc: "Thông báo bảo trì, cập nhật nền tảng", email: true, sms: false, inApp: true },
+                  { label: "Đánh giá từ khách", desc: "Khi khách hàng đánh giá đơn hàng", email: true, sms: false, inApp: true },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium text-foreground">{item.label}</p>
+                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-muted-foreground" />
+                        <Switch defaultChecked={item.email} />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Smartphone className="w-4 h-4 text-muted-foreground" />
+                        <Switch defaultChecked={item.sms} />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Bell className="w-4 h-4 text-muted-foreground" />
+                        <Switch defaultChecked={item.inApp} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div className="flex items-center gap-8 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> Email</span>
+                  <span className="flex items-center gap-1"><Smartphone className="w-4 h-4" /> SMS</span>
+                  <span className="flex items-center gap-1"><Bell className="w-4 h-4" /> Trong app</span>
+                </div>
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu cài đặt</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "display" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><Monitor className="w-5 h-5" /> Hiển thị & Ngôn ngữ</CardTitle>
+                <CardDescription className="text-base">Cài đặt ngôn ngữ, múi giờ, đơn vị tiền tệ và giao diện</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Ngôn ngữ</Label>
+                    <Select defaultValue="vi">
+                      <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="vi">Tiếng Việt</SelectItem>
+                        <SelectItem value="en">English</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Múi giờ</Label>
+                    <Select defaultValue="gmt7">
+                      <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gmt7">GMT+7 (Hà Nội)</SelectItem>
+                        <SelectItem value="gmt8">GMT+8 (Singapore)</SelectItem>
+                        <SelectItem value="gmt0">GMT+0 (London)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Đơn vị tiền tệ</Label>
+                    <Select defaultValue="vnd">
+                      <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="vnd">VNĐ (₫)</SelectItem>
+                        <SelectItem value="usd">USD ($)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Định dạng ngày</Label>
+                    <Select defaultValue="dmy">
+                      <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dmy">DD/MM/YYYY</SelectItem>
+                        <SelectItem value="mdy">MM/DD/YYYY</SelectItem>
+                        <SelectItem value="ymd">YYYY-MM-DD</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Giao diện</h3>
+                  <div className="flex items-center justify-between p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium text-foreground">Chế độ tối (Dark mode)</p>
+                      <p className="text-sm text-muted-foreground">Chuyển giao diện sang chế độ tối</p>
+                    </div>
+                    <Switch />
+                  </div>
+                  <div className="flex items-center justify-between p-4 rounded-lg border mt-2">
+                    <div>
+                      <p className="font-medium text-foreground">Hiển thị compact</p>
+                      <p className="text-sm text-muted-foreground">Thu gọn giao diện hiển thị nhiều dữ liệu hơn</p>
+                    </div>
+                    <Switch />
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Số bản ghi mỗi trang</h3>
+                  <Select defaultValue="20">
+                    <SelectTrigger className="w-[200px] h-10"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="10">10</SelectItem>
+                      <SelectItem value="20">20</SelectItem>
+                      <SelectItem value="50">50</SelectItem>
+                      <SelectItem value="100">100</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu cài đặt</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
+
+      {/* Add Tag Dialog */}
+      <Dialog open={showAddTag} onOpenChange={setShowAddTag}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Thêm tag mới</DialogTitle>
+          </DialogHeader>
+          <div>
+            <Label>Tên tag (mỗi dòng 1 tag để tạo nhiều tag cùng lúc)</Label>
+            <textarea
+              className="mt-1 w-full min-h-[100px] rounded-md border bg-background px-3 py-2 text-sm"
+              placeholder={"VD:\nTag 1\nTag 2\nTag 3"}
+              value={newTagNames}
+              onChange={e => setNewTagNames(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowAddTag(false); setNewTagNames(""); }}>Hủy</Button>
+            <Button onClick={() => { setShowAddTag(false); setNewTagNames(""); }}>Tạo tag</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Member Dialog */}
+      <Dialog open={showAddMember} onOpenChange={setShowAddMember}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Thêm thành viên</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Email</Label>
+              <Input className="mt-1 h-10" placeholder="email@company.vn" />
+            </div>
+            <div>
+              <Label>Họ tên</Label>
+              <Input className="mt-1 h-10" placeholder="Nhập họ tên" />
+            </div>
+            <div>
+              <Label>Vai trò</Label>
+              <Select>
+                <SelectTrigger className="mt-1 h-10"><SelectValue placeholder="Chọn vai trò" /></SelectTrigger>
+                <SelectContent>
+                  {roles.map(r => (
+                    <SelectItem key={r.value} value={r.value}>{r.value} - {r.desc}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddMember(false)}>Hủy</Button>
+            <Button onClick={() => setShowAddMember(false)}>Gửi lời mời</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
-
-const ProfileTab = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-xl flex items-center gap-2">
-        <Building className="w-5 h-5" /> Hồ sơ nhà cung cấp dữ liệu
-      </CardTitle>
-      <CardDescription className="text-base">Hiển thị công khai trên storefront của bạn</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-6">
-      {/* Logo */}
-      <div className="flex items-center gap-4">
-        <div className="w-20 h-20 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">
-          DTC
-        </div>
-        <Button variant="outline" className="text-base h-10">
-          <Camera className="w-4 h-4 mr-2" /> Đổi logo
-        </Button>
-      </div>
-
-      {/* Name + MST */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="text-base font-medium mb-2 block">Tên nhà cung cấp *</label>
-          <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="h-10 text-base" />
-        </div>
-        <div>
-          <label className="text-base font-medium mb-2 block">
-            MST
-            <Badge className="ml-2 bg-emerald-100 text-emerald-700 text-xs">DMDC ✓</Badge>
-          </label>
-          <Input defaultValue="0316789012" className="h-10 text-base" readOnly />
-        </div>
-      </div>
-
-      {/* Website + Sector */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="text-base font-medium mb-2 block">Website</label>
-          <Input defaultValue="https://dltc.vn" className="h-10 text-base" />
-        </div>
-        <div>
-          <label className="text-base font-medium mb-2 block">Lĩnh vực chính</label>
-          <Select defaultValue="finance">
-            <SelectTrigger className="h-10 text-base">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="finance">Tài chính - Ngân hàng</SelectItem>
-              <SelectItem value="health">Y tế</SelectItem>
-              <SelectItem value="transport">Giao thông</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Bio */}
-      <div>
-        <label className="text-base font-medium mb-2 block">Giới thiệu ngắn</label>
-        <Textarea
-          defaultValue="CTCP Dữ liệu Tài chính Việt là nhà cung cấp dữ liệu hàng đầu về tài chính - ngân hàng - chứng khoán tại Việt Nam với hơn 18 sản phẩm dữ liệu được chứng nhận Gold bởi Hội đồng thẩm định SDL."
-          className="min-h-[100px] text-base"
-        />
-      </div>
-
-      {/* Tags */}
-      <div>
-        <label className="text-base font-medium mb-2 block">Phân loại tự đánh giá</label>
-        <div className="flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <Badge key={t} variant="outline" className="text-sm px-3 py-1">{t}</Badge>
-          ))}
-          <Button variant="ghost" size="sm" className="text-sm">+ Thêm tag</Button>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
-      </div>
-    </CardContent>
-  </Card>
-);
-
-const PlaceholderTab = ({ title, desc }: { title: string; desc: string }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-xl">{title}</CardTitle>
-      <CardDescription className="text-base">{desc}</CardDescription>
-    </CardHeader>
-    <CardContent>
-      <p className="text-base text-muted-foreground">Nội dung đang được phát triển...</p>
-    </CardContent>
-  </Card>
-);
 
 export default SellerSettings;
