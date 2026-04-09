@@ -62,7 +62,10 @@ const App = () => (
               <Route path="registrations" element={<SellerSandboxRegistrations />} />
             </Route>
             <Route path="auctions" element={<SellerAuctions />} />
+            <Route path="auctions/new" element={<SellerAuctionNew />} />
             <Route path="auctions/:id" element={<SellerAuctionDetail />} />
+            <Route path="auctions/:id/edit" element={<SellerAuctionNew />} />
+            <Route path="auctions/:id/view" element={<SellerAuctionView />} />
             <Route path="orders" element={<SellerOrders />} />
             <Route path="rfq" element={<SellerRFQ />} />
             <Route path="crm" element={<SellerCRM />} />
