@@ -243,8 +243,9 @@ const SellerAuctionDetail = () => {
   const [reserveOpen, setReserveOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [fraudOpen, setFraudOpen] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [policyTab, setPolicyTab] = useState("rules");
 
   const [reservePrice, setReservePrice] = useState(auction.reservePrice);
   const [notifyContent, setNotifyContent] = useState("");
@@ -379,8 +380,8 @@ const SellerAuctionDetail = () => {
           <p className="text-base text-muted-foreground mt-2">{auction.description}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="default" onClick={() => setRulesOpen(true)}>
-            <Shield className="w-4 h-4 mr-2" />Quy định
+          <Button variant="outline" size="default" onClick={() => { setPolicyTab("rules"); setPolicyOpen(true); }}>
+            <Shield className="w-4 h-4 mr-2" />Chính sách
           </Button>
           <Button variant="outline" size="default" onClick={() => setGuideOpen(true)}>
             <HelpCircle className="w-4 h-4 mr-2" />Hướng dẫn
@@ -401,8 +402,8 @@ const SellerAuctionDetail = () => {
       {/* Note about rules */}
       <div className="text-sm text-muted-foreground">
         Khi tham gia vào phiên đấu giá là đồng ý với{" "}
-        <button onClick={() => setRulesOpen(true)} className="text-[hsl(var(--primary))] underline hover:no-underline font-medium">
-          Quy định đấu giá
+        <button onClick={() => { setPolicyTab("rules"); setPolicyOpen(true); }} className="text-[hsl(var(--primary))] underline hover:no-underline font-medium">
+          Chính sách đấu giá
         </button>
       </div>
 
