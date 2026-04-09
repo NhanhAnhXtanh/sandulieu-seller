@@ -598,8 +598,8 @@ const SellerOrders = () => {
                   </div>
                   <Separator />
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Định dạng</span>
-                    <Badge variant="outline">{detailOrder.format}</Badge>
+                    <span className="text-muted-foreground">Loại đơn</span>
+                    <Badge variant="outline" className={detailOrder.orderType === "Đấu giá" ? "border-[hsl(var(--gold))] text-[hsl(var(--gold))]" : ""}>{detailOrder.orderType}</Badge>
                   </div>
                   <Separator />
                   <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => { setDetailOpen(false); navigate(`/seller/products/${detailOrder.productCode}`); }}>
