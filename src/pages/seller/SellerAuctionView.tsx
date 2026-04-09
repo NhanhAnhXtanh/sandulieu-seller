@@ -1,0 +1,203 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, Package, Calendar, DollarSign, Eye } from "lucide-react";
+
+// Mock data for upcoming/cancelled auctions
+const auctionViewData: Record<string, any> = {
+  "AUC-2026-0420": {
+    id: "AUC-2026-0420", name: "Dữ liệu hành vi người tiêu dùng FMCG 2025", status: "upcoming",
+    startTime: "08:00 - 12/04/2026", endTime: "16:00 - 19/04/2026",
+    depositType: "yes", depositAmount: "50.000.000 đ",
+    description: "Dataset hành vi tiêu dùng FMCG 2025 từ các kênh bán lẻ trên toàn quốc, bao gồm dữ liệu mua sắm online và offline.",
+    productCode: "SP-FMCG-2025-007", productName: "Hành vi tiêu dùng FMCG 2025", records: "2.100.000",
+    startPrice: "250.000.000 đ", bidStep: "20.000.000 đ", reservePrice: "400.000.000 đ",
+  },
+  "AUC-2026-0422": {
+    id: "AUC-2026-0422", name: "Dataset logistics vận tải Bắc-Nam Q1/2026", status: "upcoming",
+    startTime: "08:00 - 14/04/2026", endTime: "16:00 - 21/04/2026",
+    depositType: "no", depositAmount: "",
+    description: "Dữ liệu logistics vận tải tuyến Bắc-Nam quý 1/2026, bao gồm thống kê đường bộ, đường sắt, đường biển.",
+    productCode: "SP-LOG-2026-002", productName: "Logistics vận tải Bắc-Nam Q1/2026", records: "980.000",
+    startPrice: "180.000.000 đ", bidStep: "15.000.000 đ", reservePrice: "300.000.000 đ",
+  },
+  "AUC-2026-0425": {
+    id: "AUC-2026-0425", name: "Dữ liệu thời tiết & nông nghiệp ĐBSCL 2024-2025", status: "upcoming",
+    startTime: "08:00 - 16/04/2026", endTime: "16:00 - 23/04/2026",
+    depositType: "no", depositAmount: "",
+    description: "Dataset thời tiết và sản xuất nông nghiệp vùng ĐBSCL 2024-2025.",
+    productCode: "SP-TT-2025-009", productName: "Thời tiết & nông nghiệp ĐBSCL 2024-2025", records: "1.250.000",
+    startPrice: "120.000.000 đ", bidStep: "10.000.000 đ", reservePrice: "200.000.000 đ",
+  },
+  "AUC-2026-0380": {
+    id: "AUC-2026-0380", name: "Dữ liệu khảo sát thị trường lao động 2025", status: "cancelled",
+    startTime: "08:00 - 15/03/2026", endTime: "16:00 - 20/03/2026",
+    depositType: "no", depositAmount: "",
+    description: "Dữ liệu khảo sát thị trường lao động toàn quốc năm 2025. Phiên đã bị hủy.",
+    productCode: "SP-LD-2025-010", productName: "Khảo sát thị trường lao động 2025", records: "750.000",
+    startPrice: "150.000.000 đ", bidStep: "10.000.000 đ", reservePrice: "250.000.000 đ",
+  },
+};
+
+const statusLabel = (status: string) => {
+  switch (status) {
+    case "upcoming": return { text: "Sắp diễn ra", className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" };
+    case "cancelled": return { text: "Đã hủy", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" };
+    default: return { text: "", className: "" };
+  }
+};
+
+const SellerAuctionView = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const auction = auctionViewData[id || ""];
+
+  if (!auction) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" size="sm" onClick={() => navigate("/seller/auctions")}>
+          <ArrowLeft className="w-4 h-4 mr-1" />Quay lại
+        </Button>
+        <p className="text-center text-muted-foreground py-12">Không tìm thấy phiên đấu giá</p>
+      </div>
+    );
+  }
+
+  const sl = statusLabel(auction.status);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate("/seller/auctions")}>
+          <ArrowLeft className="w-4 h-4 mr-1" />Quay lại
+        </Button>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge className={sl.className}>{sl.text}</Badge>
+            <span className="font-mono text-xs text-muted-foreground">{auction.id}</span>
+          </div>
+          <h1 className="text-3xl font-bold text-foreground">{auction.name}</h1>
+        </div>
+        {auction.status === "upcoming" && (
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate(`/seller/auctions/${auction.id}/edit`)}>
+              Chỉnh sửa
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 gap-6">
+        <div className="col-span-2 space-y-6">
+          {/* Mô tả */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Mô tả phiên đấu giá</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-base text-foreground leading-relaxed">{auction.description}</p>
+            </CardContent>
+          </Card>
+
+          {/* Cấu hình giá */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <DollarSign className="w-4 h-4" />Cấu hình giá
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-muted text-center">
+                  <p className="text-sm text-muted-foreground">Giá khởi điểm</p>
+                  <p className="text-xl font-bold text-foreground mt-1">{auction.startPrice}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-muted text-center">
+                  <p className="text-sm text-muted-foreground">Bước giá</p>
+                  <p className="text-xl font-bold text-foreground mt-1">{auction.bidStep}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-muted text-center">
+                  <p className="text-sm text-muted-foreground">Giá bán tối thiểu</p>
+                  <p className="text-xl font-bold text-foreground mt-1">{auction.reservePrice}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Sản phẩm đấu giá */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Package className="w-4 h-4" />Sản phẩm đấu giá
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Mã sản phẩm</span>
+                <span className="font-mono font-medium text-foreground">{auction.productCode}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Tên sản phẩm</span>
+                <span className="font-medium text-foreground">{auction.productName}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Số bản ghi</span>
+                <span className="font-medium text-foreground">{auction.records}</span>
+              </div>
+              <Separator />
+              <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => navigate(`/seller/products/${auction.productCode}`)}>
+                <Eye className="w-4 h-4 mr-2" />Xem chi tiết sản phẩm
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Calendar className="w-4 h-4" />Thông tin phiên
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Mã phiên</span>
+                <span className="font-mono font-medium text-foreground">{auction.id}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Trạng thái</span>
+                <Badge className={sl.className}>{sl.text}</Badge>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Bắt đầu</span>
+                <span className="font-medium text-foreground">{auction.startTime}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Kết thúc</span>
+                <span className="font-medium text-foreground">{auction.endTime}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-base">
+                <span className="text-muted-foreground">Ký quỹ</span>
+                <span className="font-medium text-foreground">{auction.depositType === "yes" ? auction.depositAmount : "Không"}</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SellerAuctionView;
