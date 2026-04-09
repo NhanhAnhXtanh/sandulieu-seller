@@ -529,13 +529,6 @@ const SellerSettings = () => {
                     </div>
                     <Switch />
                   </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg border mt-2">
-                    <div>
-                      <p className="font-medium text-foreground">Hiển thị compact</p>
-                      <p className="text-sm text-muted-foreground">Thu gọn giao diện hiển thị nhiều dữ liệu hơn</p>
-                    </div>
-                    <Switch />
-                  </div>
                 </div>
 
                 <Separator />
