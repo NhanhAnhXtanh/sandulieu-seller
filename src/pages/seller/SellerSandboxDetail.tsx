@@ -248,22 +248,6 @@ const SellerSandboxDetail = () => {
 
         {/* Right sidebar */}
         <div className="space-y-6">
-          {/* Security */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield className="w-4 h-4" /> Bảo mật
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1.5">
-              {securityFeatures.map((text, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
-                  <span>{text}</span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
 
           {/* Session Info */}
           <Card>
