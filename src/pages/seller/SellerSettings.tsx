@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import {
   Building, Users, CreditCard, Shield, Bell, Monitor,
   Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
-  Mail, Eye, EyeOff, Lock
+  Mail, Eye, EyeOff, Lock, Check
 } from "lucide-react";
 
 const tabs = [
@@ -46,6 +46,33 @@ const roles = [
   { value: "Editor", desc: "Quản lý sản phẩm, đơn hàng" },
   { value: "Viewer", desc: "Chỉ xem" },
 ];
+
+const permissionModules = [
+  { id: "dashboard", name: "Trang chủ / Dashboard", group: "Tổng quan" },
+  { id: "revenue", name: "Doanh thu & Báo cáo", group: "Tổng quan" },
+  { id: "notifications", name: "Thông báo", group: "Tổng quan" },
+  { id: "products", name: "Sản phẩm của tôi", group: "Sản phẩm dữ liệu" },
+  { id: "product_create", name: "Tạo sản phẩm mới", group: "Sản phẩm dữ liệu" },
+  { id: "pricing", name: "Giá sản phẩm", group: "Sản phẩm dữ liệu" },
+  { id: "sandbox", name: "Sandbox", group: "Sản phẩm dữ liệu" },
+  { id: "auctions", name: "Đấu giá", group: "Giao dịch & Khách hàng" },
+  { id: "orders", name: "Đơn hàng nhận được", group: "Giao dịch & Khách hàng" },
+  { id: "rfq", name: "Nhu cầu mua (RFQ)", group: "Giao dịch & Khách hàng" },
+  { id: "crm", name: "Khách hàng (CRM)", group: "Giao dịch & Khách hàng" },
+  { id: "complaints", name: "Khiếu nại", group: "Giao dịch & Khách hàng" },
+  { id: "wallet", name: "Ví & Thanh toán", group: "Tài chính & Hệ thống" },
+  { id: "categories", name: "Danh mục", group: "Tài chính & Hệ thống" },
+  { id: "audit", name: "Audit log", group: "Tài chính & Hệ thống" },
+  { id: "settings", name: "Cài đặt tài khoản", group: "Tài chính & Hệ thống" },
+];
+
+const permissionActions = ["Xem", "Thêm", "Sửa", "Xóa"];
+
+const defaultPermissions: Record<string, Record<string, boolean>> = {
+  Admin: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, true]))),
+  Editor: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, ["Xem", "Thêm", "Sửa"].includes(a) && !["settings", "audit", "wallet"].includes(m.id)]))),
+  Viewer: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, a === "Xem"]))),
+};
 
 const loginHistory = [
   { date: "09/04/2026 10:30", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
