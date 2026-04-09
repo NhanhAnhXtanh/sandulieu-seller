@@ -297,31 +297,6 @@ const SellerOrders = () => {
 
   const getStatusActions = (order: typeof initialOrders[0]) => {
     switch (order.status) {
-      case "pending":
-        return (
-          <div className="flex gap-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => { setApproveTarget(order.id); setApproveOpen(true); }}>
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Duyệt đơn</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))] h-8 px-2" onClick={() => { setRejectTarget(order.id); setRejectOpen(true); }}>
-                    <ThumbsDown className="w-3.5 h-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Từ chối</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        );
       case "processing":
         return (
           <TooltipProvider>
@@ -355,17 +330,6 @@ const SellerOrders = () => {
 
   const getDetailStatusButton = (order: typeof initialOrders[0]) => {
     switch (order.status) {
-      case "pending":
-        return (
-          <div className="flex gap-2">
-            <Button className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" onClick={() => { setDetailOpen(false); setApproveTarget(order.id); setApproveOpen(true); }}>
-              <ThumbsUp className="w-4 h-4 mr-2" />Duyệt đơn
-            </Button>
-            <Button variant="destructive" onClick={() => { setDetailOpen(false); setRejectTarget(order.id); setRejectOpen(true); }}>
-              <ThumbsDown className="w-4 h-4 mr-2" />Từ chối
-            </Button>
-          </div>
-        );
       case "processing":
         return (
           <Button className="bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" onClick={() => { handleStatusChange(order.id, "delivering"); setDetailOpen(false); }}>
