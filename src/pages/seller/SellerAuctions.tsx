@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
+} from "@/components/ui/dialog";
+import {
   Gavel, Search, Plus, Clock, TrendingUp, Users,
-  ArrowUpRight, Timer, Activity, Zap
+  ArrowUpRight, Activity, Zap, Edit, Trash2, Eye
 } from "lucide-react";
 
 const auctionStats = [
@@ -17,15 +20,15 @@ const auctionStats = [
   { label: "Tỷ lệ thành công", value: "92,8%", icon: Users, color: "text-[hsl(var(--primary))]" },
 ];
 
-const auctions = [
-  { id: "AUC-2026-0412", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", status: "live", startPrice: "500.000.000 đ", currentPrice: "1.240.000.000 đ", changePercent: "+148% so với khởi điểm", bidders: 8, bids: 24, timeLeft: "2d 14h 32m", progress: 62, topBidder: "CTCP Chứng khoán SSI", topBidTime: "Đặt lúc 14:32:08 hôm nay" },
-  { id: "AUC-2026-0418", name: "Báo cáo tín dụng SME toàn quốc Q1/2026", status: "live", startPrice: "300.000.000 đ", currentPrice: "680.000.000 đ", changePercent: "+127% so với khởi điểm", bidders: 5, bids: 18, timeLeft: "5d 2h 11m", progress: 38, topBidder: "Ngân hàng TMCP BIDV", topBidTime: "Đặt lúc 14:32:08 hôm nay" },
-  { id: "AUC-2026-0420", name: "Dữ liệu hành vi người tiêu dùng FMCG 2025", status: "upcoming", startPrice: "250.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 3d 8h", progress: 0, topBidder: "—", topBidTime: "" },
-  { id: "AUC-2026-0422", name: "Dataset logistics vận tải Bắc-Nam Q1/2026", status: "upcoming", startPrice: "180.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 5d 12h", progress: 0, topBidder: "—", topBidTime: "" },
-  { id: "AUC-2026-0425", name: "Dữ liệu thời tiết & nông nghiệp ĐBSCL 2024-2025", status: "upcoming", startPrice: "120.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 7d 4h", progress: 0, topBidder: "—", topBidTime: "" },
-  { id: "AUC-2026-0401", name: "Dữ liệu giao dịch thẻ tín dụng 2024-2025", status: "ended", startPrice: "200.000.000 đ", currentPrice: "3.150.000.000 đ", changePercent: "", bidders: 12, bids: 42, timeLeft: "Kết thúc 28/03/2026", progress: 100, topBidder: "VietinBank", topBidTime: "" },
-  { id: "AUC-2026-0395", name: "Dataset giao dịch BĐS TP.HCM 2023-2025", status: "ended", startPrice: "400.000.000 đ", currentPrice: "1.850.000.000 đ", changePercent: "", bidders: 15, bids: 36, timeLeft: "Kết thúc 25/03/2026", progress: 100, topBidder: "Vingroup Data Lab", topBidTime: "" },
-  { id: "AUC-2026-0380", name: "Dữ liệu khảo sát thị trường lao động 2025", status: "cancelled", startPrice: "150.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Đã hủy 20/03/2026", progress: 0, topBidder: "—", topBidTime: "" },
+const initialAuctions = [
+  { id: "AUC-2026-0412", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", status: "live", startPrice: "500.000.000 đ", currentPrice: "1.240.000.000 đ", changePercent: "+148% so với khởi điểm", bidders: 8, bids: 24, timeLeft: "2d 14h 32m", progress: 62, topBidder: "CTCP Chứng khoán SSI", topBidTime: "Đặt lúc 14:32:08 hôm nay", isOwner: true },
+  { id: "AUC-2026-0418", name: "Báo cáo tín dụng SME toàn quốc Q1/2026", status: "live", startPrice: "300.000.000 đ", currentPrice: "680.000.000 đ", changePercent: "+127% so với khởi điểm", bidders: 5, bids: 18, timeLeft: "5d 2h 11m", progress: 38, topBidder: "Ngân hàng TMCP BIDV", topBidTime: "Đặt lúc 14:32:08 hôm nay", isOwner: false },
+  { id: "AUC-2026-0420", name: "Dữ liệu hành vi người tiêu dùng FMCG 2025", status: "upcoming", startPrice: "250.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 3d 8h", progress: 0, topBidder: "—", topBidTime: "", isOwner: true },
+  { id: "AUC-2026-0422", name: "Dataset logistics vận tải Bắc-Nam Q1/2026", status: "upcoming", startPrice: "180.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 5d 12h", progress: 0, topBidder: "—", topBidTime: "", isOwner: true },
+  { id: "AUC-2026-0425", name: "Dữ liệu thời tiết & nông nghiệp ĐBSCL 2024-2025", status: "upcoming", startPrice: "120.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Bắt đầu sau 7d 4h", progress: 0, topBidder: "—", topBidTime: "", isOwner: true },
+  { id: "AUC-2026-0401", name: "Dữ liệu giao dịch thẻ tín dụng 2024-2025", status: "ended", startPrice: "200.000.000 đ", currentPrice: "3.150.000.000 đ", changePercent: "", bidders: 12, bids: 42, timeLeft: "Kết thúc 28/03/2026", progress: 100, topBidder: "VietinBank", topBidTime: "", isOwner: true },
+  { id: "AUC-2026-0395", name: "Dataset giao dịch BĐS TP.HCM 2023-2025", status: "ended", startPrice: "400.000.000 đ", currentPrice: "1.850.000.000 đ", changePercent: "", bidders: 15, bids: 36, timeLeft: "Kết thúc 25/03/2026", progress: 100, topBidder: "Vingroup Data Lab", topBidTime: "", isOwner: true },
+  { id: "AUC-2026-0380", name: "Dữ liệu khảo sát thị trường lao động 2025", status: "cancelled", startPrice: "150.000.000 đ", currentPrice: "—", changePercent: "", bidders: 0, bids: 0, timeLeft: "Đã hủy 20/03/2026", progress: 0, topBidder: "—", topBidTime: "", isOwner: true },
 ];
 
 const statusLabel = (status: string) => {
@@ -40,6 +43,9 @@ const statusLabel = (status: string) => {
 
 const SellerAuctions = () => {
   const [filter, setFilter] = useState("all");
+  const [auctions, setAuctions] = useState(initialAuctions);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const filtered = filter === "all" ? auctions : auctions.filter(a => a.status === filter);
@@ -60,6 +66,19 @@ const SellerAuctions = () => {
     { key: "cancelled", label: "Đã hủy" },
   ];
 
+  const handleDelete = () => {
+    if (deleteTarget) {
+      setAuctions(prev => prev.filter(a => a.id !== deleteTarget));
+    }
+    setDeleteOpen(false);
+    setDeleteTarget(null);
+  };
+
+  const getDetailUrl = (a: typeof auctions[0]) => {
+    if (a.status === "live" || a.status === "ended") return `/seller/auctions/${a.id}`;
+    return `/seller/auctions/${a.id}/view`;
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -71,7 +90,7 @@ const SellerAuctions = () => {
           <Button variant="outline" size="default">
             <Clock className="w-4 h-4 mr-2" />Lịch sử đấu giá
           </Button>
-          <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]">
+          <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]" onClick={() => navigate("/seller/auctions/new")}>
             <Plus className="w-4 h-4 mr-2" />Tạo phiên đấu giá
           </Button>
         </div>
@@ -139,11 +158,40 @@ const SellerAuctions = () => {
                       </div>
                     </div>
                   </div>
-                  {(a.status === "live" || a.status === "ended") && (
-                    <Button variant="outline" size="default" onClick={() => navigate(`/seller/auctions/${a.id}`)}>
-                      {a.status === "live" ? "Theo dõi trực tiếp" : "Xem chi tiết"} <ArrowUpRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  )}
+                  <div className="flex gap-2">
+                    {/* Live: Theo dõi trực tiếp */}
+                    {a.status === "live" && (
+                      <Button variant="outline" size="default" onClick={() => navigate(getDetailUrl(a))}>
+                        Theo dõi trực tiếp <ArrowUpRight className="w-4 h-4 ml-1" />
+                      </Button>
+                    )}
+                    {/* Upcoming: Xem chi tiết, Chỉnh sửa, Xóa */}
+                    {a.status === "upcoming" && (
+                      <>
+                        <Button variant="outline" size="default" onClick={() => navigate(getDetailUrl(a))}>
+                          <Eye className="w-4 h-4 mr-1" />Xem chi tiết
+                        </Button>
+                        <Button variant="outline" size="default" onClick={() => navigate(`/seller/auctions/${a.id}/edit`)}>
+                          <Edit className="w-4 h-4 mr-1" />Chỉnh sửa
+                        </Button>
+                        <Button variant="outline" size="default" className="text-[hsl(var(--destructive))] hover:text-[hsl(var(--destructive))]" onClick={() => { setDeleteTarget(a.id); setDeleteOpen(true); }}>
+                          <Trash2 className="w-4 h-4 mr-1" />Xóa
+                        </Button>
+                      </>
+                    )}
+                    {/* Ended: Xem chi tiết */}
+                    {a.status === "ended" && (
+                      <Button variant="outline" size="default" onClick={() => navigate(getDetailUrl(a))}>
+                        <Eye className="w-4 h-4 mr-1" />Xem chi tiết
+                      </Button>
+                    )}
+                    {/* Cancelled: Xem chi tiết */}
+                    {a.status === "cancelled" && (
+                      <Button variant="outline" size="default" onClick={() => navigate(getDetailUrl(a))}>
+                        <Eye className="w-4 h-4 mr-1" />Xem chi tiết
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 mb-4">
@@ -178,6 +226,22 @@ const SellerAuctions = () => {
           <div className="text-center py-12 text-muted-foreground">Không có phiên đấu giá nào</div>
         )}
       </div>
+
+      {/* Delete confirmation dialog */}
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Xóa phiên đấu giá</DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa phiên đấu giá <strong>{deleteTarget}</strong>? Hành động này không thể hoàn tác.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)}>Hủy</Button>
+            <Button variant="destructive" onClick={handleDelete}>Xác nhận xóa</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
