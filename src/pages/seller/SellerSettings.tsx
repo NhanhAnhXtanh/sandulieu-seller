@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -20,7 +22,7 @@ import { cn } from "@/lib/utils";
 import {
   Building, Users, CreditCard, Shield, Bell, Monitor,
   Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
-  Mail, Eye, EyeOff, Lock
+  Mail, Eye, EyeOff, Lock, Check
 } from "lucide-react";
 
 const tabs = [
@@ -47,6 +49,33 @@ const roles = [
   { value: "Viewer", desc: "Chỉ xem" },
 ];
 
+const permissionModules = [
+  { id: "dashboard", name: "Trang chủ / Dashboard", group: "Tổng quan" },
+  { id: "revenue", name: "Doanh thu & Báo cáo", group: "Tổng quan" },
+  { id: "notifications", name: "Thông báo", group: "Tổng quan" },
+  { id: "products", name: "Sản phẩm của tôi", group: "Sản phẩm dữ liệu" },
+  { id: "product_create", name: "Tạo sản phẩm mới", group: "Sản phẩm dữ liệu" },
+  { id: "pricing", name: "Giá sản phẩm", group: "Sản phẩm dữ liệu" },
+  { id: "sandbox", name: "Sandbox", group: "Sản phẩm dữ liệu" },
+  { id: "auctions", name: "Đấu giá", group: "Giao dịch & Khách hàng" },
+  { id: "orders", name: "Đơn hàng nhận được", group: "Giao dịch & Khách hàng" },
+  { id: "rfq", name: "Nhu cầu mua (RFQ)", group: "Giao dịch & Khách hàng" },
+  { id: "crm", name: "Khách hàng (CRM)", group: "Giao dịch & Khách hàng" },
+  { id: "complaints", name: "Khiếu nại", group: "Giao dịch & Khách hàng" },
+  { id: "wallet", name: "Ví & Thanh toán", group: "Tài chính & Hệ thống" },
+  { id: "categories", name: "Danh mục", group: "Tài chính & Hệ thống" },
+  { id: "audit", name: "Audit log", group: "Tài chính & Hệ thống" },
+  { id: "settings", name: "Cài đặt tài khoản", group: "Tài chính & Hệ thống" },
+];
+
+const permissionActions = ["Xem", "Thêm", "Sửa", "Xóa"];
+
+const defaultPermissions: Record<string, Record<string, boolean>> = {
+  Admin: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, true]))),
+  Editor: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, ["Xem", "Thêm", "Sửa"].includes(a) && !["settings", "audit", "wallet"].includes(m.id)]))),
+  Viewer: Object.fromEntries(permissionModules.flatMap(m => permissionActions.map(a => [`${m.id}_${a}`, a === "Xem"]))),
+};
+
 const loginHistory = [
   { date: "09/04/2026 10:30", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
   { date: "08/04/2026 08:15", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
@@ -59,6 +88,12 @@ const SellerSettings = () => {
   const [showAddTag, setShowAddTag] = useState(false);
   const [newTagNames, setNewTagNames] = useState("");
   const [showAddMember, setShowAddMember] = useState(false);
+  const [teamSubTab, setTeamSubTab] = useState("members");
+  const [selectedRole, setSelectedRole] = useState("Admin");
+  const [rolePermissions, setRolePermissions] = useState(defaultPermissions);
+  const [showAddRole, setShowAddRole] = useState(false);
+  const [newRoleName, setNewRoleName] = useState("");
+  const [newRoleDesc, setNewRoleDesc] = useState("");
 
   return (
     <div className="space-y-6">
@@ -154,72 +189,147 @@ const SellerSettings = () => {
           {activeTab === "team" && (
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl flex items-center gap-2"><Users className="w-5 h-5" /> Thành viên & Phân quyền</CardTitle>
-                    <CardDescription className="text-base">Quản lý tài khoản thuộc đơn vị và phân quyền truy cập</CardDescription>
-                  </div>
-                  <Button className="gap-2" onClick={() => setShowAddMember(true)}><Plus className="w-4 h-4" /> Thêm thành viên</Button>
-                </div>
+                <CardTitle className="text-xl flex items-center gap-2"><Users className="w-5 h-5" /> Thành viên & Phân quyền</CardTitle>
+                <CardDescription className="text-base">Quản lý tài khoản thuộc đơn vị và phân quyền truy cập</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Thành viên</TableHead>
-                      <TableHead>Vai trò</TableHead>
-                      <TableHead>Trạng thái</TableHead>
-                      <TableHead>Lần đăng nhập cuối</TableHead>
-                      <TableHead className="text-right">Thao tác</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {teamMembers.map(m => (
-                      <TableRow key={m.id}>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium text-foreground">{m.name}</p>
-                            <p className="text-sm text-muted-foreground">{m.email}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={cn("text-xs",
-                            m.role === "Admin" && "border-[hsl(var(--primary))] text-[hsl(var(--primary))]",
-                            m.role === "Editor" && "border-[hsl(var(--info))] text-[hsl(var(--info))]"
-                          )}>{m.role}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={cn("text-xs",
-                            m.status === "Hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
-                          )}>{m.status}</Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{m.lastLogin}</TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="sm" className="h-7 px-2"><Pencil className="w-3.5 h-3.5" /></Button>
-                            {m.role !== "Admin" && (
-                              <Button variant="ghost" size="sm" className="h-7 px-2 text-[hsl(var(--destructive))]"><Trash2 className="w-3.5 h-3.5" /></Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <Tabs value={teamSubTab} onValueChange={setTeamSubTab}>
+                  <TabsList>
+                    <TabsTrigger value="members">Thành viên</TabsTrigger>
+                    <TabsTrigger value="permissions">Phân quyền</TabsTrigger>
+                  </TabsList>
 
-                <Separator className="my-6" />
+                  <TabsContent value="members" className="space-y-4">
+                    <div className="flex justify-end">
+                      <Button className="gap-2" onClick={() => setShowAddMember(true)}><Plus className="w-4 h-4" /> Thêm thành viên</Button>
+                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Thành viên</TableHead>
+                          <TableHead>Vai trò</TableHead>
+                          <TableHead>Trạng thái</TableHead>
+                          <TableHead>Lần đăng nhập cuối</TableHead>
+                          <TableHead className="text-right">Thao tác</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {teamMembers.map(m => (
+                          <TableRow key={m.id}>
+                            <TableCell>
+                              <div>
+                                <p className="font-medium text-foreground">{m.name}</p>
+                                <p className="text-sm text-muted-foreground">{m.email}</p>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={cn("text-xs",
+                                m.role === "Admin" && "border-[hsl(var(--primary))] text-[hsl(var(--primary))]",
+                                m.role === "Editor" && "border-[hsl(var(--info))] text-[hsl(var(--info))]"
+                              )}>{m.role}</Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={cn("text-xs",
+                                m.status === "Hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
+                              )}>{m.status}</Badge>
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">{m.lastLogin}</TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-1">
+                                <Button variant="ghost" size="sm" className="h-7 px-2"><Pencil className="w-3.5 h-3.5" /></Button>
+                                {m.role !== "Admin" && (
+                                  <Button variant="ghost" size="sm" className="h-7 px-2 text-[hsl(var(--destructive))]"><Trash2 className="w-3.5 h-3.5" /></Button>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TabsContent>
 
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Mô tả vai trò</h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    {roles.map(r => (
-                      <div key={r.value} className="p-3 rounded-lg border">
-                        <p className="font-medium text-foreground">{r.value}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{r.desc}</p>
+                  <TabsContent value="permissions" className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Label className="text-base font-medium">Vai trò:</Label>
+                        <div className="flex gap-2">
+                          {roles.map(r => (
+                            <Button
+                              key={r.value}
+                              variant={selectedRole === r.value ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => setSelectedRole(r.value)}
+                            >
+                              {r.value}
+                            </Button>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <Button variant="outline" className="gap-2" onClick={() => { setShowAddRole(true); setNewRoleName(""); setNewRoleDesc(""); }}>
+                        <Plus className="w-4 h-4" /> Thêm vai trò
+                      </Button>
+                    </div>
+
+                    <p className="text-sm text-muted-foreground">
+                      {roles.find(r => r.value === selectedRole)?.desc}
+                    </p>
+
+                    <div className="border rounded-lg overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-[200px]">Module / Đối tượng</TableHead>
+                            {permissionActions.map(a => (
+                              <TableHead key={a} className="text-center w-[100px]">{a}</TableHead>
+                            ))}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {(() => {
+                            const groups = [...new Set(permissionModules.map(m => m.group))];
+                            return groups.map(group => (
+                              <>
+                                <TableRow key={group} className="bg-muted/50">
+                                  <TableCell colSpan={5} className="font-semibold text-sm text-foreground py-2">{group}</TableCell>
+                                </TableRow>
+                                {permissionModules.filter(m => m.group === group).map(mod => (
+                                  <TableRow key={mod.id}>
+                                    <TableCell className="text-sm pl-6">{mod.name}</TableCell>
+                                    {permissionActions.map(action => {
+                                      const key = `${mod.id}_${action}`;
+                                      const checked = rolePermissions[selectedRole]?.[key] ?? false;
+                                      return (
+                                        <TableCell key={action} className="text-center">
+                                          <Checkbox
+                                            checked={checked}
+                                            disabled={selectedRole === "Admin"}
+                                            onCheckedChange={(val) => {
+                                              setRolePermissions(prev => ({
+                                                ...prev,
+                                                [selectedRole]: {
+                                                  ...prev[selectedRole],
+                                                  [key]: !!val,
+                                                }
+                                              }));
+                                            }}
+                                          />
+                                        </TableCell>
+                                      );
+                                    })}
+                                  </TableRow>
+                                ))}
+                              </>
+                            ));
+                          })()}
+                        </TableBody>
+                      </Table>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <Button className="text-base h-10 px-8">Lưu phân quyền</Button>
+                    </div>
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
           )}
@@ -529,13 +639,6 @@ const SellerSettings = () => {
                     </div>
                     <Switch />
                   </div>
-                  <div className="flex items-center justify-between p-4 rounded-lg border mt-2">
-                    <div>
-                      <p className="font-medium text-foreground">Hiển thị compact</p>
-                      <p className="text-sm text-muted-foreground">Thu gọn giao diện hiển thị nhiều dữ liệu hơn</p>
-                    </div>
-                    <Switch />
-                  </div>
                 </div>
 
                 <Separator />
@@ -614,6 +717,29 @@ const SellerSettings = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAddMember(false)}>Hủy</Button>
             <Button onClick={() => setShowAddMember(false)}>Gửi lời mời</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Role Dialog */}
+      <Dialog open={showAddRole} onOpenChange={setShowAddRole}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Thêm vai trò mới</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Tên vai trò</Label>
+              <Input className="mt-1 h-10" placeholder="VD: Manager" value={newRoleName} onChange={e => setNewRoleName(e.target.value)} />
+            </div>
+            <div>
+              <Label>Mô tả</Label>
+              <Input className="mt-1 h-10" placeholder="VD: Quản lý sản phẩm và đơn hàng" value={newRoleDesc} onChange={e => setNewRoleDesc(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddRole(false)}>Hủy</Button>
+            <Button onClick={() => setShowAddRole(false)}>Tạo vai trò</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
