@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -86,6 +88,12 @@ const SellerSettings = () => {
   const [showAddTag, setShowAddTag] = useState(false);
   const [newTagNames, setNewTagNames] = useState("");
   const [showAddMember, setShowAddMember] = useState(false);
+  const [teamSubTab, setTeamSubTab] = useState("members");
+  const [selectedRole, setSelectedRole] = useState("Admin");
+  const [rolePermissions, setRolePermissions] = useState(defaultPermissions);
+  const [showAddRole, setShowAddRole] = useState(false);
+  const [newRoleName, setNewRoleName] = useState("");
+  const [newRoleDesc, setNewRoleDesc] = useState("");
 
   return (
     <div className="space-y-6">
