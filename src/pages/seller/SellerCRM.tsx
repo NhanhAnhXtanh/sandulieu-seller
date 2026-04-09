@@ -42,6 +42,10 @@ const SellerCRM = () => {
   const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
+  // Reset detail view when navigating to this page via sidebar
+  useEffect(() => {
+    setSelectedCustomer(null);
+  }, [location.key]);
   // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advTypes, setAdvTypes] = useState<string[]>([]);

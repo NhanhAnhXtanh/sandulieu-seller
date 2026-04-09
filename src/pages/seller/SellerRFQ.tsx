@@ -64,6 +64,10 @@ const SellerRFQ = () => {
   const [showQuoteHistory, setShowQuoteHistory] = useState(false);
   const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
 
+  // Reset detail view when navigating to this page via sidebar
+  useEffect(() => {
+    setSelectedRFQ(null);
+  }, [location.key]);
   // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advStatuses, setAdvStatuses] = useState<string[]>([]);
