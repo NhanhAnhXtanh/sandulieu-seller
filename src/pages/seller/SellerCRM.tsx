@@ -213,6 +213,58 @@ const SellerCRM = () => {
               </Card>
             </div>
           </div>
+
+          {/* Customer Order List */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <ShoppingCart className="w-5 h-5" /> Danh sách đơn hàng
+              </CardTitle>
+              <CardDescription>Lịch sử đơn hàng của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đơn</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Ngày đặt</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(() => {
+                    const customerOrders = [
+                      { id: "ORD-12847", product: selectedCustomer.products[0] || "Dataset", date: selectedCustomer.lastOrder, value: "48.000.000 ₫", status: "Hoàn thành" },
+                      { id: "ORD-12801", product: selectedCustomer.products[1] || selectedCustomer.products[0] || "Dataset", date: "28/03/2026", value: "120.000.000 ₫", status: "Hoàn thành" },
+                      { id: "ORD-12756", product: selectedCustomer.products[0] || "Dataset", date: "15/03/2026", value: "65.000.000 ₫", status: "Hoàn thành" },
+                      { id: "ORD-12890", product: selectedCustomer.products[selectedCustomer.products.length - 1] || "Dataset", date: "08/04/2026", value: "95.000.000 ₫", status: "Đang xử lý" },
+                    ];
+                    return customerOrders.map(order => (
+                      <TableRow key={order.id}>
+                        <TableCell className="font-mono text-sm">{order.id}</TableCell>
+                        <TableCell className="text-sm">{order.product}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{order.date}</TableCell>
+                        <TableCell className="font-semibold text-sm">{order.value}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={cn("text-xs",
+                            order.status === "Hoàn thành" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
+                          )}>{order.status}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="sm" className="h-7 px-2">
+                            <Eye className="w-3.5 h-3.5" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ));
+                  })()}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
       ) : (
         <Card>
