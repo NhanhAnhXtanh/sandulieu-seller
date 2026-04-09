@@ -1,48 +1,103 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Users, Search, Eye, Star, TrendingUp, DollarSign,
-  ArrowUpRight, Building2, Mail, Phone, Calendar, ShoppingCart, ChevronRight
+  Users, Search, Eye, TrendingUp, DollarSign,
+  ArrowUpRight, Mail, Phone, ShoppingCart, ChevronRight, Filter, X, Trash2
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const crmStats = [
   { label: "Tổng khách hàng", value: "142", icon: Users, change: "+12", color: "text-[hsl(var(--info))]" },
-  { label: "Khách VIP", value: "28", icon: Star, change: "+3", color: "text-[hsl(var(--gold))]" },
   { label: "Doanh thu từ KH", value: "18.5 tỷ", icon: DollarSign, change: "+22%", color: "text-[hsl(var(--success))]" },
   { label: "Tỷ lệ tái mua", value: "67%", icon: TrendingUp, change: "+5%", color: "text-[hsl(var(--primary))]" },
 ];
 
 const customers = [
-  { id: "KH-001", name: "CTCP Phân tích Dữ liệu Việt", short: "DLV", type: "Enterprise", tier: "VIP", revenue: "2.8 tỷ", orders: 45, lastOrder: "05/04/2026", email: "data@dlv.vn", phone: "028-3823-xxxx", joined: "01/2024", satisfaction: 95, products: ["Dataset Tín dụng", "API Giao dịch", "BĐS TP.HCM"] },
-  { id: "KH-002", name: "Ngân hàng TMCP Á Châu (ACB)", short: "ACB", type: "Enterprise", tier: "VIP", revenue: "3.2 tỷ", orders: 38, lastOrder: "04/04/2026", email: "data@acb.com.vn", phone: "028-3829-xxxx", joined: "03/2024", satisfaction: 92, products: ["Dataset Tín dụng", "Dữ liệu Y tế"] },
-  { id: "KH-003", name: "FPT Data Services", short: "FPT", type: "Enterprise", tier: "Gold", revenue: "1.5 tỷ", orders: 22, lastOrder: "03/04/2026", email: "ds@fpt.vn", phone: "024-7300-xxxx", joined: "06/2024", satisfaction: 88, products: ["IoT Nông nghiệp", "Logistics"] },
-  { id: "KH-004", name: "VinBigdata", short: "VBD", type: "Enterprise", tier: "VIP", revenue: "2.1 tỷ", orders: 31, lastOrder: "02/04/2026", email: "contact@vinbigdata.com", phone: "024-3974-xxxx", joined: "02/2024", satisfaction: 90, products: ["Y tế ẩn danh", "AI Training Data"] },
-  { id: "KH-005", name: "Shopee Data Team", short: "SPE", type: "Enterprise", tier: "Gold", revenue: "980 triệu", orders: 15, lastOrder: "01/04/2026", email: "data@shopee.vn", phone: "028-7108-xxxx", joined: "08/2024", satisfaction: 85, products: ["Dataset TMĐT"] },
-  { id: "KH-006", name: "TH True Milk", short: "TH", type: "SME", tier: "Silver", revenue: "420 triệu", orders: 8, lastOrder: "28/03/2026", email: "data@thtruemilk.vn", phone: "024-6268-xxxx", joined: "11/2024", satisfaction: 82, products: ["IoT Nông nghiệp"] },
-  { id: "KH-007", name: "Viettel Post", short: "VTP", type: "Enterprise", tier: "Gold", revenue: "1.1 tỷ", orders: 18, lastOrder: "30/03/2026", email: "data@viettelpost.vn", phone: "024-6255-xxxx", joined: "05/2024", satisfaction: 87, products: ["Logistics", "Khí tượng"] },
-  { id: "KH-008", name: "MoMo Data Lab", short: "MM", type: "Enterprise", tier: "Silver", revenue: "650 triệu", orders: 12, lastOrder: "25/03/2026", email: "lab@momo.vn", phone: "028-3622-xxxx", joined: "09/2024", satisfaction: 83, products: ["Dataset Tài chính"] },
+  { id: "KH-001", name: "CTCP Phân tích Dữ liệu Việt", short: "DLV", type: "Doanh nghiệp", revenue: "2.8 tỷ", revenueNum: 2800000000, orders: 45, lastOrder: "05/04/2026", email: "data@dlv.vn", phone: "028-3823-xxxx", joined: "01/2024", satisfaction: 95, products: ["Dataset Tín dụng", "API Giao dịch", "BĐS TP.HCM"] },
+  { id: "KH-002", name: "Ngân hàng TMCP Á Châu (ACB)", short: "ACB", type: "Doanh nghiệp", revenue: "3.2 tỷ", revenueNum: 3200000000, orders: 38, lastOrder: "04/04/2026", email: "data@acb.com.vn", phone: "028-3829-xxxx", joined: "03/2024", satisfaction: 92, products: ["Dataset Tín dụng", "Dữ liệu Y tế"] },
+  { id: "KH-003", name: "FPT Data Services", short: "FPT", type: "Doanh nghiệp", revenue: "1.5 tỷ", revenueNum: 1500000000, orders: 22, lastOrder: "03/04/2026", email: "ds@fpt.vn", phone: "024-7300-xxxx", joined: "06/2024", satisfaction: 88, products: ["IoT Nông nghiệp", "Logistics"] },
+  { id: "KH-004", name: "Bộ Tài nguyên và Môi trường", short: "BTNMT", type: "Cơ quan nhà nước", revenue: "2.1 tỷ", revenueNum: 2100000000, orders: 31, lastOrder: "02/04/2026", email: "data@monre.gov.vn", phone: "024-3974-xxxx", joined: "02/2024", satisfaction: 90, products: ["Y tế ẩn danh", "AI Training Data"] },
+  { id: "KH-005", name: "Shopee Data Team", short: "SPE", type: "Doanh nghiệp", revenue: "980 triệu", revenueNum: 980000000, orders: 15, lastOrder: "01/04/2026", email: "data@shopee.vn", phone: "028-7108-xxxx", joined: "08/2024", satisfaction: 85, products: ["Dataset TMĐT"] },
+  { id: "KH-006", name: "Nguyễn Văn An", short: "NVA", type: "Cá nhân", revenue: "420 triệu", revenueNum: 420000000, orders: 8, lastOrder: "28/03/2026", email: "an.nguyen@gmail.com", phone: "090-xxxx-xxx", joined: "11/2024", satisfaction: 82, products: ["IoT Nông nghiệp"] },
+  { id: "KH-007", name: "Viettel Post", short: "VTP", type: "Doanh nghiệp", revenue: "1.1 tỷ", revenueNum: 1100000000, orders: 18, lastOrder: "30/03/2026", email: "data@viettelpost.vn", phone: "024-6255-xxxx", joined: "05/2024", satisfaction: 87, products: ["Logistics", "Khí tượng"] },
+  { id: "KH-008", name: "Sở KH&CN TP.HCM", short: "SKHCN", type: "Cơ quan nhà nước", revenue: "650 triệu", revenueNum: 650000000, orders: 12, lastOrder: "25/03/2026", email: "data@dost.hochiminhcity.gov.vn", phone: "028-3622-xxxx", joined: "09/2024", satisfaction: 83, products: ["Dataset Tài chính"] },
 ];
 
-const tierConfig: Record<string, { className: string }> = {
-  VIP: { className: "bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold))] border-[hsl(var(--gold))]" },
-  Gold: { className: "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))] border-[hsl(var(--warning))]" },
-  Silver: { className: "bg-muted text-muted-foreground" },
-};
+const customerTypes = ["Cá nhân", "Cơ quan nhà nước", "Doanh nghiệp"];
 
 const SellerCRM = () => {
   const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
-  const [tierFilter, setTierFilter] = useState("all");
+  const [filterOpen, setFilterOpen] = useState(false);
 
-  const filtered = tierFilter === "all" ? customers : customers.filter(c => c.tier === tierFilter);
+  // Advanced filter state
+  const [advSearch, setAdvSearch] = useState("");
+  const [advTypes, setAdvTypes] = useState<string[]>([]);
+  const [advSort, setAdvSort] = useState("");
+
+  const [appliedFilters, setAppliedFilters] = useState<{
+    search: string; types: string[]; sort: string;
+  } | null>(null);
+
+  const toggleArrayItem = (arr: string[], item: string) =>
+    arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
+
+  const filterCount = useMemo(() => {
+    if (!appliedFilters) return 0;
+    let count = 0;
+    if (appliedFilters.search) count++;
+    if (appliedFilters.types.length) count++;
+    if (appliedFilters.sort) count++;
+    return count;
+  }, [appliedFilters]);
+
+  const hasAnyAdvFilter = useMemo(() => {
+    return !!(advSearch || advTypes.length || advSort);
+  }, [advSearch, advTypes, advSort]);
+
+  const handleApplyFilters = () => {
+    setAppliedFilters({ search: advSearch, types: [...advTypes], sort: advSort });
+    setFilterOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    setAdvSearch(""); setAdvTypes([]); setAdvSort("");
+    setAppliedFilters(null);
+  };
+
+  let filtered = [...customers];
+
+  if (appliedFilters) {
+    if (appliedFilters.search) {
+      const q = appliedFilters.search.toLowerCase();
+      filtered = filtered.filter(c =>
+        c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
+      );
+    }
+    if (appliedFilters.types.length) {
+      filtered = filtered.filter(c => appliedFilters.types.includes(c.type));
+    }
+    if (appliedFilters.sort) {
+      switch (appliedFilters.sort) {
+        case "revenue_asc": filtered.sort((a, b) => a.revenueNum - b.revenueNum); break;
+        case "revenue_desc": filtered.sort((a, b) => b.revenueNum - a.revenueNum); break;
+        case "orders_asc": filtered.sort((a, b) => a.orders - b.orders); break;
+        case "orders_desc": filtered.sort((a, b) => b.orders - a.orders); break;
+        case "satisfaction_asc": filtered.sort((a, b) => a.satisfaction - b.satisfaction); break;
+        case "satisfaction_desc": filtered.sort((a, b) => b.satisfaction - a.satisfaction); break;
+      }
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -53,7 +108,7 @@ const SellerCRM = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         {crmStats.map(stat => (
           <Card key={stat.label}>
             <CardContent className="p-5">
@@ -90,19 +145,16 @@ const SellerCRM = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <CardTitle>{selectedCustomer.name}</CardTitle>
-                      <Badge variant="outline" className={tierConfig[selectedCustomer.tier].className}>
-                        {selectedCustomer.tier === "VIP" && <Star className="w-3 h-3 mr-1" />}
-                        {selectedCustomer.tier}
-                      </Badge>
+                      <Badge variant="outline">{selectedCustomer.type}</Badge>
                     </div>
                     <CardDescription className="mt-1">
-                      {selectedCustomer.type} • Khách hàng từ {selectedCustomer.joined}
+                      Khách hàng từ {selectedCustomer.joined}
                     </CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                 <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div className="flex items-center gap-2 text-base">
                     <Mail className="w-4 h-4 text-muted-foreground" />
                     <span>{selectedCustomer.email}</span>
@@ -112,7 +164,7 @@ const SellerCRM = () => {
                     <span>{selectedCustomer.phone}</span>
                   </div>
                 </div>
-                 <div>
+                <div>
                   <h4 className="text-base font-semibold mb-2">Sản phẩm đã mua</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedCustomer.products.map((p, i) => (
@@ -131,7 +183,7 @@ const SellerCRM = () => {
             </Card>
             <div className="space-y-4">
               <Card>
-                 <CardContent className="p-5 space-y-3">
+                <CardContent className="p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Tổng doanh thu</span>
                     <span className="text-xl font-bold text-foreground">{selectedCustomer.revenue}</span>
@@ -160,31 +212,39 @@ const SellerCRM = () => {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-             <CardTitle className="text-lg">Danh sách khách hàng</CardTitle>
-            <div className="flex items-center gap-3">
-              <div className="relative w-72">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input placeholder="Tìm khách hàng..." className="pl-9 h-10 text-base" />
-              </div>
-              <Select value={tierFilter} onValueChange={setTierFilter}>
-                <SelectTrigger className="w-[140px] h-10 text-base"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="VIP">VIP</SelectItem>
-                    <SelectItem value="Gold">Gold</SelectItem>
-                    <SelectItem value="Silver">Silver</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <CardTitle className="text-lg">Danh sách khách hàng</CardTitle>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            {/* Search + Filter bar - matching SellerProducts format */}
+            <div className="flex items-center gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Tìm theo tên khách hàng, mã khách hàng, email..."
+                  className="pl-9 h-10 text-base"
+                />
+              </div>
+              <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
+                <Filter className="w-4 h-4" /> Lọc nâng cao
+                {filterCount > 0 && (
+                  <Badge className="bg-info text-info-foreground h-5 w-5 p-0 flex items-center justify-center text-[11px] rounded-full">
+                    {filterCount}
+                  </Badge>
+                )}
+              </Button>
+              {filterCount > 0 && (
+                <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={handleClearFilters}>
+                  <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                </Button>
+              )}
+            </div>
+
             <Table>
               <TableHeader>
                 <TableRow>
-               <TableHead className="text-base">Khách hàng</TableHead>
+                  <TableHead className="text-base">Khách hàng</TableHead>
                   <TableHead className="text-base">Loại</TableHead>
-                  <TableHead className="text-base">Hạng</TableHead>
                   <TableHead className="text-base">Doanh thu</TableHead>
                   <TableHead className="text-base">Đơn hàng</TableHead>
                   <TableHead className="text-base">Đơn gần nhất</TableHead>
@@ -201,17 +261,12 @@ const SellerCRM = () => {
                           <AvatarFallback className="bg-[hsl(var(--primary))] text-primary-foreground text-xs font-bold">{c.short}</AvatarFallback>
                         </Avatar>
                         <div>
-                         <p className="text-base font-medium text-foreground">{c.name}</p>
+                          <p className="text-base font-medium text-foreground">{c.name}</p>
                           <p className="text-sm text-muted-foreground">{c.email}</p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell><Badge variant="outline" className="text-sm">{c.type}</Badge></TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={tierConfig[c.tier].className}>
-                        {c.tier === "VIP" && <Star className="w-3 h-3 mr-1" />}{c.tier}
-                      </Badge>
-                    </TableCell>
                     <TableCell className="font-semibold text-base text-foreground">{c.revenue}</TableCell>
                     <TableCell className="text-base">{c.orders}</TableCell>
                     <TableCell className="text-base text-muted-foreground">{c.lastOrder}</TableCell>
@@ -229,6 +284,67 @@ const SellerCRM = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Advanced Filter Sheet */}
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent className="w-[400px] sm:w-[440px] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Bộ lọc nâng cao</SheetTitle>
+          </SheetHeader>
+          <div className="space-y-5 mt-6">
+            <div className="space-y-2">
+              <Label>Tìm kiếm</Label>
+              <Input placeholder="Tên khách hàng, mã, email..." value={advSearch} onChange={(e) => setAdvSearch(e.target.value)} />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Loại khách hàng</Label>
+              <div className="space-y-2">
+                {customerTypes.map(t => (
+                  <label key={t} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advTypes.includes(t)} onCheckedChange={() => setAdvTypes(prev => toggleArrayItem(prev, t))} />
+                    <span className="text-sm">{t}</span>
+                  </label>
+                ))}
+              </div>
+              {advTypes.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {advTypes.map(t => (
+                    <Badge key={t} variant="secondary" className="gap-1 text-xs">
+                      {t} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvTypes(prev => prev.filter(x => x !== t))} />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Sắp xếp</Label>
+              <Select value={advSort} onValueChange={setAdvSort}>
+                <SelectTrigger><SelectValue placeholder="Chọn cách sắp xếp" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="revenue_desc">Doanh thu giảm dần</SelectItem>
+                  <SelectItem value="revenue_asc">Doanh thu tăng dần</SelectItem>
+                  <SelectItem value="orders_desc">Số đơn giảm dần</SelectItem>
+                  <SelectItem value="orders_asc">Số đơn tăng dần</SelectItem>
+                  <SelectItem value="satisfaction_desc">Hài lòng giảm dần</SelectItem>
+                  <SelectItem value="satisfaction_asc">Hài lòng tăng dần</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-2 pt-4 border-t">
+              <Button className="flex-1" onClick={handleApplyFilters}>Áp dụng</Button>
+              <Button variant="outline" className="flex-1" onClick={() => setFilterOpen(false)}>Hủy</Button>
+              {hasAnyAdvFilter && (
+                <Button variant="ghost" className="gap-1" onClick={handleClearFilters}>
+                  <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                </Button>
+              )}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

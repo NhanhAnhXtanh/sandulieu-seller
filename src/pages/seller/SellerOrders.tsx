@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
@@ -14,7 +15,7 @@ import {
 import {
   FileText, Search, Download, Eye, Clock, CheckCircle, XCircle,
   Truck, ArrowUpRight, Package, DollarSign, TrendingUp, Filter,
-  ThumbsUp, ThumbsDown, ArrowDownUp, Calendar
+  ThumbsUp, ThumbsDown, ArrowDownUp, Calendar, Star
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -22,6 +23,9 @@ import {
 import {
   Popover, PopoverContent, PopoverTrigger
 } from "@/components/ui/popover";
+import {
+  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
+} from "@/components/ui/tooltip";
 
 const orderStats = [
   { label: "Tổng đơn tháng này", value: "157", icon: FileText, change: "+24", color: "text-[hsl(var(--info))]" },
@@ -29,6 +33,72 @@ const orderStats = [
   { label: "Đã hoàn thành", value: "138", icon: CheckCircle, change: "88.5%", color: "text-[hsl(var(--success))]" },
   { label: "Doanh thu đơn hàng", value: "4.2 tỷ", icon: DollarSign, change: "+15%", color: "text-[hsl(var(--gold))]" },
 ];
+
+interface OrderReview {
+  dataValue: {
+    usefulness: number;
+    rarity: number;
+    revenueAbility: number;
+    timeliness: number;
+  };
+  dataQuality: {
+    completeness: number;
+    accuracy: number;
+    consistency: number;
+    missingRate: number;
+    duplicateRate: number;
+    formatStandard: number;
+  };
+  exploitability: {
+    formatDiversity: number;
+    schemaClarity: number;
+    hasMetadata: number;
+    queryability: number;
+    hasSample: number;
+    documentation: number;
+  };
+  other: {
+    fairPrice: number;
+    supportQuality: number;
+    fastDelivery: number;
+  };
+  comment: string;
+}
+
+const sampleReviews: Record<string, OrderReview> = {
+  "ORD-20260401-001": {
+    dataValue: { usefulness: 9, rarity: 7, revenueAbility: 8, timeliness: 9 },
+    dataQuality: { completeness: 9, accuracy: 8, consistency: 9, missingRate: 8, duplicateRate: 9, formatStandard: 8 },
+    exploitability: { formatDiversity: 7, schemaClarity: 9, hasMetadata: 8, queryability: 9, hasSample: 8, documentation: 7 },
+    other: { fairPrice: 8, supportQuality: 9, fastDelivery: 9 },
+    comment: "Dữ liệu rất hữu ích cho mô hình credit scoring. Schema rõ ràng, dễ tích hợp. Đội ngũ hỗ trợ nhiệt tình.",
+  },
+  "ORD-20260402-003": {
+    dataValue: { usefulness: 8, rarity: 6, revenueAbility: 7, timeliness: 8 },
+    dataQuality: { completeness: 8, accuracy: 9, consistency: 8, missingRate: 7, duplicateRate: 8, formatStandard: 9 },
+    exploitability: { formatDiversity: 8, schemaClarity: 8, hasMetadata: 7, queryability: 8, hasSample: 9, documentation: 8 },
+    other: { fairPrice: 7, supportQuality: 8, fastDelivery: 8 },
+    comment: "Dataset TMĐT đầy đủ, API truy vấn nhanh. Tài liệu hướng dẫn chi tiết.",
+  },
+  "ORD-20260404-007": {
+    dataValue: { usefulness: 9, rarity: 8, revenueAbility: 9, timeliness: 7 },
+    dataQuality: { completeness: 8, accuracy: 8, consistency: 7, missingRate: 8, duplicateRate: 9, formatStandard: 8 },
+    exploitability: { formatDiversity: 7, schemaClarity: 8, hasMetadata: 9, queryability: 7, hasSample: 8, documentation: 9 },
+    other: { fairPrice: 8, supportQuality: 9, fastDelivery: 7 },
+    comment: "Phân tích ngành ngân hàng rất chi tiết, metadata đầy đủ. Bàn giao đúng hạn.",
+  },
+};
+
+function calcSatisfaction(review: OrderReview): number {
+  const all = [
+    ...Object.values(review.dataValue),
+    ...Object.values(review.dataQuality),
+    ...Object.values(review.exploitability),
+    ...Object.values(review.other),
+  ];
+  const avg = all.reduce((s, v) => s + v, 0) / all.length;
+  return Math.round((avg / 10) * 100);
+}
 
 const initialOrders = [
   { id: "ORD-20260401-001", product: "Dataset tín dụng ngân hàng Q1/2026", productCode: "SP-TD-2026-001", buyer: "CTCP Phân tích Dữ liệu Việt", date: "01/04/2026", amount: "120 triệu", amountNum: 120000000, status: "completed", format: "API", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "02/04/2026", note: "" },
@@ -51,6 +121,101 @@ const statusConfig: Record<string, { label: string; className: string; icon: any
   rejected: { label: "Từ chối", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: ThumbsDown },
 };
 
+const ReviewSection = ({ review }: { review: OrderReview }) => {
+  const satisfaction = calcSatisfaction(review);
+
+  const renderScoreRow = (label: string, score: number) => (
+    <div className="flex items-center justify-between text-sm" key={label}>
+      <span className="text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-2">
+        <Progress value={score * 10} className="h-1.5 w-20" />
+        <span className="font-medium text-foreground w-8 text-right">{score}/10</span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Star className="w-4 h-4 text-[hsl(var(--gold))]" />
+        Đánh giá của khách hàng
+      </h3>
+      <div className="p-4 rounded-lg bg-muted space-y-4">
+        {/* Satisfaction */}
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-foreground">Tỷ lệ hài lòng</span>
+          <div className="flex items-center gap-2">
+            <Progress value={satisfaction} className="h-2 w-24" />
+            <span className="font-bold text-[hsl(var(--success))]">{satisfaction}%</span>
+          </div>
+        </div>
+        <Separator />
+
+        {/* Data Value */}
+        <div>
+          <p className="text-sm font-semibold text-foreground mb-2">Giá trị dữ liệu</p>
+          <div className="space-y-1.5">
+            {renderScoreRow("Mức độ hữu ích với bài toán", review.dataValue.usefulness)}
+            {renderScoreRow("Độ hiếm (rarity)", review.dataValue.rarity)}
+            {renderScoreRow("Khả năng tạo doanh thu / tiết kiệm", review.dataValue.revenueAbility)}
+            {renderScoreRow("Tính thời sự", review.dataValue.timeliness)}
+          </div>
+        </div>
+        <Separator />
+
+        {/* Data Quality */}
+        <div>
+          <p className="text-sm font-semibold text-foreground mb-2">Chất lượng dữ liệu</p>
+          <div className="space-y-1.5">
+            {renderScoreRow("Độ đầy đủ (completeness)", review.dataQuality.completeness)}
+            {renderScoreRow("Độ chính xác (accuracy)", review.dataQuality.accuracy)}
+            {renderScoreRow("Độ nhất quán (consistency)", review.dataQuality.consistency)}
+            {renderScoreRow("Tỷ lệ missing/null thấp", review.dataQuality.missingRate)}
+            {renderScoreRow("Tỷ lệ duplicate thấp", review.dataQuality.duplicateRate)}
+            {renderScoreRow("Chuẩn hóa format", review.dataQuality.formatStandard)}
+          </div>
+        </div>
+        <Separator />
+
+        {/* Exploitability */}
+        <div>
+          <p className="text-sm font-semibold text-foreground mb-2">Khả năng khai thác</p>
+          <div className="space-y-1.5">
+            {renderScoreRow("Đa dạng định dạng", review.exploitability.formatDiversity)}
+            {renderScoreRow("Schema rõ ràng", review.exploitability.schemaClarity)}
+            {renderScoreRow("Có metadata / data dictionary", review.exploitability.hasMetadata)}
+            {renderScoreRow("Khả năng query/search", review.exploitability.queryability)}
+            {renderScoreRow("Có sample data", review.exploitability.hasSample)}
+            {renderScoreRow("Tài liệu hướng dẫn", review.exploitability.documentation)}
+          </div>
+        </div>
+        <Separator />
+
+        {/* Other */}
+        <div>
+          <p className="text-sm font-semibold text-foreground mb-2">Thông tin khác</p>
+          <div className="space-y-1.5">
+            {renderScoreRow("Giá phù hợp", review.other.fairPrice)}
+            {renderScoreRow("Hỗ trợ nhiệt tình", review.other.supportQuality)}
+            {renderScoreRow("Bàn giao nhanh", review.other.fastDelivery)}
+          </div>
+        </div>
+
+        {/* Comment */}
+        {review.comment && (
+          <>
+            <Separator />
+            <div>
+              <p className="text-sm font-semibold text-foreground mb-1">Nhận xét</p>
+              <p className="text-sm text-muted-foreground italic">"{review.comment}"</p>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const SellerOrders = () => {
   const navigate = useNavigate();
   const [orders, setOrders] = useState(initialOrders);
@@ -60,7 +225,6 @@ const SellerOrders = () => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
-  // Dialogs
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailOrder, setDetailOrder] = useState<typeof initialOrders[0] | null>(null);
   const [approveOpen, setApproveOpen] = useState(false);
@@ -69,7 +233,6 @@ const SellerOrders = () => {
   const [rejectTarget, setRejectTarget] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
-  // Filter & sort
   let filtered = statusFilter === "all" ? orders : orders.filter(o => o.status === statusFilter);
 
   if (searchQuery.trim()) {
@@ -141,25 +304,53 @@ const SellerOrders = () => {
       case "pending":
         return (
           <div className="flex gap-1">
-            <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => { setApproveTarget(order.id); setApproveOpen(true); }}>
-              <ThumbsUp className="w-3.5 h-3.5" />
-            </Button>
-            <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))] h-8 px-2" onClick={() => { setRejectTarget(order.id); setRejectOpen(true); }}>
-              <ThumbsDown className="w-3.5 h-3.5" />
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => { setApproveTarget(order.id); setApproveOpen(true); }}>
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Duyệt đơn</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))] h-8 px-2" onClick={() => { setRejectTarget(order.id); setRejectOpen(true); }}>
+                    <ThumbsDown className="w-3.5 h-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Từ chối</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         );
       case "processing":
         return (
-          <Button variant="ghost" size="sm" className="text-[hsl(var(--warning))] h-8 px-2" onClick={() => handleStatusChange(order.id, "delivering")}>
-            <Truck className="w-3.5 h-3.5" />
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-[hsl(var(--warning))] h-8 px-2" onClick={() => handleStatusChange(order.id, "delivering")}>
+                  <Truck className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Đang bàn giao</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         );
       case "delivering":
         return (
-          <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => handleStatusChange(order.id, "completed")}>
-            <CheckCircle className="w-3.5 h-3.5" />
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-[hsl(var(--success))] h-8 px-2" onClick={() => handleStatusChange(order.id, "completed")}>
+                  <CheckCircle className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Hoàn thành</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         );
       default:
         return null;
@@ -324,9 +515,16 @@ const SellerOrders = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-0">
-                        <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => { setDetailOrder(order); setDetailOpen(true); }}>
-                          <Eye className="w-4 h-4" />
-                        </Button>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => { setDetailOrder(order); setDetailOpen(true); }}>
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Xem chi tiết</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                         {getStatusActions(order)}
                       </div>
                     </TableCell>
@@ -355,7 +553,6 @@ const SellerOrders = () => {
           </DialogHeader>
           {detailOrder && (
             <div className="space-y-6">
-              {/* Order info */}
               <div>
                 <h3 className="font-semibold text-foreground mb-3">Thông tin đơn hàng</h3>
                 <div className="p-4 rounded-lg bg-muted space-y-2">
@@ -392,7 +589,6 @@ const SellerOrders = () => {
                 </div>
               </div>
 
-              {/* Product info */}
               <div>
                 <h3 className="font-semibold text-foreground mb-3">Thông tin sản phẩm</h3>
                 <div className="p-4 rounded-lg bg-muted space-y-2">
@@ -417,7 +613,6 @@ const SellerOrders = () => {
                 </div>
               </div>
 
-              {/* Payment info */}
               <div>
                 <h3 className="font-semibold text-foreground mb-3">Thông tin thanh toán</h3>
                 <div className="p-4 rounded-lg bg-muted space-y-2">
@@ -433,7 +628,6 @@ const SellerOrders = () => {
                 </div>
               </div>
 
-              {/* Delivery info */}
               <div>
                 <h3 className="font-semibold text-foreground mb-3">Thông tin giao hàng</h3>
                 <div className="p-4 rounded-lg bg-muted space-y-2">
@@ -453,7 +647,11 @@ const SellerOrders = () => {
                 </div>
               </div>
 
-              {/* Status action button */}
+              {/* Customer Review for completed orders */}
+              {detailOrder.status === "completed" && sampleReviews[detailOrder.id] && (
+                <ReviewSection review={sampleReviews[detailOrder.id]} />
+              )}
+
               {getDetailStatusButton(detailOrder) && (
                 <div className="flex justify-end pt-2">
                   {getDetailStatusButton(detailOrder)}
@@ -464,7 +662,6 @@ const SellerOrders = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Approve confirmation */}
       <Dialog open={approveOpen} onOpenChange={setApproveOpen}>
         <DialogContent>
           <DialogHeader>
@@ -480,7 +677,6 @@ const SellerOrders = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Reject dialog */}
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent>
           <DialogHeader>
