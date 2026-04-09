@@ -56,6 +56,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 const categoryOptions = ["Tài chính", "Y tế", "Xây dựng", "TMĐT", "Logistics", "Nông nghiệp"];
 
 const SellerRFQ = () => {
+  const location = useLocation();
   const [selectedRFQ, setSelectedRFQ] = useState<typeof rfqList[0] | null>(null);
   const [showQuoteDialog, setShowQuoteDialog] = useState(false);
   const [filter, setFilter] = useState("all");
