@@ -8,7 +8,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Home, TrendingUp, Bell, Package, Plus, Tag, Box, Gavel, FileText,
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
-  HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck
+  HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck,
+  FileSignature, ShieldAlert, Star, ShieldCheck, DollarSign, HardDrive, Receipt
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
@@ -42,11 +43,14 @@ const sidebarGroups: SidebarGroup[] = [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
       { icon: Plus, label: "Tạo sản phẩm mới", path: "/seller/products/new", badge: null },
       { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
+      { icon: ShieldCheck, label: "Xác thực nguồn gốc", path: "/seller/data-verification", badge: null },
+      { icon: DollarSign, label: "Thẩm định giá", path: "/seller/valuation", badge: null },
       {
         icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
         children: [
           { icon: List, label: "Danh sách sandbox", path: "/seller/sandbox" },
           { icon: ClipboardCheck, label: "Đăng ký sử dụng", path: "/seller/sandbox/registrations" },
+          { icon: HardDrive, label: "Phân vùng lưu trữ", path: "/seller/sandbox/storage" },
         ],
       },
     ],
@@ -56,8 +60,10 @@ const sidebarGroups: SidebarGroup[] = [
     items: [
       { icon: Gavel, label: "Đấu giá", path: "/seller/auctions", badge: "2" },
       { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
+      { icon: FileSignature, label: "Hợp đồng", path: "/seller/contracts", badge: "3" },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
+      { icon: Star, label: "Đánh giá & Bình luận", path: "/seller/reviews", badge: null },
       { icon: AlertTriangle, label: "Khiếu nại", path: "/seller/complaints", badge: "3" },
     ],
   },
@@ -65,7 +71,9 @@ const sidebarGroups: SidebarGroup[] = [
     label: "TÀI CHÍNH & HỆ THỐNG",
     items: [
       { icon: Wallet, label: "Ví & Thanh toán", path: "/seller/wallet", badge: null },
+      { icon: Receipt, label: "Hóa đơn", path: "/seller/invoices", badge: null },
       { icon: List, label: "Danh mục", path: "/seller/categories", badge: null },
+      { icon: ShieldAlert, label: "Tra cứu vi phạm", path: "/seller/violations", badge: null },
       { icon: FileSearch, label: "Audit log", path: "/seller/audit", badge: null },
       { icon: Settings, label: "Cài đặt tài khoản", path: "/seller/settings", badge: null },
     ],
