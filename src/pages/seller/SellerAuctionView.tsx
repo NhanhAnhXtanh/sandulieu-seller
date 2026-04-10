@@ -57,12 +57,12 @@ const statusLabel = (status: string) => {
   }
 };
 
-const viewRegistrations = [
-  { id: "REG-V01", bidder: "CTCP Phân tích Dữ liệu Việt", email: "contact@phanviet.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 09:15", status: "approved" as const },
-  { id: "REG-V02", bidder: "MoMo Data Lab", email: "lab@momo.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 14:30", status: "approved" as const },
-  { id: "REG-V03", bidder: "Ngân hàng BIDV", email: "data@bidv.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "06/04/2026 08:20", status: "pending" as const },
-  { id: "REG-V04", bidder: "FPT Data Services", email: "ds@fpt.com.vn", org: "Doanh nghiệp", depositPaid: false, registeredAt: "06/04/2026 10:45", status: "pending" as const },
-  { id: "REG-V05", bidder: "Trần Minh Tuấn", email: "tuan.tran@gmail.com", org: "Cá nhân", depositPaid: false, registeredAt: "07/04/2026 11:00", status: "pending" as const },
+const viewRegistrations: Array<{ id: string; bidder: string; email: string; org: string; depositPaid: boolean; registeredAt: string; status: "approved" | "pending" | "rejected" }> = [
+  { id: "REG-V01", bidder: "CTCP Phân tích Dữ liệu Việt", email: "contact@phanviet.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 09:15", status: "approved" },
+  { id: "REG-V02", bidder: "MoMo Data Lab", email: "lab@momo.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 14:30", status: "approved" },
+  { id: "REG-V03", bidder: "Ngân hàng BIDV", email: "data@bidv.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "06/04/2026 08:20", status: "pending" },
+  { id: "REG-V04", bidder: "FPT Data Services", email: "ds@fpt.com.vn", org: "Doanh nghiệp", depositPaid: false, registeredAt: "06/04/2026 10:45", status: "pending" },
+  { id: "REG-V05", bidder: "Trần Minh Tuấn", email: "tuan.tran@gmail.com", org: "Cá nhân", depositPaid: false, registeredAt: "07/04/2026 11:00", status: "pending" },
 ];
 
 const SellerAuctionView = () => {
