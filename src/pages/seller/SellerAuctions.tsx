@@ -15,7 +15,7 @@ import {
 import {
   Gavel, Search, Plus, Clock, TrendingUp, Users,
   ArrowUpRight, Activity, Zap, Edit, Trash2, Eye,
-  History, BookOpen, HelpCircle, Shield, ArrowLeft
+  History, BookOpen, HelpCircle, Shield, ArrowLeft, FileText
 } from "lucide-react";
 
 const auctionStats = [
@@ -131,6 +131,9 @@ const SellerAuctions = () => {
           </Button>
           <Button variant="outline" size="default" onClick={() => setGuideOpen(true)}>
             <HelpCircle className="w-4 h-4 mr-2" />Hướng dẫn
+          </Button>
+          <Button variant="outline" size="default" onClick={() => navigate("/seller/auctions/submissions")}>
+            <FileText className="w-4 h-4 mr-2" />Đăng ký SP đấu giá
           </Button>
           <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]" onClick={() => navigate("/seller/auctions/new")}>
             <Plus className="w-4 h-4 mr-2" />Tạo phiên đấu giá
