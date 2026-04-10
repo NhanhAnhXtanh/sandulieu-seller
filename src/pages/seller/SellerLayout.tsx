@@ -10,7 +10,7 @@ import {
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
   HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck,
   FileSignature, ShieldAlert, Star, ShieldCheck, DollarSign, HardDrive, Receipt,
-  Newspaper, Globe, FlaskConical, MessageCircle
+  Newspaper, Globe, MessageCircle
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
@@ -75,7 +75,7 @@ const sidebarGroups: SidebarGroup[] = [
       { icon: Globe, label: "Hình thức mua bán", path: "/seller/trade-formats", badge: null },
       { icon: HelpCircle, label: "Câu hỏi thường gặp", path: "/seller/faq", badge: null },
       { icon: MessageCircle, label: "Phản ánh & Kiến nghị", path: "/seller/feedback", badge: null },
-      { icon: FlaskConical, label: "Thử nghiệm có kiểm soát", path: "/seller/experiments", badge: null },
+      
     ],
   },
   {
