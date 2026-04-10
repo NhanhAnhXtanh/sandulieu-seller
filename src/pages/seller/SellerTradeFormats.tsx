@@ -1,14 +1,9 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
-} from "@/components/ui/table";
-import {
-  Search, FileDown, Database, Globe, BarChart3, Package,
-  Zap, Lock, CheckCircle, Info
+  Search, Globe, Package, Lock, CheckCircle, Gavel
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle
@@ -41,19 +36,13 @@ const tradeFormats: TradeFormat[] = [
     pricing: "Theo lượt gọi/tháng", sla: "Uptime 99.9%", status: "Đang hoạt động", usageCount: 3892,
   },
   {
-    id: "3", name: "Dịch vụ phân tích dữ liệu", code: "ANA", icon: BarChart3,
-    description: "Dịch vụ phân tích và trực quan hóa dữ liệu theo yêu cầu. Bao gồm báo cáo tùy chỉnh.",
-    features: ["Dashboard tùy chỉnh", "Báo cáo theo yêu cầu", "Machine Learning models", "Tư vấn chuyên gia"],
-    pricing: "Theo dự án/theo tháng", sla: "Phản hồi trong 4h", status: "Đang hoạt động", usageCount: 1256,
+    id: "3", name: "Đấu giá dữ liệu", code: "AUC", icon: Gavel,
+    description: "Mua bán dữ liệu thông qua hình thức đấu giá công khai. Phù hợp cho dữ liệu hiếm, giá trị cao hoặc độc quyền.",
+    features: ["Đấu giá công khai minh bạch", "Đặt giá khởi điểm & bước giá", "Thời gian đấu giá linh hoạt", "Hợp đồng tự động sau đấu giá"],
+    pricing: "Theo giá trúng đấu giá", sla: "Ký hợp đồng trong 48h", status: "Đang hoạt động", usageCount: 1856,
   },
   {
-    id: "4", name: "Streaming Data", code: "STR", icon: Zap,
-    description: "Luồng dữ liệu realtime liên tục. Phù hợp cho monitoring, IoT và trading.",
-    features: ["Dữ liệu realtime", "Apache Kafka/WebSocket", "Low latency < 100ms", "Auto-scaling"],
-    pricing: "Theo throughput/tháng", sla: "Latency < 100ms", status: "Sắp triển khai", usageCount: 0,
-  },
-  {
-    id: "5", name: "Sandbox/Clean Room", code: "SBX", icon: Lock,
+    id: "4", name: "Sandbox/Clean Room", code: "SBX", icon: Lock,
     description: "Môi trường thử nghiệm bảo mật cho phép bên mua chạy truy vấn trên dữ liệu mà không tiếp cận dữ liệu thô.",
     features: ["Dữ liệu không rời nguồn", "Differential privacy", "Audit trail đầy đủ", "Kết quả được phê duyệt"],
     pricing: "Theo session/queries", sla: "Phê duyệt trong 2h", status: "Đang hoạt động", usageCount: 892,
@@ -83,7 +72,7 @@ const SellerTradeFormats = () => {
         <Input placeholder="Tìm kiếm hình thức..." className="pl-9 h-10" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
         {filtered.map(format => (
           <Card key={format.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setDetailDialog(format)}>
             <CardContent className="p-5">

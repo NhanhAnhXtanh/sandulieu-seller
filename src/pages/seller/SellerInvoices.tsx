@@ -1,54 +1,68 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { Search, Eye, Download, FileText, Printer } from "lucide-react";
+import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-type InvoiceStatus = "Đã xuất" | "Chờ xuất" | "Hủy";
+type InvoiceStatus = "Đã xuất" | "Chờ xuất" | "Nháp" | "Hủy";
 
 interface Invoice {
   id: string;
   orderId: string;
   buyer: string;
+  buyerTaxCode: string;
+  buyerAddress: string;
   type: "Gói dữ liệu" | "Khai thác API" | "Phân tích dữ liệu";
+  items: { name: string; unit: string; qty: number; price: string; amount: string }[];
   amount: string;
   tax: string;
   total: string;
   date: string;
   status: InvoiceStatus;
   serial: string;
+  note: string;
 }
 
 const statusConfig: Record<InvoiceStatus, string> = {
   "Đã xuất": "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]",
   "Chờ xuất": "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))]",
+  "Nháp": "bg-muted text-muted-foreground",
   "Hủy": "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))]",
 };
 
 const invoices: Invoice[] = [
-  { id: "HĐ-INV-001", orderId: "ĐH-2026-001", buyer: "CTCP Phân tích DL Việt", type: "Gói dữ liệu", amount: "45.000.000 ₫", tax: "3.600.000 ₫", total: "48.600.000 ₫", date: "05/04/2026", status: "Đã xuất", serial: "AA/26E-0001234" },
-  { id: "HĐ-INV-002", orderId: "ĐH-2026-003", buyer: "Ngân hàng ACB", type: "Khai thác API", amount: "120.000.000 ₫", tax: "9.600.000 ₫", total: "129.600.000 ₫", date: "04/04/2026", status: "Đã xuất", serial: "AA/26E-0001235" },
-  { id: "HĐ-INV-003", orderId: "ĐH-2026-005", buyer: "FPT Data Services", type: "Phân tích dữ liệu", amount: "65.000.000 ₫", tax: "5.200.000 ₫", total: "70.200.000 ₫", date: "03/04/2026", status: "Chờ xuất", serial: "" },
-  { id: "HĐ-INV-004", orderId: "ĐG-2026-002", buyer: "Shopee Data Team", type: "Gói dữ liệu", amount: "28.000.000 ₫", tax: "2.240.000 ₫", total: "30.240.000 ₫", date: "01/04/2026", status: "Đã xuất", serial: "AA/26E-0001236" },
-  { id: "HĐ-INV-005", orderId: "ĐH-2026-008", buyer: "Viettel Post", type: "Khai thác API", amount: "35.000.000 ₫", tax: "2.800.000 ₫", total: "37.800.000 ₫", date: "28/03/2026", status: "Hủy", serial: "" },
+  { id: "HĐ-INV-001", orderId: "ĐH-2026-001", buyer: "CTCP Phân tích DL Việt", buyerTaxCode: "0123456789", buyerAddress: "123 Nguyễn Huệ, Q.1, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset tín dụng ngân hàng Q1/2026", unit: "Gói", qty: 1, price: "45.000.000 ₫", amount: "45.000.000 ₫" }], amount: "45.000.000 ₫", tax: "3.600.000 ₫", total: "48.600.000 ₫", date: "05/04/2026", status: "Đã xuất", serial: "AA/26E-0001234", note: "" },
+  { id: "HĐ-INV-002", orderId: "ĐH-2026-003", buyer: "Ngân hàng ACB", buyerTaxCode: "0301234567", buyerAddress: "442 Nguyễn Thị Minh Khai, Q.3, TP.HCM", type: "Khai thác API", items: [{ name: "API chỉ số thị trường CK realtime (12 tháng)", unit: "Gói", qty: 1, price: "120.000.000 ₫", amount: "120.000.000 ₫" }], amount: "120.000.000 ₫", tax: "9.600.000 ₫", total: "129.600.000 ₫", date: "04/04/2026", status: "Đã xuất", serial: "AA/26E-0001235", note: "" },
+  { id: "HĐ-INV-003", orderId: "ĐH-2026-005", buyer: "FPT Data Services", buyerTaxCode: "0102345678", buyerAddress: "FPT Tower, Cầu Giấy, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Dịch vụ phân tích dữ liệu BĐS TP.HCM", unit: "Dự án", qty: 1, price: "65.000.000 ₫", amount: "65.000.000 ₫" }], amount: "65.000.000 ₫", tax: "5.200.000 ₫", total: "70.200.000 ₫", date: "03/04/2026", status: "Chờ xuất", serial: "", note: "" },
+  { id: "HĐ-INV-004", orderId: "ĐG-2026-002", buyer: "Shopee Data Team", buyerTaxCode: "0312345678", buyerAddress: "Tòa nhà Etown, Q.Tân Bình, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset giao dịch TMĐT Q4/2025", unit: "Gói", qty: 1, price: "28.000.000 ₫", amount: "28.000.000 ₫" }], amount: "28.000.000 ₫", tax: "2.240.000 ₫", total: "30.240.000 ₫", date: "01/04/2026", status: "Đã xuất", serial: "AA/26E-0001236", note: "" },
+  { id: "HĐ-INV-005", orderId: "ĐH-2026-008", buyer: "Viettel Post", buyerTaxCode: "0104567890", buyerAddress: "Số 1 Giang Văn Minh, Ba Đình, Hà Nội", type: "Khai thác API", items: [{ name: "API dữ liệu logistics vận tải", unit: "Gói", qty: 1, price: "35.000.000 ₫", amount: "35.000.000 ₫" }], amount: "35.000.000 ₫", tax: "2.800.000 ₫", total: "37.800.000 ₫", date: "28/03/2026", status: "Hủy", serial: "", note: "Đơn hàng bị hủy" },
 ];
 
 const SellerInvoices = () => {
+  const location = useLocation();
+  const fromOrder = location.state?.fromOrder;
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [showCreate, setShowCreate] = useState(!!fromOrder);
+  const [createStep, setCreateStep] = useState<"info" | "items" | "preview">("info");
 
   const filtered = invoices.filter(inv => {
     const matchSearch = !searchQuery || inv.buyer.toLowerCase().includes(searchQuery.toLowerCase()) || inv.id.toLowerCase().includes(searchQuery.toLowerCase()) || inv.orderId.toLowerCase().includes(searchQuery.toLowerCase());
@@ -58,13 +72,23 @@ const SellerInvoices = () => {
 
   const totalRevenue = invoices.filter(i => i.status === "Đã xuất").length;
 
+  const handleCreateClose = () => {
+    setShowCreate(false);
+    setCreateStep("info");
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
-          <FileText className="w-8 h-8" /> Quản lý hóa đơn
-        </h1>
-        <p className="text-base text-muted-foreground mt-2">Xuất và quản lý hóa đơn cho các giao dịch dịch vụ dữ liệu</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
+            <FileText className="w-8 h-8" /> Quản lý hóa đơn
+          </h1>
+          <p className="text-base text-muted-foreground mt-2">Tạo, xuất và quản lý hóa đơn cho các giao dịch dịch vụ dữ liệu</p>
+        </div>
+        <Button className="gap-2" onClick={() => { setShowCreate(true); setCreateStep("info"); }}>
+          <Plus className="w-4 h-4" /> Tạo hóa đơn
+        </Button>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
@@ -85,6 +109,7 @@ const SellerInvoices = () => {
             <SelectItem value="all">Tất cả</SelectItem>
             <SelectItem value="Đã xuất">Đã xuất</SelectItem>
             <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
+            <SelectItem value="Nháp">Nháp</SelectItem>
             <SelectItem value="Hủy">Hủy</SelectItem>
           </SelectContent>
         </Select>
@@ -121,7 +146,7 @@ const SellerInvoices = () => {
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(inv)}><Eye className="w-4 h-4" /></Button>
                       {inv.status === "Đã xuất" && <Button variant="ghost" size="sm" onClick={() => toast.success("Đang tải hóa đơn...")}><Download className="w-4 h-4" /></Button>}
-                      {inv.status === "Chờ xuất" && <Button variant="ghost" size="sm" onClick={() => toast.success("Đã xuất hóa đơn")}><Printer className="w-4 h-4" /></Button>}
+                      {inv.status === "Chờ xuất" && <Button variant="ghost" size="sm" onClick={() => toast.success("Đã phát hành hóa đơn")}><Printer className="w-4 h-4" /></Button>}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -131,6 +156,7 @@ const SellerInvoices = () => {
         </CardContent>
       </Card>
 
+      {/* Invoice Detail Dialog */}
       <Dialog open={!!selectedInvoice} onOpenChange={open => !open && setSelectedInvoice(null)}>
         <DialogContent className="sm:max-w-lg">
           {selectedInvoice && (
@@ -140,8 +166,35 @@ const SellerInvoices = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div><p className="text-muted-foreground">Mã đơn hàng</p><p className="font-medium text-foreground">{selectedInvoice.orderId}</p></div>
                   <div><p className="text-muted-foreground">Bên mua</p><p className="font-medium text-foreground">{selectedInvoice.buyer}</p></div>
-                  <div><p className="text-muted-foreground">Loại dịch vụ</p><p className="font-medium text-foreground">{selectedInvoice.type}</p></div>
+                  <div><p className="text-muted-foreground">Mã số thuế</p><p className="font-mono font-medium text-foreground">{selectedInvoice.buyerTaxCode}</p></div>
                   <div><p className="text-muted-foreground">Trạng thái</p><Badge className={cn("text-xs", statusConfig[selectedInvoice.status])}>{selectedInvoice.status}</Badge></div>
+                  <div className="col-span-2"><p className="text-muted-foreground">Địa chỉ</p><p className="font-medium text-foreground">{selectedInvoice.buyerAddress}</p></div>
+                </div>
+                <Separator />
+                <div>
+                  <p className="font-semibold text-foreground mb-2">Chi tiết hàng hóa/dịch vụ</p>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-xs">Tên</TableHead>
+                        <TableHead className="text-xs">ĐVT</TableHead>
+                        <TableHead className="text-xs text-right">SL</TableHead>
+                        <TableHead className="text-xs text-right">Đơn giá</TableHead>
+                        <TableHead className="text-xs text-right">Thành tiền</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {selectedInvoice.items.map((item, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="text-xs">{item.name}</TableCell>
+                          <TableCell className="text-xs">{item.unit}</TableCell>
+                          <TableCell className="text-xs text-right">{item.qty}</TableCell>
+                          <TableCell className="text-xs text-right">{item.price}</TableCell>
+                          <TableCell className="text-xs text-right font-medium">{item.amount}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
                 <div className="p-3 rounded-lg bg-muted space-y-1">
                   <div className="flex justify-between"><span className="text-muted-foreground">Giá trước thuế</span><span className="font-medium text-foreground">{selectedInvoice.amount}</span></div>
@@ -152,6 +205,200 @@ const SellerInvoices = () => {
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Invoice Dialog - Multi-step */}
+      <Dialog open={showCreate} onOpenChange={handleCreateClose}>
+        <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="w-5 h-5" />
+              {fromOrder ? "Xuất hóa đơn từ đơn hàng" : "Tạo hóa đơn mới"}
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Steps indicator */}
+          <div className="flex items-center gap-2 mb-4">
+            {[
+              { key: "info", label: "1. Thông tin bên mua" },
+              { key: "items", label: "2. Hàng hóa / Dịch vụ" },
+              { key: "preview", label: "3. Xem trước & Xuất" },
+            ].map((s, i) => (
+              <div key={s.key} className="flex items-center gap-2">
+                <div className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
+                  createStep === s.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                )}>
+                  {createStep === s.key || ["items", "preview"].indexOf(createStep) > ["info", "items", "preview"].indexOf(s.key) 
+                    ? <CheckCircle className="w-3.5 h-3.5" /> : null}
+                  {s.label}
+                </div>
+                {i < 2 && <div className="w-6 h-px bg-border" />}
+              </div>
+            ))}
+          </div>
+
+          {createStep === "info" && (
+            <div className="space-y-4">
+              {fromOrder && (
+                <div className="p-3 rounded-lg bg-info/10 border border-info/20 text-sm">
+                  <p className="font-medium text-foreground">Từ đơn hàng: <span className="font-mono text-[hsl(var(--info))]">{fromOrder.id}</span></p>
+                  <p className="text-muted-foreground mt-1">{fromOrder.product} • {fromOrder.amount}</p>
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Tên bên mua *</Label>
+                  <Input className="mt-1" placeholder="Tên tổ chức / cá nhân" defaultValue={fromOrder?.buyer || ""} />
+                </div>
+                <div>
+                  <Label>Mã số thuế *</Label>
+                  <Input className="mt-1" placeholder="VD: 0123456789" />
+                </div>
+              </div>
+              <div>
+                <Label>Địa chỉ *</Label>
+                <Input className="mt-1" placeholder="Địa chỉ đầy đủ" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Email nhận hóa đơn</Label>
+                  <Input className="mt-1" placeholder="email@company.com" />
+                </div>
+                <div>
+                  <Label>Hình thức thanh toán</Label>
+                  <Select>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Chọn" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ck">Chuyển khoản</SelectItem>
+                      <SelectItem value="vi">Ví điện tử</SelectItem>
+                      <SelectItem value="tm">Tiền mặt</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {createStep === "items" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-lg border space-y-3">
+                <p className="text-sm font-semibold text-foreground">Hàng hóa / Dịch vụ #1</p>
+                <div>
+                  <Label>Tên hàng hóa / dịch vụ *</Label>
+                  <Input className="mt-1" placeholder="VD: Dataset tín dụng ngân hàng Q1/2026" defaultValue={fromOrder?.product || ""} />
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <Label>Đơn vị tính</Label>
+                    <Select>
+                      <SelectTrigger className="mt-1"><SelectValue placeholder="Chọn" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="goi">Gói</SelectItem>
+                        <SelectItem value="thang">Tháng</SelectItem>
+                        <SelectItem value="luot">Lượt gọi</SelectItem>
+                        <SelectItem value="duan">Dự án</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Số lượng</Label>
+                    <Input className="mt-1" type="number" defaultValue={1} />
+                  </div>
+                  <div>
+                    <Label>Đơn giá (VNĐ)</Label>
+                    <Input className="mt-1" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+              <Button variant="outline" className="w-full gap-2">
+                <Plus className="w-4 h-4" /> Thêm dòng hàng hóa
+              </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Thuế suất VAT</Label>
+                  <Select defaultValue="8">
+                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0">0%</SelectItem>
+                      <SelectItem value="5">5%</SelectItem>
+                      <SelectItem value="8">8%</SelectItem>
+                      <SelectItem value="10">10%</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Ghi chú hóa đơn</Label>
+                  <Textarea className="mt-1" placeholder="Ghi chú thêm (tùy chọn)" rows={2} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {createStep === "preview" && (
+            <div className="space-y-4">
+              <div className="border rounded-lg p-4 space-y-3">
+                <div className="text-center border-b pb-3">
+                  <p className="text-lg font-bold text-foreground">HÓA ĐƠN GIÁ TRỊ GIA TĂNG</p>
+                  <p className="text-xs text-muted-foreground">(Bản xem trước)</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Bên bán</p>
+                    <p className="font-medium text-foreground">CTCP Dữ liệu Tài chính Việt</p>
+                    <p className="text-xs text-muted-foreground">MST: 0100000000</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Bên mua</p>
+                    <p className="font-medium text-foreground">{fromOrder?.buyer || "—"}</p>
+                  </div>
+                </div>
+                <Separator />
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-xs">STT</TableHead>
+                      <TableHead className="text-xs">Tên hàng hóa/dịch vụ</TableHead>
+                      <TableHead className="text-xs text-right">Thành tiền</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell className="text-xs">1</TableCell>
+                      <TableCell className="text-xs">{fromOrder?.product || "Sản phẩm dữ liệu"}</TableCell>
+                      <TableCell className="text-xs text-right font-medium">{fromOrder?.amount || "—"}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+                <div className="p-3 rounded-lg bg-muted space-y-1 text-sm">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Cộng tiền hàng</span><span className="font-medium text-foreground">{fromOrder?.amount || "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Thuế VAT (8%)</span><span className="font-medium text-foreground">—</span></div>
+                  <Separator />
+                  <div className="flex justify-between"><span className="font-semibold text-foreground">Tổng thanh toán</span><span className="font-bold text-foreground">{fromOrder?.amount || "—"}</span></div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            {createStep !== "info" && (
+              <Button variant="outline" onClick={() => setCreateStep(createStep === "preview" ? "items" : "info")}>Quay lại</Button>
+            )}
+            {createStep === "info" && (
+              <Button onClick={() => setCreateStep("items")}>Tiếp tục</Button>
+            )}
+            {createStep === "items" && (
+              <Button onClick={() => setCreateStep("preview")}>Xem trước</Button>
+            )}
+            {createStep === "preview" && (
+              <>
+                <Button variant="secondary" onClick={() => { handleCreateClose(); toast.success("Đã lưu nháp hóa đơn"); }}>Lưu nháp</Button>
+                <Button onClick={() => { handleCreateClose(); toast.success("Đã phát hành hóa đơn thành công"); }} className="gap-2">
+                  <Send className="w-4 h-4" /> Phát hành hóa đơn
+                </Button>
+              </>
+            )}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

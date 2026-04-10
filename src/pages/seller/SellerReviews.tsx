@@ -13,8 +13,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Star, MessageCircle, ThumbsUp, Flag, Reply } from "lucide-react";
+import { Search, Star, MessageCircle, Reply, EyeOff, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -26,19 +25,20 @@ interface Review {
   content: string;
   rating?: number;
   date: string;
-  status: "Hiển thị" | "Ẩn" | "Chờ duyệt";
+  status: "Hiển thị" | "Ẩn";
   reply?: string;
 }
 
-const reviews: Review[] = [
+const initialReviews: Review[] = [
   { id: "BL-001", type: "Đánh giá chất lượng", author: "CTCP Phân tích DL Việt", target: "Dataset Tín dụng DN", content: "Dữ liệu rất chính xác và cập nhật. API ổn định, response time nhanh. Recommend cho các đơn vị tài chính.", rating: 5, date: "08/04/2026", status: "Hiển thị", reply: "Cảm ơn quý khách đã tin tưởng sử dụng dịch vụ!" },
   { id: "BL-002", type: "Bình luận sản phẩm", author: "Nguyễn Văn An", target: "API Chỉ số CK Realtime", content: "Dữ liệu delay khoảng 2-3 giây so với sàn, cần cải thiện thêm.", rating: 3, date: "07/04/2026", status: "Hiển thị" },
   { id: "BL-003", type: "Bình luận tin tức", author: "Trần Minh", target: "Xu hướng dữ liệu mở 2026", content: "Bài viết rất hữu ích, cung cấp nhiều thông tin giá trị về thị trường dữ liệu.", date: "06/04/2026", status: "Hiển thị" },
-  { id: "BL-004", type: "Đánh giá chất lượng", author: "FPT Data Services", target: "Gói IoT Nông nghiệp", content: "Schema thay đổi không thông báo trước, gây lỗi pipeline. Cần cải thiện quy trình thông báo.", rating: 2, date: "05/04/2026", status: "Chờ duyệt" },
+  { id: "BL-004", type: "Đánh giá chất lượng", author: "FPT Data Services", target: "Gói IoT Nông nghiệp", content: "Schema thay đổi không thông báo trước, gây lỗi pipeline. Cần cải thiện quy trình thông báo.", rating: 2, date: "05/04/2026", status: "Ẩn" },
   { id: "BL-005", type: "Bình luận sản phẩm", author: "Lê Hoàng", target: "Dataset BĐS TP.HCM", content: "Dữ liệu chi tiết, phân bổ theo quận huyện rất tiện cho phân tích.", rating: 4, date: "04/04/2026", status: "Hiển thị" },
 ];
 
 const SellerReviews = () => {
+  const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
@@ -52,6 +52,11 @@ const SellerReviews = () => {
 
   const avgRating = reviews.filter(r => r.rating).reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.filter(r => r.rating).length;
 
+  const toggleVisibility = (id: string) => {
+    setReviews(prev => prev.map(r => r.id === id ? { ...r, status: r.status === "Hiển thị" ? "Ẩn" : "Hiển thị" } : r));
+    toast.success("Đã cập nhật trạng thái hiển thị");
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -62,7 +67,7 @@ const SellerReviews = () => {
       <div className="grid grid-cols-4 gap-4">
         <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Tổng đánh giá</p><p className="text-2xl font-bold text-foreground mt-1">{reviews.length}</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Điểm TB</p><div className="flex items-center gap-1 mt-1"><Star className="w-5 h-5 text-[hsl(var(--warning))] fill-[hsl(var(--warning))]" /><span className="text-2xl font-bold text-foreground">{avgRating.toFixed(1)}</span></div></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Chờ duyệt</p><p className="text-2xl font-bold text-[hsl(var(--warning))] mt-1">{reviews.filter(r => r.status === "Chờ duyệt").length}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Đang hiển thị</p><p className="text-2xl font-bold text-[hsl(var(--success))] mt-1">{reviews.filter(r => r.status === "Hiển thị").length}</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Chưa trả lời</p><p className="text-2xl font-bold text-[hsl(var(--info))] mt-1">{reviews.filter(r => !r.reply).length}</p></CardContent></Card>
       </div>
 
@@ -117,13 +122,18 @@ const SellerReviews = () => {
                   <TableCell>
                     <Badge variant="outline" className={cn("text-xs",
                       r.status === "Hiển thị" && "border-[hsl(var(--success))] text-[hsl(var(--success))]",
-                      r.status === "Chờ duyệt" && "border-[hsl(var(--warning))] text-[hsl(var(--warning))]",
+                      r.status === "Ẩn" && "border-muted-foreground text-muted-foreground",
                     )}>{r.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => { setSelectedReview(r); setReplyText(r.reply || ""); }}>
-                      {r.reply ? <MessageCircle className="w-4 h-4" /> : <Reply className="w-4 h-4" />}
-                    </Button>
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => toggleVisibility(r.id)}>
+                        {r.status === "Hiển thị" ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => { setSelectedReview(r); setReplyText(r.reply || ""); }}>
+                        {r.reply ? <MessageCircle className="w-4 h-4" /> : <Reply className="w-4 h-4" />}
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -168,7 +178,6 @@ const SellerReviews = () => {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSelectedReview(null)}>Đóng</Button>
-                {selectedReview.status === "Chờ duyệt" && <Button variant="secondary" onClick={() => { setSelectedReview(null); toast.success("Đã duyệt bình luận"); }}>Duyệt</Button>}
                 <Button onClick={() => { setSelectedReview(null); toast.success("Đã gửi phản hồi"); }}>Gửi phản hồi</Button>
               </DialogFooter>
             </>
