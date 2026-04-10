@@ -294,6 +294,32 @@ const SellerAuctionDetail = () => {
     }
   }, [is0430, auction.nearEnd, sessionEnded, auction.iAmTopBidder]);
 
+  // Registration management state
+  const [registrations, setRegistrations] = useState(initialRegistrations);
+  const [regFilter, setRegFilter] = useState("all");
+  const [rejectReasonOpen, setRejectReasonOpen] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const handleApproveReg = (regId: string) => {
+    setRegistrations(prev => prev.map(r => r.id === regId ? { ...r, status: "approved" as const } : r));
+  };
+  const handleRejectReg = () => {
+    if (rejectTarget) {
+      setRegistrations(prev => prev.map(r => r.id === rejectTarget ? { ...r, status: "rejected" as const } : r));
+    }
+    setRejectReasonOpen(false);
+    setRejectTarget(null);
+    setRejectReason("");
+  };
+  const filteredRegs = regFilter === "all" ? registrations : registrations.filter(r => r.status === regFilter);
+  const regCounts = {
+    all: registrations.length,
+    pending: registrations.filter(r => r.status === "pending").length,
+    approved: registrations.filter(r => r.status === "approved").length,
+    rejected: registrations.filter(r => r.status === "rejected").length,
+  };
+
   // Fraud report state
   const [fraudReports, setFraudReports] = useState<Array<{ bidder: string; reason: string }>>([
     { bidder: "", reason: "" }
