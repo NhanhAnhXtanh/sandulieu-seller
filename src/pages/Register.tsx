@@ -9,11 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 
-type OrgType = "" | "doanh_nghiep" | "cqnn";
+type OrgType = "" | "doanh_nghiep" | "cqnn" | "ca_nhan";
 type Role = "" | "ben_mua" | "ben_ban";
 type Step = "type" | "role" | "info" | "account" | "otp" | "done";
 
@@ -35,6 +35,16 @@ const Register = () => {
     soNhanVien: "", namThanhLap: "", nganhNghe: "",
     vaiTroDangKy: "", dichVuQuanTam: [] as string[],
     quyMoSuDung: "", mucDichCuThe: "",
+  });
+
+  // Individual fields
+  const [individual, setIndividual] = useState({
+    hoTen: "", ngaySinh: "", gioiTinh: "", quocTich: "Việt Nam",
+    cccd: "", ngayCapCCCD: "", noiCapCCCD: "",
+    diaChi: "", email: "", sdt: "",
+    ngheNghiep: "", noiCongTac: "",
+    linhVucQuanTam: "", mucDichSuDung: "",
+    quyMoDuKien: "",
   });
 
   // Gov fields
@@ -118,8 +128,9 @@ const Register = () => {
             {step === "type" && (
               <div className="space-y-4">
                 <CardTitle className="text-lg text-center">Chọn loại tổ chức</CardTitle>
-                <div className="grid grid-cols-2 gap-4 pt-2">
+                <div className="grid grid-cols-3 gap-4 pt-2">
                   {[
+                    { value: "ca_nhan" as OrgType, icon: User, title: "Cá nhân", desc: "Cá nhân, hộ kinh doanh" },
                     { value: "doanh_nghiep" as OrgType, icon: Building2, title: "Doanh nghiệp", desc: "Công ty, tổ chức kinh tế" },
                     { value: "cqnn" as OrgType, icon: Landmark, title: "Cơ quan nhà nước", desc: "Bộ, Sở, Ban, Ngành" },
                   ].map((opt) => (
@@ -363,6 +374,152 @@ const Register = () => {
                   <div className="space-y-1.5">
                     <Label>Mục đích cụ thể</Label>
                     <Textarea placeholder="Mô tả mục đích sử dụng dữ liệu từ Sàn DL..." value={biz.mucDichCuThe} onChange={(e) => setBiz({...biz, mucDichCuThe: e.target.value})} rows={3} />
+                  </div>
+                </div>
+
+                <Button onClick={() => setStep("account")} className="w-full h-11">
+                  Tiếp tục <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            )}
+
+            {/* Step 3: Info - Cá nhân */}
+            {step === "info" && orgType === "ca_nhan" && (
+              <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
+                <CardTitle className="text-lg">Thông tin cá nhân</CardTitle>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Họ và tên *</Label>
+                    <Input placeholder="Nguyễn Văn An" value={individual.hoTen} onChange={(e) => setIndividual({...individual, hoTen: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Ngày sinh *</Label>
+                    <Input type="date" value={individual.ngaySinh} onChange={(e) => setIndividual({...individual, ngaySinh: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Giới tính *</Label>
+                    <Select value={individual.gioiTinh} onValueChange={(v) => setIndividual({...individual, gioiTinh: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn giới tính" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nam">Nam</SelectItem>
+                        <SelectItem value="nu">Nữ</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Quốc tịch</Label>
+                    <Select value={individual.quocTich} onValueChange={(v) => setIndividual({...individual, quocTich: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn quốc tịch" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Việt Nam">Việt Nam</SelectItem>
+                        <SelectItem value="Hoa Kỳ">Hoa Kỳ</SelectItem>
+                        <SelectItem value="Nhật Bản">Nhật Bản</SelectItem>
+                        <SelectItem value="Hàn Quốc">Hàn Quốc</SelectItem>
+                        <SelectItem value="Trung Quốc">Trung Quốc</SelectItem>
+                        <SelectItem value="Singapore">Singapore</SelectItem>
+                        <SelectItem value="Khác">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Số CCCD / Hộ chiếu *</Label>
+                    <Input placeholder="079xxxxxxxxx" value={individual.cccd} onChange={(e) => setIndividual({...individual, cccd: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Ngày cấp CCCD</Label>
+                    <Input type="date" value={individual.ngayCapCCCD} onChange={(e) => setIndividual({...individual, ngayCapCCCD: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5 col-span-2">
+                    <Label>Nơi cấp CCCD</Label>
+                    <Input placeholder="Cục Cảnh sát QLHC về TTXH" value={individual.noiCapCCCD} onChange={(e) => setIndividual({...individual, noiCapCCCD: e.target.value})} />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Địa chỉ thường trú *</Label>
+                  <Input placeholder="Số 10, Nguyễn Trãi, Thanh Xuân, Hà Nội" value={individual.diaChi} onChange={(e) => setIndividual({...individual, diaChi: e.target.value})} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Email liên hệ *</Label>
+                    <Input type="email" placeholder="email@gmail.com" value={individual.email} onChange={(e) => setIndividual({...individual, email: e.target.value})} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Số điện thoại *</Label>
+                    <Input placeholder="+84 912 345 678" value={individual.sdt} onChange={(e) => setIndividual({...individual, sdt: e.target.value})} />
+                  </div>
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-base text-info">Nghề nghiệp & Công tác</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Nghề nghiệp</Label>
+                    <Select value={individual.ngheNghiep} onValueChange={(v) => setIndividual({...individual, ngheNghiep: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn nghề nghiệp" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ky_su">Kỹ sư / Lập trình viên</SelectItem>
+                        <SelectItem value="nghien_cuu">Nghiên cứu / Học thuật</SelectItem>
+                        <SelectItem value="kinh_doanh">Kinh doanh / Freelancer</SelectItem>
+                        <SelectItem value="nhan_vien_vp">Nhân viên văn phòng</SelectItem>
+                        <SelectItem value="sinh_vien">Sinh viên</SelectItem>
+                        <SelectItem value="nha_bao">Nhà báo / Truyền thông</SelectItem>
+                        <SelectItem value="tu_do">Lao động tự do</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Nơi công tác / Học tập</Label>
+                    <Input placeholder="Công ty ABC / Đại học XYZ" value={individual.noiCongTac} onChange={(e) => setIndividual({...individual, noiCongTac: e.target.value})} />
+                  </div>
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-base text-info">Hồ sơ đính kèm</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {["CMND / CCCD (mặt trước)", "CMND / CCCD (mặt sau)"].map((doc) => (
+                    <div key={doc} className="flex items-center gap-2 p-3 border border-dashed border-border rounded-lg cursor-pointer hover:border-info/50 hover:bg-muted/30 transition-colors">
+                      <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <span className="text-sm text-muted-foreground truncate">{doc}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <Label>Hồ sơ khác</Label>
+                  <div className="flex items-center gap-2 p-3 border border-dashed border-border rounded-lg cursor-pointer hover:border-info/50 hover:bg-muted/30 transition-colors">
+                    <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm text-muted-foreground">Nhấn để tải lên hồ sơ khác</span>
+                  </div>
+                </div>
+
+                <Separator />
+                <h3 className="font-semibold text-base text-info">Mục đích sử dụng Sàn DL</h3>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label>Lĩnh vực quan tâm</Label>
+                    <Select value={individual.linhVucQuanTam} onValueChange={(v) => setIndividual({...individual, linhVucQuanTam: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn lĩnh vực" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="tai_chinh">Tài chính - Ngân hàng</SelectItem>
+                        <SelectItem value="cong_nghe">Công nghệ thông tin</SelectItem>
+                        <SelectItem value="bat_dong_san">Bất động sản</SelectItem>
+                        <SelectItem value="giao_duc">Giáo dục</SelectItem>
+                        <SelectItem value="y_te">Y tế</SelectItem>
+                        <SelectItem value="nghien_cuu">Nghiên cứu khoa học</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Mục đích cụ thể</Label>
+                    <Textarea placeholder="Mô tả mục đích sử dụng dữ liệu từ Sàn DL..." value={individual.mucDichSuDung} onChange={(e) => setIndividual({...individual, mucDichSuDung: e.target.value})} rows={3} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Quy mô sử dụng dự kiến</Label>
+                    <Input placeholder="Khoảng 1.000-5.000 lượt/tháng" value={individual.quyMoDuKien} onChange={(e) => setIndividual({...individual, quyMoDuKien: e.target.value})} />
                   </div>
                 </div>
 
