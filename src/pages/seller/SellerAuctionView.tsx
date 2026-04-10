@@ -237,6 +237,115 @@ const SellerAuctionView = () => {
           </Card>
         </div>
       </div>
+
+      {/* Registration management for upcoming auctions */}
+      {auction.status === "upcoming" && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 text-[hsl(var(--primary))]" />
+              Danh sách đăng ký tham gia
+              <Badge variant="secondary" className="ml-auto">{regCounts.pending} chờ duyệt</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2 mb-4">
+              {[
+                { key: "all", label: "Tất cả" },
+                { key: "pending", label: "Chờ duyệt" },
+                { key: "approved", label: "Đã duyệt" },
+                { key: "rejected", label: "Từ chối" },
+              ].map(f => (
+                <Button key={f.key} variant={regFilter === f.key ? "default" : "outline"} size="sm" onClick={() => setRegFilter(f.key)}>
+                  {f.label}
+                  <Badge variant="secondary" className="ml-1.5 text-xs px-1.5 py-0">{regCounts[f.key as keyof typeof regCounts]}</Badge>
+                </Button>
+              ))}
+            </div>
+            <ScrollArea className="max-h-[400px]">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Người đăng ký</TableHead>
+                    <TableHead>Loại hình</TableHead>
+                    <TableHead>Đặt cọc</TableHead>
+                    <TableHead>Ngày đăng ký</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead className="text-right">Thao tác</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredRegs.map(reg => (
+                    <TableRow key={reg.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-foreground">{reg.bidder}</p>
+                          <p className="text-xs text-muted-foreground">{reg.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell><Badge variant="outline">{reg.org}</Badge></TableCell>
+                      <TableCell>
+                        {reg.depositPaid ? (
+                          <span className="flex items-center gap-1 text-[hsl(var(--success))] text-sm"><CheckCircle className="w-3.5 h-3.5" />Đã nộp</span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-[hsl(var(--destructive))] text-sm"><XCircle className="w-3.5 h-3.5" />Chưa nộp</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{reg.registeredAt}</TableCell>
+                      <TableCell>
+                        {reg.status === "approved" && <Badge className="bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]">Đã duyệt</Badge>}
+                        {reg.status === "pending" && <Badge className="bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]">Chờ duyệt</Badge>}
+                        {reg.status === "rejected" && <Badge className="bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]">Từ chối</Badge>}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {reg.status === "pending" && (
+                          <div className="flex gap-1 justify-end">
+                            <Button size="sm" variant="outline" className="text-[hsl(var(--success))] border-[hsl(var(--success))]/30 hover:bg-[hsl(var(--success))]/10" onClick={() => handleApproveReg(reg.id)}>
+                              <UserCheck className="w-3.5 h-3.5 mr-1" />Duyệt
+                            </Button>
+                            <Button size="sm" variant="outline" className="text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30 hover:bg-[hsl(var(--destructive))]/10" onClick={() => { setRejectTarget(reg.id); setRejectReason(""); setRejectReasonOpen(true); }}>
+                              <UserX className="w-3.5 h-3.5 mr-1" />Từ chối
+                            </Button>
+                          </div>
+                        )}
+                        {reg.status !== "pending" && <span className="text-xs text-muted-foreground">—</span>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {filteredRegs.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Không có đăng ký nào</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Reject registration dialog */}
+      <Dialog open={rejectReasonOpen} onOpenChange={setRejectReasonOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserX className="w-5 h-5 text-[hsl(var(--destructive))]" />
+              Từ chối đăng ký tham gia
+            </DialogTitle>
+            <DialogDescription>
+              Vui lòng nhập lý do từ chối. Thông tin này sẽ được gửi đến người đăng ký.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label>Lý do từ chối</Label>
+            <Textarea placeholder="Nhập lý do từ chối..." value={rejectReason} onChange={e => setRejectReason(e.target.value)} rows={3} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectReasonOpen(false)}>Hủy</Button>
+            <Button variant="destructive" onClick={handleRejectReg} disabled={!rejectReason.trim()}>Xác nhận từ chối</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
