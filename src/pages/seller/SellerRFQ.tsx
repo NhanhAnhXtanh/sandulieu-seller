@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   MessageSquare, Search, Send, Clock, CheckCircle, FileText,
   ArrowUpRight, DollarSign, Users, AlertCircle, TrendingUp,
@@ -40,11 +41,45 @@ const rfqList = [
   { id: "RFQ-2026-04-0810", title: "Dữ liệu IoT nông nghiệp thông minh", buyer: "TH True Milk", date: "Đăng 5 ngày trước", budget: "350.000.000 đ", budgetNum: 350000000, deadline: "05/04/2026", status: "expired", matchScore: 30, category: "Nông nghiệp", sellersQuoted: 1, description: "Dataset IoT sensor từ các trang trại bao gồm nhiệt độ, độ ẩm, pH đất, ánh sáng.", requirements: ["12 tháng dữ liệu", "Tần suất 5p/lần", "CSV/Parquet"], quoted: false },
 ];
 
+type QuoteStatus = "sent" | "negotiating" | "rejected" | "accepted" | "quote_expired";
+
+interface ChatMessage {
+  sender: string;
+  role: "buyer" | "seller";
+  time: string;
+  content: string;
+}
+
+const quoteStatusConfig: Record<QuoteStatus, { label: string; className: string }> = {
+  sent: { label: "Đã gửi", className: "bg-[hsl(var(--info))]/15 text-[hsl(var(--info))] border-[hsl(var(--info))]/30" },
+  negotiating: { label: "Đang đàm phán", className: "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))] border-[hsl(var(--warning))]/30" },
+  rejected: { label: "Từ chối", className: "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30" },
+  accepted: { label: "Đã chấp thuận", className: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" },
+  quote_expired: { label: "Hết hạn chào", className: "bg-muted text-muted-foreground" },
+};
+
+const chatMessages: Record<string, ChatMessage[]> = {
+  "QH-002": [
+    { sender: "Vingroup Real Estate", role: "buyer", time: "04/04/2026 09:30", content: "Chúng tôi muốn thương lượng về phạm vi dữ liệu. Có thể bổ sung thêm dữ liệu quy hoạch giao thông không?" },
+    { sender: "DataVN Corp", role: "seller", time: "04/04/2026 10:15", content: "Chào anh/chị, hoàn toàn có thể bổ sung dữ liệu giao thông. Chi phí sẽ tăng thêm khoảng 15%." },
+    { sender: "Vingroup Real Estate", role: "buyer", time: "04/04/2026 14:00", content: "Mức tăng 15% hơi cao. Có thể giảm xuống 10% được không?" },
+  ],
+  "QH-003": [
+    { sender: "Shopee Vietnam", role: "buyer", time: "06/04/2026 08:00", content: "Chúng tôi đồng ý với báo giá. Vui lòng chuẩn bị hợp đồng." },
+    { sender: "DataVN Corp", role: "seller", time: "06/04/2026 09:30", content: "Cảm ơn quý công ty. Chúng tôi sẽ gửi bản hợp đồng trong ngày hôm nay." },
+  ],
+  "QH-004": [
+    { sender: "Ngân hàng TMCP Quốc tế (VIB)", role: "buyer", time: "02/04/2026 11:00", content: "Giá chào quá cao so với ngân sách dự kiến. Chúng tôi cần xem xét lại." },
+    { sender: "DataVN Corp", role: "seller", time: "02/04/2026 14:00", content: "Chúng tôi có thể điều chỉnh scope để phù hợp với ngân sách. Xin cho biết ngân sách cụ thể?" },
+    { sender: "Ngân hàng TMCP Quốc tế (VIB)", role: "buyer", time: "03/04/2026 09:00", content: "Rất tiếc, chúng tôi đã chọn nhà cung cấp khác. Cảm ơn đã quan tâm." },
+  ],
+};
+
 const quoteHistory = [
-  { id: "QH-001", rfqId: "RFQ-2026-04-0838", rfqTitle: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", quotedPrice: "750.000.000 đ", quotedDate: "06/04/2026", validity: "14 ngày", validUntil: "20/04/2026", description: "Cung cấp dataset sức khỏe cộng đồng phân vùng 63 tỉnh, cập nhật hàng quý, ẩn danh hóa đầy đủ.", product: "SP-YT-001 - Dataset Sức khỏe Cộng đồng", rfqDeadline: "20/04/2026", expired: false },
-  { id: "QH-002", rfqId: "RFQ-2026-04-0832", rfqTitle: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", quotedPrice: "1.100.000.000 đ", quotedDate: "03/04/2026", validity: "7 ngày", validUntil: "10/04/2026", description: "Dữ liệu quy hoạch GIS 5 TP lớn, format GeoJSON, bao gồm dữ liệu từ 2020-2026.", product: "SP-BDS-003 - Dữ liệu Quy hoạch Đô thị", rfqDeadline: "30/04/2026", expired: true },
-  { id: "QH-003", rfqId: "RFQ-2026-04-0825", rfqTitle: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", quotedPrice: "550.000.000 đ", quotedDate: "05/04/2026", validity: "30 ngày", validUntil: "05/05/2026", description: "Dataset hành vi TMĐT với ≥ 10 triệu sessions, API real-time, ẩn danh hóa hoàn chỉnh.", product: "SP-TMDT-002 - Dataset Hành vi TMĐT", rfqDeadline: "10/04/2026", expired: false },
-  { id: "QH-004", rfqId: "RFQ-2026-04-0842", rfqTitle: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", quotedPrice: "2.200.000.000 đ", quotedDate: "01/04/2026", validity: "7 ngày", validUntil: "08/04/2026", description: "Dataset giao dịch thẻ tín dụng ẩn danh hóa PDPA, ≥ 5 triệu records, chuẩn ISO 8583.", product: "SP-TC-001 - Dataset Tín dụng Ngân hàng", rfqDeadline: "15/04/2026", expired: true },
+  { id: "QH-001", rfqId: "RFQ-2026-04-0838", rfqTitle: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", quotedPrice: "750.000.000 đ", quotedDate: "06/04/2026", validity: "14 ngày", validUntil: "20/04/2026", description: "Cung cấp dataset sức khỏe cộng đồng phân vùng 63 tỉnh, cập nhật hàng quý, ẩn danh hóa đầy đủ.", product: "SP-YT-001 - Dataset Sức khỏe Cộng đồng", rfqDeadline: "20/04/2026", expired: false, quoteStatus: "sent" as QuoteStatus },
+  { id: "QH-002", rfqId: "RFQ-2026-04-0832", rfqTitle: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", quotedPrice: "1.100.000.000 đ", quotedDate: "03/04/2026", validity: "7 ngày", validUntil: "10/04/2026", description: "Dữ liệu quy hoạch GIS 5 TP lớn, format GeoJSON, bao gồm dữ liệu từ 2020-2026.", product: "SP-BDS-003 - Dữ liệu Quy hoạch Đô thị", rfqDeadline: "30/04/2026", expired: true, quoteStatus: "negotiating" as QuoteStatus },
+  { id: "QH-003", rfqId: "RFQ-2026-04-0825", rfqTitle: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", quotedPrice: "550.000.000 đ", quotedDate: "05/04/2026", validity: "30 ngày", validUntil: "05/05/2026", description: "Dataset hành vi TMĐT với ≥ 10 triệu sessions, API real-time, ẩn danh hóa hoàn chỉnh.", product: "SP-TMDT-002 - Dataset Hành vi TMĐT", rfqDeadline: "10/04/2026", expired: false, quoteStatus: "accepted" as QuoteStatus },
+  { id: "QH-004", rfqId: "RFQ-2026-04-0842", rfqTitle: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", quotedPrice: "2.200.000.000 đ", quotedDate: "01/04/2026", validity: "7 ngày", validUntil: "08/04/2026", description: "Dataset giao dịch thẻ tín dụng ẩn danh hóa PDPA, ≥ 5 triệu records, chuẩn ISO 8583.", product: "SP-TC-001 - Dataset Tín dụng Ngân hàng", rfqDeadline: "15/04/2026", expired: true, quoteStatus: "rejected" as QuoteStatus },
 ];
 
 const statusConfig: Record<string, { label: string; className: string }> = {
