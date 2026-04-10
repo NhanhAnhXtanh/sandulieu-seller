@@ -139,6 +139,38 @@ const SellerSupport = () => {
         </Card>
       </div>
 
+      {/* Live Chat Widget */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl flex items-center gap-2">
+            <MessageSquare className="w-5 h-5" /> Chat trực tuyến
+          </CardTitle>
+          <CardDescription className="text-base">Trao đổi trực tiếp với đội hỗ trợ</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="border rounded-lg h-[300px] flex flex-col">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {[
+                { from: "support", name: "Hoàng Thị Ngọc", time: "10:15", text: "Chào chị Mai, em có thể hỗ trợ gì cho chị ạ?" },
+                { from: "user", name: "Trần Thị Mai", time: "10:16", text: "Em ơi, chị muốn hỏi về quy trình thẩm định giá sản phẩm mới." },
+                { from: "support", name: "Hoàng Thị Ngọc", time: "10:17", text: "Dạ, chị có thể vào menu Thẩm định giá > Tạo yêu cầu mới. Em sẽ gửi chị tài liệu hướng dẫn chi tiết ạ." },
+              ].map((msg, i) => (
+                <div key={i} className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[70%] p-3 rounded-lg ${msg.from === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                    <p className={`text-xs mb-1 ${msg.from === "user" ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{msg.name} · {msg.time}</p>
+                    <p className="text-sm">{msg.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="border-t p-3 flex gap-2">
+              <Input placeholder="Nhập tin nhắn..." className="flex-1 h-9" />
+              <Button size="sm" className="h-9 gap-1"><MessageSquare className="w-3.5 h-3.5" /> Gửi</Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-2 gap-6">
         {/* New ticket form */}
         <Card>

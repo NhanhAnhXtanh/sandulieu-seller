@@ -733,6 +733,76 @@ const SellerSettings = () => {
                 <Separator />
 
                 <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><RefreshCw className="w-4 h-4" /> Khôi phục tài khoản</h3>
+                  <div className="space-y-3 max-w-md">
+                    <div className="flex items-center justify-between p-4 rounded-lg border">
+                      <div>
+                        <p className="font-medium text-foreground">Email khôi phục</p>
+                        <p className="text-sm text-muted-foreground">mai.tran@dltc.vn</p>
+                      </div>
+                      <Button variant="outline" size="sm">Thay đổi</Button>
+                    </div>
+                    <div className="flex items-center justify-between p-4 rounded-lg border">
+                      <div>
+                        <p className="font-medium text-foreground">SĐT khôi phục</p>
+                        <p className="text-sm text-muted-foreground">0912 *** 678</p>
+                      </div>
+                      <Button variant="outline" size="sm">Thay đổi</Button>
+                    </div>
+                    <div className="flex items-center justify-between p-4 rounded-lg border">
+                      <div>
+                        <p className="font-medium text-foreground">Câu hỏi bảo mật</p>
+                        <p className="text-sm text-muted-foreground">Đã thiết lập 3 câu hỏi</p>
+                      </div>
+                      <Button variant="outline" size="sm">Cập nhật</Button>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><Smartphone className="w-4 h-4" /> Quản lý phiên đăng nhập</h3>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Thiết bị</TableHead>
+                        <TableHead>IP</TableHead>
+                        <TableHead>Đăng nhập</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead className="w-20">Thao tác</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[
+                        { device: "Chrome / Windows 11", ip: "42.116.12.xxx", time: "Đang hoạt động", status: "Hiện tại", current: true },
+                        { device: "Safari / iPhone 15", ip: "171.252.xx.xxx", time: "08/04/2026 18:30", status: "Hoạt động", current: false },
+                        { device: "Firefox / macOS", ip: "113.190.xx.xxx", time: "07/04/2026 09:15", status: "Hết hạn", current: false },
+                      ].map((s, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="text-sm">{s.device}</TableCell>
+                          <TableCell className="text-sm font-mono text-muted-foreground">{s.ip}</TableCell>
+                          <TableCell className="text-sm">{s.time}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={s.current ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : s.status === "Hoạt động" ? "border-blue-500 text-blue-500" : "text-muted-foreground"}>
+                              {s.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {!s.current && s.status !== "Hết hạn" && (
+                              <Button variant="ghost" size="sm" className="text-destructive h-7 text-xs">Thu hồi</Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  <Button variant="outline" className="mt-3 text-destructive" size="sm">Đăng xuất tất cả phiên khác</Button>
+                </div>
+
+                <Separator />
+
+                <div>
                   <h3 className="text-base font-semibold mb-3 flex items-center gap-2"><Key className="w-4 h-4" /> API Keys</h3>
                   <div className="p-4 rounded-lg border space-y-2">
                     <div className="flex items-center justify-between">
