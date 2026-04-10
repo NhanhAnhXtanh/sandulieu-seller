@@ -59,7 +59,13 @@ const sidebarGroups: SidebarGroup[] = [
   {
     label: "GIAO DỊCH & KHÁCH HÀNG",
     items: [
-      { icon: Gavel, label: "Đấu giá", path: "/seller/auctions", badge: "2" },
+      {
+        icon: Gavel, label: "Đấu giá", path: "/seller/auctions", badge: "2",
+        children: [
+          { icon: List, label: "Phiên đấu giá", path: "/seller/auctions" },
+          { icon: ClipboardCheck, label: "Đăng ký SP đấu giá", path: "/seller/auctions/submissions" },
+        ],
+      },
       { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
       { icon: FileSignature, label: "Hợp đồng", path: "/seller/contracts", badge: "3" },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
