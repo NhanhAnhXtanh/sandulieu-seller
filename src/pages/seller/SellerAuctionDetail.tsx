@@ -1147,6 +1147,28 @@ const SellerAuctionDetail = () => {
           <DialogFooter><Button onClick={() => setGuideOpen(false)}>Đã hiểu</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Reject registration dialog */}
+      <Dialog open={rejectReasonOpen} onOpenChange={setRejectReasonOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserX className="w-5 h-5 text-[hsl(var(--destructive))]" />
+              Từ chối đăng ký tham gia
+            </DialogTitle>
+            <DialogDescription>
+              Vui lòng nhập lý do từ chối. Thông tin này sẽ được gửi đến người đăng ký.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label>Lý do từ chối</Label>
+            <Textarea placeholder="Nhập lý do từ chối..." value={rejectReason} onChange={e => setRejectReason(e.target.value)} rows={3} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectReasonOpen(false)}>Hủy</Button>
+            <Button variant="destructive" onClick={handleRejectReg} disabled={!rejectReason.trim()}>Xác nhận từ chối</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
