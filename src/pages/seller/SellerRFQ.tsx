@@ -604,7 +604,7 @@ const SellerRFQ = () => {
 
       {/* Quote History Dialog */}
       <Dialog open={showQuoteHistory} onOpenChange={setShowQuoteHistory}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl flex items-center gap-2">
               <History className="w-5 h-5" />Lịch sử chào giá
@@ -617,8 +617,8 @@ const SellerRFQ = () => {
                 <TableHead>Đơn vị mua</TableHead>
                 <TableHead>Giá chào</TableHead>
                 <TableHead>Ngày chào</TableHead>
+                <TableHead>Trạng thái</TableHead>
                 <TableHead>Hiệu lực</TableHead>
-                <TableHead>Sản phẩm đề xuất</TableHead>
                 <TableHead>Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -638,18 +638,22 @@ const SellerRFQ = () => {
                     <TableCell className="font-semibold text-sm">{q.quotedPrice}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{q.quotedDate}</TableCell>
                     <TableCell>
+                      <Badge variant="outline" className={quoteStatusConfig[q.quoteStatus].className}>
+                        {quoteStatusConfig[q.quoteStatus].label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       <span className={`text-sm ${validityPassed ? "text-[hsl(var(--destructive))]" : "text-[hsl(var(--success))]"}`}>
                         {q.validity} {validityPassed ? "(Hết)" : `(đến ${q.validUntil})`}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm max-w-[180px] truncate">{q.product}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setShowQuoteDetail(q)}>
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
                         {!deadlinePassed && validityPassed && (
-                          <Button size="sm" className="h-7 px-2 bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]">
+                          <Button size="sm" className="h-7 px-2 bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]" onClick={() => { setResendQuote(q); }}>
                             <Send className="w-3.5 h-3.5" />
                           </Button>
                         )}
@@ -663,11 +667,18 @@ const SellerRFQ = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Quote Detail Dialog */}
-      <Dialog open={!!showQuoteDetail} onOpenChange={() => setShowQuoteDetail(null)}>
-        <DialogContent className="max-w-lg">
+      {/* Quote Detail Dialog with Chat */}
+      <Dialog open={!!showQuoteDetail} onOpenChange={() => { setShowQuoteDetail(null); setChatInput(""); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chi tiết chào giá</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              Chi tiết chào giá
+              {showQuoteDetail && (
+                <Badge variant="outline" className={quoteStatusConfig[showQuoteDetail.quoteStatus].className}>
+                  {quoteStatusConfig[showQuoteDetail.quoteStatus].label}
+                </Badge>
+              )}
+            </DialogTitle>
           </DialogHeader>
           {showQuoteDetail && (
             <div className="space-y-4">
@@ -707,8 +718,103 @@ const SellerRFQ = () => {
                   <span className="text-foreground">{showQuoteDetail.description}</span>
                 </div>
               </div>
+
+              {/* Chat section for negotiating/accepted/rejected */}
+              {["negotiating", "accepted", "rejected"].includes(showQuoteDetail.quoteStatus) && (
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" /> Trao đổi
+                  </h4>
+                  <ScrollArea className="h-[220px] rounded-lg border p-3">
+                    <div className="space-y-3">
+                      {(chatMessages[showQuoteDetail.id] || []).map((msg, idx) => (
+                        <div key={idx} className={`flex ${msg.role === "seller" ? "justify-end" : "justify-start"}`}>
+                          <div className={`max-w-[80%] rounded-lg p-3 ${msg.role === "seller" ? "bg-primary/10 text-foreground" : "bg-muted text-foreground"}`}>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-xs font-semibold">{msg.sender}</span>
+                              <span className="text-xs text-muted-foreground">{msg.time}</span>
+                            </div>
+                            <p className="text-sm">{msg.content}</p>
+                          </div>
+                        </div>
+                      ))}
+                      {(!chatMessages[showQuoteDetail.id] || chatMessages[showQuoteDetail.id].length === 0) && (
+                        <p className="text-sm text-muted-foreground text-center py-4">Chưa có tin nhắn trao đổi</p>
+                      )}
+                    </div>
+                  </ScrollArea>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Nhập nội dung trả lời..."
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      className="flex-1"
+                      onKeyDown={(e) => { if (e.key === "Enter" && chatInput.trim()) setChatInput(""); }}
+                    />
+                    <Button size="sm" className="h-10 px-3" onClick={() => setChatInput("")}>
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Resend Quote Dialog */}
+      <Dialog open={!!resendQuote} onOpenChange={() => setResendQuote(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Gửi lại chào giá</DialogTitle>
+          </DialogHeader>
+          {resendQuote && (
+            <div className="space-y-4">
+              <div className="p-3 rounded-lg bg-muted text-sm space-y-1">
+                <p><span className="text-muted-foreground">Nhu cầu:</span> <span className="font-medium text-foreground">{resendQuote.rfqTitle}</span></p>
+                <p><span className="text-muted-foreground">Đơn vị mua:</span> <span className="text-foreground">{resendQuote.buyer}</span></p>
+                <p><span className="text-muted-foreground">Giá chào cũ:</span> <span className="text-foreground">{resendQuote.quotedPrice}</span></p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-base">Giá đề xuất mới (VNĐ)</Label>
+                  <Input placeholder="500.000.000" className="mt-1 text-base h-10" />
+                </div>
+                <div>
+                  <Label className="text-base">Thời hạn hiệu lực</Label>
+                  <Select>
+                    <SelectTrigger className="mt-1 h-10 text-base"><SelectValue placeholder="Chọn" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="7">7 ngày</SelectItem>
+                      <SelectItem value="14">14 ngày</SelectItem>
+                      <SelectItem value="30">30 ngày</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label className="text-base">Mô tả chào giá</Label>
+                <Textarea placeholder="Chi tiết về dataset, SLA, và điều khoản..." className="mt-1 text-base" rows={4} />
+              </div>
+              <div>
+                <Label className="text-base">Sản phẩm đề xuất</Label>
+                <Select>
+                  <SelectTrigger className="mt-1 h-10 text-base"><SelectValue placeholder="Chọn sản phẩm có sẵn" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sp1">SP-TC-001 - Dataset Tín dụng Ngân hàng</SelectItem>
+                    <SelectItem value="sp2">SP-BDS-002 - Dữ liệu BĐS TP.HCM</SelectItem>
+                    <SelectItem value="sp3">SP-TMDT-003 - Dataset Thương mại Điện tử</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResendQuote(null)}>Hủy</Button>
+            <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]" onClick={() => setResendQuote(null)}>
+              <Send className="w-4 h-4 mr-2" />Gửi lại chào giá
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
