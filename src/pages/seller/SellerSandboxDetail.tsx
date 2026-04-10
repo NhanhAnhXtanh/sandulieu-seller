@@ -272,6 +272,41 @@ const SellerSandboxDetail = () => {
               ))}
             </CardContent>
           </Card>
+
+          {/* Upload/Download Data */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FileUp className="w-4 h-4" /> Dữ liệu thử nghiệm
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button variant="outline" className="w-full gap-2 h-9" size="sm">
+                <Upload className="w-4 h-4" /> Upload dữ liệu test
+              </Button>
+              <Button variant="outline" className="w-full gap-2 h-9" size="sm">
+                <FileDown className="w-4 h-4" /> Download kết quả
+              </Button>
+              <div className="space-y-2 mt-2">
+                <p className="text-xs text-muted-foreground font-medium">Files đã upload:</p>
+                {[
+                  { name: "test_data_sme.csv", size: "2.4 MB", date: "05/04" },
+                  { name: "config_params.json", size: "12 KB", date: "05/04" },
+                ].map((f, i) => (
+                  <div key={i} className="flex items-center gap-2 p-2 rounded border text-xs">
+                    <File className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="truncate font-medium">{f.name}</p>
+                      <p className="text-muted-foreground">{f.size} · {f.date}</p>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0">
+                      <Download className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
