@@ -23,13 +23,15 @@ import { cn } from "@/lib/utils";
 import {
   Building, Users, CreditCard, Shield, Bell, Monitor,
   Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
-  Mail, Eye, EyeOff, Lock, Check
+  Mail, Eye, EyeOff, Lock, Check, FileText, PenTool, Upload, Download, RefreshCw
 } from "lucide-react";
 
 const tabs = [
   { id: "profile", label: "Hồ sơ nhà cung cấp", icon: Building },
   { id: "team", label: "Thành viên & Phân quyền", icon: Users },
   { id: "billing", label: "Thanh toán & Thuế", icon: CreditCard },
+  { id: "invoice", label: "Hóa đơn", icon: FileText },
+  { id: "signature", label: "Ký số", icon: PenTool },
   { id: "security", label: "Bảo mật", icon: Shield },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "display", label: "Hiển thị & Ngôn ngữ", icon: Monitor },
@@ -429,6 +431,214 @@ const SellerSettings = () => {
 
                 <div className="flex justify-end">
                   <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "invoice" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><FileText className="w-5 h-5" /> Thiết lập hóa đơn</CardTitle>
+                <CardDescription className="text-base">Cấu hình thông tin xuất hóa đơn cho cá nhân và tổ chức</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <Tabs defaultValue="organization">
+                  <TabsList>
+                    <TabsTrigger value="organization">Tổ chức</TabsTrigger>
+                    <TabsTrigger value="individual">Cá nhân</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="organization" className="space-y-4 mt-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Tên đơn vị (trên hóa đơn) *</Label>
+                        <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="mt-1 h-10" />
+                      </div>
+                      <div>
+                        <Label>Mã số thuế *</Label>
+                        <Input defaultValue="0316789012" className="mt-1 h-10" />
+                      </div>
+                      <div className="col-span-2">
+                        <Label>Địa chỉ xuất hóa đơn *</Label>
+                        <Input defaultValue="Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM" className="mt-1 h-10" />
+                      </div>
+                      <div>
+                        <Label>Email nhận hóa đơn</Label>
+                        <Input defaultValue="invoice@dltc.vn" className="mt-1 h-10" />
+                      </div>
+                      <div>
+                        <Label>Số điện thoại</Label>
+                        <Input defaultValue="028-3823-4567" className="mt-1 h-10" />
+                      </div>
+                      <div>
+                        <Label>Người đại diện</Label>
+                        <Input defaultValue="Trần Thị Mai" className="mt-1 h-10" />
+                      </div>
+                      <div>
+                        <Label>Chức vụ</Label>
+                        <Input defaultValue="Giám đốc" className="mt-1 h-10" />
+                      </div>
+                    </div>
+                    <Separator />
+                    <div>
+                      <h3 className="text-base font-semibold mb-3">Tùy chọn hóa đơn</h3>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between p-4 rounded-lg border">
+                          <div>
+                            <p className="font-medium text-foreground">Tự động xuất hóa đơn sau khi thanh toán</p>
+                            <p className="text-sm text-muted-foreground">Hóa đơn sẽ được tạo tự động khi giao dịch hoàn tất</p>
+                          </div>
+                          <Switch defaultChecked />
+                        </div>
+                        <div className="flex items-center justify-between p-4 rounded-lg border">
+                          <div>
+                            <p className="font-medium text-foreground">Gửi hóa đơn qua email</p>
+                            <p className="text-sm text-muted-foreground">Tự động gửi bản sao hóa đơn tới email đăng ký</p>
+                          </div>
+                          <Switch defaultChecked />
+                        </div>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="individual" className="space-y-4 mt-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Họ và tên *</Label>
+                        <Input className="mt-1 h-10" placeholder="Nhập họ tên" />
+                      </div>
+                      <div>
+                        <Label>CCCD/CMND *</Label>
+                        <Input className="mt-1 h-10" placeholder="Nhập số CCCD" />
+                      </div>
+                      <div className="col-span-2">
+                        <Label>Địa chỉ *</Label>
+                        <Input className="mt-1 h-10" placeholder="Nhập địa chỉ xuất hóa đơn" />
+                      </div>
+                      <div>
+                        <Label>Email nhận hóa đơn</Label>
+                        <Input className="mt-1 h-10" placeholder="email@example.com" />
+                      </div>
+                      <div>
+                        <Label>Số điện thoại</Label>
+                        <Input className="mt-1 h-10" placeholder="Nhập SĐT" />
+                      </div>
+                      <div>
+                        <Label>Mã số thuế cá nhân (nếu có)</Label>
+                        <Input className="mt-1 h-10" placeholder="Nhập MST" />
+                      </div>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeTab === "signature" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2"><PenTool className="w-5 h-5" /> Thiết lập ký số</CardTitle>
+                <CardDescription className="text-base">Quản lý chứng thư số và chữ ký điện tử cho cá nhân / tổ chức</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <Tabs defaultValue="org-cert">
+                  <TabsList>
+                    <TabsTrigger value="org-cert">Chứng thư số tổ chức</TabsTrigger>
+                    <TabsTrigger value="personal-cert">Chứng thư số cá nhân</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="org-cert" className="space-y-4 mt-4">
+                    <div className="p-4 rounded-lg border space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-foreground">CTCP Dữ liệu Tài chính Việt</p>
+                          <p className="text-sm text-muted-foreground">Nhà cung cấp: VNPT-CA · Serial: 7A8B9C...</p>
+                        </div>
+                        <Badge variant="outline" className="border-[hsl(var(--success))] text-[hsl(var(--success))]">Còn hiệu lực</Badge>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Ngày cấp</p>
+                          <p className="font-medium text-foreground">15/01/2025</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Ngày hết hạn</p>
+                          <p className="font-medium text-foreground">15/01/2027</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Thuật toán</p>
+                          <p className="font-medium text-foreground">RSA-2048 / SHA-256</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" className="gap-1"><Download className="w-3.5 h-3.5" /> Tải chứng thư</Button>
+                        <Button variant="outline" size="sm" className="gap-1"><RefreshCw className="w-3.5 h-3.5" /> Gia hạn</Button>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="gap-2"><Upload className="w-4 h-4" /> Tải lên chứng thư số mới</Button>
+                  </TabsContent>
+
+                  <TabsContent value="personal-cert" className="space-y-4 mt-4">
+                    <div className="p-4 rounded-lg border space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-foreground">Trần Thị Mai</p>
+                          <p className="text-sm text-muted-foreground">Nhà cung cấp: Viettel-CA · Serial: 3D4E5F...</p>
+                        </div>
+                        <Badge variant="outline" className="border-[hsl(var(--success))] text-[hsl(var(--success))]">Còn hiệu lực</Badge>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Ngày cấp</p>
+                          <p className="font-medium text-foreground">20/03/2025</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Ngày hết hạn</p>
+                          <p className="font-medium text-foreground">20/03/2027</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Thuật toán</p>
+                          <p className="font-medium text-foreground">RSA-2048 / SHA-256</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" className="gap-1"><Download className="w-3.5 h-3.5" /> Tải chứng thư</Button>
+                        <Button variant="outline" size="sm" className="gap-1"><RefreshCw className="w-3.5 h-3.5" /> Gia hạn</Button>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="gap-2"><Upload className="w-4 h-4" /> Tải lên chứng thư số mới</Button>
+                  </TabsContent>
+                </Tabs>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Cài đặt ký số</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-4 rounded-lg border">
+                      <div>
+                        <p className="font-medium text-foreground">Yêu cầu ký số khi duyệt hợp đồng</p>
+                        <p className="text-sm text-muted-foreground">Bắt buộc ký số điện tử cho mọi hợp đồng trước khi có hiệu lực</p>
+                      </div>
+                      <Switch defaultChecked />
+                    </div>
+                    <div className="flex items-center justify-between p-4 rounded-lg border">
+                      <div>
+                        <p className="font-medium text-foreground">Ký số tự động cho hóa đơn</p>
+                        <p className="text-sm text-muted-foreground">Tự động ký số khi xuất hóa đơn điện tử</p>
+                      </div>
+                      <Switch />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button className="text-base h-10 px-8">Lưu cài đặt</Button>
                 </div>
               </CardContent>
             </Card>
