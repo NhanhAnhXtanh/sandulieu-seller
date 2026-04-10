@@ -21,7 +21,7 @@ import {
   Activity, ArrowLeft, Timer, Users, DollarSign, TrendingUp,
   Gavel, Eye, Clock, ArrowUpRight, AlertTriangle, Settings,
   Bell, FileText, CheckCircle, XCircle, Upload, Plus, Minus,
-  Shield, HelpCircle, Trophy, PartyPopper
+  Shield, HelpCircle, Trophy, PartyPopper, UserCheck, UserX, ClipboardList
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
@@ -230,6 +230,18 @@ const priceChartData0430 = [
 ];
 
 const formatNum = (n: number) => n.toLocaleString("vi-VN") + " đ";
+
+// Registration data
+const initialRegistrations = [
+  { id: "REG-001", bidder: "CTCP Phân tích Dữ liệu Việt", email: "contact@phanviet.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "28/03/2026 09:15", status: "approved" as const },
+  { id: "REG-002", bidder: "Ngân hàng TMCP Á Châu", email: "data@acb.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "28/03/2026 10:42", status: "approved" as const },
+  { id: "REG-003", bidder: "MoMo Data Lab", email: "lab@momo.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "29/03/2026 08:30", status: "approved" as const },
+  { id: "REG-004", bidder: "FPT Data Services", email: "ds@fpt.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "29/03/2026 14:20", status: "pending" as const },
+  { id: "REG-005", bidder: "VinBigdata", email: "info@vinbigdata.com", org: "Doanh nghiệp", depositPaid: false, registeredAt: "30/03/2026 09:00", status: "pending" as const },
+  { id: "REG-006", bidder: "Techcombank Analytics", email: "analytics@tcb.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "30/03/2026 11:45", status: "pending" as const },
+  { id: "REG-007", bidder: "Nguyễn Văn An", email: "an.nguyen@gmail.com", org: "Cá nhân", depositPaid: false, registeredAt: "31/03/2026 08:10", status: "rejected" as const },
+  { id: "REG-008", bidder: "Ngân hàng BIDV", email: "data@bidv.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "31/03/2026 10:30", status: "pending" as const },
+];
 
 const SellerAuctionDetail = () => {
   const { id } = useParams();
