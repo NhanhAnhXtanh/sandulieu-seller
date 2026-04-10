@@ -35,6 +35,13 @@ import SellerAuditLog from "./pages/seller/SellerAuditLog.tsx";
 import SellerSettings from "./pages/seller/SellerSettings.tsx";
 import SellerCategories from "./pages/seller/SellerCategories.tsx";
 import SellerComboDetail from "./pages/seller/SellerComboDetail.tsx";
+import SellerContracts from "./pages/seller/SellerContracts.tsx";
+import SellerViolations from "./pages/seller/SellerViolations.tsx";
+import SellerReviews from "./pages/seller/SellerReviews.tsx";
+import SellerDataVerification from "./pages/seller/SellerDataVerification.tsx";
+import SellerValuation from "./pages/seller/SellerValuation.tsx";
+import SellerInvoices from "./pages/seller/SellerInvoices.tsx";
+import SellerSandboxStorage from "./pages/seller/SellerSandboxStorage.tsx";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -61,19 +68,26 @@ const App = () => (
               <Route index element={<SellerSandboxList />} />
               <Route path=":id" element={<SellerSandboxDetail />} />
               <Route path="registrations" element={<SellerSandboxRegistrations />} />
+              <Route path="storage" element={<SellerSandboxStorage />} />
             </Route>
+            <Route path="data-verification" element={<SellerDataVerification />} />
+            <Route path="valuation" element={<SellerValuation />} />
             <Route path="auctions" element={<SellerAuctions />} />
             <Route path="auctions/new" element={<SellerAuctionNew />} />
             <Route path="auctions/:id" element={<SellerAuctionDetail />} />
             <Route path="auctions/:id/edit" element={<SellerAuctionNew />} />
             <Route path="auctions/:id/view" element={<SellerAuctionView />} />
             <Route path="orders" element={<SellerOrders />} />
+            <Route path="contracts" element={<SellerContracts />} />
             <Route path="rfq" element={<SellerRFQ />} />
             <Route path="crm" element={<SellerCRM />} />
+            <Route path="reviews" element={<SellerReviews />} />
             <Route path="complaints" element={<SellerComplaints />} />
             <Route path="wallet" element={<SellerWallet />} />
+            <Route path="invoices" element={<SellerInvoices />} />
             <Route path="support" element={<SellerSupport />} />
             <Route path="audit" element={<SellerAuditLog />} />
+            <Route path="violations" element={<SellerViolations />} />
             <Route path="categories" element={<SellerCategories />} />
             <Route path="settings" element={<SellerSettings />} />
             <Route path="combos/:id" element={<SellerComboDetail />} />
