@@ -57,10 +57,43 @@ const statusLabel = (status: string) => {
   }
 };
 
+const viewRegistrations = [
+  { id: "REG-V01", bidder: "CTCP Phân tích Dữ liệu Việt", email: "contact@phanviet.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 09:15", status: "approved" as const },
+  { id: "REG-V02", bidder: "MoMo Data Lab", email: "lab@momo.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "05/04/2026 14:30", status: "approved" as const },
+  { id: "REG-V03", bidder: "Ngân hàng BIDV", email: "data@bidv.com.vn", org: "Doanh nghiệp", depositPaid: true, registeredAt: "06/04/2026 08:20", status: "pending" as const },
+  { id: "REG-V04", bidder: "FPT Data Services", email: "ds@fpt.com.vn", org: "Doanh nghiệp", depositPaid: false, registeredAt: "06/04/2026 10:45", status: "pending" as const },
+  { id: "REG-V05", bidder: "Trần Minh Tuấn", email: "tuan.tran@gmail.com", org: "Cá nhân", depositPaid: false, registeredAt: "07/04/2026 11:00", status: "pending" as const },
+];
+
 const SellerAuctionView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const auction = auctionViewData[id || ""];
+
+  const [registrations, setRegistrations] = useState(viewRegistrations);
+  const [regFilter, setRegFilter] = useState("all");
+  const [rejectReasonOpen, setRejectReasonOpen] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const handleApproveReg = (regId: string) => {
+    setRegistrations(prev => prev.map(r => r.id === regId ? { ...r, status: "approved" as const } : r));
+  };
+  const handleRejectReg = () => {
+    if (rejectTarget) {
+      setRegistrations(prev => prev.map(r => r.id === rejectTarget ? { ...r, status: "rejected" as const } : r));
+    }
+    setRejectReasonOpen(false);
+    setRejectTarget(null);
+    setRejectReason("");
+  };
+  const filteredRegs = regFilter === "all" ? registrations : registrations.filter(r => r.status === regFilter);
+  const regCounts = {
+    all: registrations.length,
+    pending: registrations.filter(r => r.status === "pending").length,
+    approved: registrations.filter(r => r.status === "approved").length,
+    rejected: registrations.filter(r => r.status === "rejected").length,
+  };
 
   if (!auction) {
     return (
