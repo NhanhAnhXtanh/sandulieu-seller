@@ -42,6 +42,12 @@ import SellerDataVerification from "./pages/seller/SellerDataVerification.tsx";
 import SellerValuation from "./pages/seller/SellerValuation.tsx";
 import SellerInvoices from "./pages/seller/SellerInvoices.tsx";
 import SellerSandboxStorage from "./pages/seller/SellerSandboxStorage.tsx";
+import SellerNews from "./pages/seller/SellerNews.tsx";
+import SellerNewsDetail from "./pages/seller/SellerNewsDetail.tsx";
+import SellerTradeFormats from "./pages/seller/SellerTradeFormats.tsx";
+import SellerFAQ from "./pages/seller/SellerFAQ.tsx";
+import SellerFeedback from "./pages/seller/SellerFeedback.tsx";
+import SellerExperiments from "./pages/seller/SellerExperiments.tsx";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -72,6 +78,12 @@ const App = () => (
             </Route>
             <Route path="data-verification" element={<SellerDataVerification />} />
             <Route path="valuation" element={<SellerValuation />} />
+            <Route path="trade-formats" element={<SellerTradeFormats />} />
+            <Route path="news" element={<SellerNews />} />
+            <Route path="news/:id" element={<SellerNewsDetail />} />
+            <Route path="faq" element={<SellerFAQ />} />
+            <Route path="feedback" element={<SellerFeedback />} />
+            <Route path="experiments" element={<SellerExperiments />} />
             <Route path="auctions" element={<SellerAuctions />} />
             <Route path="auctions/new" element={<SellerAuctionNew />} />
             <Route path="auctions/:id" element={<SellerAuctionDetail />} />
