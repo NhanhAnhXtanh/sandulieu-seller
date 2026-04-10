@@ -95,10 +95,12 @@ const SellerRFQ = () => {
   const location = useLocation();
   const [selectedRFQ, setSelectedRFQ] = useState<typeof rfqList[0] | null>(null);
   const [showQuoteDialog, setShowQuoteDialog] = useState(false);
+  const [resendQuote, setResendQuote] = useState<typeof quoteHistory[0] | null>(null);
   const [filter, setFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [showQuoteHistory, setShowQuoteHistory] = useState(false);
   const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
+  const [chatInput, setChatInput] = useState("");
 
   // Reset detail view when navigating to this page via sidebar
   useEffect(() => {
