@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   MessageSquare, Search, Send, Clock, CheckCircle, FileText,
   ArrowUpRight, DollarSign, Users, AlertCircle, TrendingUp,
@@ -40,11 +41,45 @@ const rfqList = [
   { id: "RFQ-2026-04-0810", title: "Dữ liệu IoT nông nghiệp thông minh", buyer: "TH True Milk", date: "Đăng 5 ngày trước", budget: "350.000.000 đ", budgetNum: 350000000, deadline: "05/04/2026", status: "expired", matchScore: 30, category: "Nông nghiệp", sellersQuoted: 1, description: "Dataset IoT sensor từ các trang trại bao gồm nhiệt độ, độ ẩm, pH đất, ánh sáng.", requirements: ["12 tháng dữ liệu", "Tần suất 5p/lần", "CSV/Parquet"], quoted: false },
 ];
 
+type QuoteStatus = "sent" | "negotiating" | "rejected" | "accepted" | "quote_expired";
+
+interface ChatMessage {
+  sender: string;
+  role: "buyer" | "seller";
+  time: string;
+  content: string;
+}
+
+const quoteStatusConfig: Record<QuoteStatus, { label: string; className: string }> = {
+  sent: { label: "Đã gửi", className: "bg-[hsl(var(--info))]/15 text-[hsl(var(--info))] border-[hsl(var(--info))]/30" },
+  negotiating: { label: "Đang đàm phán", className: "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))] border-[hsl(var(--warning))]/30" },
+  rejected: { label: "Từ chối", className: "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))] border-[hsl(var(--destructive))]/30" },
+  accepted: { label: "Đã chấp thuận", className: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] border-[hsl(var(--success))]/30" },
+  quote_expired: { label: "Hết hạn chào", className: "bg-muted text-muted-foreground" },
+};
+
+const chatMessages: Record<string, ChatMessage[]> = {
+  "QH-002": [
+    { sender: "Vingroup Real Estate", role: "buyer", time: "04/04/2026 09:30", content: "Chúng tôi muốn thương lượng về phạm vi dữ liệu. Có thể bổ sung thêm dữ liệu quy hoạch giao thông không?" },
+    { sender: "DataVN Corp", role: "seller", time: "04/04/2026 10:15", content: "Chào anh/chị, hoàn toàn có thể bổ sung dữ liệu giao thông. Chi phí sẽ tăng thêm khoảng 15%." },
+    { sender: "Vingroup Real Estate", role: "buyer", time: "04/04/2026 14:00", content: "Mức tăng 15% hơi cao. Có thể giảm xuống 10% được không?" },
+  ],
+  "QH-003": [
+    { sender: "Shopee Vietnam", role: "buyer", time: "06/04/2026 08:00", content: "Chúng tôi đồng ý với báo giá. Vui lòng chuẩn bị hợp đồng." },
+    { sender: "DataVN Corp", role: "seller", time: "06/04/2026 09:30", content: "Cảm ơn quý công ty. Chúng tôi sẽ gửi bản hợp đồng trong ngày hôm nay." },
+  ],
+  "QH-004": [
+    { sender: "Ngân hàng TMCP Quốc tế (VIB)", role: "buyer", time: "02/04/2026 11:00", content: "Giá chào quá cao so với ngân sách dự kiến. Chúng tôi cần xem xét lại." },
+    { sender: "DataVN Corp", role: "seller", time: "02/04/2026 14:00", content: "Chúng tôi có thể điều chỉnh scope để phù hợp với ngân sách. Xin cho biết ngân sách cụ thể?" },
+    { sender: "Ngân hàng TMCP Quốc tế (VIB)", role: "buyer", time: "03/04/2026 09:00", content: "Rất tiếc, chúng tôi đã chọn nhà cung cấp khác. Cảm ơn đã quan tâm." },
+  ],
+};
+
 const quoteHistory = [
-  { id: "QH-001", rfqId: "RFQ-2026-04-0838", rfqTitle: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", quotedPrice: "750.000.000 đ", quotedDate: "06/04/2026", validity: "14 ngày", validUntil: "20/04/2026", description: "Cung cấp dataset sức khỏe cộng đồng phân vùng 63 tỉnh, cập nhật hàng quý, ẩn danh hóa đầy đủ.", product: "SP-YT-001 - Dataset Sức khỏe Cộng đồng", rfqDeadline: "20/04/2026", expired: false },
-  { id: "QH-002", rfqId: "RFQ-2026-04-0832", rfqTitle: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", quotedPrice: "1.100.000.000 đ", quotedDate: "03/04/2026", validity: "7 ngày", validUntil: "10/04/2026", description: "Dữ liệu quy hoạch GIS 5 TP lớn, format GeoJSON, bao gồm dữ liệu từ 2020-2026.", product: "SP-BDS-003 - Dữ liệu Quy hoạch Đô thị", rfqDeadline: "30/04/2026", expired: true },
-  { id: "QH-003", rfqId: "RFQ-2026-04-0825", rfqTitle: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", quotedPrice: "550.000.000 đ", quotedDate: "05/04/2026", validity: "30 ngày", validUntil: "05/05/2026", description: "Dataset hành vi TMĐT với ≥ 10 triệu sessions, API real-time, ẩn danh hóa hoàn chỉnh.", product: "SP-TMDT-002 - Dataset Hành vi TMĐT", rfqDeadline: "10/04/2026", expired: false },
-  { id: "QH-004", rfqId: "RFQ-2026-04-0842", rfqTitle: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", quotedPrice: "2.200.000.000 đ", quotedDate: "01/04/2026", validity: "7 ngày", validUntil: "08/04/2026", description: "Dataset giao dịch thẻ tín dụng ẩn danh hóa PDPA, ≥ 5 triệu records, chuẩn ISO 8583.", product: "SP-TC-001 - Dataset Tín dụng Ngân hàng", rfqDeadline: "15/04/2026", expired: true },
+  { id: "QH-001", rfqId: "RFQ-2026-04-0838", rfqTitle: "Dữ liệu sức khỏe cộng đồng theo vùng", buyer: "CTCP Bảo hiểm Bảo Việt", quotedPrice: "750.000.000 đ", quotedDate: "06/04/2026", validity: "14 ngày", validUntil: "20/04/2026", description: "Cung cấp dataset sức khỏe cộng đồng phân vùng 63 tỉnh, cập nhật hàng quý, ẩn danh hóa đầy đủ.", product: "SP-YT-001 - Dataset Sức khỏe Cộng đồng", rfqDeadline: "20/04/2026", expired: false, quoteStatus: "sent" as QuoteStatus },
+  { id: "QH-002", rfqId: "RFQ-2026-04-0832", rfqTitle: "Dữ liệu quy hoạch đô thị 5 TP lớn", buyer: "Vingroup Real Estate", quotedPrice: "1.100.000.000 đ", quotedDate: "03/04/2026", validity: "7 ngày", validUntil: "10/04/2026", description: "Dữ liệu quy hoạch GIS 5 TP lớn, format GeoJSON, bao gồm dữ liệu từ 2020-2026.", product: "SP-BDS-003 - Dữ liệu Quy hoạch Đô thị", rfqDeadline: "30/04/2026", expired: true, quoteStatus: "negotiating" as QuoteStatus },
+  { id: "QH-003", rfqId: "RFQ-2026-04-0825", rfqTitle: "Dataset hành vi người dùng TMĐT", buyer: "Shopee Vietnam", quotedPrice: "550.000.000 đ", quotedDate: "05/04/2026", validity: "30 ngày", validUntil: "05/05/2026", description: "Dataset hành vi TMĐT với ≥ 10 triệu sessions, API real-time, ẩn danh hóa hoàn chỉnh.", product: "SP-TMDT-002 - Dataset Hành vi TMĐT", rfqDeadline: "10/04/2026", expired: false, quoteStatus: "accepted" as QuoteStatus },
+  { id: "QH-004", rfqId: "RFQ-2026-04-0842", rfqTitle: "Cần dữ liệu giao dịch thẻ tín dụng 2023-2025", buyer: "Ngân hàng TMCP Quốc tế (VIB)", quotedPrice: "2.200.000.000 đ", quotedDate: "01/04/2026", validity: "7 ngày", validUntil: "08/04/2026", description: "Dataset giao dịch thẻ tín dụng ẩn danh hóa PDPA, ≥ 5 triệu records, chuẩn ISO 8583.", product: "SP-TC-001 - Dataset Tín dụng Ngân hàng", rfqDeadline: "15/04/2026", expired: true, quoteStatus: "rejected" as QuoteStatus },
 ];
 
 const statusConfig: Record<string, { label: string; className: string }> = {
@@ -60,10 +95,12 @@ const SellerRFQ = () => {
   const location = useLocation();
   const [selectedRFQ, setSelectedRFQ] = useState<typeof rfqList[0] | null>(null);
   const [showQuoteDialog, setShowQuoteDialog] = useState(false);
+  const [resendQuote, setResendQuote] = useState<typeof quoteHistory[0] | null>(null);
   const [filter, setFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [showQuoteHistory, setShowQuoteHistory] = useState(false);
   const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
+  const [chatInput, setChatInput] = useState("");
 
   // Reset detail view when navigating to this page via sidebar
   useEffect(() => {
@@ -567,7 +604,7 @@ const SellerRFQ = () => {
 
       {/* Quote History Dialog */}
       <Dialog open={showQuoteHistory} onOpenChange={setShowQuoteHistory}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl flex items-center gap-2">
               <History className="w-5 h-5" />Lịch sử chào giá
@@ -580,8 +617,8 @@ const SellerRFQ = () => {
                 <TableHead>Đơn vị mua</TableHead>
                 <TableHead>Giá chào</TableHead>
                 <TableHead>Ngày chào</TableHead>
+                <TableHead>Trạng thái</TableHead>
                 <TableHead>Hiệu lực</TableHead>
-                <TableHead>Sản phẩm đề xuất</TableHead>
                 <TableHead>Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -601,18 +638,22 @@ const SellerRFQ = () => {
                     <TableCell className="font-semibold text-sm">{q.quotedPrice}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{q.quotedDate}</TableCell>
                     <TableCell>
+                      <Badge variant="outline" className={quoteStatusConfig[q.quoteStatus].className}>
+                        {quoteStatusConfig[q.quoteStatus].label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       <span className={`text-sm ${validityPassed ? "text-[hsl(var(--destructive))]" : "text-[hsl(var(--success))]"}`}>
                         {q.validity} {validityPassed ? "(Hết)" : `(đến ${q.validUntil})`}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm max-w-[180px] truncate">{q.product}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setShowQuoteDetail(q)}>
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
                         {!deadlinePassed && validityPassed && (
-                          <Button size="sm" className="h-7 px-2 bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]">
+                          <Button size="sm" className="h-7 px-2 bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]" onClick={() => { setResendQuote(q); }}>
                             <Send className="w-3.5 h-3.5" />
                           </Button>
                         )}
@@ -626,11 +667,18 @@ const SellerRFQ = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Quote Detail Dialog */}
-      <Dialog open={!!showQuoteDetail} onOpenChange={() => setShowQuoteDetail(null)}>
-        <DialogContent className="max-w-lg">
+      {/* Quote Detail Dialog with Chat */}
+      <Dialog open={!!showQuoteDetail} onOpenChange={() => { setShowQuoteDetail(null); setChatInput(""); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chi tiết chào giá</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              Chi tiết chào giá
+              {showQuoteDetail && (
+                <Badge variant="outline" className={quoteStatusConfig[showQuoteDetail.quoteStatus].className}>
+                  {quoteStatusConfig[showQuoteDetail.quoteStatus].label}
+                </Badge>
+              )}
+            </DialogTitle>
           </DialogHeader>
           {showQuoteDetail && (
             <div className="space-y-4">
@@ -670,8 +718,103 @@ const SellerRFQ = () => {
                   <span className="text-foreground">{showQuoteDetail.description}</span>
                 </div>
               </div>
+
+              {/* Chat section for negotiating/accepted/rejected */}
+              {["negotiating", "accepted", "rejected"].includes(showQuoteDetail.quoteStatus) && (
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" /> Trao đổi
+                  </h4>
+                  <ScrollArea className="h-[220px] rounded-lg border p-3">
+                    <div className="space-y-3">
+                      {(chatMessages[showQuoteDetail.id] || []).map((msg, idx) => (
+                        <div key={idx} className={`flex ${msg.role === "seller" ? "justify-end" : "justify-start"}`}>
+                          <div className={`max-w-[80%] rounded-lg p-3 ${msg.role === "seller" ? "bg-primary/10 text-foreground" : "bg-muted text-foreground"}`}>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-xs font-semibold">{msg.sender}</span>
+                              <span className="text-xs text-muted-foreground">{msg.time}</span>
+                            </div>
+                            <p className="text-sm">{msg.content}</p>
+                          </div>
+                        </div>
+                      ))}
+                      {(!chatMessages[showQuoteDetail.id] || chatMessages[showQuoteDetail.id].length === 0) && (
+                        <p className="text-sm text-muted-foreground text-center py-4">Chưa có tin nhắn trao đổi</p>
+                      )}
+                    </div>
+                  </ScrollArea>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Nhập nội dung trả lời..."
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      className="flex-1"
+                      onKeyDown={(e) => { if (e.key === "Enter" && chatInput.trim()) setChatInput(""); }}
+                    />
+                    <Button size="sm" className="h-10 px-3" onClick={() => setChatInput("")}>
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Resend Quote Dialog */}
+      <Dialog open={!!resendQuote} onOpenChange={() => setResendQuote(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Gửi lại chào giá</DialogTitle>
+          </DialogHeader>
+          {resendQuote && (
+            <div className="space-y-4">
+              <div className="p-3 rounded-lg bg-muted text-sm space-y-1">
+                <p><span className="text-muted-foreground">Nhu cầu:</span> <span className="font-medium text-foreground">{resendQuote.rfqTitle}</span></p>
+                <p><span className="text-muted-foreground">Đơn vị mua:</span> <span className="text-foreground">{resendQuote.buyer}</span></p>
+                <p><span className="text-muted-foreground">Giá chào cũ:</span> <span className="text-foreground">{resendQuote.quotedPrice}</span></p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-base">Giá đề xuất mới (VNĐ)</Label>
+                  <Input placeholder="500.000.000" className="mt-1 text-base h-10" />
+                </div>
+                <div>
+                  <Label className="text-base">Thời hạn hiệu lực</Label>
+                  <Select>
+                    <SelectTrigger className="mt-1 h-10 text-base"><SelectValue placeholder="Chọn" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="7">7 ngày</SelectItem>
+                      <SelectItem value="14">14 ngày</SelectItem>
+                      <SelectItem value="30">30 ngày</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label className="text-base">Mô tả chào giá</Label>
+                <Textarea placeholder="Chi tiết về dataset, SLA, và điều khoản..." className="mt-1 text-base" rows={4} />
+              </div>
+              <div>
+                <Label className="text-base">Sản phẩm đề xuất</Label>
+                <Select>
+                  <SelectTrigger className="mt-1 h-10 text-base"><SelectValue placeholder="Chọn sản phẩm có sẵn" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sp1">SP-TC-001 - Dataset Tín dụng Ngân hàng</SelectItem>
+                    <SelectItem value="sp2">SP-BDS-002 - Dữ liệu BĐS TP.HCM</SelectItem>
+                    <SelectItem value="sp3">SP-TMDT-003 - Dataset Thương mại Điện tử</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResendQuote(null)}>Hủy</Button>
+            <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]" onClick={() => setResendQuote(null)}>
+              <Send className="w-4 h-4 mr-2" />Gửi lại chào giá
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
