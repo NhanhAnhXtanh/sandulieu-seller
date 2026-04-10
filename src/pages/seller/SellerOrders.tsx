@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import {
 import {
   FileText, Search, Download, Eye, Clock, CheckCircle, XCircle,
   Truck, ArrowUpRight, Package, DollarSign, TrendingUp, Filter,
-  ThumbsUp, ThumbsDown, ArrowDownUp, Calendar, Star
+  ThumbsUp, ThumbsDown, ArrowDownUp, Calendar, Star, FileSignature, Receipt
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -611,11 +612,20 @@ const SellerOrders = () => {
                 <ReviewSection review={sampleReviews[detailOrder.id]} />
               )}
 
-              {getDetailStatusButton(detailOrder) && (
-                <div className="flex justify-end pt-2">
-                  {getDetailStatusButton(detailOrder)}
-                </div>
-              )}
+              {/* Actions */}
+              <div className="flex justify-end gap-2 pt-2">
+                {detailOrder.status === "completed" && (
+                  <>
+                    <Button variant="outline" onClick={() => { setDetailOpen(false); navigate(`/seller/contracts`, { state: { fromOrder: detailOrder } }); toast.success("Chuyển sang tạo hợp đồng từ đơn hàng"); }}>
+                      <FileSignature className="w-4 h-4 mr-2" />Tạo hợp đồng
+                    </Button>
+                    <Button variant="outline" onClick={() => { setDetailOpen(false); navigate(`/seller/invoices`, { state: { fromOrder: detailOrder } }); toast.success("Chuyển sang xuất hóa đơn từ đơn hàng"); }}>
+                      <Receipt className="w-4 h-4 mr-2" />Xuất hóa đơn
+                    </Button>
+                  </>
+                )}
+                {getDetailStatusButton(detailOrder)}
+              </div>
             </div>
           )}
         </DialogContent>

@@ -47,7 +47,7 @@ import SellerNewsDetail from "./pages/seller/SellerNewsDetail.tsx";
 import SellerTradeFormats from "./pages/seller/SellerTradeFormats.tsx";
 import SellerFAQ from "./pages/seller/SellerFAQ.tsx";
 import SellerFeedback from "./pages/seller/SellerFeedback.tsx";
-import SellerExperiments from "./pages/seller/SellerExperiments.tsx";
+
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -83,7 +83,7 @@ const App = () => (
             <Route path="news/:id" element={<SellerNewsDetail />} />
             <Route path="faq" element={<SellerFAQ />} />
             <Route path="feedback" element={<SellerFeedback />} />
-            <Route path="experiments" element={<SellerExperiments />} />
+            
             <Route path="auctions" element={<SellerAuctions />} />
             <Route path="auctions/new" element={<SellerAuctionNew />} />
             <Route path="auctions/:id" element={<SellerAuctionDetail />} />
