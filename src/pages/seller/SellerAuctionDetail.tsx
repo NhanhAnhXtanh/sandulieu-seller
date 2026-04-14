@@ -24,6 +24,7 @@ import {
   Shield, HelpCircle, Trophy, PartyPopper, UserCheck, UserX, ClipboardList
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { toast } from "sonner";
 
 // --- Data ---
 const auctionData: Record<string, any> = {
@@ -260,6 +261,18 @@ const SellerAuctionDetail = () => {
   const [guideOpen, setGuideOpen] = useState(false);
   const [policyTab, setPolicyTab] = useState("rules");
 
+  // Stop participation
+  const [stopParticipationOpen, setStopParticipationOpen] = useState(false);
+  const [stopReason, setStopReason] = useState("");
+  const [hasStoppedParticipation, setHasStoppedParticipation] = useState(false);
+
+  const handleStopParticipation = () => {
+    setHasStoppedParticipation(true);
+    setStopParticipationOpen(false);
+    setStopReason("");
+    toast.success("Đã ngừng tham gia phiên đấu giá. Tiền đặt cọc sẽ được hoàn trả vào ví.");
+  };
+
   const [reservePrice, setReservePrice] = useState(auction.reservePrice);
   const [notifyContent, setNotifyContent] = useState("");
 
@@ -426,7 +439,7 @@ const SellerAuctionDetail = () => {
             <HelpCircle className="w-4 h-4 mr-2" />Hướng dẫn
           </Button>
           {/* Bid button for non-owner live auctions */}
-          {!auction.isOwner && !isEnded && !sessionEnded && (
+          {!auction.isOwner && !isEnded && !sessionEnded && !hasStoppedParticipation && (
             <Button
               size="lg"
               className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))] text-lg px-8 py-6 shadow-lg"
@@ -434,6 +447,15 @@ const SellerAuctionDetail = () => {
             >
               <Gavel className="w-5 h-5 mr-2" />Đặt giá
             </Button>
+          )}
+          {/* Stop participation button */}
+          {!isEnded && !sessionEnded && !hasStoppedParticipation && (
+            <Button variant="destructive" onClick={() => setStopParticipationOpen(true)}>
+              <XCircle className="w-4 h-4 mr-2" />Ngừng tham gia
+            </Button>
+          )}
+          {hasStoppedParticipation && (
+            <Badge className="bg-muted text-muted-foreground px-4 py-2 text-sm">Đã ngừng tham gia</Badge>
           )}
         </div>
       </div>
@@ -1166,6 +1188,28 @@ const SellerAuctionDetail = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejectReasonOpen(false)}>Hủy</Button>
             <Button variant="destructive" onClick={handleRejectReg} disabled={!rejectReason.trim()}>Xác nhận từ chối</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Stop participation dialog */}
+      <Dialog open={stopParticipationOpen} onOpenChange={setStopParticipationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-[hsl(var(--destructive))]" />
+              Ngừng tham gia phiên đấu giá
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn ngừng tham gia phiên đấu giá này? Tiền đặt cọc (nếu có) sẽ được hoàn trả vào ví của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label>Lý do ngừng tham gia</Label>
+            <Textarea placeholder="Nhập lý do ngừng tham gia (không bắt buộc)..." value={stopReason} onChange={e => setStopReason(e.target.value)} rows={3} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setStopParticipationOpen(false)}>Hủy</Button>
+            <Button variant="destructive" onClick={handleStopParticipation}>Xác nhận ngừng tham gia</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
