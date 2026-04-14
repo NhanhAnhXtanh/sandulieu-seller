@@ -3,25 +3,27 @@ import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 
-type OrgType = "" | "doanh_nghiep" | "cqnn" | "ca_nhan";
-type Role = "" | "ben_mua" | "ben_ban";
-type Step = "type" | "role" | "info" | "account" | "otp" | "done";
+type Classification = "" | "ca_nhan" | "to_chuc";
+type Role = "" | "ben_mua" | "ben_ban" | "trung_gian" | "tham_dinh";
+type OrgType = "" | "doanh_nghiep" | "cqnn";
+type Step = "classification" | "role" | "org_type" | "info" | "account" | "otp" | "done";
 
 const Register = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState<Step>("type");
-  const [orgType, setOrgType] = useState<OrgType>("");
+  const [step, setStep] = useState<Step>("classification");
+  const [classification, setClassification] = useState<Classification>("");
   const [role, setRole] = useState<Role>("");
+  const [orgType, setOrgType] = useState<OrgType>("");
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState("");
 
@@ -33,7 +35,7 @@ const Register = () => {
     nguoiDaiDien: "", chucVu: "", cccd: "", emailDD: "", sdtDD: "",
     namSinh: "", quocTich: "Việt Nam",
     soNhanVien: "", namThanhLap: "", nganhNghe: "",
-    vaiTroDangKy: "", dichVuQuanTam: [] as string[],
+    dichVuQuanTam: [] as string[],
     quyMoSuDung: "", mucDichCuThe: "",
   });
 
@@ -83,10 +85,36 @@ const Register = () => {
     }, 1500);
   };
 
+  const goBack = () => {
+    switch (step) {
+      case "classification": navigate("/login"); break;
+      case "role": setStep("classification"); break;
+      case "org_type": setStep("role"); break;
+      case "info": setStep(classification === "to_chuc" ? "org_type" : "role"); break;
+      case "account": setStep("info"); break;
+      case "otp": setStep("account"); break;
+      default: setStep("classification");
+    }
+  };
+
+  const getStepLabels = () => {
+    if (classification === "to_chuc") {
+      return ["Phân loại", "Vai trò", "Loại tổ chức", "Thông tin", "Tài khoản", "Xác thực"];
+    }
+    return ["Phân loại", "Vai trò", "Thông tin", "Tài khoản", "Xác thực"];
+  };
+
+  const getStepIndex = () => {
+    const isTochuc = classification === "to_chuc";
+    const map: Record<Step, number> = isTochuc
+      ? { classification: 0, role: 1, org_type: 2, info: 3, account: 4, otp: 5, done: 6 }
+      : { classification: 0, role: 1, org_type: 1, info: 2, account: 3, otp: 4, done: 5 };
+    return map[step];
+  };
+
   const StepIndicator = () => {
-    const allSteps = ["Phân loại", "Vai trò", "Thông tin", "Tài khoản", "Xác thực"];
-    const stepMap: Record<Step, number> = { type: 0, role: 1, info: 2, account: 3, otp: 4, done: 5 };
-    const current = stepMap[step];
+    const allSteps = getStepLabels();
+    const current = getStepIndex();
     return (
       <div className="flex items-center justify-center gap-1 mb-6">
         {allSteps.map((s, i) => (
@@ -105,12 +133,17 @@ const Register = () => {
     );
   };
 
+  const getRoleLabel = () => {
+    const labels: Record<string, string> = { ben_mua: "Bên mua", ben_ban: "Bên bán", trung_gian: "Tổ chức trung gian", tham_dinh: "Tổ chức thẩm định" };
+    return labels[role] || "";
+  };
+
   return (
     <div className="min-h-screen bg-navy-gradient flex items-center justify-center p-6">
       <div className="w-full max-w-2xl">
-        <button onClick={() => step === "type" ? navigate("/login") : setStep(step === "role" ? "type" : step === "info" ? "role" : step === "account" ? "info" : step === "otp" ? "account" : "type")} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-6 text-base">
+        <button onClick={goBack} className="flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground mb-6 text-base">
           <ArrowLeft className="w-4 h-4" />
-          {step === "type" ? "Quay lại đăng nhập" : "Quay lại"}
+          {step === "classification" ? "Quay lại đăng nhập" : "Quay lại"}
         </button>
 
         <div className="text-center mb-6">
@@ -124,20 +157,19 @@ const Register = () => {
 
         <Card className="border-0 shadow-xl animate-fade-in">
           <CardContent className="p-6">
-            {/* Step 1: Org Type */}
-            {step === "type" && (
+            {/* Step 1: Classification - Cá nhân / Tổ chức */}
+            {step === "classification" && (
               <div className="space-y-4">
-                <CardTitle className="text-lg text-center">Chọn loại tổ chức</CardTitle>
-                <div className="grid grid-cols-3 gap-4 pt-2">
+                <CardTitle className="text-lg text-center">Chọn phân loại</CardTitle>
+                <div className="grid grid-cols-2 gap-4 pt-2">
                   {[
-                    { value: "ca_nhan" as OrgType, icon: User, title: "Cá nhân", desc: "Cá nhân, hộ kinh doanh" },
-                    { value: "doanh_nghiep" as OrgType, icon: Building2, title: "Doanh nghiệp", desc: "Công ty, tổ chức kinh tế" },
-                    { value: "cqnn" as OrgType, icon: Landmark, title: "Cơ quan nhà nước", desc: "Bộ, Sở, Ban, Ngành" },
+                    { value: "ca_nhan" as Classification, icon: User, title: "Cá nhân", desc: "Cá nhân, hộ kinh doanh" },
+                    { value: "to_chuc" as Classification, icon: Building2, title: "Tổ chức", desc: "Doanh nghiệp, cơ quan nhà nước" },
                   ].map((opt) => (
                     <button
                       key={opt.value}
-                      onClick={() => { setOrgType(opt.value); setStep("role"); }}
-                      className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${orgType === opt.value ? "border-info bg-info/5" : "border-border"}`}
+                      onClick={() => { setClassification(opt.value); setRole(""); setOrgType(""); setStep("role"); }}
+                      className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${classification === opt.value ? "border-info bg-info/5" : "border-border"}`}
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
                       <p className="font-semibold text-foreground">{opt.title}</p>
@@ -152,14 +184,28 @@ const Register = () => {
             {step === "role" && (
               <div className="space-y-4">
                 <CardTitle className="text-lg text-center">Chọn vai trò đăng ký</CardTitle>
-                <div className="grid grid-cols-2 gap-4 pt-2">
+                <p className="text-sm text-muted-foreground text-center">
+                  Phân loại: <Badge variant="secondary">{classification === "ca_nhan" ? "Cá nhân" : "Tổ chức"}</Badge>
+                </p>
+                <div className={`grid ${classification === "to_chuc" ? "grid-cols-2" : "grid-cols-2"} gap-4 pt-2`}>
                   {[
                     { value: "ben_mua" as Role, icon: ShoppingCart, title: "Bên mua", desc: "Khai thác, sử dụng dữ liệu" },
                     { value: "ben_ban" as Role, icon: Store, title: "Bên bán", desc: "Chào bán sản phẩm dữ liệu" },
+                    ...(classification === "to_chuc" ? [
+                      { value: "trung_gian" as Role, icon: Handshake, title: "Tổ chức trung gian", desc: "Môi giới, kết nối dữ liệu" },
+                      { value: "tham_dinh" as Role, icon: ClipboardCheck, title: "Tổ chức thẩm định", desc: "Thẩm định, đánh giá dữ liệu" },
+                    ] : []),
                   ].map((opt) => (
                     <button
                       key={opt.value}
-                      onClick={() => { setRole(opt.value); setStep("info"); }}
+                      onClick={() => {
+                        setRole(opt.value);
+                        if (classification === "ca_nhan") {
+                          setStep("info");
+                        } else {
+                          setStep("org_type");
+                        }
+                      }}
                       className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${role === opt.value ? "border-info bg-info/5" : "border-border"}`}
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
@@ -171,10 +217,39 @@ const Register = () => {
               </div>
             )}
 
-            {/* Step 3: Info */}
-            {step === "info" && orgType === "doanh_nghiep" && (
+            {/* Step 3: Org Type (only for Tổ chức) */}
+            {step === "org_type" && (
+              <div className="space-y-4">
+                <CardTitle className="text-lg text-center">Chọn phân loại tổ chức</CardTitle>
+                <p className="text-sm text-muted-foreground text-center">
+                  Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                </p>
+                <div className="grid grid-cols-2 gap-4 pt-2">
+                  {[
+                    { value: "cqnn" as OrgType, icon: Landmark, title: "Cơ quan nhà nước", desc: "Bộ, Sở, Ban, Ngành" },
+                    { value: "doanh_nghiep" as OrgType, icon: Building2, title: "Doanh nghiệp", desc: "Công ty, tổ chức kinh tế" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setOrgType(opt.value); setStep("info"); }}
+                      className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${orgType === opt.value ? "border-info bg-info/5" : "border-border"}`}
+                    >
+                      <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
+                      <p className="font-semibold text-foreground">{opt.title}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{opt.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 4: Info - Doanh nghiệp */}
+            {step === "info" && (classification === "to_chuc" && orgType === "doanh_nghiep") && (
               <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
                 <CardTitle className="text-lg">Thông tin doanh nghiệp</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                </p>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -383,10 +458,13 @@ const Register = () => {
               </div>
             )}
 
-            {/* Step 3: Info - Cá nhân */}
-            {step === "info" && orgType === "ca_nhan" && (
+            {/* Step 4: Info - Cá nhân */}
+            {step === "info" && classification === "ca_nhan" && (
               <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
                 <CardTitle className="text-lg">Thông tin cá nhân</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label>Họ và tên *</Label>
@@ -529,9 +607,13 @@ const Register = () => {
               </div>
             )}
 
-            {step === "info" && orgType === "cqnn" && (
+            {/* Step 4: Info - CQNN */}
+            {step === "info" && (classification === "to_chuc" && orgType === "cqnn") && (
               <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
                 <CardTitle className="text-lg">Thông tin cơ quan nhà nước</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label>Tên cơ quan *</Label>
@@ -612,7 +694,7 @@ const Register = () => {
               </div>
             )}
 
-            {/* Step 4: Account */}
+            {/* Step 5: Account */}
             {step === "account" && (
               <div className="space-y-5">
                 <CardTitle className="text-lg text-center">Tạo tài khoản đăng nhập</CardTitle>
@@ -644,7 +726,7 @@ const Register = () => {
               </div>
             )}
 
-            {/* Step 5: OTP */}
+            {/* Step 6: OTP */}
             {step === "otp" && (
               <div className="space-y-5 text-center">
                 <CardTitle className="text-lg">Xác thực OTP</CardTitle>
@@ -688,7 +770,7 @@ const Register = () => {
           </CardContent>
         </Card>
 
-        {step === "type" && (
+        {step === "classification" && (
           <p className="text-center text-sm text-primary-foreground/50 mt-4">
             Đã có tài khoản? <Link to="/login" className="text-gold hover:underline">Đăng nhập</Link>
           </p>
