@@ -33,6 +33,9 @@ const Register = () => {
   const [captchaGenerated, setCaptchaGenerated] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const [verifyMethod, setVerifyMethod] = useState<VerifyMethod>("captcha");
+  const [regMethod, setRegMethod] = useState<RegMethod>("manual");
+  const [vneidStep, setVneidStep] = useState(0);
+  const [vneidLoading, setVneidLoading] = useState(false);
 
   const generateCaptcha = () => {
     setCaptchaLoading(true);
@@ -117,12 +120,59 @@ const Register = () => {
     }, 1500);
   };
 
+  const simulateVNeIDAuth = () => {
+    setVneidLoading(true);
+    setVneidStep(0);
+    const steps = [1, 2, 3];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setVneidStep(steps[i]);
+        i++;
+      } else {
+        clearInterval(interval);
+        setVneidLoading(false);
+        // Auto-fill citizen data from VNeID
+        if (classification === "ca_nhan") {
+          setIndividual(prev => ({
+            ...prev,
+            hoTen: "Nguyễn Văn Minh",
+            ngaySinh: "1990-05-15",
+            gioiTinh: "nam",
+            quocTich: "Việt Nam",
+            cccd: "079090012345",
+            ngayCapCCCD: "2021-08-20",
+            noiCapCCCD: "Cục Cảnh sát QLHC về TTXH",
+            diaChi: "Số 25, Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội",
+          }));
+        } else if (orgType === "doanh_nghiep") {
+          setBiz(prev => ({
+            ...prev,
+            nguoiDaiDien: "Nguyễn Văn Minh",
+            cccd: "079090012345",
+            quocTich: "Việt Nam",
+            namSinh: "1990",
+          }));
+        } else if (orgType === "cqnn") {
+          setGov(prev => ({
+            ...prev,
+            nguoiDaiDien: "Nguyễn Văn Minh",
+          }));
+        }
+        toast.success("Xác thực VNeID thành công! Thông tin công dân đã được điền tự động.");
+        setStep("info");
+      }
+    }, 1200);
+  };
+
   const goBack = () => {
     switch (step) {
       case "classification": navigate("/login"); break;
       case "role": setStep("classification"); break;
       case "org_type": setStep("role"); break;
-      case "info": setStep(classification === "to_chuc" ? "org_type" : "role"); break;
+      case "reg_method": setStep(classification === "to_chuc" ? "org_type" : "role"); break;
+      case "vneid_auth": setStep("reg_method"); break;
+      case "info": setStep("reg_method"); break;
       case "account": setStep("info"); break;
       case "otp": setStep("account"); break;
       default: setStep("classification");
@@ -131,16 +181,16 @@ const Register = () => {
 
   const getStepLabels = () => {
     if (classification === "to_chuc") {
-      return ["Phân loại", "Vai trò", "Loại tổ chức", "Thông tin", "Tài khoản", "Xác thực"];
+      return ["Phân loại", "Vai trò", "Loại TC", "Phương thức", "Thông tin", "Tài khoản", "Xác thực"];
     }
-    return ["Phân loại", "Vai trò", "Thông tin", "Tài khoản", "Xác thực"];
+    return ["Phân loại", "Vai trò", "Phương thức", "Thông tin", "Tài khoản", "Xác thực"];
   };
 
   const getStepIndex = () => {
     const isTochuc = classification === "to_chuc";
     const map: Record<Step, number> = isTochuc
-      ? { classification: 0, role: 1, org_type: 2, info: 3, account: 4, otp: 5, done: 6 }
-      : { classification: 0, role: 1, org_type: 1, info: 2, account: 3, otp: 4, done: 5 };
+      ? { classification: 0, role: 1, org_type: 2, reg_method: 3, vneid_auth: 3, info: 4, account: 5, otp: 6, done: 7 }
+      : { classification: 0, role: 1, org_type: 1, reg_method: 2, vneid_auth: 2, info: 3, account: 4, otp: 5, done: 6 };
     return map[step];
   };
 
