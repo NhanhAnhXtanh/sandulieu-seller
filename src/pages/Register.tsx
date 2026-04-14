@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 
@@ -26,6 +26,24 @@ const Register = () => {
   const [orgType, setOrgType] = useState<OrgType>("");
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState("");
+  const [captchaCode, setCaptchaCode] = useState("");
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [captchaGenerated, setCaptchaGenerated] = useState(false);
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+
+  const generateCaptcha = () => {
+    setCaptchaLoading(true);
+    setTimeout(() => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      setCaptchaCode(code);
+      setCaptchaInput("");
+      setCaptchaGenerated(true);
+      setCaptchaLoading(false);
+      toast.success("Mã captcha đã được tạo");
+    }, 800);
+  };
 
   // Business fields
   const [biz, setBiz] = useState({
@@ -67,6 +85,7 @@ const Register = () => {
     if (!account.email) { toast.error("Vui lòng nhập email"); return; }
     if (account.password.length < 8) { toast.error("Mật khẩu tối thiểu 8 ký tự"); return; }
     if (account.password !== account.confirmPassword) { toast.error("Mật khẩu không khớp"); return; }
+    if (captchaGenerated && captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -717,6 +736,44 @@ const Register = () => {
                     <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
                       Tôi đồng ý với <span className="text-info font-medium">Điều khoản sử dụng</span> và <span className="text-info font-medium">Chính sách bảo mật</span> của Sàn Dữ liệu Quốc gia
                     </Label>
+                  </div>
+
+                  {/* Captcha Section */}
+                  <Separator />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-semibold text-info">Mã xác thực (Captcha)</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={generateCaptcha}
+                        disabled={captchaLoading}
+                        className="text-xs"
+                      >
+                        {captchaLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-1" />}
+                        {captchaGenerated ? "Lấy mã mới" : "Lấy mã captcha"}
+                      </Button>
+                    </div>
+                    {captchaGenerated && (
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-muted border border-border select-none">
+                          <span className="text-xl font-mono font-bold tracking-[0.3em] text-foreground" style={{ textDecoration: "line-through", textDecorationColor: "hsl(var(--muted-foreground) / 0.3)" }}>
+                            {captchaCode}
+                          </span>
+                        </div>
+                        <Input
+                          placeholder="Nhập mã captcha"
+                          value={captchaInput}
+                          onChange={(e) => setCaptchaInput(e.target.value)}
+                          className="h-11 flex-1"
+                          maxLength={6}
+                        />
+                      </div>
+                    )}
+                    {!captchaGenerated && (
+                      <p className="text-xs text-muted-foreground">Nhấn "Lấy mã captcha" để nhận mã xác thực trước khi gửi OTP.</p>
+                    )}
                   </div>
                 </div>
                 <Button onClick={handleSendOTP} className="w-full h-11" disabled={loading}>
