@@ -637,6 +637,7 @@ const Register = () => {
                 <CardTitle className="text-lg">Thông tin cá nhân</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                  {regMethod === "vneid" && <Badge className="ml-2 bg-gold/20 text-gold border-gold/30">VNeID</Badge>}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -786,6 +787,7 @@ const Register = () => {
                 <CardTitle className="text-lg">Thông tin cơ quan nhà nước</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                  {regMethod === "vneid" && <Badge className="ml-2 bg-gold/20 text-gold border-gold/30">VNeID</Badge>}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
