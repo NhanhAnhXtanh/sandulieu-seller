@@ -24,6 +24,7 @@ import {
   Shield, HelpCircle, Trophy, PartyPopper, UserCheck, UserX, ClipboardList
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { toast } from "sonner";
 
 // --- Data ---
 const auctionData: Record<string, any> = {
