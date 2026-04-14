@@ -16,8 +16,9 @@ import { Separator } from "@/components/ui/separator";
 type Classification = "" | "ca_nhan" | "to_chuc";
 type Role = "" | "ben_mua" | "ben_ban" | "trung_gian" | "tham_dinh";
 type OrgType = "" | "doanh_nghiep" | "cqnn";
-type Step = "classification" | "role" | "org_type" | "info" | "account" | "otp" | "done";
+type Step = "classification" | "role" | "org_type" | "reg_method" | "vneid_auth" | "info" | "account" | "otp" | "done";
 type VerifyMethod = "captcha" | "otp";
+type RegMethod = "manual" | "vneid";
 
 const Register = () => {
   const navigate = useNavigate();
