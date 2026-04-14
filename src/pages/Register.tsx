@@ -79,7 +79,7 @@ const Register = () => {
     email: "", password: "", confirmPassword: "",
   });
 
-  const services = ["Xác thực VNeID", "Mã số thuế cá nhân", "Thông tin doanh nghiệp", "BHXH lookup", "Cư trú điện tử"];
+  
 
   const handleSendOTP = () => {
     if (!account.email) { toast.error("Vui lòng nhập email"); return; }
