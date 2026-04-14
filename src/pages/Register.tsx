@@ -705,45 +705,8 @@ const Register = () => {
                     <Label>Quy mô dự kiến</Label>
                     <Input placeholder="50.000-100.000 lượt/tháng" value={gov.quyMoDuKien} onChange={(e) => setGov({...gov, quyMoDuKien: e.target.value})} />
                   </div>
-                  </div>
+                </div>
 
-                  {/* Captcha Section */}
-                  <Separator />
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-sm font-semibold text-info">Mã xác thực (Captcha)</Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={generateCaptcha}
-                        disabled={captchaLoading}
-                        className="text-xs"
-                      >
-                        {captchaLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-1" />}
-                        {captchaGenerated ? "Lấy mã mới" : "Lấy mã captcha"}
-                      </Button>
-                    </div>
-                    {captchaGenerated && (
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-muted border border-border select-none">
-                          <span className="text-xl font-mono font-bold tracking-[0.3em] text-foreground" style={{ textDecoration: "line-through", textDecorationColor: "hsl(var(--muted-foreground) / 0.3)" }}>
-                            {captchaCode}
-                          </span>
-                        </div>
-                        <Input
-                          placeholder="Nhập mã captcha"
-                          value={captchaInput}
-                          onChange={(e) => setCaptchaInput(e.target.value)}
-                          className="h-11 flex-1"
-                          maxLength={6}
-                        />
-                      </div>
-                    )}
-                    {!captchaGenerated && (
-                      <p className="text-xs text-muted-foreground">Nhấn "Lấy mã captcha" để nhận mã xác thực trước khi gửi OTP.</p>
-                    )}
-                  </div>
                 <Button onClick={() => setStep("account")} className="w-full h-11">
                   Tiếp tục <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
