@@ -17,6 +17,7 @@ type Classification = "" | "ca_nhan" | "to_chuc";
 type Role = "" | "ben_mua" | "ben_ban" | "trung_gian" | "tham_dinh";
 type OrgType = "" | "doanh_nghiep" | "cqnn";
 type Step = "classification" | "role" | "org_type" | "info" | "account" | "otp" | "done";
+type VerifyMethod = "captcha" | "otp";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ const Register = () => {
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaGenerated, setCaptchaGenerated] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
+  const [verifyMethod, setVerifyMethod] = useState<VerifyMethod>("captcha");
 
   const generateCaptcha = () => {
     setCaptchaLoading(true);
@@ -81,17 +83,27 @@ const Register = () => {
 
   
 
-  const handleSendOTP = () => {
+  const handleSubmitAccount = () => {
     if (!account.email) { toast.error("Vui lòng nhập email"); return; }
     if (account.password.length < 8) { toast.error("Mật khẩu tối thiểu 8 ký tự"); return; }
     if (account.password !== account.confirmPassword) { toast.error("Mật khẩu không khớp"); return; }
-    if (captchaGenerated && captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setStep("otp");
-      toast.success("Mã OTP đã gửi tới " + account.email);
-    }, 1500);
+    if (verifyMethod === "captcha") {
+      if (!captchaGenerated) { toast.error("Vui lòng lấy mã captcha"); return; }
+      if (captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        setStep("done");
+        toast.success("Đăng ký thành công!");
+      }, 1500);
+    } else {
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        setStep("otp");
+        toast.success("Mã OTP đã gửi tới " + account.email);
+      }, 1500);
+    }
   };
 
   const handleVerifyOTP = () => {
@@ -725,7 +737,7 @@ const Register = () => {
             {step === "account" && (
               <div className="space-y-5">
                 <CardTitle className="text-lg text-center">Tạo tài khoản đăng nhập</CardTitle>
-                <p className="text-base text-muted-foreground text-center">Nhập email và mật khẩu. Hệ thống sẽ gửi mã OTP xác thực.</p>
+                <p className="text-base text-muted-foreground text-center">Nhập email và mật khẩu, sau đó chọn phương thức xác thực.</p>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label>Email đăng nhập *</Label>
@@ -746,47 +758,74 @@ const Register = () => {
                     </Label>
                   </div>
 
-                  {/* Captcha Section */}
+                  {/* Verification Method Selection */}
                   <Separator />
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-sm font-semibold text-info">Mã xác thực (Captcha)</Label>
-                      <Button
+                    <Label className="text-sm font-semibold">Chọn phương thức xác thực</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={generateCaptcha}
-                        disabled={captchaLoading}
-                        className="text-xs"
+                        onClick={() => setVerifyMethod("captcha")}
+                        className={`p-3 rounded-lg border-2 text-center transition-colors ${verifyMethod === "captcha" ? "border-info bg-info/5" : "border-border hover:border-info/50"}`}
                       >
-                        {captchaLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-1" />}
-                        {captchaGenerated ? "Lấy mã mới" : "Lấy mã captcha"}
-                      </Button>
+                        <Shield className="w-5 h-5 mx-auto mb-1 text-info" />
+                        <p className="text-sm font-medium text-foreground">Mã Captcha</p>
+                        <p className="text-xs text-muted-foreground">Nhập mã xác thực hình ảnh</p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVerifyMethod("otp")}
+                        className={`p-3 rounded-lg border-2 text-center transition-colors ${verifyMethod === "otp" ? "border-info bg-info/5" : "border-border hover:border-info/50"}`}
+                      >
+                        <CheckCircle2 className="w-5 h-5 mx-auto mb-1 text-info" />
+                        <p className="text-sm font-medium text-foreground">Mã OTP</p>
+                        <p className="text-xs text-muted-foreground">Gửi mã xác thực qua email</p>
+                      </button>
                     </div>
-                    {captchaGenerated && (
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-muted border border-border select-none">
-                          <span className="text-xl font-mono font-bold tracking-[0.3em] text-foreground" style={{ textDecoration: "line-through", textDecorationColor: "hsl(var(--muted-foreground) / 0.3)" }}>
-                            {captchaCode}
-                          </span>
+
+                    {/* Captcha Section - only if captcha selected */}
+                    {verifyMethod === "captcha" && (
+                      <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-semibold text-info">Mã xác thực (Captcha)</Label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={generateCaptcha}
+                            disabled={captchaLoading}
+                            className="text-xs"
+                          >
+                            {captchaLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-1" />}
+                            {captchaGenerated ? "Lấy mã mới" : "Lấy mã captcha"}
+                          </Button>
                         </div>
-                        <Input
-                          placeholder="Nhập mã captcha"
-                          value={captchaInput}
-                          onChange={(e) => setCaptchaInput(e.target.value)}
-                          className="h-11 flex-1"
-                          maxLength={6}
-                        />
+                        {captchaGenerated && (
+                          <div className="flex items-center gap-3">
+                            <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-muted border border-border select-none">
+                              <span className="text-xl font-mono font-bold tracking-[0.3em] text-foreground" style={{ textDecoration: "line-through", textDecorationColor: "hsl(var(--muted-foreground) / 0.3)" }}>
+                                {captchaCode}
+                              </span>
+                            </div>
+                            <Input
+                              placeholder="Nhập mã captcha"
+                              value={captchaInput}
+                              onChange={(e) => setCaptchaInput(e.target.value)}
+                              className="h-11 flex-1"
+                              maxLength={6}
+                            />
+                          </div>
+                        )}
+                        {!captchaGenerated && (
+                          <p className="text-xs text-muted-foreground">Nhấn "Lấy mã captcha" để nhận mã xác thực.</p>
+                        )}
                       </div>
-                    )}
-                    {!captchaGenerated && (
-                      <p className="text-xs text-muted-foreground">Nhấn "Lấy mã captcha" để nhận mã xác thực trước khi gửi OTP.</p>
                     )}
                   </div>
                 </div>
-                <Button onClick={handleSendOTP} className="w-full h-11" disabled={loading}>
+                <Button onClick={handleSubmitAccount} className="w-full h-11" disabled={loading}>
                   {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Gửi mã OTP xác thực
+                  {verifyMethod === "captcha" ? "Xác thực & Đăng ký" : "Gửi mã OTP xác thực"}
                 </Button>
               </div>
             )}
