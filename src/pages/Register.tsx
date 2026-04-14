@@ -17,6 +17,7 @@ type Classification = "" | "ca_nhan" | "to_chuc";
 type Role = "" | "ben_mua" | "ben_ban" | "trung_gian" | "tham_dinh";
 type OrgType = "" | "doanh_nghiep" | "cqnn";
 type Step = "classification" | "role" | "org_type" | "info" | "account" | "otp" | "done";
+type VerifyMethod = "captcha" | "otp";
 
 const Register = () => {
   const navigate = useNavigate();
