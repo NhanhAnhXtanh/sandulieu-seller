@@ -1191,6 +1191,28 @@ const SellerAuctionDetail = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Stop participation dialog */}
+      <Dialog open={stopParticipationOpen} onOpenChange={setStopParticipationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-[hsl(var(--destructive))]" />
+              Ngừng tham gia phiên đấu giá
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn ngừng tham gia phiên đấu giá này? Tiền đặt cọc (nếu có) sẽ được hoàn trả vào ví của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label>Lý do ngừng tham gia</Label>
+            <Textarea placeholder="Nhập lý do ngừng tham gia (không bắt buộc)..." value={stopReason} onChange={e => setStopReason(e.target.value)} rows={3} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setStopParticipationOpen(false)}>Hủy</Button>
+            <Button variant="destructive" onClick={handleStopParticipation}>Xác nhận ngừng tham gia</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
