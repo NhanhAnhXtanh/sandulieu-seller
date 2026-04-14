@@ -26,6 +26,24 @@ const Register = () => {
   const [orgType, setOrgType] = useState<OrgType>("");
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState("");
+  const [captchaCode, setCaptchaCode] = useState("");
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [captchaGenerated, setCaptchaGenerated] = useState(false);
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+
+  const generateCaptcha = () => {
+    setCaptchaLoading(true);
+    setTimeout(() => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      setCaptchaCode(code);
+      setCaptchaInput("");
+      setCaptchaGenerated(true);
+      setCaptchaLoading(false);
+      toast.success("Mã captcha đã được tạo");
+    }, 800);
+  };
 
   // Business fields
   const [biz, setBiz] = useState({
