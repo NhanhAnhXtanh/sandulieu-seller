@@ -53,7 +53,7 @@ const Register = () => {
     nguoiDaiDien: "", chucVu: "", cccd: "", emailDD: "", sdtDD: "",
     namSinh: "", quocTich: "Việt Nam",
     soNhanVien: "", namThanhLap: "", nganhNghe: "",
-    dichVuQuanTam: [] as string[],
+    linhVucQuanTam: "",
     quyMoSuDung: "", mucDichCuThe: "",
   });
 
@@ -71,7 +71,7 @@ const Register = () => {
   const [gov, setGov] = useState({
     tenCoQuan: "", maDinhDanh: "", capCoQuan: "", linhVuc: "",
     diaChi: "", nguoiDaiDien: "", chucVu: "", email: "", sdt: "",
-    mucDichSuDung: "", quyMoDuKien: "",
+    mucDichSuDung: "", quyMoDuKien: "", linhVucQuanTam: "",
   });
 
   // Account fields
@@ -440,26 +440,19 @@ const Register = () => {
                 <h3 className="font-semibold text-base text-info">Mục đích sử dụng Sàn DL</h3>
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label>Dịch vụ quan tâm</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {services.map((s) => (
-                        <Badge
-                          key={s}
-                          variant={biz.dichVuQuanTam.includes(s) ? "default" : "outline"}
-                          className="cursor-pointer"
-                          onClick={() => {
-                            setBiz({
-                              ...biz,
-                              dichVuQuanTam: biz.dichVuQuanTam.includes(s)
-                                ? biz.dichVuQuanTam.filter((x) => x !== s)
-                                : [...biz.dichVuQuanTam, s],
-                            });
-                          }}
-                        >
-                          {s}
-                        </Badge>
-                      ))}
-                    </div>
+                    <Label>Lĩnh vực quan tâm</Label>
+                    <Select value={biz.linhVucQuanTam} onValueChange={(v) => setBiz({...biz, linhVucQuanTam: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn lĩnh vực" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="tai_chinh">Tài chính - Ngân hàng</SelectItem>
+                        <SelectItem value="cong_nghe">Công nghệ thông tin</SelectItem>
+                        <SelectItem value="bat_dong_san">Bất động sản</SelectItem>
+                        <SelectItem value="giao_duc">Giáo dục</SelectItem>
+                        <SelectItem value="y_te">Y tế</SelectItem>
+                        <SelectItem value="nghien_cuu">Nghiên cứu khoa học</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>Quy mô sử dụng dự kiến</Label>
@@ -697,6 +690,21 @@ const Register = () => {
                 <Separator />
                 <h3 className="font-semibold text-base text-info">Mục đích sử dụng</h3>
                 <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label>Lĩnh vực quan tâm</Label>
+                    <Select value={gov.linhVucQuanTam} onValueChange={(v) => setGov({...gov, linhVucQuanTam: v})}>
+                      <SelectTrigger><SelectValue placeholder="Chọn lĩnh vực" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="tai_chinh">Tài chính - Ngân hàng</SelectItem>
+                        <SelectItem value="cong_nghe">Công nghệ thông tin</SelectItem>
+                        <SelectItem value="bat_dong_san">Bất động sản</SelectItem>
+                        <SelectItem value="giao_duc">Giáo dục</SelectItem>
+                        <SelectItem value="y_te">Y tế</SelectItem>
+                        <SelectItem value="nghien_cuu">Nghiên cứu khoa học</SelectItem>
+                        <SelectItem value="khac">Khác</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div className="space-y-1.5">
                     <Label>Mục đích sử dụng Sàn DL</Label>
                     <Textarea placeholder="Tra cứu, xác thực thông tin công dân phục vụ giải quyết TTHC..." value={gov.mucDichSuDung} onChange={(e) => setGov({...gov, mucDichSuDung: e.target.value})} rows={3} />
