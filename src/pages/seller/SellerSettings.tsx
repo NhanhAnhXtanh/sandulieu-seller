@@ -20,10 +20,11 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import {
   Building, Users, CreditCard, Shield, Bell, Monitor,
   Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
-  Mail, Eye, EyeOff, Lock, Check, FileText, PenTool, Upload, Download, RefreshCw
+  Mail, Eye, EyeOff, Lock, Check, FileText, PenTool, Upload, Download, RefreshCw, Search, Star as StarIcon
 } from "lucide-react";
 
 const tabs = [
@@ -91,6 +92,471 @@ const loginHistory = [
   { date: "07/04/2026 14:22", ip: "42.112.xxx.xxx", device: "Safari / macOS", status: "Thành công" },
   { date: "06/04/2026 09:00", ip: "113.190.xxx.xxx", device: "Chrome / Windows", status: "Thành công" },
 ];
+
+// ===================== BILLING TAB =====================
+interface PaymentInfo {
+  id: string; bank: string; accountNumber: string; accountName: string; branch: string; isDefault: boolean;
+}
+const initialPayments: PaymentInfo[] = [
+  { id: "1", bank: "Vietcombank", accountNumber: "•••• 3847", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hồ Chí Minh", isDefault: true },
+  { id: "2", bank: "Techcombank", accountNumber: "•••• 9821", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hà Nội", isDefault: false },
+];
+
+const BillingTab = () => {
+  const [payments, setPayments] = useState<PaymentInfo[]>(initialPayments);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [editItem, setEditItem] = useState<PaymentInfo | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [form, setForm] = useState({ bank: "", accountNumber: "", accountName: "", branch: "" });
+
+  const filtered = payments.filter(p => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return p.bank.toLowerCase().includes(q) || p.accountName.toLowerCase().includes(q) || p.accountNumber.includes(q);
+  });
+
+  const handleSave = () => {
+    if (editItem) {
+      setPayments(prev => prev.map(p => p.id === editItem.id ? { ...p, ...form } : p));
+      setEditItem(null);
+      toast.success("Đã cập nhật thông tin thanh toán");
+    } else {
+      setPayments(prev => [...prev, { id: Date.now().toString(), ...form, isDefault: false }]);
+      setShowAdd(false);
+      toast.success("Đã thêm thông tin thanh toán");
+    }
+    setForm({ bank: "", accountNumber: "", accountName: "", branch: "" });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl flex items-center gap-2"><CreditCard className="w-5 h-5" /> Thanh toán & Thuế</CardTitle>
+        <CardDescription className="text-base">Quản lý thông tin thanh toán và thuế cho cá nhân / tổ chức</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-semibold">Danh sách tài khoản thanh toán</h3>
+            <Button className="gap-2" onClick={() => { setShowAdd(true); setForm({ bank: "", accountNumber: "", accountName: "", branch: "" }); }}><Plus className="w-4 h-4" /> Thêm tài khoản</Button>
+          </div>
+          <div className="relative max-w-sm mb-3">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input placeholder="Tìm tài khoản..." className="pl-9 h-10" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Ngân hàng</TableHead>
+                <TableHead>Số tài khoản</TableHead>
+                <TableHead>Chủ tài khoản</TableHead>
+                <TableHead>Chi nhánh</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map(p => (
+                <TableRow key={p.id}>
+                  <TableCell className="font-medium text-foreground">{p.bank}</TableCell>
+                  <TableCell className="font-mono text-sm">{p.accountNumber}</TableCell>
+                  <TableCell className="text-sm">{p.accountName}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{p.branch}</TableCell>
+                  <TableCell>{p.isDefault ? <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]">Mặc định</Badge> : <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => { setPayments(prev => prev.map(x => ({ ...x, isDefault: x.id === p.id }))); toast.success("Đã đặt làm mặc định"); }}>Đặt mặc định</Button>}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => { setEditItem(p); setForm({ bank: p.bank, accountNumber: p.accountNumber, accountName: p.accountName, branch: p.branch }); }}><Pencil className="w-3.5 h-3.5" /></Button>
+                      <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))]" onClick={() => { setPayments(prev => prev.filter(x => x.id !== p.id)); toast.success("Đã xóa"); }}><Trash2 className="w-3.5 h-3.5" /></Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        <Separator />
+        <div>
+          <h3 className="text-base font-semibold mb-3">Thông tin thuế</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div><Label>Mã số thuế</Label><Input defaultValue="0316789012" className="mt-1 h-10" readOnly /></div>
+            <div><Label>Loại hình</Label><Select defaultValue="ctcp"><SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ctcp">Công ty cổ phần</SelectItem><SelectItem value="tnhh">Công ty TNHH</SelectItem><SelectItem value="canhan">Cá nhân</SelectItem></SelectContent></Select></div>
+            <div><Label>Tên đơn vị (trên hóa đơn)</Label><Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="mt-1 h-10" /></div>
+            <div><Label>Địa chỉ ĐKKD</Label><Input defaultValue="Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM" className="mt-1 h-10" /></div>
+          </div>
+        </div>
+
+        <Separator />
+        <div>
+          <h3 className="text-base font-semibold mb-3">Phí nền tảng</h3>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="p-4 rounded-lg bg-muted"><p className="text-sm text-muted-foreground">Phí hoa hồng</p><p className="text-xl font-bold text-foreground mt-1">5%</p></div>
+            <div className="p-4 rounded-lg bg-muted"><p className="text-sm text-muted-foreground">Thuế VAT giữ lại</p><p className="text-xl font-bold text-foreground mt-1">8%</p></div>
+            <div className="p-4 rounded-lg bg-muted"><p className="text-sm text-muted-foreground">Thuế TNDN</p><p className="text-xl font-bold text-foreground mt-1">20%</p></div>
+          </div>
+        </div>
+        <div className="flex justify-end"><Button className="text-base h-10 px-8">Lưu thay đổi</Button></div>
+      </CardContent>
+
+      <Dialog open={showAdd || !!editItem} onOpenChange={open => { if (!open) { setShowAdd(false); setEditItem(null); } }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editItem ? "Chỉnh sửa thông tin thanh toán" : "Thêm tài khoản thanh toán"}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div><Label>Ngân hàng *</Label><Input className="mt-1 h-10" placeholder="VD: Vietcombank" value={form.bank} onChange={e => setForm({ ...form, bank: e.target.value })} /></div>
+            <div><Label>Số tài khoản *</Label><Input className="mt-1 h-10" placeholder="Nhập số tài khoản" value={form.accountNumber} onChange={e => setForm({ ...form, accountNumber: e.target.value })} /></div>
+            <div><Label>Chủ tài khoản *</Label><Input className="mt-1 h-10" placeholder="Tên chủ tài khoản" value={form.accountName} onChange={e => setForm({ ...form, accountName: e.target.value })} /></div>
+            <div><Label>Chi nhánh</Label><Input className="mt-1 h-10" placeholder="Chi nhánh" value={form.branch} onChange={e => setForm({ ...form, branch: e.target.value })} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowAdd(false); setEditItem(null); }}>Hủy</Button>
+            <Button onClick={handleSave}>{editItem ? "Cập nhật" : "Thêm mới"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+};
+
+// ===================== INVOICE TAB =====================
+interface InvoiceInfo {
+  id: string; type: "org" | "individual"; name: string; taxCode: string; address: string; email: string; phone: string; representative?: string; position?: string; cccd?: string; isDefault: boolean;
+}
+const initialInvoices: InvoiceInfo[] = [
+  { id: "1", type: "org", name: "CTCP Dữ liệu Tài chính Việt", taxCode: "0316789012", address: "Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM", email: "invoice@dltc.vn", phone: "028-3823-4567", representative: "Trần Thị Mai", position: "Giám đốc", isDefault: true },
+  { id: "2", type: "individual", name: "Trần Thị Mai", taxCode: "", address: "456 Lê Lợi, Q.1, TP.HCM", email: "mai.tran@gmail.com", phone: "0912345678", cccd: "079012345678", isDefault: false },
+];
+
+const InvoiceTab = () => {
+  const [invoices, setInvoices] = useState<InvoiceInfo[]>(initialInvoices);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [editItem, setEditItem] = useState<InvoiceInfo | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [viewItem, setViewItem] = useState<InvoiceInfo | null>(null);
+  const [formType, setFormType] = useState<"org" | "individual">("org");
+  const [form, setForm] = useState({ name: "", taxCode: "", address: "", email: "", phone: "", representative: "", position: "", cccd: "" });
+
+  const filtered = invoices.filter(p => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return p.name.toLowerCase().includes(q) || p.taxCode.includes(q) || p.email.toLowerCase().includes(q);
+  });
+
+  const handleSave = () => {
+    if (editItem) {
+      setInvoices(prev => prev.map(p => p.id === editItem.id ? { ...p, ...form, type: formType } : p));
+      setEditItem(null);
+      toast.success("Đã cập nhật thông tin hóa đơn");
+    } else {
+      setInvoices(prev => [...prev, { id: Date.now().toString(), ...form, type: formType, isDefault: false }]);
+      setShowAdd(false);
+      toast.success("Đã thêm thông tin hóa đơn");
+    }
+  };
+
+  const openEdit = (item: InvoiceInfo) => {
+    setEditItem(item);
+    setFormType(item.type);
+    setForm({ name: item.name, taxCode: item.taxCode, address: item.address, email: item.email, phone: item.phone, representative: item.representative || "", position: item.position || "", cccd: item.cccd || "" });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl flex items-center gap-2"><FileText className="w-5 h-5" /> Thiết lập hóa đơn</CardTitle>
+        <CardDescription className="text-base">Quản lý thông tin xuất hóa đơn cho cá nhân và tổ chức</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="relative max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input placeholder="Tìm thông tin hóa đơn..." className="pl-9 h-10" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+          </div>
+          <Button className="gap-2" onClick={() => { setShowAdd(true); setFormType("org"); setForm({ name: "", taxCode: "", address: "", email: "", phone: "", representative: "", position: "", cccd: "" }); }}><Plus className="w-4 h-4" /> Thêm mới</Button>
+        </div>
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Loại</TableHead>
+              <TableHead>Tên</TableHead>
+              <TableHead>MST / CCCD</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map(inv => (
+              <TableRow key={inv.id}>
+                <TableCell><Badge variant="outline" className="text-xs">{inv.type === "org" ? "Tổ chức" : "Cá nhân"}</Badge></TableCell>
+                <TableCell className="font-medium text-foreground">{inv.name}</TableCell>
+                <TableCell className="text-sm font-mono">{inv.type === "org" ? inv.taxCode : inv.cccd}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{inv.email}</TableCell>
+                <TableCell>{inv.isDefault ? <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]">Mặc định</Badge> : <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => { setInvoices(prev => prev.map(x => ({ ...x, isDefault: x.id === inv.id }))); toast.success("Đã đặt làm mặc định"); }}>Đặt mặc định</Button>}</TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="sm" onClick={() => setViewItem(inv)}><Eye className="w-3.5 h-3.5" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(inv)}><Pencil className="w-3.5 h-3.5" /></Button>
+                    <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))]" onClick={() => { setInvoices(prev => prev.filter(x => x.id !== inv.id)); toast.success("Đã xóa"); }}><Trash2 className="w-3.5 h-3.5" /></Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        <Separator />
+        <div>
+          <h3 className="text-base font-semibold mb-3">Tùy chọn hóa đơn</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div><p className="font-medium text-foreground">Tự động xuất hóa đơn sau khi thanh toán</p><p className="text-sm text-muted-foreground">Hóa đơn sẽ được tạo tự động khi giao dịch hoàn tất</p></div>
+              <Switch defaultChecked />
+            </div>
+            <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div><p className="font-medium text-foreground">Gửi hóa đơn qua email</p><p className="text-sm text-muted-foreground">Tự động gửi bản sao hóa đơn tới email đăng ký</p></div>
+              <Switch defaultChecked />
+            </div>
+          </div>
+        </div>
+      </CardContent>
+
+      {/* View Detail Dialog */}
+      <Dialog open={!!viewItem} onOpenChange={open => !open && setViewItem(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Chi tiết thông tin hóa đơn</DialogTitle></DialogHeader>
+          {viewItem && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><p className="text-sm text-muted-foreground">Loại</p><p className="font-medium text-foreground">{viewItem.type === "org" ? "Tổ chức" : "Cá nhân"}</p></div>
+                <div><p className="text-sm text-muted-foreground">{viewItem.type === "org" ? "MST" : "CCCD"}</p><p className="font-medium text-foreground">{viewItem.type === "org" ? viewItem.taxCode : viewItem.cccd}</p></div>
+                <div className="col-span-2"><p className="text-sm text-muted-foreground">Tên</p><p className="font-medium text-foreground">{viewItem.name}</p></div>
+                <div className="col-span-2"><p className="text-sm text-muted-foreground">Địa chỉ</p><p className="font-medium text-foreground">{viewItem.address}</p></div>
+                <div><p className="text-sm text-muted-foreground">Email</p><p className="font-medium text-foreground">{viewItem.email}</p></div>
+                <div><p className="text-sm text-muted-foreground">SĐT</p><p className="font-medium text-foreground">{viewItem.phone}</p></div>
+                {viewItem.representative && <div><p className="text-sm text-muted-foreground">Người đại diện</p><p className="font-medium text-foreground">{viewItem.representative}</p></div>}
+                {viewItem.position && <div><p className="text-sm text-muted-foreground">Chức vụ</p><p className="font-medium text-foreground">{viewItem.position}</p></div>}
+              </div>
+            </div>
+          )}
+          <DialogFooter><Button variant="outline" onClick={() => setViewItem(null)}>Đóng</Button><Button onClick={() => { if (viewItem) openEdit(viewItem); setViewItem(null); }}>Chỉnh sửa</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={showAdd || !!editItem} onOpenChange={open => { if (!open) { setShowAdd(false); setEditItem(null); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>{editItem ? "Chỉnh sửa thông tin hóa đơn" : "Thêm thông tin hóa đơn"}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div><Label>Phân loại</Label>
+              <Select value={formType} onValueChange={(v: "org" | "individual") => setFormType(v)}>
+                <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="org">Tổ chức</SelectItem><SelectItem value="individual">Cá nhân</SelectItem></SelectContent>
+              </Select>
+            </div>
+            <div><Label>{formType === "org" ? "Tên đơn vị *" : "Họ và tên *"}</Label><Input className="mt-1 h-10" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+            {formType === "org" ? (
+              <div><Label>Mã số thuế *</Label><Input className="mt-1 h-10" value={form.taxCode} onChange={e => setForm({ ...form, taxCode: e.target.value })} /></div>
+            ) : (
+              <div><Label>CCCD/CMND *</Label><Input className="mt-1 h-10" value={form.cccd} onChange={e => setForm({ ...form, cccd: e.target.value })} /></div>
+            )}
+            <div><Label>Địa chỉ *</Label><Input className="mt-1 h-10" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Email</Label><Input className="mt-1 h-10" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></div>
+              <div><Label>SĐT</Label><Input className="mt-1 h-10" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></div>
+            </div>
+            {formType === "org" && (
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label>Người đại diện</Label><Input className="mt-1 h-10" value={form.representative} onChange={e => setForm({ ...form, representative: e.target.value })} /></div>
+                <div><Label>Chức vụ</Label><Input className="mt-1 h-10" value={form.position} onChange={e => setForm({ ...form, position: e.target.value })} /></div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowAdd(false); setEditItem(null); }}>Hủy</Button>
+            <Button onClick={handleSave}>{editItem ? "Cập nhật" : "Thêm mới"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+};
+
+// ===================== SIGNATURE TAB =====================
+interface SignatureInfo {
+  id: string; type: "org" | "individual"; name: string; provider: string; serial: string; issuedDate: string; expiryDate: string; algorithm: string; status: "Còn hiệu lực" | "Hết hạn"; isDefault: boolean;
+}
+const initialSignatures: SignatureInfo[] = [
+  { id: "1", type: "org", name: "CTCP Dữ liệu Tài chính Việt", provider: "VNPT-CA", serial: "7A8B9C...", issuedDate: "15/01/2025", expiryDate: "15/01/2027", algorithm: "RSA-2048 / SHA-256", status: "Còn hiệu lực", isDefault: true },
+  { id: "2", type: "individual", name: "Trần Thị Mai", provider: "Viettel-CA", serial: "3D4E5F...", issuedDate: "20/03/2025", expiryDate: "20/03/2027", algorithm: "RSA-2048 / SHA-256", status: "Còn hiệu lực", isDefault: false },
+];
+
+const SignatureTab = () => {
+  const [sigs, setSigs] = useState<SignatureInfo[]>(initialSignatures);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [editItem, setEditItem] = useState<SignatureInfo | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [viewItem, setViewItem] = useState<SignatureInfo | null>(null);
+  const [formType, setFormType] = useState<"org" | "individual">("org");
+  const [form, setForm] = useState({ name: "", provider: "", serial: "", issuedDate: "", expiryDate: "", algorithm: "RSA-2048 / SHA-256" });
+
+  const filtered = sigs.filter(s => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q) || s.serial.toLowerCase().includes(q);
+  });
+
+  const handleSave = () => {
+    if (editItem) {
+      setSigs(prev => prev.map(s => s.id === editItem.id ? { ...s, ...form, type: formType } : s));
+      setEditItem(null);
+      toast.success("Đã cập nhật chứng thư số");
+    } else {
+      setSigs(prev => [...prev, { id: Date.now().toString(), ...form, type: formType, status: "Còn hiệu lực" as const, isDefault: false }]);
+      setShowAdd(false);
+      toast.success("Đã thêm chứng thư số");
+    }
+  };
+
+  const openEdit = (item: SignatureInfo) => {
+    setEditItem(item);
+    setFormType(item.type);
+    setForm({ name: item.name, provider: item.provider, serial: item.serial, issuedDate: item.issuedDate, expiryDate: item.expiryDate, algorithm: item.algorithm });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl flex items-center gap-2"><PenTool className="w-5 h-5" /> Thiết lập ký số</CardTitle>
+        <CardDescription className="text-base">Quản lý chứng thư số và chữ ký điện tử cho cá nhân / tổ chức</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="relative max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input placeholder="Tìm chứng thư số..." className="pl-9 h-10" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+          </div>
+          <Button className="gap-2" onClick={() => { setShowAdd(true); setFormType("org"); setForm({ name: "", provider: "", serial: "", issuedDate: "", expiryDate: "", algorithm: "RSA-2048 / SHA-256" }); }}><Plus className="w-4 h-4" /> Thêm mới</Button>
+        </div>
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Loại</TableHead>
+              <TableHead>Tên</TableHead>
+              <TableHead>Nhà cung cấp</TableHead>
+              <TableHead>Serial</TableHead>
+              <TableHead>Hạn</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map(s => (
+              <TableRow key={s.id}>
+                <TableCell><Badge variant="outline" className="text-xs">{s.type === "org" ? "Tổ chức" : "Cá nhân"}</Badge></TableCell>
+                <TableCell className="font-medium text-foreground">{s.name}</TableCell>
+                <TableCell className="text-sm">{s.provider}</TableCell>
+                <TableCell className="text-sm font-mono text-muted-foreground">{s.serial}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{s.expiryDate}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className={cn("text-xs", s.status === "Còn hiệu lực" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--destructive))] text-[hsl(var(--destructive))]")}>{s.status}</Badge>
+                    {s.isDefault && <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))] text-xs">Mặc định</Badge>}
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="sm" onClick={() => setViewItem(s)}><Eye className="w-3.5 h-3.5" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(s)}><Pencil className="w-3.5 h-3.5" /></Button>
+                    {!s.isDefault && <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => { setSigs(prev => prev.map(x => ({ ...x, isDefault: x.id === s.id }))); toast.success("Đã đặt làm mặc định"); }}>Mặc định</Button>}
+                    <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))]" onClick={() => { setSigs(prev => prev.filter(x => x.id !== s.id)); toast.success("Đã xóa"); }}><Trash2 className="w-3.5 h-3.5" /></Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        <Separator />
+        <div>
+          <h3 className="text-base font-semibold mb-3">Cài đặt ký số</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div><p className="font-medium text-foreground">Yêu cầu ký số khi duyệt hợp đồng</p><p className="text-sm text-muted-foreground">Bắt buộc ký số điện tử cho mọi hợp đồng trước khi có hiệu lực</p></div>
+              <Switch defaultChecked />
+            </div>
+            <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div><p className="font-medium text-foreground">Ký số tự động cho hóa đơn</p><p className="text-sm text-muted-foreground">Tự động ký số khi xuất hóa đơn điện tử</p></div>
+              <Switch />
+            </div>
+          </div>
+        </div>
+        <div className="flex justify-end"><Button className="text-base h-10 px-8">Lưu cài đặt</Button></div>
+      </CardContent>
+
+      {/* View Detail */}
+      <Dialog open={!!viewItem} onOpenChange={open => !open && setViewItem(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Chi tiết chứng thư số</DialogTitle></DialogHeader>
+          {viewItem && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><p className="text-sm text-muted-foreground">Loại</p><p className="font-medium text-foreground">{viewItem.type === "org" ? "Tổ chức" : "Cá nhân"}</p></div>
+                <div><p className="text-sm text-muted-foreground">Trạng thái</p><Badge variant="outline" className={cn(viewItem.status === "Còn hiệu lực" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--destructive))] text-[hsl(var(--destructive))]")}>{viewItem.status}</Badge></div>
+                <div className="col-span-2"><p className="text-sm text-muted-foreground">Tên</p><p className="font-medium text-foreground">{viewItem.name}</p></div>
+                <div><p className="text-sm text-muted-foreground">Nhà cung cấp</p><p className="font-medium text-foreground">{viewItem.provider}</p></div>
+                <div><p className="text-sm text-muted-foreground">Serial</p><p className="font-medium text-foreground font-mono">{viewItem.serial}</p></div>
+                <div><p className="text-sm text-muted-foreground">Ngày cấp</p><p className="font-medium text-foreground">{viewItem.issuedDate}</p></div>
+                <div><p className="text-sm text-muted-foreground">Ngày hết hạn</p><p className="font-medium text-foreground">{viewItem.expiryDate}</p></div>
+                <div className="col-span-2"><p className="text-sm text-muted-foreground">Thuật toán</p><p className="font-medium text-foreground">{viewItem.algorithm}</p></div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="gap-1"><Download className="w-3.5 h-3.5" /> Tải chứng thư</Button>
+                <Button variant="outline" size="sm" className="gap-1"><RefreshCw className="w-3.5 h-3.5" /> Gia hạn</Button>
+              </div>
+            </div>
+          )}
+          <DialogFooter><Button variant="outline" onClick={() => setViewItem(null)}>Đóng</Button><Button onClick={() => { if (viewItem) openEdit(viewItem); setViewItem(null); }}>Chỉnh sửa</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={showAdd || !!editItem} onOpenChange={open => { if (!open) { setShowAdd(false); setEditItem(null); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>{editItem ? "Chỉnh sửa chứng thư số" : "Thêm chứng thư số"}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div><Label>Phân loại</Label>
+              <Select value={formType} onValueChange={(v: "org" | "individual") => setFormType(v)}>
+                <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="org">Tổ chức</SelectItem><SelectItem value="individual">Cá nhân</SelectItem></SelectContent>
+              </Select>
+            </div>
+            <div><Label>{formType === "org" ? "Tên tổ chức *" : "Họ và tên *"}</Label><Input className="mt-1 h-10" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Nhà cung cấp CA *</Label><Input className="mt-1 h-10" placeholder="VD: VNPT-CA" value={form.provider} onChange={e => setForm({ ...form, provider: e.target.value })} /></div>
+              <div><Label>Serial *</Label><Input className="mt-1 h-10" value={form.serial} onChange={e => setForm({ ...form, serial: e.target.value })} /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Ngày cấp</Label><Input className="mt-1 h-10" placeholder="DD/MM/YYYY" value={form.issuedDate} onChange={e => setForm({ ...form, issuedDate: e.target.value })} /></div>
+              <div><Label>Ngày hết hạn</Label><Input className="mt-1 h-10" placeholder="DD/MM/YYYY" value={form.expiryDate} onChange={e => setForm({ ...form, expiryDate: e.target.value })} /></div>
+            </div>
+            <div><Label>Thuật toán</Label><Input className="mt-1 h-10" value={form.algorithm} onChange={e => setForm({ ...form, algorithm: e.target.value })} /></div>
+            <div className="flex items-center gap-2 p-3 rounded-lg border bg-muted/50">
+              <Upload className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">Hoặc tải lên file chứng thư số (.cer, .pem, .p12)</span>
+              <Button variant="outline" size="sm" className="ml-auto">Chọn file</Button>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowAdd(false); setEditItem(null); }}>Hủy</Button>
+            <Button onClick={handleSave}>{editItem ? "Cập nhật" : "Thêm mới"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+};
 
 const SellerSettings = () => {
   const location = useLocation();
@@ -350,305 +816,11 @@ const SellerSettings = () => {
             </Card>
           )}
 
-          {activeTab === "billing" && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl flex items-center gap-2"><CreditCard className="w-5 h-5" /> Thanh toán & Thuế</CardTitle>
-                <CardDescription className="text-base">Cấu hình phương thức thanh toán và thông tin thuế</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Tài khoản ngân hàng</h3>
-                  <div className="space-y-3">
-                    <div className="p-4 rounded-lg border flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"><CreditCard className="w-4 h-4" /></div>
-                        <div>
-                          <p className="font-medium text-foreground">Vietcombank</p>
-                          <p className="text-sm text-muted-foreground">•••• 3847 · CTCP Dữ liệu Tài chính Việt</p>
-                        </div>
-                      </div>
-                      <Badge className="bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]">Mặc định</Badge>
-                    </div>
-                    <div className="p-4 rounded-lg border flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"><CreditCard className="w-4 h-4" /></div>
-                        <div>
-                          <p className="font-medium text-foreground">Techcombank</p>
-                          <p className="text-sm text-muted-foreground">•••• 9821 · CTCP Dữ liệu Tài chính Việt</p>
-                        </div>
-                      </div>
-                      <Button variant="outline" size="sm">Đặt mặc định</Button>
-                    </div>
-                  </div>
-                  <Button variant="outline" className="mt-3 gap-2"><Plus className="w-4 h-4" /> Thêm tài khoản</Button>
-                </div>
+          {activeTab === "billing" && <BillingTab />}
 
-                <Separator />
+          {activeTab === "invoice" && <InvoiceTab />}
 
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Thông tin thuế</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Mã số thuế</Label>
-                      <Input defaultValue="0316789012" className="mt-1 h-10" readOnly />
-                    </div>
-                    <div>
-                      <Label>Loại hình doanh nghiệp</Label>
-                      <Select defaultValue="ctcp">
-                        <SelectTrigger className="mt-1 h-10"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ctcp">Công ty cổ phần</SelectItem>
-                          <SelectItem value="tnhh">Công ty TNHH</SelectItem>
-                          <SelectItem value="canhan">Cá nhân</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Tên đơn vị (trên hóa đơn)</Label>
-                      <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="mt-1 h-10" />
-                    </div>
-                    <div>
-                      <Label>Địa chỉ đăng ký kinh doanh</Label>
-                      <Input defaultValue="Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM" className="mt-1 h-10" />
-                    </div>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Phí nền tảng</h3>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="p-4 rounded-lg bg-muted">
-                      <p className="text-sm text-muted-foreground">Phí hoa hồng</p>
-                      <p className="text-xl font-bold text-foreground mt-1">5%</p>
-                    </div>
-                    <div className="p-4 rounded-lg bg-muted">
-                      <p className="text-sm text-muted-foreground">Thuế VAT giữ lại</p>
-                      <p className="text-xl font-bold text-foreground mt-1">8%</p>
-                    </div>
-                    <div className="p-4 rounded-lg bg-muted">
-                      <p className="text-sm text-muted-foreground">Thuế TNDN</p>
-                      <p className="text-xl font-bold text-foreground mt-1">20%</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {activeTab === "invoice" && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl flex items-center gap-2"><FileText className="w-5 h-5" /> Thiết lập hóa đơn</CardTitle>
-                <CardDescription className="text-base">Cấu hình thông tin xuất hóa đơn cho cá nhân và tổ chức</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <Tabs defaultValue="organization">
-                  <TabsList>
-                    <TabsTrigger value="organization">Tổ chức</TabsTrigger>
-                    <TabsTrigger value="individual">Cá nhân</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="organization" className="space-y-4 mt-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Tên đơn vị (trên hóa đơn) *</Label>
-                        <Input defaultValue="CTCP Dữ liệu Tài chính Việt" className="mt-1 h-10" />
-                      </div>
-                      <div>
-                        <Label>Mã số thuế *</Label>
-                        <Input defaultValue="0316789012" className="mt-1 h-10" />
-                      </div>
-                      <div className="col-span-2">
-                        <Label>Địa chỉ xuất hóa đơn *</Label>
-                        <Input defaultValue="Tầng 15, Tòa A, 123 Nguyễn Huệ, Q.1, TP.HCM" className="mt-1 h-10" />
-                      </div>
-                      <div>
-                        <Label>Email nhận hóa đơn</Label>
-                        <Input defaultValue="invoice@dltc.vn" className="mt-1 h-10" />
-                      </div>
-                      <div>
-                        <Label>Số điện thoại</Label>
-                        <Input defaultValue="028-3823-4567" className="mt-1 h-10" />
-                      </div>
-                      <div>
-                        <Label>Người đại diện</Label>
-                        <Input defaultValue="Trần Thị Mai" className="mt-1 h-10" />
-                      </div>
-                      <div>
-                        <Label>Chức vụ</Label>
-                        <Input defaultValue="Giám đốc" className="mt-1 h-10" />
-                      </div>
-                    </div>
-                    <Separator />
-                    <div>
-                      <h3 className="text-base font-semibold mb-3">Tùy chọn hóa đơn</h3>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between p-4 rounded-lg border">
-                          <div>
-                            <p className="font-medium text-foreground">Tự động xuất hóa đơn sau khi thanh toán</p>
-                            <p className="text-sm text-muted-foreground">Hóa đơn sẽ được tạo tự động khi giao dịch hoàn tất</p>
-                          </div>
-                          <Switch defaultChecked />
-                        </div>
-                        <div className="flex items-center justify-between p-4 rounded-lg border">
-                          <div>
-                            <p className="font-medium text-foreground">Gửi hóa đơn qua email</p>
-                            <p className="text-sm text-muted-foreground">Tự động gửi bản sao hóa đơn tới email đăng ký</p>
-                          </div>
-                          <Switch defaultChecked />
-                        </div>
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="individual" className="space-y-4 mt-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Họ và tên *</Label>
-                        <Input className="mt-1 h-10" placeholder="Nhập họ tên" />
-                      </div>
-                      <div>
-                        <Label>CCCD/CMND *</Label>
-                        <Input className="mt-1 h-10" placeholder="Nhập số CCCD" />
-                      </div>
-                      <div className="col-span-2">
-                        <Label>Địa chỉ *</Label>
-                        <Input className="mt-1 h-10" placeholder="Nhập địa chỉ xuất hóa đơn" />
-                      </div>
-                      <div>
-                        <Label>Email nhận hóa đơn</Label>
-                        <Input className="mt-1 h-10" placeholder="email@example.com" />
-                      </div>
-                      <div>
-                        <Label>Số điện thoại</Label>
-                        <Input className="mt-1 h-10" placeholder="Nhập SĐT" />
-                      </div>
-                      <div>
-                        <Label>Mã số thuế cá nhân (nếu có)</Label>
-                        <Input className="mt-1 h-10" placeholder="Nhập MST" />
-                      </div>
-                    </div>
-                  </TabsContent>
-                </Tabs>
-
-                <div className="flex justify-end">
-                  <Button className="text-base h-10 px-8">Lưu thay đổi</Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {activeTab === "signature" && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl flex items-center gap-2"><PenTool className="w-5 h-5" /> Thiết lập ký số</CardTitle>
-                <CardDescription className="text-base">Quản lý chứng thư số và chữ ký điện tử cho cá nhân / tổ chức</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <Tabs defaultValue="org-cert">
-                  <TabsList>
-                    <TabsTrigger value="org-cert">Chứng thư số tổ chức</TabsTrigger>
-                    <TabsTrigger value="personal-cert">Chứng thư số cá nhân</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="org-cert" className="space-y-4 mt-4">
-                    <div className="p-4 rounded-lg border space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-foreground">CTCP Dữ liệu Tài chính Việt</p>
-                          <p className="text-sm text-muted-foreground">Nhà cung cấp: VNPT-CA · Serial: 7A8B9C...</p>
-                        </div>
-                        <Badge variant="outline" className="border-[hsl(var(--success))] text-[hsl(var(--success))]">Còn hiệu lực</Badge>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Ngày cấp</p>
-                          <p className="font-medium text-foreground">15/01/2025</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Ngày hết hạn</p>
-                          <p className="font-medium text-foreground">15/01/2027</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Thuật toán</p>
-                          <p className="font-medium text-foreground">RSA-2048 / SHA-256</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="gap-1"><Download className="w-3.5 h-3.5" /> Tải chứng thư</Button>
-                        <Button variant="outline" size="sm" className="gap-1"><RefreshCw className="w-3.5 h-3.5" /> Gia hạn</Button>
-                      </div>
-                    </div>
-                    <Button variant="outline" className="gap-2"><Upload className="w-4 h-4" /> Tải lên chứng thư số mới</Button>
-                  </TabsContent>
-
-                  <TabsContent value="personal-cert" className="space-y-4 mt-4">
-                    <div className="p-4 rounded-lg border space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-foreground">Trần Thị Mai</p>
-                          <p className="text-sm text-muted-foreground">Nhà cung cấp: Viettel-CA · Serial: 3D4E5F...</p>
-                        </div>
-                        <Badge variant="outline" className="border-[hsl(var(--success))] text-[hsl(var(--success))]">Còn hiệu lực</Badge>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Ngày cấp</p>
-                          <p className="font-medium text-foreground">20/03/2025</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Ngày hết hạn</p>
-                          <p className="font-medium text-foreground">20/03/2027</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Thuật toán</p>
-                          <p className="font-medium text-foreground">RSA-2048 / SHA-256</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="gap-1"><Download className="w-3.5 h-3.5" /> Tải chứng thư</Button>
-                        <Button variant="outline" size="sm" className="gap-1"><RefreshCw className="w-3.5 h-3.5" /> Gia hạn</Button>
-                      </div>
-                    </div>
-                    <Button variant="outline" className="gap-2"><Upload className="w-4 h-4" /> Tải lên chứng thư số mới</Button>
-                  </TabsContent>
-                </Tabs>
-
-                <Separator />
-
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Cài đặt ký số</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-4 rounded-lg border">
-                      <div>
-                        <p className="font-medium text-foreground">Yêu cầu ký số khi duyệt hợp đồng</p>
-                        <p className="text-sm text-muted-foreground">Bắt buộc ký số điện tử cho mọi hợp đồng trước khi có hiệu lực</p>
-                      </div>
-                      <Switch defaultChecked />
-                    </div>
-                    <div className="flex items-center justify-between p-4 rounded-lg border">
-                      <div>
-                        <p className="font-medium text-foreground">Ký số tự động cho hóa đơn</p>
-                        <p className="text-sm text-muted-foreground">Tự động ký số khi xuất hóa đơn điện tử</p>
-                      </div>
-                      <Switch />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button className="text-base h-10 px-8">Lưu cài đặt</Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          {activeTab === "signature" && <SignatureTab />}
 
           {activeTab === "security" && (
             <Card>

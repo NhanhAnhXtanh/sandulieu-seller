@@ -38,7 +38,8 @@ import SellerCategories from "./pages/seller/SellerCategories.tsx";
 import SellerComboDetail from "./pages/seller/SellerComboDetail.tsx";
 import SellerContracts from "./pages/seller/SellerContracts.tsx";
 import SellerViolations from "./pages/seller/SellerViolations.tsx";
-import SellerReviews from "./pages/seller/SellerReviews.tsx";
+import SellerRatings from "./pages/seller/SellerRatings.tsx";
+import SellerComments from "./pages/seller/SellerComments.tsx";
 import SellerDataVerification from "./pages/seller/SellerDataVerification.tsx";
 import SellerValuation from "./pages/seller/SellerValuation.tsx";
 import SellerInvoices from "./pages/seller/SellerInvoices.tsx";
@@ -95,7 +96,9 @@ const App = () => (
             <Route path="contracts" element={<SellerContracts />} />
             <Route path="rfq" element={<SellerRFQ />} />
             <Route path="crm" element={<SellerCRM />} />
-            <Route path="reviews" element={<SellerReviews />} />
+            <Route path="reviews" element={<SellerRatings />} />
+            <Route path="ratings" element={<SellerRatings />} />
+            <Route path="comments" element={<SellerComments />} />
             <Route path="complaints" element={<SellerComplaints />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />

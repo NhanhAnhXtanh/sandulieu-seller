@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   AlertTriangle, Search, MessageCircle, Clock, CheckCircle,
-  XCircle, BarChart3, Building2, Package
+  XCircle, BarChart3, Building2, Package, Plus, Pencil, Trash2, Send, RotateCcw, Eye
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -14,7 +15,23 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+
+interface Complaint {
+  id: string;
+  title: string;
+  product: string;
+  buyer: string;
+  date: string;
+  status: "draft" | "new" | "processing" | "resolved" | "rejected" | "recalled";
+  severity: "high" | "medium" | "low";
+  category: string;
+  description: string;
+}
 
 const complaintStats = [
   { label: "Khiếu nại mới", value: "3", icon: AlertTriangle, color: "text-[hsl(var(--destructive))]" },
@@ -23,7 +40,7 @@ const complaintStats = [
   { label: "Tỷ lệ giải quyết", value: "89%", icon: BarChart3, color: "text-[hsl(var(--info))]" },
 ];
 
-const complaints = [
+const initialComplaints: Complaint[] = [
   { id: "KN-2026-018", title: "Dữ liệu không khớp với mô tả sản phẩm", product: "Dataset Tín dụng Ngân hàng", buyer: "CTCP Phân tích DL Việt", date: "05/04/2026", status: "new", severity: "high", category: "Chất lượng dữ liệu", description: "Dữ liệu dataset tín dụng Q1/2026 thiếu 15% records so với cam kết. Nhiều trường dữ liệu bị null không giải thích." },
   { id: "KN-2026-017", title: "API response time vượt SLA", product: "API Giao dịch Realtime", buyer: "Ngân hàng ACB", date: "04/04/2026", status: "processing", severity: "high", category: "SLA", description: "API response time trung bình 350ms, vượt cam kết SLA 200ms. Ảnh hưởng đến hệ thống trading." },
   { id: "KN-2026-016", title: "Format dữ liệu không đúng schema", product: "Dữ liệu BĐS TP.HCM", buyer: "Vingroup Data Lab", date: "03/04/2026", status: "processing", severity: "medium", category: "Schema", description: "Một số trường dữ liệu không tuân thủ schema DCAT-VN đã công bố. Cần cập nhật mapping." },
@@ -33,10 +50,12 @@ const complaints = [
 ];
 
 const statusConfig: Record<string, { label: string; className: string; icon: any }> = {
+  draft: { label: "Nháp", className: "bg-muted text-muted-foreground", icon: Pencil },
   new: { label: "Mới", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: AlertTriangle },
   processing: { label: "Đang xử lý", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: Clock },
   resolved: { label: "Đã giải quyết", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
   rejected: { label: "Từ chối", className: "bg-muted text-muted-foreground", icon: XCircle },
+  recalled: { label: "Đã thu hồi", className: "bg-muted text-muted-foreground", icon: RotateCcw },
 };
 
 const severityConfig: Record<string, { label: string; className: string }> = {
@@ -46,19 +65,67 @@ const severityConfig: Record<string, { label: string; className: string }> = {
 };
 
 const SellerComplaints = () => {
-  const [selectedComplaint, setSelectedComplaint] = useState<typeof complaints[0] | null>(null);
+  const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
+  const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [replyDialog, setReplyDialog] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [editItem, setEditItem] = useState<Complaint | null>(null);
+  const [form, setForm] = useState({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium" as "high" | "medium" | "low", description: "" });
 
-  const filtered = statusFilter === "all" ? complaints : complaints.filter(c => c.status === statusFilter);
+  const filtered = complaints.filter(c => {
+    const matchStatus = statusFilter === "all" || c.status === statusFilter;
+    const matchSearch = !searchQuery || c.title.toLowerCase().includes(searchQuery.toLowerCase()) || c.product.toLowerCase().includes(searchQuery.toLowerCase()) || c.buyer.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  const handleSave = (asDraft: boolean) => {
+    const status = asDraft ? "draft" : "new";
+    if (editItem) {
+      setComplaints(prev => prev.map(c => c.id === editItem.id ? { ...c, ...form, status: asDraft ? "draft" : c.status === "draft" ? "new" : c.status } : c));
+      setEditItem(null);
+      toast.success(asDraft ? "Đã lưu nháp" : "Đã cập nhật khiếu nại");
+    } else {
+      const newId = `KN-2026-${String(complaints.length + 1).padStart(3, "0")}`;
+      setComplaints(prev => [{ id: newId, ...form, buyer: "CTCP Dữ liệu Tài chính Việt", date: new Date().toLocaleDateString("vi-VN"), status }, ...prev]);
+      setShowCreate(false);
+      toast.success(asDraft ? "Đã lưu nháp khiếu nại" : "Đã gửi yêu cầu khiếu nại");
+    }
+    setForm({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium", description: "" });
+  };
+
+  const handleSendRequest = (id: string) => {
+    setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: "new" } : c));
+    toast.success("Đã gửi yêu cầu khiếu nại");
+  };
+
+  const handleRecall = (id: string) => {
+    setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: "recalled" as const } : c));
+    toast.success("Đã thu hồi yêu cầu khiếu nại");
+  };
+
+  const handleDelete = (id: string) => {
+    setComplaints(prev => prev.filter(c => c.id !== id));
+    setSelectedComplaint(null);
+    toast.success("Đã xóa khiếu nại");
+  };
+
+  const openEdit = (c: Complaint) => {
+    setEditItem(c);
+    setForm({ title: c.title, product: c.product, category: c.category, severity: c.severity, description: c.description });
+  };
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Khiếu nại</h1>
-          <p className="text-base text-muted-foreground mt-2">Quản lý và xử lý khiếu nại từ khách mua dữ liệu</p>
+          <p className="text-base text-muted-foreground mt-2">Quản lý và xử lý khiếu nại dịch vụ dữ liệu</p>
         </div>
+        <Button className="gap-2" onClick={() => { setShowCreate(true); setForm({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium", description: "" }); }}>
+          <Plus className="w-4 h-4" /> Tạo khiếu nại
+        </Button>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
@@ -97,15 +164,25 @@ const SellerComplaints = () => {
                   </div>
                   <h2 className="text-2xl font-bold text-foreground">{selectedComplaint.title}</h2>
                 </div>
-                {selectedComplaint.status !== "resolved" && selectedComplaint.status !== "rejected" && (
-                  <Button
-                    className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))] hover:bg-[hsl(var(--gold-light))]"
-                    size="lg"
-                    onClick={() => setReplyDialog(true)}
-                  >
-                    <MessageCircle className="w-4 h-4 mr-2" />Phản hồi
-                  </Button>
-                )}
+                <div className="flex gap-2">
+                  {selectedComplaint.status === "draft" && (
+                    <Button className="gap-2" onClick={() => handleSendRequest(selectedComplaint.id)}><Send className="w-4 h-4" /> Gửi yêu cầu</Button>
+                  )}
+                  {(selectedComplaint.status === "new" || selectedComplaint.status === "processing") && (
+                    <Button variant="outline" className="gap-2" onClick={() => handleRecall(selectedComplaint.id)}><RotateCcw className="w-4 h-4" /> Thu hồi</Button>
+                  )}
+                  {(selectedComplaint.status === "draft" || selectedComplaint.status === "recalled") && (
+                    <>
+                      <Button variant="outline" className="gap-2" onClick={() => { openEdit(selectedComplaint); setSelectedComplaint(null); }}><Pencil className="w-4 h-4" /> Sửa</Button>
+                      <Button variant="outline" className="gap-2 text-[hsl(var(--destructive))]" onClick={() => handleDelete(selectedComplaint.id)}><Trash2 className="w-4 h-4" /> Xóa</Button>
+                    </>
+                  )}
+                  {selectedComplaint.status !== "resolved" && selectedComplaint.status !== "rejected" && selectedComplaint.status !== "recalled" && selectedComplaint.status !== "draft" && (
+                    <Button onClick={() => setReplyDialog(true)}>
+                      <MessageCircle className="w-4 h-4 mr-2" />Phản hồi
+                    </Button>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-6">
@@ -136,71 +213,140 @@ const SellerComplaints = () => {
           <div className="flex items-center gap-3">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Tìm khiếu nại..." className="pl-9 h-10 text-base" />
+              <Input placeholder="Tìm khiếu nại..." className="pl-9 h-10 text-base" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-[160px] h-10 text-base"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
+                <SelectItem value="draft">Nháp</SelectItem>
                 <SelectItem value="new">Mới</SelectItem>
                 <SelectItem value="processing">Đang xử lý</SelectItem>
                 <SelectItem value="resolved">Đã giải quyết</SelectItem>
                 <SelectItem value="rejected">Từ chối</SelectItem>
+                <SelectItem value="recalled">Đã thu hồi</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            {filtered.map(c => {
-              const sc = statusConfig[c.status];
-              const StatusIcon = sc.icon;
-              return (
-                <Card key={c.id} className={`cursor-pointer hover:shadow-md transition-shadow ${c.severity === "high" ? "border-[hsl(var(--destructive))]/30" : ""}`} onClick={() => setSelectedComplaint(c)}>
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${c.severity === "high" ? "bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))]" : c.severity === "medium" ? "bg-[hsl(var(--warning))]/10 text-[hsl(var(--warning))]" : "bg-muted text-muted-foreground"}`}>
-                          <AlertTriangle className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-mono text-sm text-muted-foreground">{c.id}</span>
-                            <Badge className={sc.className}>
-                              <StatusIcon className="w-3 h-3 mr-1" />{sc.label}
-                            </Badge>
-                            <Badge variant="outline" className={`text-sm ${severityConfig[c.severity].className}`}>
-                              Mức độ: {severityConfig[c.severity].label}
-                            </Badge>
-                            <Badge variant="outline" className="text-sm">{c.category}</Badge>
+          <Card>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã</TableHead>
+                    <TableHead>Tiêu đề</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Mức độ</TableHead>
+                    <TableHead>Ngày</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead className="text-right">Thao tác</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map(c => {
+                    const sc = statusConfig[c.status];
+                    return (
+                      <TableRow key={c.id} className="cursor-pointer" onClick={() => setSelectedComplaint(c)}>
+                        <TableCell className="font-mono text-sm text-muted-foreground">{c.id}</TableCell>
+                        <TableCell className="font-medium text-foreground max-w-[250px] truncate">{c.title}</TableCell>
+                        <TableCell className="text-sm">{c.product}</TableCell>
+                        <TableCell><Badge variant="outline" className={cn("text-xs", severityConfig[c.severity].className)}>{severityConfig[c.severity].label}</Badge></TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{c.date}</TableCell>
+                        <TableCell><Badge className={cn("text-xs", sc.className)}>{sc.label}</Badge></TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+                            <Button variant="ghost" size="sm" onClick={() => setSelectedComplaint(c)}><Eye className="w-3.5 h-3.5" /></Button>
+                            {(c.status === "draft" || c.status === "recalled") && (
+                              <>
+                                <Button variant="ghost" size="sm" onClick={() => openEdit(c)}><Pencil className="w-3.5 h-3.5" /></Button>
+                                <Button variant="ghost" size="sm" onClick={() => handleSendRequest(c.id)}><Send className="w-3.5 h-3.5" /></Button>
+                                <Button variant="ghost" size="sm" className="text-[hsl(var(--destructive))]" onClick={() => handleDelete(c.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
+                              </>
+                            )}
+                            {(c.status === "new" || c.status === "processing") && (
+                              <Button variant="ghost" size="sm" onClick={() => handleRecall(c.id)}><RotateCcw className="w-3.5 h-3.5" /></Button>
+                            )}
                           </div>
-                          <h3 className="text-lg font-bold text-foreground">{c.title}</h3>
-                          <p className="text-base text-muted-foreground mt-1 line-clamp-2">{c.description}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4 mt-4">
-                      <div className="p-3 rounded-lg bg-muted">
-                        <p className="text-sm text-muted-foreground flex items-center gap-1"><Package className="w-3.5 h-3.5" />Sản phẩm</p>
-                        <p className="text-base font-medium text-foreground mt-1">{c.product}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-muted">
-                        <p className="text-sm text-muted-foreground flex items-center gap-1"><Building2 className="w-3.5 h-3.5" />Khách hàng</p>
-                        <p className="text-base font-medium text-foreground mt-1">{c.buyer}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-muted">
-                        <p className="text-sm text-muted-foreground flex items-center gap-1"><Clock className="w-3.5 h-3.5" />Ngày gửi</p>
-                        <p className="text-base font-medium text-foreground mt-1">{c.date}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
       )}
 
+      {/* Create / Edit Complaint Dialog */}
+      <Dialog open={showCreate || !!editItem} onOpenChange={open => { if (!open) { setShowCreate(false); setEditItem(null); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl">{editItem ? "Chỉnh sửa khiếu nại" : "Tạo khiếu nại dịch vụ dữ liệu"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-base">Tiêu đề khiếu nại *</Label>
+              <Input className="mt-1 h-10 text-base" placeholder="Nhập tiêu đề khiếu nại" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
+            </div>
+            <div>
+              <Label className="text-base">Sản phẩm / Dịch vụ dữ liệu *</Label>
+              <Select value={form.product} onValueChange={v => setForm({ ...form, product: v })}>
+                <SelectTrigger className="mt-1 h-10 text-base"><SelectValue placeholder="Chọn sản phẩm" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Dataset Tín dụng Ngân hàng">Dataset Tín dụng Ngân hàng</SelectItem>
+                  <SelectItem value="API Giao dịch Realtime">API Giao dịch Realtime</SelectItem>
+                  <SelectItem value="Dữ liệu BĐS TP.HCM">Dữ liệu BĐS TP.HCM</SelectItem>
+                  <SelectItem value="Dataset TMĐT">Dataset TMĐT</SelectItem>
+                  <SelectItem value="IoT Nông nghiệp">IoT Nông nghiệp</SelectItem>
+                  <SelectItem value="Dữ liệu Logistics">Dữ liệu Logistics</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-base">Danh mục</Label>
+                <Select value={form.category} onValueChange={v => setForm({ ...form, category: v })}>
+                  <SelectTrigger className="mt-1 h-10 text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Chất lượng dữ liệu">Chất lượng dữ liệu</SelectItem>
+                    <SelectItem value="SLA">SLA</SelectItem>
+                    <SelectItem value="Schema">Schema</SelectItem>
+                    <SelectItem value="Giao hàng">Giao hàng</SelectItem>
+                    <SelectItem value="Hỗ trợ">Hỗ trợ</SelectItem>
+                    <SelectItem value="Khác">Khác</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-base">Mức độ</Label>
+                <Select value={form.severity} onValueChange={(v: "high" | "medium" | "low") => setForm({ ...form, severity: v })}>
+                  <SelectTrigger className="mt-1 h-10 text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="high">Cao</SelectItem>
+                    <SelectItem value="medium">Trung bình</SelectItem>
+                    <SelectItem value="low">Thấp</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label className="text-base">Mô tả chi tiết *</Label>
+              <Textarea className="mt-1 text-base" rows={4} placeholder="Mô tả chi tiết nội dung khiếu nại..." value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowCreate(false); setEditItem(null); }}>Hủy</Button>
+            <Button variant="outline" onClick={() => handleSave(true)}>Lưu nháp</Button>
+            <Button onClick={() => handleSave(false)}>
+              <Send className="w-4 h-4 mr-2" /> Gửi yêu cầu
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reply Dialog */}
       <Dialog open={replyDialog} onOpenChange={setReplyDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
@@ -229,7 +375,7 @@ const SellerComplaints = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setReplyDialog(false)}>Hủy</Button>
-            <Button className="bg-[hsl(var(--gold))] text-[hsl(var(--accent-foreground))]" onClick={() => setReplyDialog(false)}>
+            <Button onClick={() => { setReplyDialog(false); toast.success("Đã gửi phản hồi"); }}>
               <MessageCircle className="w-4 h-4 mr-2" />Gửi phản hồi
             </Button>
           </DialogFooter>
