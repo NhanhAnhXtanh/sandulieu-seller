@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
   AlertTriangle, Search, MessageCircle, Clock, CheckCircle,
-  XCircle, BarChart3, Building2, Package, Plus, Pencil, Trash2, Send, RotateCcw, Eye
+  XCircle, BarChart3, Building2, Package, Plus, Pencil, Trash2, Send, RotateCcw, Eye, Download
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -73,6 +73,7 @@ const SellerComplaints = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [editItem, setEditItem] = useState<Complaint | null>(null);
   const [form, setForm] = useState({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium" as "high" | "medium" | "low", description: "" });
+  const [exportFormat, setExportFormat] = useState<string | null>(null);
 
   const filtered = complaints.filter(c => {
     const matchStatus = statusFilter === "all" || c.status === statusFilter;
@@ -102,7 +103,7 @@ const SellerComplaints = () => {
 
   const handleRecall = (id: string) => {
     setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: "recalled" as const } : c));
-    toast.success("Đã thu hồi yêu cầu khiếu nại");
+    toast.success("Đã thu hồi phản ánh kiến nghị");
   };
 
   const handleDelete = (id: string) => {
@@ -116,6 +117,40 @@ const SellerComplaints = () => {
     setForm({ title: c.title, product: c.product, category: c.category, severity: c.severity, description: c.description });
   };
 
+  const handleExport = (format: string) => {
+    const data = filtered;
+    if (format === "csv") {
+      const header = "Mã,Tiêu đề,Sản phẩm,Khách hàng,Ngày,Trạng thái,Mức độ,Danh mục,Mô tả";
+      const rows = data.map(c => `"${c.id}","${c.title}","${c.product}","${c.buyer}","${c.date}","${statusConfig[c.status].label}","${severityConfig[c.severity].label}","${c.category}","${c.description}"`);
+      const csv = [header, ...rows].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `khieu-nai-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Đã xuất file CSV");
+    } else if (format === "json") {
+      const json = JSON.stringify(data.map(c => ({ ...c, statusLabel: statusConfig[c.status].label, severityLabel: severityConfig[c.severity].label })), null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `khieu-nai-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Đã xuất file JSON");
+    } else if (format === "excel") {
+      const header = "Mã\tTiêu đề\tSản phẩm\tKhách hàng\tNgày\tTrạng thái\tMức độ\tDanh mục\tMô tả";
+      const rows = data.map(c => `${c.id}\t${c.title}\t${c.product}\t${c.buyer}\t${c.date}\t${statusConfig[c.status].label}\t${severityConfig[c.severity].label}\t${c.category}\t${c.description}`);
+      const tsv = [header, ...rows].join("\n");
+      const blob = new Blob(["\uFEFF" + tsv], { type: "application/vnd.ms-excel" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `khieu-nai-${new Date().toISOString().slice(0, 10)}.xls`; a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Đã xuất file Excel");
+    }
+    setExportFormat(null);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -123,9 +158,22 @@ const SellerComplaints = () => {
           <h1 className="text-3xl font-bold text-foreground">Khiếu nại</h1>
           <p className="text-base text-muted-foreground mt-2">Quản lý và xử lý khiếu nại dịch vụ dữ liệu</p>
         </div>
-        <Button className="gap-2" onClick={() => { setShowCreate(true); setForm({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium", description: "" }); }}>
-          <Plus className="w-4 h-4" /> Tạo khiếu nại
-        </Button>
+        <div className="flex gap-2">
+          <Select value={exportFormat || ""} onValueChange={v => handleExport(v)}>
+            <SelectTrigger className="w-auto gap-2">
+              <Download className="w-4 h-4" />
+              <SelectValue placeholder="Kết xuất" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="csv">Xuất CSV</SelectItem>
+              <SelectItem value="json">Xuất JSON</SelectItem>
+              <SelectItem value="excel">Xuất Excel</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button className="gap-2" onClick={() => { setShowCreate(true); setForm({ title: "", product: "", category: "Chất lượng dữ liệu", severity: "medium", description: "" }); }}>
+            <Plus className="w-4 h-4" /> Tạo khiếu nại
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
@@ -169,12 +217,17 @@ const SellerComplaints = () => {
                     <Button className="gap-2" onClick={() => handleSendRequest(selectedComplaint.id)}><Send className="w-4 h-4" /> Gửi yêu cầu</Button>
                   )}
                   {(selectedComplaint.status === "new" || selectedComplaint.status === "processing") && (
-                    <Button variant="outline" className="gap-2" onClick={() => handleRecall(selectedComplaint.id)}><RotateCcw className="w-4 h-4" /> Thu hồi</Button>
+                    <Button variant="outline" className="gap-2" onClick={() => { handleRecall(selectedComplaint.id); setSelectedComplaint(prev => prev ? { ...prev, status: "recalled" } : null); }}><RotateCcw className="w-4 h-4" /> Thu hồi</Button>
                   )}
                   {(selectedComplaint.status === "draft" || selectedComplaint.status === "recalled") && (
                     <>
                       <Button variant="outline" className="gap-2" onClick={() => { openEdit(selectedComplaint); setSelectedComplaint(null); }}><Pencil className="w-4 h-4" /> Sửa</Button>
                       <Button variant="outline" className="gap-2 text-[hsl(var(--destructive))]" onClick={() => handleDelete(selectedComplaint.id)}><Trash2 className="w-4 h-4" /> Xóa</Button>
+                    </>
+                  )}
+                  {(selectedComplaint.status === "new" || selectedComplaint.status === "processing") && (
+                    <>
+                      <Button variant="outline" className="gap-2" onClick={() => { openEdit(selectedComplaint); setSelectedComplaint(null); }}><Pencil className="w-4 h-4" /> Sửa</Button>
                     </>
                   )}
                   {selectedComplaint.status !== "resolved" && selectedComplaint.status !== "rejected" && selectedComplaint.status !== "recalled" && selectedComplaint.status !== "draft" && (
@@ -265,7 +318,10 @@ const SellerComplaints = () => {
                               </>
                             )}
                             {(c.status === "new" || c.status === "processing") && (
-                              <Button variant="ghost" size="sm" onClick={() => handleRecall(c.id)}><RotateCcw className="w-3.5 h-3.5" /></Button>
+                              <>
+                                <Button variant="ghost" size="sm" onClick={() => openEdit(c)}><Pencil className="w-3.5 h-3.5" /></Button>
+                                <Button variant="ghost" size="sm" onClick={() => handleRecall(c.id)}><RotateCcw className="w-3.5 h-3.5" /></Button>
+                              </>
                             )}
                           </div>
                         </TableCell>
