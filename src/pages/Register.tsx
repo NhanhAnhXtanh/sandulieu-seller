@@ -85,6 +85,7 @@ const Register = () => {
     if (!account.email) { toast.error("Vui lòng nhập email"); return; }
     if (account.password.length < 8) { toast.error("Mật khẩu tối thiểu 8 ký tự"); return; }
     if (account.password !== account.confirmPassword) { toast.error("Mật khẩu không khớp"); return; }
+    if (captchaGenerated && captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
