@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck, RefreshCw, QrCode, Smartphone, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 
