@@ -30,6 +30,7 @@ const Register = () => {
   const [captchaCode, setCaptchaCode] = useState("");
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaGenerated, setCaptchaGenerated] = useState(false);
+  const [captchaLoading, setCaptchaLoading] = useState(false);
   const [verifyMethod, setVerifyMethod] = useState<VerifyMethod>("captcha");
 
   const generateCaptcha = () => {
