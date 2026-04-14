@@ -283,7 +283,7 @@ const Register = () => {
                       onClick={() => {
                         setRole(opt.value);
                         if (classification === "ca_nhan") {
-                          setStep("info");
+                          setStep("reg_method");
                         } else {
                           setStep("org_type");
                         }
@@ -313,7 +313,7 @@ const Register = () => {
                   ].map((opt) => (
                     <button
                       key={opt.value}
-                      onClick={() => { setOrgType(opt.value); setStep("info"); }}
+                      onClick={() => { setOrgType(opt.value); setStep("reg_method"); }}
                       className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${orgType === opt.value ? "border-info bg-info/5" : "border-border"}`}
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
