@@ -83,17 +83,27 @@ const Register = () => {
 
   
 
-  const handleSendOTP = () => {
+  const handleSubmitAccount = () => {
     if (!account.email) { toast.error("Vui lòng nhập email"); return; }
     if (account.password.length < 8) { toast.error("Mật khẩu tối thiểu 8 ký tự"); return; }
     if (account.password !== account.confirmPassword) { toast.error("Mật khẩu không khớp"); return; }
-    if (captchaGenerated && captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setStep("otp");
-      toast.success("Mã OTP đã gửi tới " + account.email);
-    }, 1500);
+    if (verifyMethod === "captcha") {
+      if (!captchaGenerated) { toast.error("Vui lòng lấy mã captcha"); return; }
+      if (captchaInput.toUpperCase() !== captchaCode) { toast.error("Mã captcha không đúng"); return; }
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        setStep("done");
+        toast.success("Đăng ký thành công!");
+      }, 1500);
+    } else {
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        setStep("otp");
+        toast.success("Mã OTP đã gửi tới " + account.email);
+      }, 1500);
+    }
   };
 
   const handleVerifyOTP = () => {
