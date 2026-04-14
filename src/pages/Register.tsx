@@ -9,15 +9,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Landmark, ShoppingCart, Store, Shield, CheckCircle2, Loader2, Upload, User, Handshake, ClipboardCheck, RefreshCw, QrCode, Smartphone, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 
 type Classification = "" | "ca_nhan" | "to_chuc";
 type Role = "" | "ben_mua" | "ben_ban" | "trung_gian" | "tham_dinh";
 type OrgType = "" | "doanh_nghiep" | "cqnn";
-type Step = "classification" | "role" | "org_type" | "info" | "account" | "otp" | "done";
+type Step = "classification" | "role" | "org_type" | "reg_method" | "vneid_auth" | "info" | "account" | "otp" | "done";
 type VerifyMethod = "captcha" | "otp";
+type RegMethod = "manual" | "vneid";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -32,6 +33,9 @@ const Register = () => {
   const [captchaGenerated, setCaptchaGenerated] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const [verifyMethod, setVerifyMethod] = useState<VerifyMethod>("captcha");
+  const [regMethod, setRegMethod] = useState<RegMethod>("manual");
+  const [vneidStep, setVneidStep] = useState(0);
+  const [vneidLoading, setVneidLoading] = useState(false);
 
   const generateCaptcha = () => {
     setCaptchaLoading(true);
@@ -116,12 +120,59 @@ const Register = () => {
     }, 1500);
   };
 
+  const simulateVNeIDAuth = () => {
+    setVneidLoading(true);
+    setVneidStep(0);
+    const steps = [1, 2, 3];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setVneidStep(steps[i]);
+        i++;
+      } else {
+        clearInterval(interval);
+        setVneidLoading(false);
+        // Auto-fill citizen data from VNeID
+        if (classification === "ca_nhan") {
+          setIndividual(prev => ({
+            ...prev,
+            hoTen: "Nguyễn Văn Minh",
+            ngaySinh: "1990-05-15",
+            gioiTinh: "nam",
+            quocTich: "Việt Nam",
+            cccd: "079090012345",
+            ngayCapCCCD: "2021-08-20",
+            noiCapCCCD: "Cục Cảnh sát QLHC về TTXH",
+            diaChi: "Số 25, Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội",
+          }));
+        } else if (orgType === "doanh_nghiep") {
+          setBiz(prev => ({
+            ...prev,
+            nguoiDaiDien: "Nguyễn Văn Minh",
+            cccd: "079090012345",
+            quocTich: "Việt Nam",
+            namSinh: "1990",
+          }));
+        } else if (orgType === "cqnn") {
+          setGov(prev => ({
+            ...prev,
+            nguoiDaiDien: "Nguyễn Văn Minh",
+          }));
+        }
+        toast.success("Xác thực VNeID thành công! Thông tin công dân đã được điền tự động.");
+        setStep("info");
+      }
+    }, 1200);
+  };
+
   const goBack = () => {
     switch (step) {
       case "classification": navigate("/login"); break;
       case "role": setStep("classification"); break;
       case "org_type": setStep("role"); break;
-      case "info": setStep(classification === "to_chuc" ? "org_type" : "role"); break;
+      case "reg_method": setStep(classification === "to_chuc" ? "org_type" : "role"); break;
+      case "vneid_auth": setStep("reg_method"); break;
+      case "info": setStep("reg_method"); break;
       case "account": setStep("info"); break;
       case "otp": setStep("account"); break;
       default: setStep("classification");
@@ -130,16 +181,16 @@ const Register = () => {
 
   const getStepLabels = () => {
     if (classification === "to_chuc") {
-      return ["Phân loại", "Vai trò", "Loại tổ chức", "Thông tin", "Tài khoản", "Xác thực"];
+      return ["Phân loại", "Vai trò", "Loại TC", "Phương thức", "Thông tin", "Tài khoản", "Xác thực"];
     }
-    return ["Phân loại", "Vai trò", "Thông tin", "Tài khoản", "Xác thực"];
+    return ["Phân loại", "Vai trò", "Phương thức", "Thông tin", "Tài khoản", "Xác thực"];
   };
 
   const getStepIndex = () => {
     const isTochuc = classification === "to_chuc";
     const map: Record<Step, number> = isTochuc
-      ? { classification: 0, role: 1, org_type: 2, info: 3, account: 4, otp: 5, done: 6 }
-      : { classification: 0, role: 1, org_type: 1, info: 2, account: 3, otp: 4, done: 5 };
+      ? { classification: 0, role: 1, org_type: 2, reg_method: 3, vneid_auth: 3, info: 4, account: 5, otp: 6, done: 7 }
+      : { classification: 0, role: 1, org_type: 1, reg_method: 2, vneid_auth: 2, info: 3, account: 4, otp: 5, done: 6 };
     return map[step];
   };
 
@@ -232,7 +283,7 @@ const Register = () => {
                       onClick={() => {
                         setRole(opt.value);
                         if (classification === "ca_nhan") {
-                          setStep("info");
+                          setStep("reg_method");
                         } else {
                           setStep("org_type");
                         }
@@ -262,7 +313,7 @@ const Register = () => {
                   ].map((opt) => (
                     <button
                       key={opt.value}
-                      onClick={() => { setOrgType(opt.value); setStep("info"); }}
+                      onClick={() => { setOrgType(opt.value); setStep("reg_method"); }}
                       className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${orgType === opt.value ? "border-info bg-info/5" : "border-border"}`}
                     >
                       <opt.icon className="w-10 h-10 mx-auto mb-3 text-info" />
@@ -274,12 +325,110 @@ const Register = () => {
               </div>
             )}
 
-            {/* Step 4: Info - Doanh nghiệp */}
+            {/* Step: Registration Method */}
+            {step === "reg_method" && (
+              <div className="space-y-4">
+                <CardTitle className="text-lg text-center">Chọn phương thức đăng ký</CardTitle>
+                <p className="text-sm text-muted-foreground text-center">
+                  Phân loại: <Badge variant="secondary">{classification === "ca_nhan" ? "Cá nhân" : "Tổ chức"}</Badge>
+                  {" · "}Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                </p>
+                <div className="grid grid-cols-2 gap-4 pt-2">
+                  <button
+                    onClick={() => { setRegMethod("manual"); setStep("info"); }}
+                    className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${regMethod === "manual" ? "border-info bg-info/5" : "border-border"}`}
+                  >
+                    <FileText className="w-10 h-10 mx-auto mb-3 text-info" />
+                    <p className="font-semibold text-foreground">Nhập thủ công</p>
+                    <p className="text-sm text-muted-foreground mt-1">Điền thông tin đăng ký bằng tay</p>
+                  </button>
+                  <button
+                    onClick={() => { setRegMethod("vneid"); setStep("vneid_auth"); }}
+                    className={`p-6 rounded-xl border-2 text-center hover:border-info transition-colors ${regMethod === "vneid" ? "border-info bg-info/5" : "border-border"}`}
+                  >
+                    <Shield className="w-10 h-10 mx-auto mb-3 text-gold" />
+                    <p className="font-semibold text-foreground">Qua VNeID</p>
+                    <p className="text-sm text-muted-foreground mt-1">Xác thực bằng định danh điện tử quốc gia</p>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step: VNeID Authentication */}
+            {step === "vneid_auth" && (
+              <div className="space-y-5 text-center">
+                <CardTitle className="text-lg">Đăng ký qua VNeID</CardTitle>
+                <p className="text-sm text-muted-foreground">Xác thực danh tính qua Hệ thống Định danh & Xác thực Điện tử</p>
+
+                {/* VNeID progress steps */}
+                <div className="flex items-center justify-center gap-2 my-4">
+                  {["Mở VNeID", "Quét QR", "Xác thực", "Hoàn tất"].map((label, i) => (
+                    <div key={label} className="flex items-center gap-2">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                        i < vneidStep ? "bg-success text-primary-foreground" :
+                        i === vneidStep ? "bg-gold text-foreground" :
+                        "bg-muted text-muted-foreground"
+                      }`}>
+                        {i < vneidStep ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}
+                      </div>
+                      {i < 3 && <div className={`w-6 h-0.5 ${i < vneidStep ? "bg-success" : "bg-muted"}`} />}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="py-4">
+                  {vneidStep === 0 && !vneidLoading && (
+                    <div className="space-y-4">
+                      <Smartphone className="w-20 h-20 mx-auto text-info/30" />
+                      <p className="text-sm text-muted-foreground">Nhấn nút bên dưới để chuyển hướng tới Hệ thống ĐD&XTĐT</p>
+                    </div>
+                  )}
+                  {vneidStep === 0 && vneidLoading && (
+                    <div className="space-y-3">
+                      <Smartphone className="w-20 h-20 mx-auto text-info/50" />
+                      <p className="text-sm text-muted-foreground">Đang mở ứng dụng VNeID...</p>
+                    </div>
+                  )}
+                  {vneidStep === 1 && (
+                    <div className="space-y-3">
+                      <div className="w-40 h-40 mx-auto bg-muted rounded-xl flex items-center justify-center border-2 border-dashed border-border">
+                        <QrCode className="w-28 h-28 text-foreground/20" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">Đang quét mã QR...</p>
+                    </div>
+                  )}
+                  {vneidStep === 2 && (
+                    <div className="space-y-3">
+                      <Loader2 className="w-16 h-16 mx-auto text-info animate-spin" />
+                      <p className="text-sm text-muted-foreground">Đang xác thực với Hệ thống ĐD&XTĐT...</p>
+                    </div>
+                  )}
+                  {vneidStep === 3 && (
+                    <div className="space-y-3">
+                      <div className="w-16 h-16 mx-auto rounded-full bg-success/10 flex items-center justify-center">
+                        <CheckCircle2 className="w-10 h-10 text-success" />
+                      </div>
+                      <p className="text-sm text-success font-medium">Xác thực thành công!</p>
+                    </div>
+                  )}
+                </div>
+
+                {!vneidLoading && vneidStep === 0 && (
+                  <Button onClick={simulateVNeIDAuth} className="w-full h-11">
+                    <Shield className="w-4 h-4 mr-2" />
+                    Xác thực qua VNeID
+                  </Button>
+                )}
+              </div>
+            )}
+
+
             {step === "info" && (classification === "to_chuc" && orgType === "doanh_nghiep") && (
               <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
                 <CardTitle className="text-lg">Thông tin doanh nghiệp</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                  {regMethod === "vneid" && <Badge className="ml-2 bg-gold/20 text-gold border-gold/30">VNeID</Badge>}
                 </p>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -488,6 +637,7 @@ const Register = () => {
                 <CardTitle className="text-lg">Thông tin cá nhân</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                  {regMethod === "vneid" && <Badge className="ml-2 bg-gold/20 text-gold border-gold/30">VNeID</Badge>}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -637,6 +787,7 @@ const Register = () => {
                 <CardTitle className="text-lg">Thông tin cơ quan nhà nước</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Vai trò: <Badge variant="secondary">{getRoleLabel()}</Badge>
+                  {regMethod === "vneid" && <Badge className="ml-2 bg-gold/20 text-gold border-gold/30">VNeID</Badge>}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
