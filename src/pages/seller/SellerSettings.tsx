@@ -357,6 +357,7 @@ const SellerSettings = () => {
 
           {activeTab === "signature" && <SignatureTab />}
 
+          {activeTab === "security" && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-xl flex items-center gap-2"><Shield className="w-5 h-5" /> Bảo mật</CardTitle>
