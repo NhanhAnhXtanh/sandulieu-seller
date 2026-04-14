@@ -556,9 +556,8 @@ const SignatureTab = () => {
       </Dialog>
     </Card>
   );
-};
 
-export default SellerSettings;
+
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("profile");
   const [showAddTag, setShowAddTag] = useState(false);
