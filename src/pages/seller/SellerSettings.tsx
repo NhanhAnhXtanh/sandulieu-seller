@@ -20,10 +20,11 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import {
   Building, Users, CreditCard, Shield, Bell, Monitor,
   Camera, Plus, Pencil, Trash2, Key, Smartphone, History,
-  Mail, Eye, EyeOff, Lock, Check, FileText, PenTool, Upload, Download, RefreshCw
+  Mail, Eye, EyeOff, Lock, Check, FileText, PenTool, Upload, Download, RefreshCw, Search, Star as StarIcon
 } from "lucide-react";
 
 const tabs = [
