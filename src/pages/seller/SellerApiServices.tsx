@@ -22,7 +22,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Plus, Eye, Pencil, Trash2, Search, X, RotateCcw, Send, CheckCircle2,
-  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy, Inbox, Ban, ThumbsUp
+  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy, Inbox, Ban, ThumbsUp,
+  BarChart3, Brain, Database, Clock, FileOutput
 } from "lucide-react";
 import { toast } from "sonner";
 
