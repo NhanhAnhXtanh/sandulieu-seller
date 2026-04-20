@@ -333,104 +333,117 @@ const SellerApiServices = () => {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">STT</TableHead>
-                <TableHead>Mã API</TableHead>
-                <TableHead>Tên dịch vụ API</TableHead>
-                <TableHead>Danh mục</TableHead>
-                <TableHead>Giá</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredApis.map((api, idx) => (
-                <TableRow key={api.id}>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell className="font-medium">{api.code}</TableCell>
-                  <TableCell>{api.name}</TableCell>
-                  <TableCell>{api.category}</TableCell>
-                  <TableCell>{formatCurrency(api.price)}</TableCell>
-                  <TableCell>
-                    <Badge className={`${statusConfig[api.status].bg} ${statusConfig[api.status].text} border-0`}>{api.status}</Badge>
-                  </TableCell>
-                  <TableCell>{api.createdAt}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openDetail(api)} title="Xem chi tiết">
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      {canEdit(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(api)} title="Chỉnh sửa">
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {canSubmit(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSubmit(api.id)} title="Gửi duyệt">
-                          <Send className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {canRecall(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecallSubmit(api.id)} title="Thu hồi gửi duyệt">
-                          <RotateCcw className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {api.status === "Chờ duyệt" && (
-                        <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(210,80%,40%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "receive", reason: "" })} title="Tiếp nhận">
-                            <Inbox className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
-                            <XCircle className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      {api.status === "Đã tiếp nhận" && (
-                        <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openCheckConditions(api)} title="Kiểm tra điều kiện">
-                            <ShieldCheck className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "approve", reason: "" })} title="Duyệt">
-                            <ThumbsUp className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "reject", reason: "" })} title="Từ chối duyệt">
-                            <Ban className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      {canRecallApproved(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(api.id)} title="Thu hồi đăng ký">
-                          <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
-                        </Button>
-                      )}
-                      {canEdit(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(api.id)} title="Thu hồi">
-                          <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
-                        </Button>
-                      )}
-                      {canDelete(api.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, id: api.id, name: api.name })} title="Xóa">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      )}
+      {/* Card Grid */}
+      {filteredApis.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            Không tìm thấy đăng ký dịch vụ phân tích dữ liệu nào
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {filteredApis.map((api) => {
+            const cfg = statusConfig[api.status];
+            return (
+              <Card key={api.id} className="overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm text-muted-foreground">{api.code}</span>
+                          <Badge className="bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0 text-[12px]">
+                            {api.category}
+                          </Badge>
+                          <Badge className={`${cfg.bg} ${cfg.text} border-0 text-[12px]`}>{api.status}</Badge>
+                        </div>
+                        <p className="text-base font-semibold text-foreground mt-1">{api.name}</p>
+                        {api.description && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{api.description}</p>
+                        )}
+                      </div>
                     </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filteredApis.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">Không tìm thấy đăng ký dịch vụ API nào</TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+
+                    <div className="grid grid-cols-3 gap-4 mt-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Giá</p>
+                        <p className="text-base font-bold text-success">{formatCurrency(api.price)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Giới hạn</p>
+                        <p className="text-base font-bold">{api.rateLimit || "—"}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Ngày tạo</p>
+                        <p className="text-base font-bold">{api.createdAt}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1 border-t bg-muted/30 px-3 py-2">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openDetail(api)} title="Xem chi tiết">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                    {canEdit(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(api)} title="Chỉnh sửa">
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {canSubmit(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSubmit(api.id)} title="Gửi duyệt">
+                        <Send className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {canRecall(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecallSubmit(api.id)} title="Thu hồi gửi duyệt">
+                        <RotateCcw className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {api.status === "Chờ duyệt" && (
+                      <>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(210,80%,40%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "receive", reason: "" })} title="Tiếp nhận">
+                          <Inbox className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
+                          <XCircle className="w-4 h-4" />
+                        </Button>
+                      </>
+                    )}
+                    {api.status === "Đã tiếp nhận" && (
+                      <>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openCheckConditions(api)} title="Kiểm tra điều kiện">
+                          <ShieldCheck className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "approve", reason: "" })} title="Duyệt">
+                          <ThumbsUp className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: api.id, action: "reject", reason: "" })} title="Từ chối duyệt">
+                          <Ban className="w-4 h-4" />
+                        </Button>
+                      </>
+                    )}
+                    {canRecallApproved(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(api.id)} title="Thu hồi đăng ký">
+                        <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
+                      </Button>
+                    )}
+                    {canEdit(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(api.id)} title="Thu hồi">
+                        <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
+                      </Button>
+                    )}
+                    {canDelete(api.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, id: api.id, name: api.name })} title="Xóa">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {/* Create/Edit Dialog - 6 Tabs */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
