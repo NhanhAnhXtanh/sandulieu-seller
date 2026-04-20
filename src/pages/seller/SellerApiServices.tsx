@@ -29,12 +29,19 @@ import { toast } from "sonner";
 
 type ApiStatus = "Nháp" | "Chờ duyệt" | "Đã tiếp nhận" | "Từ chối tiếp nhận" | "Đã duyệt" | "Từ chối duyệt" | "Thu hồi";
 
-interface DataField {
+interface InputField {
   id: string;
   name: string;
   type: string;
   description: string;
   required: boolean;
+}
+
+interface OutputField {
+  id: string;
+  name: string;
+  type: string;
+  description: string;
 }
 
 interface SampleFile {
@@ -44,18 +51,24 @@ interface SampleFile {
   uploadedAt: string;
 }
 
-interface ApiService {
+interface DataAnalysisService {
   id: string;
   code: string;
   name: string;
   description: string;
   category: string;
-  endpoint: string;
-  authMethod: string;
-  rateLimit: string;
+  analysisType: string;
+  methodology: string;
+  algorithm: string;
+  inputFormat: string;
+  maxRecords: string;
+  processingTime: string;
+  outputFormat: string;
+  outputDescription: string;
   status: ApiStatus;
   createdAt: string;
-  dataFields: DataField[];
+  inputFields: InputField[];
+  outputFields: OutputField[];
   paymentMethod: string;
   bankName: string;
   bankAccount: string;
