@@ -459,91 +459,36 @@ const SellerProductNew = () => {
                 <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="space-y-3">
-                  <Label>Cách tính giá *</Label>
-                  <div className="flex gap-6">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="pricingMethod"
-                        checked={pricingMethod === "fixed"}
-                        onChange={() => setPricingMethod("fixed")}
-                        className="w-4 h-4 text-primary"
-                      />
-                      <span className="text-sm font-medium">Giá cố định</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="pricingMethod"
-                        checked={pricingMethod === "usage"}
-                        onChange={() => setPricingMethod("usage")}
-                        className="w-4 h-4 text-primary"
-                      />
-                      <span className="text-sm font-medium">Trả theo lượt dùng</span>
-                    </label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Giá bán *</Label>
+                    <Input placeholder="vd: 48.000.000" value={fixedPrice} onChange={(e) => setFixedPrice(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Đơn vị tính *</Label>
+                    <Select value={priceUnit} onValueChange={setPriceUnit}>
+                      <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
+                        <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
+                        <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
+                        <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
-                {pricingMethod === "fixed" && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Giá cố định *</Label>
-                        <Input placeholder="vd: 48.000.000" value={fixedPrice} onChange={(e) => setFixedPrice(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Đơn vị tính *</Label>
-                        <Select value={priceUnit} onValueChange={setPriceUnit}>
-                          <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
-                            <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
-                            <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
-                            <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Format bàn giao</Label>
-                      <div className="flex gap-4">
-                        {["File", "DB", "API"].map(fmt => (
-                          <label key={fmt} className="flex items-center gap-2 cursor-pointer">
-                            <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
-                            <span className="text-sm font-medium">{fmt}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {pricingMethod === "usage" && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Giá mỗi lượt truy vấn *</Label>
-                        <Input placeholder="vd: 50.000" value={usagePrice} onChange={(e) => setUsagePrice(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Đơn vị tính *</Label>
-                        <Input value="VND/lượt" disabled className="bg-muted" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Chu kỳ tính tiền *</Label>
-                      <Select value={billingCycle} onValueChange={setBillingCycle}>
-                        <SelectTrigger><SelectValue placeholder="Chọn chu kỳ" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="weekly">Hàng tuần</SelectItem>
-                          <SelectItem value="monthly">Hàng tháng</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </>
-                )}
+                <div className="space-y-2">
+                  <Label>Format bàn giao</Label>
+                  <div className="flex gap-4">
+                    {["File", "DB"].map(fmt => (
+                      <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+                        <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
+                        <span className="text-sm font-medium">{fmt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
