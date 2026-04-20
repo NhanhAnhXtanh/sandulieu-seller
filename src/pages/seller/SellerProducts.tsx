@@ -249,8 +249,8 @@ const SellerProducts = () => {
     return products.filter(p => statusTab === "all" || p.status === statusTab);
   }, [products, statusTab]);
 
-  const comboCount = 4;
-  const apiCount = 3;
+  const apiCount = 8;
+  const analysisCount = 8;
 
   return (
     <div className="space-y-8">
@@ -266,32 +266,20 @@ const SellerProducts = () => {
         <div className="flex items-center justify-between">
           <TabsList>
             <TabsTrigger value="retail">Gói dữ liệu ({products.length})</TabsTrigger>
-            <TabsTrigger value="combo">Gói kết hợp ({comboCount})</TabsTrigger>
-            <TabsTrigger value="api">Dịch vụ phân tích dữ liệu ({apiCount})</TabsTrigger>
+            <TabsTrigger value="api">Dịch vụ API ({apiCount})</TabsTrigger>
+            <TabsTrigger value="analysis">Dịch vụ phân tích dữ liệu ({analysisCount})</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
             {activeTab === "retail" && (
-              <>
-                <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-                  <Link to="/seller/products/new">
-                    <Plus className="w-4 h-4" /> Đăng sản phẩm mới
-                  </Link>
-                </Button>
-                <Button variant="outline" className="gap-2">
-                  <Download className="w-4 h-4" /> Xuất Excel
-                </Button>
-              </>
-            )}
-            {activeTab === "combo" && (
-              <Button variant="outline" className="gap-2">
-                <Download className="w-4 h-4" /> Xuất Excel
+              <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
+                <Link to="/seller/products/new">
+                  <Plus className="w-4 h-4" /> Đăng sản phẩm mới
+                </Link>
               </Button>
             )}
-            {activeTab === "api" && (
-              <Button variant="outline" className="gap-2">
-                <Download className="w-4 h-4" /> Xuất Excel
-              </Button>
-            )}
+            <Button variant="outline" className="gap-2">
+              <Download className="w-4 h-4" /> Xuất Excel
+            </Button>
           </div>
         </div>
 
