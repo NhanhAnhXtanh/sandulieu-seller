@@ -340,7 +340,7 @@ const SellerProductNew = () => {
                 <div className="space-y-2">
                   <Label>Định dạng dữ liệu *</Label>
                   <div className="flex gap-4">
-                    {["File", "DB", "API"].map(fmt => (
+                    {["File", "DB"].map(fmt => (
                       <label key={fmt} className="flex items-center gap-2 cursor-pointer">
                         <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
                         <span className="text-sm font-medium">{fmt}</span>
@@ -380,35 +380,68 @@ const SellerProductNew = () => {
 
                     <div className="space-y-2">
                       <Label>Upload dữ liệu mẫu *</Label>
-                      <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                        <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                        <p className="text-sm font-medium">Tải lên file mẫu</p>
-                        <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
-                        <Button variant="outline" className="mt-3 gap-2">
-                          <Plus className="w-4 h-4" /> Chọn file
-                        </Button>
-                      </div>
+                      {sampleFile ? (
+                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-muted/30">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-5 h-5 text-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{sampleFile}</p>
+                              <p className="text-xs text-muted-foreground">Đã tải lên · 2.3 MB</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setSampleFile("sample-data-v2.csv"); toast.success("Đã thay thế file mẫu"); }}>
+                              <Upload className="w-3.5 h-3.5" /> Thay thế
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setSampleFile(""); toast.success("Đã xóa file mẫu"); }}>
+                              <X className="w-3.5 h-3.5" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                          <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-sm font-medium">Tải lên file mẫu</p>
+                          <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
+                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setSampleFile("sample-data.csv"); toast.success("Đã tải lên file mẫu"); }}>
+                            <Plus className="w-4 h-4" /> Chọn file
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
 
-                {showApiFields && (
-                  <div className="space-y-2">
-                    <Label>API Endpoint *</Label>
-                    <Input placeholder="https://api.example.com/v1/data" />
-                  </div>
-                )}
-
                 <div className="space-y-2">
                   <Label>Data Dictionary (tài liệu mô tả các trường)</Label>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm font-medium">Tải lên tài liệu</p>
-                    <p className="text-xs text-muted-foreground mt-1">PDF, DOCX · Tối đa 20MB</p>
-                    <Button variant="outline" className="mt-3 gap-2">
-                      <Plus className="w-4 h-4" /> Chọn file
-                    </Button>
-                  </div>
+                  {dictFile ? (
+                    <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-muted/30">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FileText className="w-5 h-5 text-primary shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium truncate">{dictFile}</p>
+                          <p className="text-xs text-muted-foreground">Đã tải lên · 1.1 MB</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        <Button variant="outline" size="sm" className="gap-1" onClick={() => { setDictFile("data-dictionary-v2.pdf"); toast.success("Đã thay thế tài liệu"); }}>
+                          <Upload className="w-3.5 h-3.5" /> Thay thế
+                        </Button>
+                        <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setDictFile(""); toast.success("Đã xóa tài liệu"); }}>
+                          <X className="w-3.5 h-3.5" /> Xóa
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                      <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm font-medium">Tải lên tài liệu</p>
+                      <p className="text-xs text-muted-foreground mt-1">PDF, DOCX · Tối đa 20MB</p>
+                      <Button variant="outline" className="mt-3 gap-2" onClick={() => { setDictFile("data-dictionary.pdf"); toast.success("Đã tải lên tài liệu"); }}>
+                        <Plus className="w-4 h-4" /> Chọn file
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
