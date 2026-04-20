@@ -20,6 +20,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import SellerComboPackages from "./SellerComboPackages";
+import SellerApiServices from "./SellerApiServices";
 
 const statusStats = [
   { title: "Đang bán", value: 14, icon: CheckCircle, color: "bg-success" },
@@ -229,6 +230,7 @@ const SellerProducts = () => {
   };
 
   const comboCount = 4; // Static count for demo
+  const apiCount = 3; // Static count for demo
 
   return (
     <div className="space-y-8">
@@ -245,9 +247,10 @@ const SellerProducts = () => {
           <TabsList>
             <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
             <TabsTrigger value="combo">Gói kết hợp ({comboCount})</TabsTrigger>
+            <TabsTrigger value="api">Dịch vụ API ({apiCount})</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
-            {activeTab === "retail" ? (
+            {activeTab === "retail" && (
               <>
                 <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
                   <Link to="/seller/products/new">
@@ -258,15 +261,16 @@ const SellerProducts = () => {
                   <Download className="w-4 h-4" /> Xuất Excel
                 </Button>
               </>
-            ) : (
-              <>
-                <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" id="combo-create-btn">
-                  <Plus className="w-4 h-4" /> Tạo gói kết hợp
-                </Button>
-                <Button variant="outline" className="gap-2">
-                  <Download className="w-4 h-4" /> Xuất Excel
-                </Button>
-              </>
+            )}
+            {activeTab === "combo" && (
+              <Button variant="outline" className="gap-2">
+                <Download className="w-4 h-4" /> Xuất Excel
+              </Button>
+            )}
+            {activeTab === "api" && (
+              <Button variant="outline" className="gap-2">
+                <Download className="w-4 h-4" /> Xuất Excel
+              </Button>
             )}
           </div>
         </div>
@@ -639,6 +643,10 @@ const SellerProducts = () => {
 
         <TabsContent value="combo" className="mt-0">
           <SellerComboPackages />
+        </TabsContent>
+
+        <TabsContent value="api" className="mt-0">
+          <SellerApiServices />
         </TabsContent>
       </Tabs>
     </div>
