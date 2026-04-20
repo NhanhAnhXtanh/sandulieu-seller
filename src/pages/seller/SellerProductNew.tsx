@@ -186,9 +186,9 @@ const SellerProductNew = () => {
       </div>
 
       {/* Step indicators */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {steps.map((step, i) => (
-          <div key={step.num} className="flex items-center gap-2 flex-1">
+          <div key={step.num} className="flex items-center gap-2 min-w-[200px] flex-1">
             <button
               onClick={() => setCurrentStep(step.num)}
               className={cn(
