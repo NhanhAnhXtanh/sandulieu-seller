@@ -22,7 +22,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Plus, Eye, Pencil, Trash2, Search, X, RotateCcw, Send, CheckCircle2,
-  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy
+  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy, Inbox, Ban, ThumbsUp
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -336,6 +336,7 @@ const SellerComboPackages = () => {
   const canEdit = (s: PackageStatus) => s === "Nháp" || s === "Thu hồi" || s === "Từ chối duyệt" || s === "Từ chối tiếp nhận";
   const canDelete = (s: PackageStatus) => s === "Nháp" || s === "Thu hồi" || s === "Từ chối duyệt" || s === "Từ chối tiếp nhận";
   const canRecall = (s: PackageStatus) => s === "Chờ duyệt";
+  const canRecallApproved = (s: PackageStatus) => s === "Đã duyệt";
   const canSubmit = (s: PackageStatus) => s === "Nháp" || s === "Thu hồi" || s === "Từ chối duyệt" || s === "Từ chối tiếp nhận";
 
   return (
@@ -427,10 +428,10 @@ const SellerComboPackages = () => {
                       )}
                       {pkg.status === "Chờ duyệt" && (
                         <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "receive", reason: "" })} title="Tiếp nhận">
-                            <CheckCircle2 className="w-4 h-4" />
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(210,80%,40%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "receive", reason: "" })} title="Tiếp nhận">
+                            <Inbox className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
                             <XCircle className="w-4 h-4" />
                           </Button>
                         </>
@@ -441,12 +442,17 @@ const SellerComboPackages = () => {
                             <ShieldCheck className="w-4 h-4" />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "approve", reason: "" })} title="Duyệt">
-                            <CheckCircle2 className="w-4 h-4" />
+                            <ThumbsUp className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "reject", reason: "" })} title="Từ chối duyệt">
-                            <XCircle className="w-4 h-4" />
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "reject", reason: "" })} title="Từ chối duyệt">
+                            <Ban className="w-4 h-4" />
                           </Button>
                         </>
+                      )}
+                      {canRecallApproved(pkg.status) && (
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi đăng ký">
+                          <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
+                        </Button>
                       )}
                       {canEdit(pkg.status) && (
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi">
