@@ -67,10 +67,15 @@ const SellerProductNew = () => {
   const [confirmDraft, setConfirmDraft] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
 
-  // Step 4: Payment
+  // Step 4: Payment - bank accounts loaded from Settings > Thanh toán & thuế
+  const savedBankAccounts = [
+    { id: "1", bank: "Vietcombank", accountNumber: "•••• 3847", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hồ Chí Minh", isDefault: true },
+    { id: "2", bank: "Techcombank", accountNumber: "•••• 9821", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hà Nội", isDefault: false },
+  ];
+  const defaultBank = savedBankAccounts.find(b => b.isDefault) ?? savedBankAccounts[0];
   const [paymentMethods, setPaymentMethods] = useState<string[]>(["Chuyển khoản"]);
-  const [paymentAccount, setPaymentAccount] = useState("");
-  const [paymentBank, setPaymentBank] = useState("");
+  const [paymentBankId, setPaymentBankId] = useState<string>(defaultBank.id);
+  const selectedBank = savedBankAccounts.find(b => b.id === paymentBankId) ?? defaultBank;
   const [paymentNote, setPaymentNote] = useState("");
   const [vatIncluded, setVatIncluded] = useState(true);
 
@@ -86,6 +91,10 @@ const SellerProductNew = () => {
   const [storageRegion, setStorageRegion] = useState("");
   const [storageQuota, setStorageQuota] = useState("");
   const [storageRetention, setStorageRetention] = useState("");
+
+  // Step 2 file uploads
+  const [sampleFile, setSampleFile] = useState("");
+  const [dictFile, setDictFile] = useState("");
 
   // Duplicate check
   const [dupOpen, setDupOpen] = useState(false);
@@ -185,38 +194,29 @@ const SellerProductNew = () => {
         </div>
       </div>
 
-      {/* Step indicators */}
-      <div className="flex flex-wrap items-center gap-2">
-        {steps.map((step, i) => (
-          <div key={step.num} className="flex items-center gap-2 min-w-[200px] flex-1">
-            <button
-              onClick={() => setCurrentStep(step.num)}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors w-full",
-                currentStep === step.num
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : currentStep > step.num
-                  ? "bg-success/10 border-success/30 text-success"
-                  : "bg-card border-border text-muted-foreground"
-              )}
-            >
-              <div className={cn(
-                "w-9 h-9 rounded-lg flex items-center justify-center shrink-0",
-                currentStep === step.num ? "bg-white/20" : currentStep > step.num ? "bg-success/20" : "bg-muted"
-              )}>
-                {currentStep > step.num ? (
-                  <CheckCircle className="w-5 h-5" />
-                ) : (
-                  <step.icon className="w-5 h-5" />
-                )}
-              </div>
-              <div className="text-left min-w-0">
-                <p className="text-[11px] opacity-70">BƯỚC {step.num}</p>
-                <p className="text-sm font-medium truncate">{step.label}</p>
-              </div>
-            </button>
-            {i < steps.length - 1 && <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />}
-          </div>
+      {/* Step indicators - single row, no icons */}
+      <div className="flex items-stretch gap-2 w-full overflow-x-auto">
+        {steps.map((step) => (
+          <button
+            key={step.num}
+            onClick={() => setCurrentStep(step.num)}
+            className={cn(
+              "flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-colors text-left",
+              currentStep === step.num
+                ? "bg-primary text-primary-foreground border-primary"
+                : currentStep > step.num
+                ? "bg-success/10 border-success/30 text-success"
+                : "bg-card border-border text-muted-foreground"
+            )}
+          >
+            <span className={cn(
+              "w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold",
+              currentStep === step.num ? "bg-white/20" : currentStep > step.num ? "bg-success/20" : "bg-muted"
+            )}>
+              {currentStep > step.num ? <CheckCircle className="w-3.5 h-3.5" /> : step.num}
+            </span>
+            <span className="text-xs font-medium truncate">{step.label}</span>
+          </button>
         ))}
       </div>
 
@@ -349,7 +349,7 @@ const SellerProductNew = () => {
                 <div className="space-y-2">
                   <Label>Định dạng dữ liệu *</Label>
                   <div className="flex gap-4">
-                    {["File", "DB", "API"].map(fmt => (
+                    {["File", "DB"].map(fmt => (
                       <label key={fmt} className="flex items-center gap-2 cursor-pointer">
                         <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
                         <span className="text-sm font-medium">{fmt}</span>
@@ -389,35 +389,68 @@ const SellerProductNew = () => {
 
                     <div className="space-y-2">
                       <Label>Upload dữ liệu mẫu *</Label>
-                      <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                        <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                        <p className="text-sm font-medium">Tải lên file mẫu</p>
-                        <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
-                        <Button variant="outline" className="mt-3 gap-2">
-                          <Plus className="w-4 h-4" /> Chọn file
-                        </Button>
-                      </div>
+                      {sampleFile ? (
+                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-muted/30">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-5 h-5 text-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{sampleFile}</p>
+                              <p className="text-xs text-muted-foreground">Đã tải lên · 2.3 MB</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setSampleFile("sample-data-v2.csv"); toast.success("Đã thay thế file mẫu"); }}>
+                              <Upload className="w-3.5 h-3.5" /> Thay thế
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setSampleFile(""); toast.success("Đã xóa file mẫu"); }}>
+                              <X className="w-3.5 h-3.5" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                          <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-sm font-medium">Tải lên file mẫu</p>
+                          <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
+                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setSampleFile("sample-data.csv"); toast.success("Đã tải lên file mẫu"); }}>
+                            <Plus className="w-4 h-4" /> Chọn file
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
 
-                {showApiFields && (
-                  <div className="space-y-2">
-                    <Label>API Endpoint *</Label>
-                    <Input placeholder="https://api.example.com/v1/data" />
-                  </div>
-                )}
-
                 <div className="space-y-2">
                   <Label>Data Dictionary (tài liệu mô tả các trường)</Label>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm font-medium">Tải lên tài liệu</p>
-                    <p className="text-xs text-muted-foreground mt-1">PDF, DOCX · Tối đa 20MB</p>
-                    <Button variant="outline" className="mt-3 gap-2">
-                      <Plus className="w-4 h-4" /> Chọn file
-                    </Button>
-                  </div>
+                  {dictFile ? (
+                    <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-muted/30">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FileText className="w-5 h-5 text-primary shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium truncate">{dictFile}</p>
+                          <p className="text-xs text-muted-foreground">Đã tải lên · 1.1 MB</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        <Button variant="outline" size="sm" className="gap-1" onClick={() => { setDictFile("data-dictionary-v2.pdf"); toast.success("Đã thay thế tài liệu"); }}>
+                          <Upload className="w-3.5 h-3.5" /> Thay thế
+                        </Button>
+                        <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setDictFile(""); toast.success("Đã xóa tài liệu"); }}>
+                          <X className="w-3.5 h-3.5" /> Xóa
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                      <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm font-medium">Tải lên tài liệu</p>
+                      <p className="text-xs text-muted-foreground mt-1">PDF, DOCX · Tối đa 20MB</p>
+                      <Button variant="outline" className="mt-3 gap-2" onClick={() => { setDictFile("data-dictionary.pdf"); toast.success("Đã tải lên tài liệu"); }}>
+                        <Plus className="w-4 h-4" /> Chọn file
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -431,91 +464,36 @@ const SellerProductNew = () => {
                 <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="space-y-3">
-                  <Label>Cách tính giá *</Label>
-                  <div className="flex gap-6">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="pricingMethod"
-                        checked={pricingMethod === "fixed"}
-                        onChange={() => setPricingMethod("fixed")}
-                        className="w-4 h-4 text-primary"
-                      />
-                      <span className="text-sm font-medium">Giá cố định</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="pricingMethod"
-                        checked={pricingMethod === "usage"}
-                        onChange={() => setPricingMethod("usage")}
-                        className="w-4 h-4 text-primary"
-                      />
-                      <span className="text-sm font-medium">Trả theo lượt dùng</span>
-                    </label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Giá bán *</Label>
+                    <Input placeholder="vd: 48.000.000" value={fixedPrice} onChange={(e) => setFixedPrice(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Đơn vị tính *</Label>
+                    <Select value={priceUnit} onValueChange={setPriceUnit}>
+                      <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
+                        <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
+                        <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
+                        <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
-                {pricingMethod === "fixed" && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Giá cố định *</Label>
-                        <Input placeholder="vd: 48.000.000" value={fixedPrice} onChange={(e) => setFixedPrice(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Đơn vị tính *</Label>
-                        <Select value={priceUnit} onValueChange={setPriceUnit}>
-                          <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
-                            <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
-                            <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
-                            <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Format bàn giao</Label>
-                      <div className="flex gap-4">
-                        {["File", "DB", "API"].map(fmt => (
-                          <label key={fmt} className="flex items-center gap-2 cursor-pointer">
-                            <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
-                            <span className="text-sm font-medium">{fmt}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {pricingMethod === "usage" && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Giá mỗi lượt truy vấn *</Label>
-                        <Input placeholder="vd: 50.000" value={usagePrice} onChange={(e) => setUsagePrice(e.target.value)} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Đơn vị tính *</Label>
-                        <Input value="VND/lượt" disabled className="bg-muted" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Chu kỳ tính tiền *</Label>
-                      <Select value={billingCycle} onValueChange={setBillingCycle}>
-                        <SelectTrigger><SelectValue placeholder="Chọn chu kỳ" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="weekly">Hàng tuần</SelectItem>
-                          <SelectItem value="monthly">Hàng tháng</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </>
-                )}
+                <div className="space-y-2">
+                  <Label>Format bàn giao</Label>
+                  <div className="flex gap-4">
+                    {["File", "DB"].map(fmt => (
+                      <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+                        <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
+                        <span className="text-sm font-medium">{fmt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -540,24 +518,35 @@ const SellerProductNew = () => {
                     ))}
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label>Ngân hàng nhận tiền *</Label>
+                  <Select value={paymentBankId} onValueChange={setPaymentBankId}>
+                    <SelectTrigger><SelectValue placeholder="Chọn ngân hàng" /></SelectTrigger>
+                    <SelectContent>
+                      {savedBankAccounts.map(b => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.bank} · {b.accountNumber}{b.isDefault ? " (Mặc định)" : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Danh sách lấy từ <Link to="/seller/settings" className="text-primary hover:underline">Cài đặt → Thanh toán & thuế</Link>. Mặc định chọn sẵn ngân hàng mặc định.
+                  </p>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Ngân hàng nhận tiền *</Label>
-                    <Select value={paymentBank} onValueChange={setPaymentBank}>
-                      <SelectTrigger><SelectValue placeholder="Chọn ngân hàng" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="vcb">Vietcombank</SelectItem>
-                        <SelectItem value="bidv">BIDV</SelectItem>
-                        <SelectItem value="vtb">Vietinbank</SelectItem>
-                        <SelectItem value="tcb">Techcombank</SelectItem>
-                        <SelectItem value="mb">MB Bank</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label>Số tài khoản</Label>
+                    <Input value={selectedBank.accountNumber} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Số tài khoản *</Label>
-                    <Input placeholder="vd: 0123456789" value={paymentAccount} onChange={(e) => setPaymentAccount(e.target.value)} />
+                    <Label>Chủ tài khoản</Label>
+                    <Input value={selectedBank.accountName} disabled className="bg-muted" />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Chi nhánh</Label>
+                  <Input value={selectedBank.branch} disabled className="bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -699,8 +688,8 @@ const SellerProductNew = () => {
                     { label: "Tên sản phẩm", value: productName || "Báo cáo tín dụng SME theo ngành nghề Q1/2026" },
                     { label: "Mã sản phẩm", value: "SP-TC-007" },
                     { label: "Lĩnh vực", value: fieldMain ? { "tc-nh": "Tài chính - Ngân hàng", "kinh-te": "Kinh tế vĩ mô", "bds": "Bất động sản", "nhan-khau": "Nhân khẩu học", "y-te": "Y tế" }[fieldMain] || fieldMain : "—" },
-                    { label: "Cách tính giá", value: pricingMethod === "fixed" ? "Giá cố định" : "Trả theo lượt dùng" },
-                    { label: "Giá", value: pricingMethod === "fixed" ? (fixedPrice || "—") + " ₫" : (usagePrice || "—") + " ₫/lượt" },
+                    { label: "Giá bán", value: (fixedPrice || "—") + " ₫" },
+                    { label: "Ngân hàng nhận tiền", value: `${selectedBank.bank} · ${selectedBank.accountNumber}` },
                     { label: "Số bản ghi", value: totalRecords || "—" },
                     { label: "Tần suất cập nhật", value: updateFrequency ? { realtime: "Realtime", hourly: "Hàng giờ", daily: "Hàng ngày", weekly: "Hàng tuần", monthly: "Hàng tháng", quarterly: "Hàng quý", yearly: "Hàng năm" }[updateFrequency] || updateFrequency : "—" },
                     { label: "Phương thức thanh toán", value: paymentMethods.join(", ") || "—" },
