@@ -238,7 +238,7 @@ const openEdit = (api: DataAnalysisService) => {
     if (codeExists) { toast.error("Mã dịch vụ đã tồn tại"); return; }
 
     if (formMode === "create") {
-      const newApi: ApiService = {
+      const newApi: DataAnalysisService = {
         ...formData, id: Date.now().toString(),
         status: asDraft ? "Nháp" : "Chờ duyệt",
         createdAt: new Date().toLocaleDateString("vi-VN"),
@@ -284,27 +284,27 @@ const openEdit = (api: DataAnalysisService) => {
     setReviewDialog({ open: false, id: "", action: "", reason: "" });
   };
 
-  const openCheckConditions = (api: ApiService) => { setCheckApi(api); setCheckOpen(true); };
+  const openCheckConditions = (api: DataAnalysisService) => { setCheckApi(api); setCheckOpen(true); };
 
-  const handleDuplicateCheck = () => {
+const handleDuplicateCheck = () => {
     const matches = apis.filter(p =>
       p.id !== editingId && p.code !== formData.code &&
-      (p.name.toLowerCase() === formData.name.toLowerCase() || (p.endpoint && p.endpoint === formData.endpoint))
+      (p.name.toLowerCase() === formData.name.toLowerCase() || (p.inputFormat && p.inputFormat === formData.inputFormat))
     );
     setDupResult({ found: matches.length > 0, matches });
     setDupCheckOpen(true);
   };
 
-  const addDataField = () => {
+const addInputField = () => {
     if (!fieldForm.name.trim()) { toast.error("Nhập tên trường"); return; }
-    const newField: DataField = { id: Date.now().toString(), ...fieldForm };
-    setFormData(prev => ({ ...prev, dataFields: [...prev.dataFields, newField] }));
+    const newField: InputField = { id: Date.now().toString(), ...fieldForm };
+    setFormData(prev => ({ ...prev, inputFields: [...prev.inputFields, newField] }));
     setFieldForm({ name: "", type: "VARCHAR(255)", description: "", required: false });
-    toast.success("Đã thêm trường dữ liệu");
+    toast.success("Đã thêm trường đầu vào");
   };
 
-  const removeDataField = (fid: string) =>
-    setFormData(prev => ({ ...prev, dataFields: prev.dataFields.filter(f => f.id !== fid) }));
+  const removeInputField = (fid: string) =>
+    setFormData(prev => ({ ...prev, inputFields: prev.inputFields.filter(f => f.id !== fid) }));
 
   const addSampleFile = () => {
     const newFile: SampleFile = {
