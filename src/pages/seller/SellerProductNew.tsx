@@ -20,17 +20,21 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
-  Database, DollarSign, Send, X, CheckCircle, Save
+  Database, DollarSign, Send, X, CheckCircle, Save,
+  CreditCard, Undo2, HardDrive, Search as SearchIcon, ShieldCheck, AlertTriangle
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const steps = [
-  { num: 1, icon: Database, label: "Thông tin cơ bản" },
-  { num: 2, icon: FileText, label: "Schema & Dữ liệu" },
-  { num: 3, icon: DollarSign, label: "Định giá & Gói cước" },
-  { num: 4, icon: Send, label: "Xuất bản" },
+  { num: 1, icon: Database, label: "Thông tin chung" },
+  { num: 2, icon: FileText, label: "Cấu trúc dữ liệu" },
+  { num: 3, icon: DollarSign, label: "Giá bán" },
+  { num: 4, icon: CreditCard, label: "Thông tin thanh toán" },
+  { num: 5, icon: Undo2, label: "Chính sách hoàn tiền" },
+  { num: 6, icon: HardDrive, label: "Kho lưu trữ" },
+  { num: 7, icon: Send, label: "Xuất bản" },
 ];
 
 const SellerProductNew = () => {
