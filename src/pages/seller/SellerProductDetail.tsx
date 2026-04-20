@@ -6,7 +6,8 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import {
   ArrowLeft, DollarSign, ShoppingCart, Eye, TrendingUp,
-  Star, CheckCircle, Database, FileText, Ban, Play, Trash2, Send, Pencil, EyeOff
+  Star, CheckCircle, Database, FileText, Trash2, Send, Pencil, EyeOff,
+  RotateCcw, Inbox, ThumbsUp, Ban, XCircle, CreditCard, Undo2, HardDrive
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -18,7 +19,13 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 
-type ProductStatus = "Đang bán" | "Chờ thẩm định" | "Nháp" | "Từ chối" | "Đã ngừng";
+type ProductStatus =
+  | "Nháp"
+  | "Chờ tiếp nhận"
+  | "Từ chối tiếp nhận"
+  | "Chờ duyệt"
+  | "Đang bán"
+  | "Từ chối duyệt";
 
 const revenueData = [
   { month: "T5/2025", revenue: 180 },
