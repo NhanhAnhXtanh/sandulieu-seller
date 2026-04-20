@@ -185,38 +185,29 @@ const SellerProductNew = () => {
         </div>
       </div>
 
-      {/* Step indicators */}
-      <div className="flex flex-wrap items-center gap-2">
-        {steps.map((step, i) => (
-          <div key={step.num} className="flex items-center gap-2 min-w-[200px] flex-1">
-            <button
-              onClick={() => setCurrentStep(step.num)}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors w-full",
-                currentStep === step.num
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : currentStep > step.num
-                  ? "bg-success/10 border-success/30 text-success"
-                  : "bg-card border-border text-muted-foreground"
-              )}
-            >
-              <div className={cn(
-                "w-9 h-9 rounded-lg flex items-center justify-center shrink-0",
-                currentStep === step.num ? "bg-white/20" : currentStep > step.num ? "bg-success/20" : "bg-muted"
-              )}>
-                {currentStep > step.num ? (
-                  <CheckCircle className="w-5 h-5" />
-                ) : (
-                  <step.icon className="w-5 h-5" />
-                )}
-              </div>
-              <div className="text-left min-w-0">
-                <p className="text-[11px] opacity-70">BƯỚC {step.num}</p>
-                <p className="text-sm font-medium truncate">{step.label}</p>
-              </div>
-            </button>
-            {i < steps.length - 1 && <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />}
-          </div>
+      {/* Step indicators - single row, no icons */}
+      <div className="flex items-stretch gap-2 w-full overflow-x-auto">
+        {steps.map((step) => (
+          <button
+            key={step.num}
+            onClick={() => setCurrentStep(step.num)}
+            className={cn(
+              "flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-colors text-left",
+              currentStep === step.num
+                ? "bg-primary text-primary-foreground border-primary"
+                : currentStep > step.num
+                ? "bg-success/10 border-success/30 text-success"
+                : "bg-card border-border text-muted-foreground"
+            )}
+          >
+            <span className={cn(
+              "w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold",
+              currentStep === step.num ? "bg-white/20" : currentStep > step.num ? "bg-success/20" : "bg-muted"
+            )}>
+              {currentStep > step.num ? <CheckCircle className="w-3.5 h-3.5" /> : step.num}
+            </span>
+            <span className="text-xs font-medium truncate">{step.label}</span>
+          </button>
         ))}
       </div>
 
