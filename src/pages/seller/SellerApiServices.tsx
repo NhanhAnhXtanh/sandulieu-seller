@@ -119,6 +119,7 @@ const initialServices: DataAnalysisService[] = [
     refundPolicy: "Hoàn tiền trong 30 ngày", refundDays: 30, refundConditions: "Kết quả phân tích không đạt yêu cầu đã thỏa thuận.",
     storageNeeded: true, storageType: "Cloud Storage", storageCapacity: "10 GB",
     sampleFiles: [{ id: "s1", name: "sample_sales_data.csv", size: "2.5 MB", uploadedAt: "12/02/2026" }],
+    outputDescription: "Báo cáo phân tích chi tiết với biểu đồ và dự đoán",
   },
   {
     id: "2", code: "PTDL-002", name: "Phân tích phân khúc khách hàng",
@@ -140,7 +141,7 @@ const initialServices: DataAnalysisService[] = [
     refundPolicy: "Hoàn tiền trong 15 ngày", refundDays: 15, refundConditions: "",
     storageNeeded: true, storageType: "Cloud Storage", storageCapacity: "20 GB",
     sampleFiles: [],
-  },
+    outputDescription: "Dashboard phân khúc khách hàng tương tác",
   {
     id: "3", code: "PTDL-003", name: "Phân tích sentiment từ văn bản",
     description: "Phân tích cảm xúc và ý kiến từ dữ liệu văn bản (review, phản hồi khách hàng).",
@@ -152,7 +153,7 @@ const initialServices: DataAnalysisService[] = [
     refundPolicy: "", refundDays: 0, refundConditions: "",
     storageNeeded: false, storageType: "", storageCapacity: "",
     sampleFiles: [],
-  },
+    outputDescription: "",
 ];
 
 const emptyForm = (): Omit<DataAnalysisService, 'id' | 'status' | 'createdAt'> => ({
