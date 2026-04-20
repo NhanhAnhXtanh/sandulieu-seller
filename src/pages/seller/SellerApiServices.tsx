@@ -202,10 +202,10 @@ const SellerApiServices = () => {
 
   const handleSave = (asDraft: boolean) => {
     if (!formData.code.trim() || !formData.name.trim()) {
-      toast.error("Vui lòng nhập mã API và tên dịch vụ"); return;
+      toast.error("Vui lòng nhập mã và tên dịch vụ"); return;
     }
     const codeExists = apis.some(p => p.code === formData.code && p.id !== editingId);
-    if (codeExists) { toast.error("Mã API đã tồn tại"); return; }
+    if (codeExists) { toast.error("Mã dịch vụ đã tồn tại"); return; }
 
     if (formMode === "create") {
       const newApi: ApiService = {
@@ -214,7 +214,7 @@ const SellerApiServices = () => {
         createdAt: new Date().toLocaleDateString("vi-VN"),
       };
       setApis(prev => [...prev, newApi]);
-      toast.success(asDraft ? "Đã lưu nháp đăng ký API" : "Đã gửi đăng ký dịch vụ API");
+      toast.success(asDraft ? "Đã lưu nháp đăng ký dịch vụ phân tích dữ liệu" : "Đã gửi đăng ký dịch vụ phân tích dữ liệu");
     } else {
       setApis(prev => prev.map(p => p.id !== editingId ? p : { ...p, ...formData, status: asDraft ? "Nháp" : "Chờ duyệt" }));
       toast.success(asDraft ? "Đã cập nhật và lưu nháp" : "Đã cập nhật và gửi duyệt");
@@ -224,18 +224,18 @@ const SellerApiServices = () => {
 
   const handleRecall = (id: string) => {
     setApis(prev => prev.map(p => p.id === id ? { ...p, status: "Thu hồi" as ApiStatus } : p));
-    toast.success("Đã thu hồi đăng ký dịch vụ API");
+    toast.success("Đã thu hồi đăng ký dịch vụ phân tích dữ liệu");
   };
 
   const handleDelete = () => {
     setApis(prev => prev.filter(p => p.id !== deleteDialog.id));
     setDeleteDialog({ open: false, id: "", name: "" });
-    toast.success("Đã xóa đăng ký dịch vụ API");
+    toast.success("Đã xóa đăng ký dịch vụ phân tích dữ liệu");
   };
 
   const handleSubmit = (id: string) => {
     setApis(prev => prev.map(p => p.id === id ? { ...p, status: "Chờ duyệt" as ApiStatus } : p));
-    toast.success("Đã gửi duyệt đăng ký dịch vụ API");
+    toast.success("Đã gửi duyệt đăng ký dịch vụ phân tích dữ liệu");
   };
 
   const handleRecallSubmit = (id: string) => {
@@ -302,8 +302,8 @@ const SellerApiServices = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Đăng ký dữ liệu bán - Dịch vụ khai thác (API)</h2>
-          <p className="text-sm text-muted-foreground">Quản lý đăng ký dữ liệu bán dưới hình thức dịch vụ khai thác dữ liệu (API)</p>
+          <h2 className="text-xl font-bold text-foreground">Đăng ký dữ liệu bán - Dịch vụ phân tích dữ liệu</h2>
+          <p className="text-sm text-muted-foreground">Quản lý đăng ký dữ liệu bán dưới hình thức dịch vụ phân tích dữ liệu</p>
         </div>
         <Button onClick={openCreate} className="gap-2">
           <Plus className="w-4 h-4" /> Đăng ký mới
@@ -315,7 +315,7 @@ const SellerApiServices = () => {
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Tìm theo tên API, mã API, danh mục..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder="Tìm theo tên dịch vụ, mã dịch vụ, danh mục..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                   <X className="w-4 h-4" />
@@ -449,7 +449,7 @@ const SellerApiServices = () => {
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{formMode === "create" ? "Đăng ký dịch vụ API mới" : "Cập nhật đăng ký dịch vụ API"}</DialogTitle>
+            <DialogTitle>{formMode === "create" ? "Đăng ký dịch vụ phân tích dữ liệu mới" : "Cập nhật đăng ký dịch vụ phân tích dữ liệu"}</DialogTitle>
           </DialogHeader>
           <Tabs value={formTab} onValueChange={setFormTab}>
             <TabsList className="grid w-full grid-cols-6">
@@ -464,7 +464,7 @@ const SellerApiServices = () => {
             <TabsContent value="general" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm">Mã API <span className="text-destructive">*</span></Label>
+                  <Label className="text-sm">Mã dịch vụ <span className="text-destructive">*</span></Label>
                   <Input value={formData.code} onChange={e => setFormData(p => ({ ...p, code: e.target.value }))} placeholder="VD: API-005" disabled={formMode === "edit"} />
                 </div>
                 <div>
@@ -478,12 +478,12 @@ const SellerApiServices = () => {
                 </div>
               </div>
               <div>
-                <Label className="text-sm">Tên dịch vụ API <span className="text-destructive">*</span></Label>
-                <Input value={formData.name} onChange={e => setFormData(p => ({ ...p, name: e.target.value }))} placeholder="Nhập tên dịch vụ API" />
+                <Label className="text-sm">Tên dịch vụ <span className="text-destructive">*</span></Label>
+                <Input value={formData.name} onChange={e => setFormData(p => ({ ...p, name: e.target.value }))} placeholder="Nhập tên dịch vụ phân tích dữ liệu" />
               </div>
               <div>
                 <Label className="text-sm">Mô tả</Label>
-                <Textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Mô tả chi tiết về dịch vụ API" rows={3} />
+                <Textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Mô tả chi tiết về dịch vụ phân tích dữ liệu" rows={3} />
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div>
@@ -683,7 +683,7 @@ const SellerApiServices = () => {
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chi tiết đăng ký dịch vụ API</DialogTitle>
+            <DialogTitle>Chi tiết đăng ký dịch vụ phân tích dữ liệu</DialogTitle>
           </DialogHeader>
           {detailApi && (
             <Tabs value={detailTab} onValueChange={setDetailTab}>
@@ -698,7 +698,7 @@ const SellerApiServices = () => {
               <TabsContent value="general" className="mt-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    ["Mã API", detailApi.code], ["Tên dịch vụ", detailApi.name], ["Danh mục", detailApi.category],
+                    ["Mã dịch vụ", detailApi.code], ["Tên dịch vụ", detailApi.name], ["Danh mục", detailApi.category],
                     ["Endpoint", detailApi.endpoint], ["Xác thực", detailApi.authMethod],
                     ["Rate limit", detailApi.rateLimit], ["Ngày tạo", detailApi.createdAt],
                   ].map(([label, val]) => (
