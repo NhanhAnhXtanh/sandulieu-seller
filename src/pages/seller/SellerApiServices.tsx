@@ -603,49 +603,98 @@ const addInputField = () => {
             </TabsContent>
 
             <TabsContent value="structure" className="space-y-4 mt-4">
-              <div className="border rounded-lg p-4 space-y-3">
-                <h4 className="font-medium text-sm">Thêm trường dữ liệu trả về</h4>
-                <div className="grid grid-cols-4 gap-2">
-                  <Input placeholder="Tên trường" value={fieldForm.name} onChange={e => setFieldForm(p => ({ ...p, name: e.target.value }))} />
-                  <Select value={fieldForm.type} onValueChange={v => setFieldForm(p => ({ ...p, type: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <Input placeholder="Mô tả" value={fieldForm.description} onChange={e => setFieldForm(p => ({ ...p, description: e.target.value }))} />
-                  <div className="flex items-center gap-2">
-                    <Checkbox checked={fieldForm.required} onCheckedChange={c => setFieldForm(p => ({ ...p, required: !!c }))} />
-                    <span className="text-xs">Bắt buộc</span>
-                    <Button size="sm" onClick={addDataField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+              <Tabs defaultValue="input" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="input">Trường đầu vào</TabsTrigger>
+                  <TabsTrigger value="output">Trường đầu ra</TabsTrigger>
+                </TabsList>
+                <TabsContent value="input" className="space-y-3 mt-3">
+                  <div className="border rounded-lg p-4 space-y-3">
+                    <h4 className="font-medium text-sm">Thêm trường dữ liệu đầu vào</h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      <Input placeholder="Tên trường" value={fieldForm.name} onChange={e => setFieldForm(p => ({ ...p, name: e.target.value }))} />
+                      <Select value={fieldForm.type} onValueChange={v => setFieldForm(p => ({ ...p, type: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <Input placeholder="Mô tả" value={fieldForm.description} onChange={e => setFieldForm(p => ({ ...p, description: e.target.value }))} />
+                      <div className="flex items-center gap-2">
+                        <Checkbox checked={fieldForm.required} onCheckedChange={c => setFieldForm(p => ({ ...p, required: !!c }))} />
+                        <span className="text-xs">Bắt buộc</span>
+                        <Button size="sm" onClick={addInputField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-              {formData.dataFields.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead>
-                      <TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead><TableHead className="w-12"></TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {formData.dataFields.map(f => (
-                      <TableRow key={f.id}>
-                        <TableCell className="font-mono text-sm">{f.name}</TableCell>
-                        <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
-                        <TableCell className="text-sm">{f.description}</TableCell>
-                        <TableCell>{f.required ? <Badge className="bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0">Có</Badge> : "Không"}</TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeDataField(f.id)}>
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường dữ liệu nào</p>}
+                  {formData.inputFields.length > 0 ? (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead>
+                          <TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead><TableHead className="w-12"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {formData.inputFields.map(f => (
+                          <TableRow key={f.id}>
+                            <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                            <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                            <TableCell className="text-sm">{f.description}</TableCell>
+                            <TableCell>{f.required ? <Badge className="bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0">Có</Badge> : "Không"}</TableCell>
+                            <TableCell>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeInputField(f.id)}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường đầu vào nào</p>}
+                </TabsContent>
+                <TabsContent value="output" className="space-y-3 mt-3">
+                  <div className="border rounded-lg p-4 space-y-3">
+                    <h4 className="font-medium text-sm">Thêm trường dữ liệu đầu ra</h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Input placeholder="Tên trường" value={outputFieldForm.name} onChange={e => setOutputFieldForm(p => ({ ...p, name: e.target.value }))} />
+                      <Select value={outputFieldForm.type} onValueChange={v => setOutputFieldForm(p => ({ ...p, type: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <div className="flex items-center gap-2">
+                        <Input placeholder="Mô tả" value={outputFieldForm.description} onChange={e => setOutputFieldForm(p => ({ ...p, description: e.target.value }))} />
+                        <Button size="sm" onClick={addOutputField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
+                    </div>
+                  </div>
+                  {formData.outputFields.length > 0 ? (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead className="w-12"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {formData.outputFields.map(f => (
+                          <TableRow key={f.id}>
+                            <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                            <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                            <TableCell className="text-sm">{f.description}</TableCell>
+                            <TableCell>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeOutputField(f.id)}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường đầu ra nào</p>}
+                </TabsContent>
+              </Tabs>
             </TabsContent>
 
             <TabsContent value="payment" className="space-y-4 mt-4">
@@ -772,8 +821,10 @@ const addInputField = () => {
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     ["Mã dịch vụ", detailApi.code], ["Tên dịch vụ", detailApi.name], ["Danh mục", detailApi.category],
-                    ["Endpoint", detailApi.endpoint], ["Xác thực", detailApi.authMethod],
-                    ["Rate limit", detailApi.rateLimit], ["Ngày tạo", detailApi.createdAt],
+                    ["Loại phân tích", detailApi.analysisType], ["Phương pháp", detailApi.methodology],
+                    ["Thuật toán", detailApi.algorithm], ["Định dạng đầu vào", detailApi.inputFormat],
+                    ["Số lượng tối đa", detailApi.maxRecords], ["Thời gian xử lý", detailApi.processingTime],
+                    ["Định dạng đầu ra", detailApi.outputFormat], ["Ngày tạo", detailApi.createdAt],
                   ].map(([label, val]) => (
                     <div key={label}>
                       <p className="text-xs text-muted-foreground">{label}</p>
@@ -803,21 +854,44 @@ const addInputField = () => {
                 )}
               </TabsContent>
               <TabsContent value="structure" className="mt-4">
-                {detailApi.dataFields.length > 0 ? (
-                  <Table>
-                    <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead></TableRow></TableHeader>
-                    <TableBody>
-                      {detailApi.dataFields.map(f => (
-                        <TableRow key={f.id}>
-                          <TableCell className="font-mono text-sm">{f.name}</TableCell>
-                          <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
-                          <TableCell className="text-sm">{f.description}</TableCell>
-                          <TableCell>{f.required ? "Có" : "Không"}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa đăng ký cấu trúc dữ liệu</p>}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Trường đầu vào</h4>
+                    {detailApi.inputFields.length > 0 ? (
+                      <Table>
+                        <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead></TableRow></TableHeader>
+                        <TableBody>
+                          {detailApi.inputFields.map(f => (
+                            <TableRow key={f.id}>
+                              <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                              <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                              <TableCell className="text-sm">{f.description}</TableCell>
+                              <TableCell>{f.required ? "Có" : "Không"}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    ) : <p className="text-sm text-muted-foreground text-center py-4">Chưa đăng ký trường đầu vào</p>}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Trường đầu ra</h4>
+                    {detailApi.outputFields.length > 0 ? (
+                      <Table>
+                        <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead></TableRow></TableHeader>
+                        <TableBody>
+                          {detailApi.outputFields.map(f => (
+                            <TableRow key={f.id}>
+                              <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                              <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                              <TableCell className="text-sm">{f.description}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    ) : <p className="text-sm text-muted-foreground text-center py-4">Chưa đăng ký trường đầu ra</p>}
+                  </div>
+                </div>
+              </TabsContent>
               </TabsContent>
               <TabsContent value="payment" className="mt-4 space-y-2">
                 {[
@@ -905,8 +979,9 @@ const addInputField = () => {
           {checkApi && (
             <div className="space-y-3">
               {[
-                { label: "Thông tin chung", ok: !!(checkApi.name && checkApi.code && checkApi.category && checkApi.endpoint) },
-                { label: "Cấu trúc dữ liệu", ok: checkApi.dataFields.length > 0 },
+                { label: "Thông tin chung", ok: !!(checkApi.name && checkApi.code && checkApi.category && checkApi.analysisType) },
+                { label: "Cấu trúc đầu vào", ok: checkApi.inputFields.length > 0 },
+                { label: "Cấu trúc đầu ra", ok: checkApi.outputFields.length > 0 },
                 { label: "Thông tin thanh toán", ok: !!(checkApi.paymentMethod && checkApi.bankAccount) },
                 { label: "Giá bán", ok: checkApi.price > 0 },
                 { label: "Chính sách hoàn tiền", ok: !!checkApi.refundPolicy },
