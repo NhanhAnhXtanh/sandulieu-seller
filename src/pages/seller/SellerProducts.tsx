@@ -247,7 +247,7 @@ const SellerProducts = () => {
           <TabsList>
             <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
             <TabsTrigger value="combo">Gói kết hợp ({comboCount})</TabsTrigger>
-            <TabsTrigger value="api">Dịch vụ API ({apiCount})</TabsTrigger>
+            <TabsTrigger value="api">Dịch vụ phân tích dữ liệu ({apiCount})</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
             {activeTab === "retail" && (
