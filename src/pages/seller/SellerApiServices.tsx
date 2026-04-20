@@ -169,7 +169,7 @@ const emptyForm = (): Omit<DataAnalysisService, 'id' | 'status' | 'createdAt'> =
 });
 
 const SellerApiServices = () => {
-  const [apis, setApis] = useState<ApiService[]>(initialApis);
+  const [apis, setApis] = useState<DataAnalysisService[]>(initialServices);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
@@ -181,14 +181,14 @@ const SellerApiServices = () => {
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailTab, setDetailTab] = useState("general");
-  const [detailApi, setDetailApi] = useState<ApiService | null>(null);
+  const [detailApi, setDetailApi] = useState<DataAnalysisService | null>(null);
 
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; name: string }>({ open: false, id: "", name: "" });
   const [reviewDialog, setReviewDialog] = useState<{ open: boolean; id: string; action: string; reason: string }>({ open: false, id: "", action: "", reason: "" });
   const [checkOpen, setCheckOpen] = useState(false);
-  const [checkApi, setCheckApi] = useState<ApiService | null>(null);
+  const [checkApi, setCheckApi] = useState<DataAnalysisService | null>(null);
   const [dupCheckOpen, setDupCheckOpen] = useState(false);
-  const [dupResult, setDupResult] = useState<{ found: boolean; matches: ApiService[] }>({ found: false, matches: [] });
+  const [dupResult, setDupResult] = useState<{ found: boolean; matches: DataAnalysisService[] }>({ found: false, matches: [] });
 
   const [fieldForm, setFieldForm] = useState({ name: "", type: "VARCHAR(255)", description: "", required: false });
 
@@ -209,11 +209,14 @@ const SellerApiServices = () => {
     setFormMode("create"); setFormTab("general"); setFormOpen(true);
   };
 
-  const openEdit = (api: ApiService) => {
+const openEdit = (api: DataAnalysisService) => {
     setFormData({
       code: api.code, name: api.name, description: api.description, category: api.category,
-      endpoint: api.endpoint, authMethod: api.authMethod, rateLimit: api.rateLimit,
-      dataFields: [...api.dataFields], paymentMethod: api.paymentMethod, bankName: api.bankName,
+      analysisType: api.analysisType, methodology: api.methodology, algorithm: api.algorithm,
+      inputFormat: api.inputFormat, maxRecords: api.maxRecords, processingTime: api.processingTime,
+      outputFormat: api.outputFormat, outputDescription: api.outputDescription,
+      inputFields: [...api.inputFields], outputFields: [...api.outputFields],
+      paymentMethod: api.paymentMethod, bankName: api.bankName,
       bankAccount: api.bankAccount, accountHolder: api.accountHolder,
       priceType: api.priceType, price: api.price, trialPrice: api.trialPrice, trialDays: api.trialDays,
       refundPolicy: api.refundPolicy, refundDays: api.refundDays, refundConditions: api.refundConditions,
@@ -223,7 +226,7 @@ const SellerApiServices = () => {
     setEditingId(api.id); setFormMode("edit"); setFormTab("general"); setFormOpen(true);
   };
 
-  const openDetail = (api: ApiService) => {
+  const openDetail = (api: DataAnalysisService) => {
     setDetailApi(api); setDetailTab("general"); setDetailOpen(true);
   };
 
