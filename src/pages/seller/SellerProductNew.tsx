@@ -87,6 +87,10 @@ const SellerProductNew = () => {
   const [storageQuota, setStorageQuota] = useState("");
   const [storageRetention, setStorageRetention] = useState("");
 
+  // Step 2 file uploads
+  const [sampleFile, setSampleFile] = useState("");
+  const [dictFile, setDictFile] = useState("");
+
   // Duplicate check
   const [dupOpen, setDupOpen] = useState(false);
   const [dupChecking, setDupChecking] = useState(false);
