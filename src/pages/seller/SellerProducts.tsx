@@ -20,8 +20,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
-import SellerComboPackages from "./SellerComboPackages";
-import SellerApiServices from "./SellerApiServices";
+import SellerApiProducts from "./SellerApiProducts";
+import SellerAnalysisProducts from "./SellerAnalysisProducts";
 
 type ProductStatus =
   | "Nháp"
