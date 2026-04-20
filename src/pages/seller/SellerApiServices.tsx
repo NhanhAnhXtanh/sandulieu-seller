@@ -191,6 +191,7 @@ const SellerApiServices = () => {
   const [dupResult, setDupResult] = useState<{ found: boolean; matches: DataAnalysisService[] }>({ found: false, matches: [] });
 
   const [fieldForm, setFieldForm] = useState({ name: "", type: "VARCHAR(255)", description: "", required: false });
+  const [outputFieldForm, setOutputFieldForm] = useState({ name: "", type: "VARCHAR(255)", description: "" });
 
   const filteredApis = useMemo(() => {
     let result = apis;
@@ -305,6 +306,17 @@ const addInputField = () => {
 
   const removeInputField = (fid: string) =>
     setFormData(prev => ({ ...prev, inputFields: prev.inputFields.filter(f => f.id !== fid) }));
+
+  const addOutputField = () => {
+    if (!outputFieldForm.name.trim()) { toast.error("Nhập tên trường đầu ra"); return; }
+    const newField: OutputField = { id: Date.now().toString(), ...outputFieldForm };
+    setFormData(prev => ({ ...prev, outputFields: [...prev.outputFields, newField] }));
+    setOutputFieldForm({ name: "", type: "VARCHAR(255)", description: "" });
+    toast.success("Đã thêm trường đầu ra");
+  };
+
+  const removeOutputField = (fid: string) =>
+    setFormData(prev => ({ ...prev, outputFields: prev.outputFields.filter(f => f.id !== fid) }));
 
   const addSampleFile = () => {
     const newFile: SampleFile = {
