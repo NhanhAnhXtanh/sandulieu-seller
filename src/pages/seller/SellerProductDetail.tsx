@@ -377,6 +377,39 @@ const SellerProductDetail = () => {
             </div>
           </div>
 
+          {/* Payment / Refund / Storage */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
+                <CreditCard className="w-4 h-4 text-info" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Thông tin thanh toán</p>
+                <p className="text-sm font-medium">Chuyển khoản, Ví điện tử</p>
+                <p className="text-xs text-muted-foreground">Vietcombank · Đã bao gồm VAT 10%</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
+                <Undo2 className="w-4 h-4 text-warning" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Chính sách hoàn tiền</p>
+                <p className="text-sm font-medium">Hoàn 100% trong 7 ngày</p>
+                <p className="text-xs text-muted-foreground">Áp dụng khi dữ liệu sai schema &gt; 5%</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+                <HardDrive className="w-4 h-4 text-success" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Kho lưu trữ</p>
+                <p className="text-sm font-medium">Kho Sàn DLQG · 50 GB</p>
+                <p className="text-xs text-muted-foreground">Khu vực Hà Nội · Lưu 12 tháng</p>
+              </div>
+            </div>
+          </div>
           {/* Detail */}
           <div>
             <p className="font-semibold text-sm mb-2">Tổng quan</p>
