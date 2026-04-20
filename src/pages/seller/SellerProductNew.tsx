@@ -67,6 +67,34 @@ const SellerProductNew = () => {
   const [confirmDraft, setConfirmDraft] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
 
+  // Step 4: Payment
+  const [paymentMethods, setPaymentMethods] = useState<string[]>(["Chuyển khoản"]);
+  const [paymentAccount, setPaymentAccount] = useState("");
+  const [paymentBank, setPaymentBank] = useState("");
+  const [paymentNote, setPaymentNote] = useState("");
+  const [vatIncluded, setVatIncluded] = useState(true);
+
+  // Step 5: Refund
+  const [refundEnabled, setRefundEnabled] = useState(true);
+  const [refundWindow, setRefundWindow] = useState("7");
+  const [refundRate, setRefundRate] = useState("100");
+  const [refundConditions, setRefundConditions] = useState("Hoàn tiền 100% nếu dữ liệu bàn giao không đúng schema đã công bố hoặc bị lỗi quá 5%.");
+
+  // Step 6: Storage
+  const [needsStorage, setNeedsStorage] = useState(false);
+  const [storageProvider, setStorageProvider] = useState("");
+  const [storageRegion, setStorageRegion] = useState("");
+  const [storageQuota, setStorageQuota] = useState("");
+  const [storageRetention, setStorageRetention] = useState("");
+
+  // Duplicate check
+  const [dupOpen, setDupOpen] = useState(false);
+  const [dupChecking, setDupChecking] = useState(false);
+  const [dupResults, setDupResults] = useState<{ name: string; owner: string; similarity: number }[]>([]);
+
+  // Condition check
+  const [condOpen, setCondOpen] = useState(false);
+
   const removeTag = (tag: string) => setTags(tags.filter((t) => t !== tag));
 
   const toggleFormat = (fmt: string) => {
