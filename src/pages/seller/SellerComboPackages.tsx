@@ -376,107 +376,117 @@ const SellerComboPackages = () => {
         </CardContent>
       </Card>
 
-      {/* Table */}
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">STT</TableHead>
-                <TableHead>Mã gói</TableHead>
-                <TableHead>Tên gói dữ liệu</TableHead>
-                <TableHead>Danh mục</TableHead>
-                <TableHead>Giá bán</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredPackages.map((pkg, idx) => (
-                <TableRow key={pkg.id}>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell className="font-medium">{pkg.code}</TableCell>
-                  <TableCell>{pkg.name}</TableCell>
-                  <TableCell>{pkg.category}</TableCell>
-                  <TableCell>{formatCurrency(pkg.price)}</TableCell>
-                  <TableCell>
-                    <Badge className={`${statusConfig[pkg.status].bg} ${statusConfig[pkg.status].text} border-0`}>{pkg.status}</Badge>
-                  </TableCell>
-                  <TableCell>{pkg.createdAt}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openDetail(pkg)} title="Xem chi tiết">
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      {canEdit(pkg.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(pkg)} title="Chỉnh sửa">
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {canSubmit(pkg.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSubmit(pkg.id)} title="Gửi duyệt">
-                          <Send className="w-4 h-4" />
-                        </Button>
-                      )}
-                      {canRecall(pkg.status) && (
-                        <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecallSubmit(pkg.id)} title="Thu hồi gửi duyệt">
-                            <RotateCcw className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      {pkg.status === "Chờ duyệt" && (
-                        <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(210,80%,40%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "receive", reason: "" })} title="Tiếp nhận">
-                            <Inbox className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
-                            <XCircle className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      {pkg.status === "Đã tiếp nhận" && (
-                        <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openCheckConditions(pkg)} title="Kiểm tra điều kiện">
-                            <ShieldCheck className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "approve", reason: "" })} title="Duyệt">
-                            <ThumbsUp className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "reject", reason: "" })} title="Từ chối duyệt">
-                            <Ban className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      {canRecallApproved(pkg.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi đăng ký">
-                          <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
-                        </Button>
-                      )}
-                      {canEdit(pkg.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi">
-                          <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
-                        </Button>
-                      )}
-                      {canDelete(pkg.status) && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, id: pkg.id, name: pkg.name })} title="Xóa">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      )}
+      {/* Card Grid */}
+      {filteredPackages.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            Không tìm thấy đăng ký gói dữ liệu nào
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {filteredPackages.map((pkg) => {
+            const cfg = statusConfig[pkg.status];
+            return (
+              <Card key={pkg.id} className="overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm text-muted-foreground">{pkg.code}</span>
+                          <Badge className="bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0 text-[12px]">
+                            {pkg.category}
+                          </Badge>
+                          <Badge className={`${cfg.bg} ${cfg.text} border-0 text-[12px]`}>{pkg.status}</Badge>
+                        </div>
+                        <p className="text-base font-semibold text-foreground mt-1">{pkg.name}</p>
+                        {pkg.description && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{pkg.description}</p>
+                        )}
+                      </div>
                     </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filteredPackages.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">Không tìm thấy đăng ký gói dữ liệu nào</TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+
+                    <div className="grid grid-cols-3 gap-4 mt-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Giá bán</p>
+                        <p className="text-base font-bold text-success">{formatCurrency(pkg.price)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Bản ghi</p>
+                        <p className="text-base font-bold">{pkg.recordCount || "—"}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Ngày tạo</p>
+                        <p className="text-base font-bold">{pkg.createdAt}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1 border-t bg-muted/30 px-3 py-2">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openDetail(pkg)} title="Xem chi tiết">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                    {canEdit(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(pkg)} title="Chỉnh sửa">
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {canSubmit(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSubmit(pkg.id)} title="Gửi duyệt">
+                        <Send className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {canRecall(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecallSubmit(pkg.id)} title="Thu hồi gửi duyệt">
+                        <RotateCcw className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {pkg.status === "Chờ duyệt" && (
+                      <>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(210,80%,40%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "receive", reason: "" })} title="Tiếp nhận">
+                          <Inbox className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "refuse", reason: "" })} title="Từ chối tiếp nhận">
+                          <XCircle className="w-4 h-4" />
+                        </Button>
+                      </>
+                    )}
+                    {pkg.status === "Đã tiếp nhận" && (
+                      <>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openCheckConditions(pkg)} title="Kiểm tra điều kiện">
+                          <ShieldCheck className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(152,60%,35%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "approve", reason: "" })} title="Duyệt">
+                          <ThumbsUp className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(0,84%,45%)]" onClick={() => setReviewDialog({ open: true, id: pkg.id, action: "reject", reason: "" })} title="Từ chối duyệt">
+                          <Ban className="w-4 h-4" />
+                        </Button>
+                      </>
+                    )}
+                    {canRecallApproved(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi đăng ký">
+                        <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
+                      </Button>
+                    )}
+                    {canEdit(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRecall(pkg.id)} title="Thu hồi">
+                        <RotateCcw className="w-4 h-4 text-[hsl(45,93%,40%)]" />
+                      </Button>
+                    )}
+                    {canDelete(pkg.status) && (
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, id: pkg.id, name: pkg.name })} title="Xóa">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {/* Create/Edit Dialog - 6 Tabs */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
