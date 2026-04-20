@@ -227,7 +227,7 @@ const SellerProductNew = () => {
           {currentStep === 1 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 1: Thông tin cơ bản</CardTitle>
+                <CardTitle className="text-lg">Bước 1: Thông tin chung</CardTitle>
                 <p className="text-sm text-muted-foreground">Tên, mô tả, phân loại</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -342,7 +342,7 @@ const SellerProductNew = () => {
           {currentStep === 2 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 2: Schema & Dữ liệu</CardTitle>
+                <CardTitle className="text-lg">Bước 2: Cấu trúc dữ liệu</CardTitle>
                 <p className="text-sm text-muted-foreground">Định nghĩa schema, upload sample data</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -427,7 +427,7 @@ const SellerProductNew = () => {
           {currentStep === 3 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 3: Định giá & Gói cước</CardTitle>
+                <CardTitle className="text-lg">Bước 3: Giá bán</CardTitle>
                 <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -524,7 +524,7 @@ const SellerProductNew = () => {
           {currentStep === 4 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 4: Xác nhận & Xuất bản</CardTitle>
+                <CardTitle className="text-lg">Bước 7: Xác nhận & Xuất bản</CardTitle>
                 <p className="text-sm text-muted-foreground">Kiểm tra lại thông tin trước khi gửi thẩm định</p>
               </CardHeader>
               <CardContent className="space-y-5">
