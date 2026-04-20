@@ -22,18 +22,26 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Plus, Eye, Pencil, Trash2, Search, X, RotateCcw, Send, CheckCircle2,
-  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy, Inbox, Ban, ThumbsUp
+  XCircle, ShieldCheck, Upload, FileText, AlertTriangle, Copy, Inbox, Ban, ThumbsUp,
+  BarChart3, Brain, Database, Clock, FileOutput
 } from "lucide-react";
 import { toast } from "sonner";
 
 type ApiStatus = "Nháp" | "Chờ duyệt" | "Đã tiếp nhận" | "Từ chối tiếp nhận" | "Đã duyệt" | "Từ chối duyệt" | "Thu hồi";
 
-interface DataField {
+interface InputField {
   id: string;
   name: string;
   type: string;
   description: string;
   required: boolean;
+}
+
+interface OutputField {
+  id: string;
+  name: string;
+  type: string;
+  description: string;
 }
 
 interface SampleFile {
@@ -43,18 +51,24 @@ interface SampleFile {
   uploadedAt: string;
 }
 
-interface ApiService {
+interface DataAnalysisService {
   id: string;
   code: string;
   name: string;
   description: string;
   category: string;
-  endpoint: string;
-  authMethod: string;
-  rateLimit: string;
+  analysisType: string;
+  methodology: string;
+  algorithm: string;
+  inputFormat: string;
+  maxRecords: string;
+  processingTime: string;
+  outputFormat: string;
+  outputDescription: string;
   status: ApiStatus;
   createdAt: string;
-  dataFields: DataField[];
+  inputFields: InputField[];
+  outputFields: OutputField[];
   paymentMethod: string;
   bankName: string;
   bankAccount: string;
@@ -84,65 +98,78 @@ const statusConfig: Record<ApiStatus, { bg: string; text: string }> = {
 
 const formatCurrency = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 
-const initialApis: ApiService[] = [
+const initialServices: DataAnalysisService[] = [
   {
-    id: "1", code: "API-001", name: "API Tra cứu thông tin doanh nghiệp",
-    description: "API tra cứu thông tin pháp nhân, mã số thuế, tình trạng hoạt động.",
-    category: "Doanh nghiệp", endpoint: "https://api.example.vn/v1/enterprises",
-    authMethod: "API Key", rateLimit: "1000 req/giờ",
+    id: "1", code: "PTDL-001", name: "Phân tích dự đoán doanh thu",
+    description: "Dịch vụ phân tích dự đoán doanh thu theo mô hình Machine Learning, dựa trên dữ liệu lịch sử và yếu tố thị trường.",
+    category: "Tài chính", analysisType: "Phân tích dự đoán", methodology: "Machine Learning", algorithm: "ARIMA, LSTM",
+    inputFormat: "CSV, Excel", maxRecords: "100,000 bản ghi", processingTime: "2-4 giờ", outputFormat: "Báo cáo PDF + Dataset",
     status: "Đã duyệt", createdAt: "12/02/2026",
-    dataFields: [
-      { id: "f1", name: "ma_so_thue", type: "VARCHAR(20)", description: "Mã số thuế", required: true },
-      { id: "f2", name: "ten_dn", type: "VARCHAR(255)", description: "Tên doanh nghiệp", required: true },
+    inputFields: [
+      { id: "f1", name: "ngay_giao_dich", type: "DATE", description: "Ngày giao dịch", required: true },
+      { id: "f2", name: "doanh_thu", type: "DECIMAL(18,2)", description: "Doanh thu", required: true },
+      { id: "f3", name: "chi_phi", type: "DECIMAL(18,2)", description: "Chi phí", required: false },
+    ],
+    outputFields: [
+      { id: "o1", name: "du_doan_doanh_thu", type: "DECIMAL(18,2)", description: "Doanh thu dự đoán" },
+      { id: "o2", name: "do_chinh_xac", type: "DECIMAL(5,2)", description: "Độ chính xác (%)" },
     ],
     paymentMethod: "Chuyển khoản", bankName: "Vietcombank", bankAccount: "0123456789", accountHolder: "Công ty TNHH ABC",
-    priceType: "Theo lượt gọi", price: 500, trialPrice: 0, trialDays: 7,
-    refundPolicy: "Hoàn tiền trong 30 ngày", refundDays: 30, refundConditions: "API lỗi nghiêm trọng không khắc phục được.",
-    storageNeeded: false, storageType: "", storageCapacity: "",
-    sampleFiles: [{ id: "s1", name: "api_sample_response.json", size: "120 KB", uploadedAt: "12/02/2026" }],
+    priceType: "Cố định", price: 15000000, trialPrice: 0, trialDays: 7,
+    refundPolicy: "Hoàn tiền trong 30 ngày", refundDays: 30, refundConditions: "Kết quả phân tích không đạt yêu cầu đã thỏa thuận.",
+    storageNeeded: true, storageType: "Cloud Storage", storageCapacity: "10 GB",
+    sampleFiles: [{ id: "s1", name: "sample_sales_data.csv", size: "2.5 MB", uploadedAt: "12/02/2026" }],
+    outputDescription: "Báo cáo phân tích chi tiết với biểu đồ và dự đoán",
   },
   {
-    id: "2", code: "API-002", name: "API Dữ liệu thị trường chứng khoán",
-    description: "Cung cấp dữ liệu giá CK realtime và lịch sử giao dịch.",
-    category: "Tài chính", endpoint: "https://api.example.vn/v1/stocks",
-    authMethod: "OAuth 2.0", rateLimit: "5000 req/giờ",
+    id: "2", code: "PTDL-002", name: "Phân tích phân khúc khách hàng",
+    description: "Phân tích và phân loại khách hàng thành các nhóm theo hành vi mua sắm và giá trị.",
+    category: "Marketing", analysisType: "Phân tích mô tả", methodology: "Clustering", algorithm: "K-means, DBSCAN",
+    inputFormat: "CSV, JSON", maxRecords: "500,000 bản ghi", processingTime: "1-3 giờ", outputFormat: "Dashboard + Báo cáo",
     status: "Chờ duyệt", createdAt: "05/03/2026",
-    dataFields: [
-      { id: "f3", name: "ma_ck", type: "VARCHAR(10)", description: "Mã CK", required: true },
-      { id: "f4", name: "gia", type: "DECIMAL(18,2)", description: "Giá hiện tại", required: true },
+    inputFields: [
+      { id: "f4", name: "khach_hang_id", type: "VARCHAR(50)", description: "Mã khách hàng", required: true },
+      { id: "f5", name: "doanh_thu", type: "DECIMAL(18,2)", description: "Tổng chi tiêu", required: true },
+      { id: "f6", name: "so_lan_mua", type: "INT", description: "Số lần mua", required: true },
+    ],
+    outputFields: [
+      { id: "o3", name: "phan_khuc", type: "VARCHAR(50)", description: "Phân khúc khách hàng" },
+      { id: "o4", name: "gia_tri_tbw", type: "DECIMAL(18,2)", description: "Giá trị trọn đời dự kiến" },
     ],
     paymentMethod: "Chuyển khoản", bankName: "Techcombank", bankAccount: "9876543210", accountHolder: "Công ty CP XYZ",
-    priceType: "Cố định", price: 12000000, trialPrice: 1500000, trialDays: 14,
+    priceType: "Cố định", price: 20000000, trialPrice: 3000000, trialDays: 14,
     refundPolicy: "Hoàn tiền trong 15 ngày", refundDays: 15, refundConditions: "",
-    storageNeeded: false, storageType: "", storageCapacity: "",
+    storageNeeded: true, storageType: "Cloud Storage", storageCapacity: "20 GB",
     sampleFiles: [],
+    outputDescription: "Dashboard phân khúc khách hàng tương tác",
   },
   {
-    id: "3", code: "API-003", name: "API Phân tích văn bản tiếng Việt",
-    description: "Dịch vụ NLP: tokenize, NER, sentiment cho văn bản tiếng Việt.",
-    category: "AI/ML", endpoint: "https://api.example.vn/v1/nlp",
-    authMethod: "API Key", rateLimit: "500 req/giờ",
+    id: "3", code: "PTDL-003", name: "Phân tích sentiment từ văn bản",
+    description: "Phân tích cảm xúc và ý kiến từ dữ liệu văn bản (review, phản hồi khách hàng).",
+    category: "AI/ML", analysisType: "Phân tích chẩn đoán", methodology: "NLP", algorithm: "BERT, Transformer",
+    inputFormat: "TXT, CSV", maxRecords: "50,000 văn bản", processingTime: "30 phút - 1 giờ", outputFormat: "JSON + Báo cáo",
     status: "Nháp", createdAt: "10/03/2026",
-    dataFields: [], paymentMethod: "", bankName: "", bankAccount: "", accountHolder: "",
-    priceType: "Theo lượt gọi", price: 100, trialPrice: 0, trialDays: 0,
+    inputFields: [], outputFields: [], paymentMethod: "", bankName: "", bankAccount: "", accountHolder: "",
+    priceType: "Theo lượt phân tích", price: 5000, trialPrice: 0, trialDays: 0,
     refundPolicy: "", refundDays: 0, refundConditions: "",
     storageNeeded: false, storageType: "", storageCapacity: "",
     sampleFiles: [],
+    outputDescription: "",
   },
 ];
 
-const emptyForm = (): Omit<ApiService, 'id' | 'status' | 'createdAt'> => ({
+const emptyForm = (): Omit<DataAnalysisService, 'id' | 'status' | 'createdAt'> => ({
   code: "", name: "", description: "", category: "",
-  endpoint: "", authMethod: "API Key", rateLimit: "1000 req/giờ",
-  dataFields: [], paymentMethod: "Chuyển khoản", bankName: "", bankAccount: "", accountHolder: "",
-  priceType: "Theo lượt gọi", price: 0, trialPrice: 0, trialDays: 0,
+  analysisType: "", methodology: "", algorithm: "", inputFormat: "", maxRecords: "", processingTime: "", outputFormat: "", outputDescription: "",
+  inputFields: [], outputFields: [], paymentMethod: "Chuyển khoản", bankName: "", bankAccount: "", accountHolder: "",
+  priceType: "Cố định", price: 0, trialPrice: 0, trialDays: 0,
   refundPolicy: "", refundDays: 0, refundConditions: "",
   storageNeeded: false, storageType: "", storageCapacity: "",
   sampleFiles: [],
 });
 
 const SellerApiServices = () => {
-  const [apis, setApis] = useState<ApiService[]>(initialApis);
+  const [apis, setApis] = useState<DataAnalysisService[]>(initialServices);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
@@ -154,16 +181,17 @@ const SellerApiServices = () => {
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailTab, setDetailTab] = useState("general");
-  const [detailApi, setDetailApi] = useState<ApiService | null>(null);
+  const [detailApi, setDetailApi] = useState<DataAnalysisService | null>(null);
 
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; name: string }>({ open: false, id: "", name: "" });
   const [reviewDialog, setReviewDialog] = useState<{ open: boolean; id: string; action: string; reason: string }>({ open: false, id: "", action: "", reason: "" });
   const [checkOpen, setCheckOpen] = useState(false);
-  const [checkApi, setCheckApi] = useState<ApiService | null>(null);
+  const [checkApi, setCheckApi] = useState<DataAnalysisService | null>(null);
   const [dupCheckOpen, setDupCheckOpen] = useState(false);
-  const [dupResult, setDupResult] = useState<{ found: boolean; matches: ApiService[] }>({ found: false, matches: [] });
+  const [dupResult, setDupResult] = useState<{ found: boolean; matches: DataAnalysisService[] }>({ found: false, matches: [] });
 
   const [fieldForm, setFieldForm] = useState({ name: "", type: "VARCHAR(255)", description: "", required: false });
+  const [outputFieldForm, setOutputFieldForm] = useState({ name: "", type: "VARCHAR(255)", description: "" });
 
   const filteredApis = useMemo(() => {
     let result = apis;
@@ -182,11 +210,14 @@ const SellerApiServices = () => {
     setFormMode("create"); setFormTab("general"); setFormOpen(true);
   };
 
-  const openEdit = (api: ApiService) => {
+const openEdit = (api: DataAnalysisService) => {
     setFormData({
       code: api.code, name: api.name, description: api.description, category: api.category,
-      endpoint: api.endpoint, authMethod: api.authMethod, rateLimit: api.rateLimit,
-      dataFields: [...api.dataFields], paymentMethod: api.paymentMethod, bankName: api.bankName,
+      analysisType: api.analysisType, methodology: api.methodology, algorithm: api.algorithm,
+      inputFormat: api.inputFormat, maxRecords: api.maxRecords, processingTime: api.processingTime,
+      outputFormat: api.outputFormat, outputDescription: api.outputDescription,
+      inputFields: [...api.inputFields], outputFields: [...api.outputFields],
+      paymentMethod: api.paymentMethod, bankName: api.bankName,
       bankAccount: api.bankAccount, accountHolder: api.accountHolder,
       priceType: api.priceType, price: api.price, trialPrice: api.trialPrice, trialDays: api.trialDays,
       refundPolicy: api.refundPolicy, refundDays: api.refundDays, refundConditions: api.refundConditions,
@@ -196,7 +227,7 @@ const SellerApiServices = () => {
     setEditingId(api.id); setFormMode("edit"); setFormTab("general"); setFormOpen(true);
   };
 
-  const openDetail = (api: ApiService) => {
+  const openDetail = (api: DataAnalysisService) => {
     setDetailApi(api); setDetailTab("general"); setDetailOpen(true);
   };
 
@@ -208,7 +239,7 @@ const SellerApiServices = () => {
     if (codeExists) { toast.error("Mã dịch vụ đã tồn tại"); return; }
 
     if (formMode === "create") {
-      const newApi: ApiService = {
+      const newApi: DataAnalysisService = {
         ...formData, id: Date.now().toString(),
         status: asDraft ? "Nháp" : "Chờ duyệt",
         createdAt: new Date().toLocaleDateString("vi-VN"),
@@ -254,27 +285,38 @@ const SellerApiServices = () => {
     setReviewDialog({ open: false, id: "", action: "", reason: "" });
   };
 
-  const openCheckConditions = (api: ApiService) => { setCheckApi(api); setCheckOpen(true); };
+  const openCheckConditions = (api: DataAnalysisService) => { setCheckApi(api); setCheckOpen(true); };
 
-  const handleDuplicateCheck = () => {
+const handleDuplicateCheck = () => {
     const matches = apis.filter(p =>
       p.id !== editingId && p.code !== formData.code &&
-      (p.name.toLowerCase() === formData.name.toLowerCase() || (p.endpoint && p.endpoint === formData.endpoint))
+      (p.name.toLowerCase() === formData.name.toLowerCase() || (p.inputFormat && p.inputFormat === formData.inputFormat))
     );
     setDupResult({ found: matches.length > 0, matches });
     setDupCheckOpen(true);
   };
 
-  const addDataField = () => {
+const addInputField = () => {
     if (!fieldForm.name.trim()) { toast.error("Nhập tên trường"); return; }
-    const newField: DataField = { id: Date.now().toString(), ...fieldForm };
-    setFormData(prev => ({ ...prev, dataFields: [...prev.dataFields, newField] }));
+    const newField: InputField = { id: Date.now().toString(), ...fieldForm };
+    setFormData(prev => ({ ...prev, inputFields: [...prev.inputFields, newField] }));
     setFieldForm({ name: "", type: "VARCHAR(255)", description: "", required: false });
-    toast.success("Đã thêm trường dữ liệu");
+    toast.success("Đã thêm trường đầu vào");
   };
 
-  const removeDataField = (fid: string) =>
-    setFormData(prev => ({ ...prev, dataFields: prev.dataFields.filter(f => f.id !== fid) }));
+  const removeInputField = (fid: string) =>
+    setFormData(prev => ({ ...prev, inputFields: prev.inputFields.filter(f => f.id !== fid) }));
+
+  const addOutputField = () => {
+    if (!outputFieldForm.name.trim()) { toast.error("Nhập tên trường đầu ra"); return; }
+    const newField: OutputField = { id: Date.now().toString(), ...outputFieldForm };
+    setFormData(prev => ({ ...prev, outputFields: [...prev.outputFields, newField] }));
+    setOutputFieldForm({ name: "", type: "VARCHAR(255)", description: "" });
+    toast.success("Đã thêm trường đầu ra");
+  };
+
+  const removeOutputField = (fid: string) =>
+    setFormData(prev => ({ ...prev, outputFields: prev.outputFields.filter(f => f.id !== fid) }));
 
   const addSampleFile = () => {
     const newFile: SampleFile = {
@@ -370,8 +412,12 @@ const SellerApiServices = () => {
                         <p className="text-base font-bold text-success">{formatCurrency(api.price)}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Giới hạn</p>
-                        <p className="text-base font-bold">{api.rateLimit || "—"}</p>
+                        <p className="text-sm text-muted-foreground">Loại phân tích</p>
+                        <p className="text-base font-bold">{api.analysisType || "—"}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Thời gian XL</p>
+                        <p className="text-base font-bold">{api.processingTime || "—"}</p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Ngày tạo</p>
@@ -485,24 +531,63 @@ const SellerApiServices = () => {
                 <Label className="text-sm">Mô tả</Label>
                 <Textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Mô tả chi tiết về dịch vụ phân tích dữ liệu" rows={3} />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm">Endpoint</Label>
-                  <Input value={formData.endpoint} onChange={e => setFormData(p => ({ ...p, endpoint: e.target.value }))} placeholder="https://..." />
-                </div>
-                <div>
-                  <Label className="text-sm">Phương thức xác thực</Label>
-                  <Select value={formData.authMethod} onValueChange={v => setFormData(p => ({ ...p, authMethod: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Label className="text-sm">Loại phân tích <span className="text-destructive">*</span></Label>
+                  <Select value={formData.analysisType} onValueChange={v => setFormData(p => ({ ...p, analysisType: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn loại phân tích" /></SelectTrigger>
                     <SelectContent>
-                      {["API Key", "OAuth 2.0", "JWT", "Basic Auth"].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                      {["Phân tích dự đoán", "Phân tích mô tả", "Phân tích chẩn đoán", "Phân tích quy chuẩn", "Phân tích định lượng"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm">Giới hạn gọi (Rate limit)</Label>
-                  <Input value={formData.rateLimit} onChange={e => setFormData(p => ({ ...p, rateLimit: e.target.value }))} placeholder="VD: 1000 req/giờ" />
+                  <Label className="text-sm">Phương pháp</Label>
+                  <Select value={formData.methodology} onValueChange={v => setFormData(p => ({ ...p, methodology: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn phương pháp" /></SelectTrigger>
+                    <SelectContent>
+                      {["Machine Learning", "Statistical", "Deep Learning", "NLP", "Time Series", "Clustering"].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-sm">Thuật toán</Label>
+                  <Input value={formData.algorithm} onChange={e => setFormData(p => ({ ...p, algorithm: e.target.value }))} placeholder="VD: ARIMA, LSTM, K-means" />
+                </div>
+                <div>
+                  <Label className="text-sm">Định dạng đầu vào</Label>
+                  <Select value={formData.inputFormat} onValueChange={v => setFormData(p => ({ ...p, inputFormat: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                    <SelectContent>
+                      {["CSV", "Excel", "JSON", "TXT", "XML", "Parquet"].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm">Số lượng tối đa</Label>
+                  <Input value={formData.maxRecords} onChange={e => setFormData(p => ({ ...p, maxRecords: e.target.value }))} placeholder="VD: 100,000 bản ghi" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm">Thời gian xử lý (ước tính)</Label>
+                  <Input value={formData.processingTime} onChange={e => setFormData(p => ({ ...p, processingTime: e.target.value }))} placeholder="VD: 2-4 giờ" />
+                </div>
+                <div>
+                  <Label className="text-sm">Định dạng đầu ra</Label>
+                  <Select value={formData.outputFormat} onValueChange={v => setFormData(p => ({ ...p, outputFormat: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                    <SelectContent>
+                      {["Báo cáo PDF", "Dashboard", "Dataset", "JSON", "Excel", "API Response"].map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label className="text-sm">Mô tả đầu ra</Label>
+                <Textarea value={formData.outputDescription} onChange={e => setFormData(p => ({ ...p, outputDescription: e.target.value }))} placeholder="Mô tả chi tiết về kết quả đầu ra của phân tích" rows={2} />
               </div>
               <div>
                 <Label className="text-sm mb-2 block">Dữ liệu mẫu (response)</Label>
@@ -530,49 +615,98 @@ const SellerApiServices = () => {
             </TabsContent>
 
             <TabsContent value="structure" className="space-y-4 mt-4">
-              <div className="border rounded-lg p-4 space-y-3">
-                <h4 className="font-medium text-sm">Thêm trường dữ liệu trả về</h4>
-                <div className="grid grid-cols-4 gap-2">
-                  <Input placeholder="Tên trường" value={fieldForm.name} onChange={e => setFieldForm(p => ({ ...p, name: e.target.value }))} />
-                  <Select value={fieldForm.type} onValueChange={v => setFieldForm(p => ({ ...p, type: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <Input placeholder="Mô tả" value={fieldForm.description} onChange={e => setFieldForm(p => ({ ...p, description: e.target.value }))} />
-                  <div className="flex items-center gap-2">
-                    <Checkbox checked={fieldForm.required} onCheckedChange={c => setFieldForm(p => ({ ...p, required: !!c }))} />
-                    <span className="text-xs">Bắt buộc</span>
-                    <Button size="sm" onClick={addDataField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+              <Tabs defaultValue="input" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="input">Trường đầu vào</TabsTrigger>
+                  <TabsTrigger value="output">Trường đầu ra</TabsTrigger>
+                </TabsList>
+                <TabsContent value="input" className="space-y-3 mt-3">
+                  <div className="border rounded-lg p-4 space-y-3">
+                    <h4 className="font-medium text-sm">Thêm trường dữ liệu đầu vào</h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      <Input placeholder="Tên trường" value={fieldForm.name} onChange={e => setFieldForm(p => ({ ...p, name: e.target.value }))} />
+                      <Select value={fieldForm.type} onValueChange={v => setFieldForm(p => ({ ...p, type: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <Input placeholder="Mô tả" value={fieldForm.description} onChange={e => setFieldForm(p => ({ ...p, description: e.target.value }))} />
+                      <div className="flex items-center gap-2">
+                        <Checkbox checked={fieldForm.required} onCheckedChange={c => setFieldForm(p => ({ ...p, required: !!c }))} />
+                        <span className="text-xs">Bắt buộc</span>
+                        <Button size="sm" onClick={addInputField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-              {formData.dataFields.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead>
-                      <TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead><TableHead className="w-12"></TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {formData.dataFields.map(f => (
-                      <TableRow key={f.id}>
-                        <TableCell className="font-mono text-sm">{f.name}</TableCell>
-                        <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
-                        <TableCell className="text-sm">{f.description}</TableCell>
-                        <TableCell>{f.required ? <Badge className="bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0">Có</Badge> : "Không"}</TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeDataField(f.id)}>
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường dữ liệu nào</p>}
+                  {formData.inputFields.length > 0 ? (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead>
+                          <TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead><TableHead className="w-12"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {formData.inputFields.map(f => (
+                          <TableRow key={f.id}>
+                            <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                            <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                            <TableCell className="text-sm">{f.description}</TableCell>
+                            <TableCell>{f.required ? <Badge className="bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0">Có</Badge> : "Không"}</TableCell>
+                            <TableCell>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeInputField(f.id)}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường đầu vào nào</p>}
+                </TabsContent>
+                <TabsContent value="output" className="space-y-3 mt-3">
+                  <div className="border rounded-lg p-4 space-y-3">
+                    <h4 className="font-medium text-sm">Thêm trường dữ liệu đầu ra</h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Input placeholder="Tên trường" value={outputFieldForm.name} onChange={e => setOutputFieldForm(p => ({ ...p, name: e.target.value }))} />
+                      <Select value={outputFieldForm.type} onValueChange={v => setOutputFieldForm(p => ({ ...p, type: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {["VARCHAR(255)", "VARCHAR(50)", "VARCHAR(10)", "TEXT", "INT", "BIGINT", "DECIMAL(18,2)", "DATE", "DATETIME", "BOOLEAN", "JSON"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <div className="flex items-center gap-2">
+                        <Input placeholder="Mô tả" value={outputFieldForm.description} onChange={e => setOutputFieldForm(p => ({ ...p, description: e.target.value }))} />
+                        <Button size="sm" onClick={addOutputField} className="ml-auto"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
+                    </div>
+                  </div>
+                  {formData.outputFields.length > 0 ? (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead className="w-12"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {formData.outputFields.map(f => (
+                          <TableRow key={f.id}>
+                            <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                            <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                            <TableCell className="text-sm">{f.description}</TableCell>
+                            <TableCell>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeOutputField(f.id)}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa có trường đầu ra nào</p>}
+                </TabsContent>
+              </Tabs>
             </TabsContent>
 
             <TabsContent value="payment" className="space-y-4 mt-4">
@@ -699,8 +833,10 @@ const SellerApiServices = () => {
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     ["Mã dịch vụ", detailApi.code], ["Tên dịch vụ", detailApi.name], ["Danh mục", detailApi.category],
-                    ["Endpoint", detailApi.endpoint], ["Xác thực", detailApi.authMethod],
-                    ["Rate limit", detailApi.rateLimit], ["Ngày tạo", detailApi.createdAt],
+                    ["Loại phân tích", detailApi.analysisType], ["Phương pháp", detailApi.methodology],
+                    ["Thuật toán", detailApi.algorithm], ["Định dạng đầu vào", detailApi.inputFormat],
+                    ["Số lượng tối đa", detailApi.maxRecords], ["Thời gian xử lý", detailApi.processingTime],
+                    ["Định dạng đầu ra", detailApi.outputFormat], ["Ngày tạo", detailApi.createdAt],
                   ].map(([label, val]) => (
                     <div key={label}>
                       <p className="text-xs text-muted-foreground">{label}</p>
@@ -730,21 +866,43 @@ const SellerApiServices = () => {
                 )}
               </TabsContent>
               <TabsContent value="structure" className="mt-4">
-                {detailApi.dataFields.length > 0 ? (
-                  <Table>
-                    <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead></TableRow></TableHeader>
-                    <TableBody>
-                      {detailApi.dataFields.map(f => (
-                        <TableRow key={f.id}>
-                          <TableCell className="font-mono text-sm">{f.name}</TableCell>
-                          <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
-                          <TableCell className="text-sm">{f.description}</TableCell>
-                          <TableCell>{f.required ? "Có" : "Không"}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                ) : <p className="text-sm text-muted-foreground text-center py-6">Chưa đăng ký cấu trúc dữ liệu</p>}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Trường đầu vào</h4>
+                    {detailApi.inputFields.length > 0 ? (
+                      <Table>
+                        <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead><TableHead>Bắt buộc</TableHead></TableRow></TableHeader>
+                        <TableBody>
+                          {detailApi.inputFields.map(f => (
+                            <TableRow key={f.id}>
+                              <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                              <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                              <TableCell className="text-sm">{f.description}</TableCell>
+                              <TableCell>{f.required ? "Có" : "Không"}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    ) : <p className="text-sm text-muted-foreground text-center py-4">Chưa đăng ký trường đầu vào</p>}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Trường đầu ra</h4>
+                    {detailApi.outputFields.length > 0 ? (
+                      <Table>
+                        <TableHeader><TableRow><TableHead>Tên trường</TableHead><TableHead>Kiểu</TableHead><TableHead>Mô tả</TableHead></TableRow></TableHeader>
+                        <TableBody>
+                          {detailApi.outputFields.map(f => (
+                            <TableRow key={f.id}>
+                              <TableCell className="font-mono text-sm">{f.name}</TableCell>
+                              <TableCell><Badge variant="outline">{f.type}</Badge></TableCell>
+                              <TableCell className="text-sm">{f.description}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    ) : <p className="text-sm text-muted-foreground text-center py-4">Chưa đăng ký trường đầu ra</p>}
+                  </div>
+                </div>
               </TabsContent>
               <TabsContent value="payment" className="mt-4 space-y-2">
                 {[
@@ -832,8 +990,9 @@ const SellerApiServices = () => {
           {checkApi && (
             <div className="space-y-3">
               {[
-                { label: "Thông tin chung", ok: !!(checkApi.name && checkApi.code && checkApi.category && checkApi.endpoint) },
-                { label: "Cấu trúc dữ liệu", ok: checkApi.dataFields.length > 0 },
+                { label: "Thông tin chung", ok: !!(checkApi.name && checkApi.code && checkApi.category && checkApi.analysisType) },
+                { label: "Cấu trúc đầu vào", ok: checkApi.inputFields.length > 0 },
+                { label: "Cấu trúc đầu ra", ok: checkApi.outputFields.length > 0 },
                 { label: "Thông tin thanh toán", ok: !!(checkApi.paymentMethod && checkApi.bankAccount) },
                 { label: "Giá bán", ok: checkApi.price > 0 },
                 { label: "Chính sách hoàn tiền", ok: !!checkApi.refundPolicy },
