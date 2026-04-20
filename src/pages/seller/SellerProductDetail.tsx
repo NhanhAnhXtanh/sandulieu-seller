@@ -95,45 +95,68 @@ const SellerProductDetail = () => {
   const getButtons = () => {
     const btns: { label: string; icon: typeof Eye; onClick: () => void }[] = [];
 
-    if (["Đang bán", "Nháp", "Chờ thẩm định"].includes(status)) {
+    if (["Đang bán", "Nháp", "Chờ tiếp nhận", "Chờ duyệt"].includes(status)) {
       btns.push({
         label: "Xem như khách hàng", icon: customerView ? EyeOff : Eye,
         onClick: () => setCustomerView(!customerView),
       });
     }
 
-    if (status === "Nháp") {
+    if (["Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
       btns.push({
-        label: "Gửi thẩm định", icon: Send,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận gửi thẩm định", desc: "Sản phẩm sẽ được gửi đến hội đồng thẩm định.", action: () => handleStatusChange("Chờ thẩm định", "Đã gửi thẩm định") }),
+        label: "Gửi duyệt", icon: Send,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận gửi duyệt", desc: "Đăng ký sẽ được gửi đến đơn vị tiếp nhận.", action: () => handleStatusChange("Chờ tiếp nhận", "Đã gửi duyệt") }),
       });
     }
 
-    if (["Đang bán", "Nháp", "Từ chối"].includes(status)) {
+    if (["Đang bán", "Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
       btns.push({
         label: "Chỉnh sửa", icon: Pencil,
         onClick: () => navigate("/seller/products/new"),
       });
     }
 
+    if (status === "Chờ tiếp nhận") {
+      btns.push({
+        label: "Tiếp nhận", icon: Inbox,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận tiếp nhận", desc: "Đăng ký sẽ chuyển sang Chờ duyệt.", action: () => handleStatusChange("Chờ duyệt", "Đã tiếp nhận đăng ký") }),
+      });
+      btns.push({
+        label: "Từ chối tiếp nhận", icon: XCircle,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối tiếp nhận", desc: "Đăng ký sẽ chuyển sang Từ chối tiếp nhận.", action: () => handleStatusChange("Từ chối tiếp nhận", "Đã từ chối tiếp nhận") }),
+      });
+      btns.push({
+        label: "Thu hồi gửi duyệt", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi gửi duyệt", desc: "Đăng ký sẽ thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi gửi duyệt") }),
+      });
+    }
+
+    if (status === "Chờ duyệt") {
+      btns.push({
+        label: "Duyệt", icon: ThumbsUp,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận duyệt", desc: "Đăng ký sẽ được duyệt và mở bán.", action: () => handleStatusChange("Đang bán", "Đã duyệt và mở bán sản phẩm") }),
+      });
+      btns.push({
+        label: "Từ chối duyệt", icon: Ban,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối duyệt", desc: "Đăng ký sẽ chuyển sang Từ chối duyệt.", action: () => handleStatusChange("Từ chối duyệt", "Đã từ chối duyệt") }),
+      });
+      btns.push({
+        label: "Thu hồi đăng ký", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Đăng ký chưa được duyệt sẽ được thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
+      });
+    }
+
     if (status === "Đang bán") {
       btns.push({
-        label: "Ngừng bán", icon: Ban,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận ngừng bán", desc: "Bạn có chắc chắn muốn ngừng bán sản phẩm này?", action: () => handleStatusChange("Đã ngừng", "Đã ngừng bán sản phẩm") }),
+        label: "Thu hồi đăng ký", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Sản phẩm sẽ ngừng bán và quay về trạng thái Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
       });
     }
 
-    if (status === "Đã ngừng") {
-      btns.push({
-        label: "Mở bán", icon: Play,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận mở bán", desc: "Sản phẩm sẽ được mở bán trở lại.", action: () => handleStatusChange("Đang bán", "Đã mở bán sản phẩm") }),
-      });
-    }
-
-    if (["Nháp", "Từ chối"].includes(status)) {
+    if (["Nháp", "Chờ duyệt", "Từ chối duyệt"].includes(status)) {
       btns.push({
         label: "Xóa", icon: Trash2,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận xóa", desc: "Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.", action: handleDelete }),
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận xóa", desc: "Bạn có chắc chắn muốn xóa đăng ký này? Hành động không thể hoàn tác.", action: handleDelete }),
       });
     }
 
@@ -143,11 +166,12 @@ const SellerProductDetail = () => {
   const buttons = getButtons();
 
   const statusBadgeClass: Record<ProductStatus, string> = {
-    "Đang bán": "bg-success text-success-foreground",
-    "Chờ thẩm định": "bg-warning text-warning-foreground",
     "Nháp": "bg-info text-info-foreground",
-    "Từ chối": "bg-destructive text-destructive-foreground",
-    "Đã ngừng": "bg-muted text-muted-foreground",
+    "Chờ tiếp nhận": "bg-warning text-warning-foreground",
+    "Từ chối tiếp nhận": "bg-destructive text-destructive-foreground",
+    "Chờ duyệt": "bg-warning text-warning-foreground",
+    "Đang bán": "bg-success text-success-foreground",
+    "Từ chối duyệt": "bg-destructive text-destructive-foreground",
   };
 
   return (
