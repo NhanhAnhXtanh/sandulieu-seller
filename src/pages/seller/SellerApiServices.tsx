@@ -142,6 +142,7 @@ const initialServices: DataAnalysisService[] = [
     storageNeeded: true, storageType: "Cloud Storage", storageCapacity: "20 GB",
     sampleFiles: [],
     outputDescription: "Dashboard phân khúc khách hàng tương tác",
+  },
   {
     id: "3", code: "PTDL-003", name: "Phân tích sentiment từ văn bản",
     description: "Phân tích cảm xúc và ý kiến từ dữ liệu văn bản (review, phản hồi khách hàng).",
@@ -154,6 +155,7 @@ const initialServices: DataAnalysisService[] = [
     storageNeeded: false, storageType: "", storageCapacity: "",
     sampleFiles: [],
     outputDescription: "",
+  },
 ];
 
 const emptyForm = (): Omit<DataAnalysisService, 'id' | 'status' | 'createdAt'> => ({
