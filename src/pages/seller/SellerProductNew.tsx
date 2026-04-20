@@ -518,24 +518,35 @@ const SellerProductNew = () => {
                     ))}
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label>Ngân hàng nhận tiền *</Label>
+                  <Select value={paymentBankId} onValueChange={setPaymentBankId}>
+                    <SelectTrigger><SelectValue placeholder="Chọn ngân hàng" /></SelectTrigger>
+                    <SelectContent>
+                      {savedBankAccounts.map(b => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.bank} · {b.accountNumber}{b.isDefault ? " (Mặc định)" : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Danh sách lấy từ <Link to="/seller/settings" className="text-primary hover:underline">Cài đặt → Thanh toán & thuế</Link>. Mặc định chọn sẵn ngân hàng mặc định.
+                  </p>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Ngân hàng nhận tiền *</Label>
-                    <Select value={paymentBank} onValueChange={setPaymentBank}>
-                      <SelectTrigger><SelectValue placeholder="Chọn ngân hàng" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="vcb">Vietcombank</SelectItem>
-                        <SelectItem value="bidv">BIDV</SelectItem>
-                        <SelectItem value="vtb">Vietinbank</SelectItem>
-                        <SelectItem value="tcb">Techcombank</SelectItem>
-                        <SelectItem value="mb">MB Bank</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label>Số tài khoản</Label>
+                    <Input value={selectedBank.accountNumber} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Số tài khoản *</Label>
-                    <Input placeholder="vd: 0123456789" value={paymentAccount} onChange={(e) => setPaymentAccount(e.target.value)} />
+                    <Label>Chủ tài khoản</Label>
+                    <Input value={selectedBank.accountName} disabled className="bg-muted" />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Chi nhánh</Label>
+                  <Input value={selectedBank.branch} disabled className="bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <label className="flex items-center gap-2 cursor-pointer">
