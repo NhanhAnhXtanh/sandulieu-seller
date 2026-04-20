@@ -703,6 +703,10 @@ const SellerProductNew = () => {
                     { label: "Giá", value: pricingMethod === "fixed" ? (fixedPrice || "—") + " ₫" : (usagePrice || "—") + " ₫/lượt" },
                     { label: "Số bản ghi", value: totalRecords || "—" },
                     { label: "Tần suất cập nhật", value: updateFrequency ? { realtime: "Realtime", hourly: "Hàng giờ", daily: "Hàng ngày", weekly: "Hàng tuần", monthly: "Hàng tháng", quarterly: "Hàng quý", yearly: "Hàng năm" }[updateFrequency] || updateFrequency : "—" },
+                    { label: "Phương thức thanh toán", value: paymentMethods.join(", ") || "—" },
+                    { label: "Đã bao gồm VAT", value: vatIncluded ? "Có (10%)" : "Không" },
+                    { label: "Chính sách hoàn tiền", value: refundEnabled ? `Hoàn ${refundRate}% trong ${refundWindow} ngày` : "Không hoàn tiền" },
+                    { label: "Kho lưu trữ", value: needsStorage ? `${storageProvider || "—"} · ${storageQuota || "—"} GB · ${storageRetention || "—"} tháng` : "Không sử dụng kho Sàn" },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center justify-between text-sm py-2 border-b last:border-0">
                       <span className="text-muted-foreground">{item.label}</span>
@@ -740,10 +744,10 @@ const SellerProductNew = () => {
             >
               <ArrowLeft className="w-4 h-4" /> Bước trước
             </Button>
-            {currentStep < 4 && (
+            {currentStep < 7 && (
               <Button
                 className="gap-2 bg-info hover:bg-info/90 text-info-foreground"
-                onClick={() => setCurrentStep(Math.min(4, currentStep + 1))}
+                onClick={() => setCurrentStep(Math.min(7, currentStep + 1))}
               >
                 Tiếp theo: {steps[currentStep]?.label} <ArrowRight className="w-4 h-4" />
               </Button>
@@ -758,9 +762,9 @@ const SellerProductNew = () => {
               <p className="font-semibold">Tiến trình</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Hoàn thành</span>
-                <span className="font-medium text-info">{currentStep}/4 bước</span>
+                <span className="font-medium text-info">{currentStep}/7 bước</span>
               </div>
-              <Progress value={(currentStep / 4) * 100} className="h-2" />
+              <Progress value={(currentStep / 7) * 100} className="h-2" />
               <div className="space-y-2 mt-2">
                 {steps.map((step) => (
                   <div key={step.num} className="flex items-center gap-2 text-sm">
