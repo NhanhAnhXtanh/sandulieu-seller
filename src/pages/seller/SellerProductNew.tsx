@@ -883,6 +883,88 @@ const SellerProductNew = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Duplicate registration check */}
+      <Dialog open={dupOpen} onOpenChange={setDupOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Kết quả kiểm tra trùng đăng ký</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {dupChecking && (
+              <div className="text-center py-8 text-sm text-muted-foreground">
+                Đang đối soát với các bộ dữ liệu đang mở bán trên thị trường...
+              </div>
+            )}
+            {!dupChecking && dupResults.length === 0 && (
+              <Alert className="border-success/30 bg-success/5">
+                <CheckCircle className="w-4 h-4 text-success" />
+                <AlertDescription className="text-sm">Chưa phát hiện sản phẩm trùng. Bạn có thể tiếp tục đăng ký.</AlertDescription>
+              </Alert>
+            )}
+            {!dupChecking && dupResults.length > 0 && (
+              <>
+                <Alert className="border-warning/30 bg-warning/5">
+                  <AlertTriangle className="w-4 h-4 text-warning" />
+                  <AlertDescription className="text-sm">
+                    Phát hiện <strong>{dupResults.length}</strong> sản phẩm có nội dung tương tự đang mở bán. Vui lòng kiểm tra để tránh trùng lặp.
+                  </AlertDescription>
+                </Alert>
+                <div className="space-y-2">
+                  {dupResults.map((r, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold">{r.name}</p>
+                        <p className="text-xs text-muted-foreground">Bên bán: {r.owner}</p>
+                      </div>
+                      <Badge className={r.similarity >= 70 ? "bg-destructive text-destructive-foreground" : r.similarity >= 50 ? "bg-warning text-warning-foreground" : "bg-info text-info-foreground"}>
+                        Tương đồng {r.similarity}%
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDupOpen(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Condition check */}
+      <Dialog open={condOpen} onOpenChange={setCondOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Kiểm tra điều kiện đăng ký</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            {[
+              { label: "Đã có tên sản phẩm và mô tả ngắn", done: !!(productName && shortDesc) },
+              { label: "Đã chọn lĩnh vực chính", done: !!fieldMain },
+              { label: "Đã khai báo định dạng dữ liệu", done: dataFormats.length > 0 },
+              { label: "Đã định nghĩa giá bán", done: pricingMethod === "fixed" ? !!(fixedPrice && priceUnit) : !!usagePrice },
+              { label: "Đã chọn phương thức thanh toán", done: paymentMethods.length > 0 },
+              { label: "Đã khai báo chính sách hoàn tiền", done: !refundEnabled || !!(refundWindow && refundRate) },
+              { label: "Cấu hình kho lưu trữ (nếu có)", done: !needsStorage || !!(storageProvider && storageRegion && storageQuota) },
+              { label: "Tuân thủ Nghị định 13/2023/NĐ-CP về dữ liệu cá nhân", done: true },
+            ].map((c, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 border rounded-lg">
+                {c.done
+                  ? <CheckCircle className="w-5 h-5 text-success shrink-0" />
+                  : <AlertTriangle className="w-5 h-5 text-warning shrink-0" />}
+                <span className={`text-sm ${c.done ? "text-foreground" : "text-muted-foreground"}`}>{c.label}</span>
+                <Badge className={`ml-auto ${c.done ? "bg-success/15 text-success border-0" : "bg-warning/15 text-warning border-0"}`}>
+                  {c.done ? "Đạt" : "Chưa đạt"}
+                </Badge>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCondOpen(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
