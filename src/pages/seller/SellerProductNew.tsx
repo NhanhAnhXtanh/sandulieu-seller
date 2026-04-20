@@ -20,17 +20,21 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
-  Database, DollarSign, Send, X, CheckCircle, Save
+  Database, DollarSign, Send, X, CheckCircle, Save,
+  CreditCard, Undo2, HardDrive, Search as SearchIcon, ShieldCheck, AlertTriangle
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const steps = [
-  { num: 1, icon: Database, label: "Thông tin cơ bản" },
-  { num: 2, icon: FileText, label: "Schema & Dữ liệu" },
-  { num: 3, icon: DollarSign, label: "Định giá & Gói cước" },
-  { num: 4, icon: Send, label: "Xuất bản" },
+  { num: 1, icon: Database, label: "Thông tin chung" },
+  { num: 2, icon: FileText, label: "Cấu trúc dữ liệu" },
+  { num: 3, icon: DollarSign, label: "Giá bán" },
+  { num: 4, icon: CreditCard, label: "Thông tin thanh toán" },
+  { num: 5, icon: Undo2, label: "Chính sách hoàn tiền" },
+  { num: 6, icon: HardDrive, label: "Kho lưu trữ" },
+  { num: 7, icon: Send, label: "Xuất bản" },
 ];
 
 const SellerProductNew = () => {
@@ -62,6 +66,34 @@ const SellerProductNew = () => {
   // Confirm dialogs
   const [confirmDraft, setConfirmDraft] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+
+  // Step 4: Payment
+  const [paymentMethods, setPaymentMethods] = useState<string[]>(["Chuyển khoản"]);
+  const [paymentAccount, setPaymentAccount] = useState("");
+  const [paymentBank, setPaymentBank] = useState("");
+  const [paymentNote, setPaymentNote] = useState("");
+  const [vatIncluded, setVatIncluded] = useState(true);
+
+  // Step 5: Refund
+  const [refundEnabled, setRefundEnabled] = useState(true);
+  const [refundWindow, setRefundWindow] = useState("7");
+  const [refundRate, setRefundRate] = useState("100");
+  const [refundConditions, setRefundConditions] = useState("Hoàn tiền 100% nếu dữ liệu bàn giao không đúng schema đã công bố hoặc bị lỗi quá 5%.");
+
+  // Step 6: Storage
+  const [needsStorage, setNeedsStorage] = useState(false);
+  const [storageProvider, setStorageProvider] = useState("");
+  const [storageRegion, setStorageRegion] = useState("");
+  const [storageQuota, setStorageQuota] = useState("");
+  const [storageRetention, setStorageRetention] = useState("");
+
+  // Duplicate check
+  const [dupOpen, setDupOpen] = useState(false);
+  const [dupChecking, setDupChecking] = useState(false);
+  const [dupResults, setDupResults] = useState<{ name: string; owner: string; similarity: number }[]>([]);
+
+  // Condition check
+  const [condOpen, setCondOpen] = useState(false);
 
   const removeTag = (tag: string) => setTags(tags.filter((t) => t !== tag));
 
@@ -132,17 +164,31 @@ const SellerProductNew = () => {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
-        <p className="text-base text-muted-foreground mt-2">
-          Quy trình 4 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
+          <p className="text-base text-muted-foreground mt-2">
+            Quy trình 7 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" className="gap-2" onClick={() => { setDupChecking(true); setDupOpen(true); setDupResults([]); setTimeout(() => { setDupChecking(false); setDupResults([
+            { name: "Báo cáo tín dụng SME 2025", owner: "FiinGroup", similarity: 78 },
+            { name: "Credit Scoring SME Q4/2025", owner: "CIC", similarity: 64 },
+            { name: "SME Analytics Việt Nam", owner: "VietCredit", similarity: 52 },
+          ]); }, 1200); }}>
+            <SearchIcon className="w-4 h-4" /> Kiểm tra trùng đăng ký
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => setCondOpen(true)}>
+            <ShieldCheck className="w-4 h-4" /> Kiểm tra điều kiện đăng ký
+          </Button>
+        </div>
       </div>
 
       {/* Step indicators */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {steps.map((step, i) => (
-          <div key={step.num} className="flex items-center gap-2 flex-1">
+          <div key={step.num} className="flex items-center gap-2 min-w-[200px] flex-1">
             <button
               onClick={() => setCurrentStep(step.num)}
               className={cn(
@@ -181,7 +227,7 @@ const SellerProductNew = () => {
           {currentStep === 1 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 1: Thông tin cơ bản</CardTitle>
+                <CardTitle className="text-lg">Bước 1: Thông tin chung</CardTitle>
                 <p className="text-sm text-muted-foreground">Tên, mô tả, phân loại</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -296,7 +342,7 @@ const SellerProductNew = () => {
           {currentStep === 2 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 2: Schema & Dữ liệu</CardTitle>
+                <CardTitle className="text-lg">Bước 2: Cấu trúc dữ liệu</CardTitle>
                 <p className="text-sm text-muted-foreground">Định nghĩa schema, upload sample data</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -381,7 +427,7 @@ const SellerProductNew = () => {
           {currentStep === 3 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 3: Định giá & Gói cước</CardTitle>
+                <CardTitle className="text-lg">Bước 3: Giá bán</CardTitle>
                 <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -475,10 +521,169 @@ const SellerProductNew = () => {
           )}
 
           {/* Step 4: Publish */}
+          {/* Step 4: Payment */}
           {currentStep === 4 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Bước 4: Xác nhận & Xuất bản</CardTitle>
+                <CardTitle className="text-lg">Bước 4: Thông tin thanh toán</CardTitle>
+                <p className="text-sm text-muted-foreground">Phương thức nhận tiền và thông tin xuất hóa đơn</p>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="space-y-2">
+                  <Label>Phương thức thanh toán chấp nhận *</Label>
+                  <div className="flex flex-wrap gap-4">
+                    {["Chuyển khoản", "Ví điện tử", "Thẻ tín dụng", "Cấn trừ ví Sàn"].map(m => (
+                      <label key={m} className="flex items-center gap-2 cursor-pointer">
+                        <Checkbox checked={paymentMethods.includes(m)} onCheckedChange={() => setPaymentMethods(prev => prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m])} />
+                        <span className="text-sm font-medium">{m}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Ngân hàng nhận tiền *</Label>
+                    <Select value={paymentBank} onValueChange={setPaymentBank}>
+                      <SelectTrigger><SelectValue placeholder="Chọn ngân hàng" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="vcb">Vietcombank</SelectItem>
+                        <SelectItem value="bidv">BIDV</SelectItem>
+                        <SelectItem value="vtb">Vietinbank</SelectItem>
+                        <SelectItem value="tcb">Techcombank</SelectItem>
+                        <SelectItem value="mb">MB Bank</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Số tài khoản *</Label>
+                    <Input placeholder="vd: 0123456789" value={paymentAccount} onChange={(e) => setPaymentAccount(e.target.value)} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={vatIncluded} onCheckedChange={(v) => setVatIncluded(!!v)} />
+                    <span className="text-sm font-medium">Giá đã bao gồm VAT 10%</span>
+                  </label>
+                </div>
+                <div className="space-y-2">
+                  <Label>Ghi chú thanh toán</Label>
+                  <Textarea rows={3} placeholder="vd: Nội dung chuyển khoản: [Mã đơn hàng] [Tên bên mua]" value={paymentNote} onChange={(e) => setPaymentNote(e.target.value)} />
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 5: Refund */}
+          {currentStep === 5 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Bước 5: Chính sách hoàn tiền</CardTitle>
+                <p className="text-sm text-muted-foreground">Điều kiện và mức hoàn tiền cho bên mua</p>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={refundEnabled} onCheckedChange={(v) => setRefundEnabled(!!v)} />
+                    <span className="text-sm font-medium">Cho phép hoàn tiền</span>
+                  </label>
+                </div>
+                {refundEnabled && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Thời hạn hoàn tiền (ngày) *</Label>
+                        <Input type="number" placeholder="vd: 7" value={refundWindow} onChange={(e) => setRefundWindow(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Mức hoàn tiền tối đa (%) *</Label>
+                        <Input type="number" placeholder="vd: 100" value={refundRate} onChange={(e) => setRefundRate(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Điều kiện hoàn tiền *</Label>
+                      <Textarea rows={5} value={refundConditions} onChange={(e) => setRefundConditions(e.target.value)} />
+                    </div>
+                    <Alert className="border-warning/30 bg-warning/5">
+                      <AlertTriangle className="w-4 h-4 text-warning" />
+                      <AlertDescription className="text-sm">
+                        Chính sách hoàn tiền sẽ được hiển thị công khai trên trang chi tiết sản phẩm để bên mua tham khảo trước khi đặt mua.
+                      </AlertDescription>
+                    </Alert>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 6: Storage */}
+          {currentStep === 6 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Bước 6: Kho lưu trữ</CardTitle>
+                <p className="text-sm text-muted-foreground">Cấu hình kho lưu trữ dữ liệu (nếu cần)</p>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={needsStorage} onCheckedChange={(v) => setNeedsStorage(!!v)} />
+                    <span className="text-sm font-medium">Sản phẩm cần sử dụng kho lưu trữ của Sàn</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground">Bỏ chọn nếu bên bán tự bàn giao qua API/SFTP của riêng mình.</p>
+                </div>
+                {needsStorage && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Nhà cung cấp *</Label>
+                        <Select value={storageProvider} onValueChange={setStorageProvider}>
+                          <SelectTrigger><SelectValue placeholder="Chọn nhà cung cấp" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="sandulieu">Kho Sàn Dữ liệu Quốc gia</SelectItem>
+                            <SelectItem value="viettel">Viettel Cloud</SelectItem>
+                            <SelectItem value="vng">VNG Cloud</SelectItem>
+                            <SelectItem value="aws">AWS S3 (Vùng VN)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Khu vực lưu trữ *</Label>
+                        <Select value={storageRegion} onValueChange={setStorageRegion}>
+                          <SelectTrigger><SelectValue placeholder="Chọn khu vực" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="hn">Hà Nội</SelectItem>
+                            <SelectItem value="hcm">TP. Hồ Chí Minh</SelectItem>
+                            <SelectItem value="dn">Đà Nẵng</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Dung lượng dự kiến (GB) *</Label>
+                        <Input type="number" placeholder="vd: 50" value={storageQuota} onChange={(e) => setStorageQuota(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Thời gian lưu trữ (tháng) *</Label>
+                        <Input type="number" placeholder="vd: 12" value={storageRetention} onChange={(e) => setStorageRetention(e.target.value)} />
+                      </div>
+                    </div>
+                    <Alert className="border-info/30 bg-info/5">
+                      <Info className="w-4 h-4 text-info" />
+                      <AlertDescription className="text-sm">
+                        Phí lưu trữ sẽ được trừ từ ví bên bán theo bảng giá hiện hành.
+                      </AlertDescription>
+                    </Alert>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 7: Publish */}
+          {currentStep === 7 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Bước 7: Xác nhận & Xuất bản</CardTitle>
                 <p className="text-sm text-muted-foreground">Kiểm tra lại thông tin trước khi gửi thẩm định</p>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -498,6 +703,10 @@ const SellerProductNew = () => {
                     { label: "Giá", value: pricingMethod === "fixed" ? (fixedPrice || "—") + " ₫" : (usagePrice || "—") + " ₫/lượt" },
                     { label: "Số bản ghi", value: totalRecords || "—" },
                     { label: "Tần suất cập nhật", value: updateFrequency ? { realtime: "Realtime", hourly: "Hàng giờ", daily: "Hàng ngày", weekly: "Hàng tuần", monthly: "Hàng tháng", quarterly: "Hàng quý", yearly: "Hàng năm" }[updateFrequency] || updateFrequency : "—" },
+                    { label: "Phương thức thanh toán", value: paymentMethods.join(", ") || "—" },
+                    { label: "Đã bao gồm VAT", value: vatIncluded ? "Có (10%)" : "Không" },
+                    { label: "Chính sách hoàn tiền", value: refundEnabled ? `Hoàn ${refundRate}% trong ${refundWindow} ngày` : "Không hoàn tiền" },
+                    { label: "Kho lưu trữ", value: needsStorage ? `${storageProvider || "—"} · ${storageQuota || "—"} GB · ${storageRetention || "—"} tháng` : "Không sử dụng kho Sàn" },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center justify-between text-sm py-2 border-b last:border-0">
                       <span className="text-muted-foreground">{item.label}</span>
@@ -535,10 +744,10 @@ const SellerProductNew = () => {
             >
               <ArrowLeft className="w-4 h-4" /> Bước trước
             </Button>
-            {currentStep < 4 && (
+            {currentStep < 7 && (
               <Button
                 className="gap-2 bg-info hover:bg-info/90 text-info-foreground"
-                onClick={() => setCurrentStep(Math.min(4, currentStep + 1))}
+                onClick={() => setCurrentStep(Math.min(7, currentStep + 1))}
               >
                 Tiếp theo: {steps[currentStep]?.label} <ArrowRight className="w-4 h-4" />
               </Button>
@@ -553,9 +762,9 @@ const SellerProductNew = () => {
               <p className="font-semibold">Tiến trình</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Hoàn thành</span>
-                <span className="font-medium text-info">{currentStep}/4 bước</span>
+                <span className="font-medium text-info">{currentStep}/7 bước</span>
               </div>
-              <Progress value={(currentStep / 4) * 100} className="h-2" />
+              <Progress value={(currentStep / 7) * 100} className="h-2" />
               <div className="space-y-2 mt-2">
                 {steps.map((step) => (
                   <div key={step.num} className="flex items-center gap-2 text-sm">
@@ -674,6 +883,88 @@ const SellerProductNew = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Duplicate registration check */}
+      <Dialog open={dupOpen} onOpenChange={setDupOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Kết quả kiểm tra trùng đăng ký</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {dupChecking && (
+              <div className="text-center py-8 text-sm text-muted-foreground">
+                Đang đối soát với các bộ dữ liệu đang mở bán trên thị trường...
+              </div>
+            )}
+            {!dupChecking && dupResults.length === 0 && (
+              <Alert className="border-success/30 bg-success/5">
+                <CheckCircle className="w-4 h-4 text-success" />
+                <AlertDescription className="text-sm">Chưa phát hiện sản phẩm trùng. Bạn có thể tiếp tục đăng ký.</AlertDescription>
+              </Alert>
+            )}
+            {!dupChecking && dupResults.length > 0 && (
+              <>
+                <Alert className="border-warning/30 bg-warning/5">
+                  <AlertTriangle className="w-4 h-4 text-warning" />
+                  <AlertDescription className="text-sm">
+                    Phát hiện <strong>{dupResults.length}</strong> sản phẩm có nội dung tương tự đang mở bán. Vui lòng kiểm tra để tránh trùng lặp.
+                  </AlertDescription>
+                </Alert>
+                <div className="space-y-2">
+                  {dupResults.map((r, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold">{r.name}</p>
+                        <p className="text-xs text-muted-foreground">Bên bán: {r.owner}</p>
+                      </div>
+                      <Badge className={r.similarity >= 70 ? "bg-destructive text-destructive-foreground" : r.similarity >= 50 ? "bg-warning text-warning-foreground" : "bg-info text-info-foreground"}>
+                        Tương đồng {r.similarity}%
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDupOpen(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Condition check */}
+      <Dialog open={condOpen} onOpenChange={setCondOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Kiểm tra điều kiện đăng ký</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            {[
+              { label: "Đã có tên sản phẩm và mô tả ngắn", done: !!(productName && shortDesc) },
+              { label: "Đã chọn lĩnh vực chính", done: !!fieldMain },
+              { label: "Đã khai báo định dạng dữ liệu", done: dataFormats.length > 0 },
+              { label: "Đã định nghĩa giá bán", done: pricingMethod === "fixed" ? !!(fixedPrice && priceUnit) : !!usagePrice },
+              { label: "Đã chọn phương thức thanh toán", done: paymentMethods.length > 0 },
+              { label: "Đã khai báo chính sách hoàn tiền", done: !refundEnabled || !!(refundWindow && refundRate) },
+              { label: "Cấu hình kho lưu trữ (nếu có)", done: !needsStorage || !!(storageProvider && storageRegion && storageQuota) },
+              { label: "Tuân thủ Nghị định 13/2023/NĐ-CP về dữ liệu cá nhân", done: true },
+            ].map((c, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 border rounded-lg">
+                {c.done
+                  ? <CheckCircle className="w-5 h-5 text-success shrink-0" />
+                  : <AlertTriangle className="w-5 h-5 text-warning shrink-0" />}
+                <span className={`text-sm ${c.done ? "text-foreground" : "text-muted-foreground"}`}>{c.label}</span>
+                <Badge className={`ml-auto ${c.done ? "bg-success/15 text-success border-0" : "bg-warning/15 text-warning border-0"}`}>
+                  {c.done ? "Đạt" : "Chưa đạt"}
+                </Badge>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCondOpen(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

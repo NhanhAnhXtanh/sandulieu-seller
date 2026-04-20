@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CheckCircle, Clock, Edit, XCircle, Eye, Pencil, Plus, Filter,
-  Star, Search, X, Download, Ban, Send, Trash2, Play, Image as ImageIcon
+  Star, Search, X, Download, Ban, Send, Trash2, Image as ImageIcon,
+  Inbox, ThumbsUp, RotateCcw
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -22,15 +23,13 @@ import {
 import SellerComboPackages from "./SellerComboPackages";
 import SellerApiServices from "./SellerApiServices";
 
-const statusStats = [
-  { title: "Đang bán", value: 14, icon: CheckCircle, color: "bg-success" },
-  { title: "Chờ thẩm định", value: 3, icon: Clock, color: "bg-warning" },
-  { title: "Bản nháp", value: 1, icon: Edit, color: "bg-info" },
-  { title: "Đã ngừng", value: 2, icon: XCircle, color: "bg-destructive" },
-  { title: "Từ chối", value: 1, icon: Ban, color: "bg-muted" },
-];
-
-type ProductStatus = "Đang bán" | "Chờ thẩm định" | "Nháp" | "Đã ngừng" | "Từ chối";
+type ProductStatus =
+  | "Nháp"
+  | "Chờ tiếp nhận"
+  | "Từ chối tiếp nhận"
+  | "Chờ duyệt"
+  | "Đang bán"
+  | "Từ chối duyệt";
 
 interface Product {
   code: string;
@@ -45,12 +44,17 @@ interface Product {
   thumbnail?: string;
 }
 
+const allStatuses: ProductStatus[] = [
+  "Nháp", "Chờ tiếp nhận", "Từ chối tiếp nhận", "Chờ duyệt", "Đang bán", "Từ chối duyệt",
+];
+
 const statusBadgeStyles: Record<ProductStatus, string> = {
-  "Đang bán": "bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0",
-  "Chờ thẩm định": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
   "Nháp": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
-  "Đã ngừng": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
-  "Từ chối": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
+  "Chờ tiếp nhận": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+  "Từ chối tiếp nhận": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
+  "Chờ duyệt": "bg-[hsl(45,90%,90%)] text-[hsl(45,90%,30%)] border-0",
+  "Đang bán": "bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0",
+  "Từ chối duyệt": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
 };
 
 const categoryBadgeStyles: Record<string, string> = {
@@ -61,34 +65,20 @@ const categoryBadgeStyles: Record<string, string> = {
   "Giáo dục": "bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0",
 };
 
-const tagBadgeStyles: Record<string, string> = {
-  "Credit Scoring": "bg-[hsl(200,70%,92%)] text-[hsl(200,70%,30%)] border-0",
-  "SME": "bg-[hsl(160,50%,90%)] text-[hsl(160,50%,28%)] border-0",
-  "Realtime": "bg-[hsl(350,60%,92%)] text-[hsl(350,60%,35%)] border-0",
-  "Chứng khoán": "bg-[hsl(45,80%,90%)] text-[hsl(45,80%,30%)] border-0",
-  "Ngoại tệ": "bg-[hsl(280,50%,92%)] text-[hsl(280,50%,35%)] border-0",
-  "Ngân hàng": "bg-[hsl(220,60%,92%)] text-[hsl(220,60%,35%)] border-0",
-  "Vĩ mô": "bg-[hsl(130,50%,90%)] text-[hsl(130,50%,28%)] border-0",
-  "BĐS": "bg-[hsl(25,70%,92%)] text-[hsl(25,70%,32%)] border-0",
-  "Rủi ro": "bg-[hsl(0,60%,92%)] text-[hsl(0,60%,35%)] border-0",
-  "GDP": "bg-[hsl(180,50%,90%)] text-[hsl(180,50%,30%)] border-0",
-};
-
 const initialProducts: Product[] = [
   { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", name: "Báo cáo tín dụng doanh nghiệp toàn diện", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9, tags: ["Credit Scoring", "SME", "Ngân hàng"], thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=120&h=80&fit=crop" },
   { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", name: "Chỉ số thị trường chứng khoán realtime", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8, tags: ["Realtime", "Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=120&h=80&fit=crop" },
   { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7, tags: ["Ngoại tệ", "Realtime"], thumbnail: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=120&h=80&fit=crop" },
-  { code: "SP-TC-004", category: "Tài chính", status: "Đang bán", name: "Phân tích ngành ngân hàng Q1/2026", price: "25.000.000 ₫", unit: "/bộ", sold: "48 lượt", rating: 4.6, tags: ["Ngân hàng", "SME"], thumbnail: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=120&h=80&fit=crop" },
-  { code: "SP-TC-005", category: "Kinh tế", status: "Chờ thẩm định", name: "Dự báo kinh tế vĩ mô 2026-2027", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Vĩ mô", "GDP"], thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&h=80&fit=crop" },
-  { code: "SP-TC-006", category: "Tài chính", status: "Đang bán", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8, tags: ["Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=120&h=80&fit=crop" },
-  { code: "SP-TC-007", category: "Bất động sản", status: "Nháp", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["BĐS"], thumbnail: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=120&h=80&fit=crop" },
-  { code: "SP-TC-008", category: "Tài chính", status: "Đã ngừng", name: "Phân tích rủi ro tín dụng cá nhân 2025", price: "12.000.000 ₫", unit: "/bộ", sold: "67 lượt", rating: 4.3, tags: ["Rủi ro", "Credit Scoring"], thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=120&h=80&fit=crop" },
-  { code: "SP-TC-009", category: "Kinh tế", status: "Từ chối", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["GDP", "Vĩ mô"], thumbnail: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=120&h=80&fit=crop" },
+  { code: "SP-TC-004", category: "Kinh tế", status: "Chờ tiếp nhận", name: "Dự báo kinh tế vĩ mô 2026-2027", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Vĩ mô", "GDP"], thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-005", category: "Tài chính", status: "Chờ duyệt", name: "Phân tích ngành ngân hàng Q1/2026", price: "25.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Ngân hàng", "SME"], thumbnail: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=120&h=80&fit=crop" },
+  { code: "SP-TC-006", category: "Bất động sản", status: "Nháp", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["BĐS"], thumbnail: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=120&h=80&fit=crop" },
+  { code: "SP-TC-007", category: "Tài chính", status: "Từ chối tiếp nhận", name: "Phân tích rủi ro tín dụng cá nhân 2025", price: "12.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Rủi ro", "Credit Scoring"], thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-008", category: "Kinh tế", status: "Từ chối duyệt", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["GDP", "Vĩ mô"], thumbnail: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=120&h=80&fit=crop" },
+  { code: "SP-TC-009", category: "Tài chính", status: "Đang bán", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8, tags: ["Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=120&h=80&fit=crop" },
 ];
 
 const categories = ["Tài chính", "Kinh tế", "Bất động sản", "Y tế", "Giáo dục"];
 const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại tệ", "Ngân hàng", "Vĩ mô", "BĐS", "Rủi ro", "GDP"];
-const statusOptions: ProductStatus[] = ["Đang bán", "Chờ thẩm định", "Nháp", "Đã ngừng", "Từ chối"];
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
 const formatOptions = ["API", "DB", "File"];
@@ -96,16 +86,19 @@ const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
   "Lượt bán tăng dần", "Lượt bán giảm dần",
-  "Doanh thu tăng dần", "Doanh thu giảm dần",
 ];
 
-const actionButtonStyles: Record<string, string> = {
+const actionStyles: Record<string, string> = {
   "Xem chi tiết": "text-[hsl(30,90%,40%)] bg-[hsl(30,90%,94%)] hover:bg-[hsl(30,90%,88%)]",
   "Chỉnh sửa": "text-[hsl(210,80%,40%)] bg-[hsl(210,80%,93%)] hover:bg-[hsl(210,80%,87%)]",
-  "Ngừng bán": "text-[hsl(215,10%,40%)] bg-[hsl(215,10%,93%)] hover:bg-[hsl(215,10%,87%)]",
-  "Mở bán": "text-[hsl(152,60%,30%)] bg-[hsl(152,60%,90%)] hover:bg-[hsl(152,60%,84%)]",
+  "Gửi duyệt": "text-[hsl(270,60%,40%)] bg-[hsl(270,60%,93%)] hover:bg-[hsl(270,60%,87%)]",
+  "Thu hồi gửi duyệt": "text-[hsl(215,30%,40%)] bg-[hsl(215,30%,93%)] hover:bg-[hsl(215,30%,87%)]",
+  "Thu hồi đăng ký": "text-[hsl(215,30%,40%)] bg-[hsl(215,30%,93%)] hover:bg-[hsl(215,30%,87%)]",
+  "Tiếp nhận": "text-[hsl(190,70%,35%)] bg-[hsl(190,70%,93%)] hover:bg-[hsl(190,70%,87%)]",
+  "Từ chối tiếp nhận": "text-[hsl(0,84%,45%)] bg-[hsl(0,84%,94%)] hover:bg-[hsl(0,84%,88%)]",
+  "Duyệt": "text-[hsl(152,60%,30%)] bg-[hsl(152,60%,90%)] hover:bg-[hsl(152,60%,84%)]",
+  "Từ chối duyệt": "text-[hsl(0,84%,45%)] bg-[hsl(0,84%,94%)] hover:bg-[hsl(0,84%,88%)]",
   "Xóa": "text-[hsl(0,84%,45%)] bg-[hsl(0,84%,94%)] hover:bg-[hsl(0,84%,88%)]",
-  "Gửi thẩm định": "text-[hsl(270,60%,40%)] bg-[hsl(270,60%,93%)] hover:bg-[hsl(270,60%,87%)]",
 };
 
 interface ActionDef {
@@ -115,36 +108,47 @@ interface ActionDef {
   confirmTitle?: string;
   confirmDesc?: string;
   newStatus?: ProductStatus;
+  isDelete?: boolean;
 }
 
 function getActions(status: ProductStatus): ActionDef[] {
+  const view: ActionDef = { label: "Xem chi tiết", icon: Eye };
+  const edit: ActionDef = { label: "Chỉnh sửa", icon: Pencil };
+  const del: ActionDef = { label: "Xóa", icon: Trash2, needsConfirm: true, confirmTitle: "Xác nhận xóa", confirmDesc: "Bạn có chắc chắn muốn xóa đăng ký này? Hành động không thể hoàn tác.", isDelete: true };
   switch (status) {
-    case "Đang bán":
-      return [
-        { label: "Xem chi tiết", icon: Eye },
-        { label: "Chỉnh sửa", icon: Pencil },
-        { label: "Ngừng bán", icon: Ban, needsConfirm: true, confirmTitle: "Xác nhận ngừng bán", confirmDesc: "Bạn có chắc chắn muốn ngừng bán sản phẩm này?", newStatus: "Đã ngừng" },
-      ];
     case "Nháp":
       return [
-        { label: "Xem chi tiết", icon: Eye },
-        { label: "Gửi thẩm định", icon: Send, needsConfirm: true, confirmTitle: "Xác nhận gửi thẩm định", confirmDesc: "Sản phẩm sẽ được gửi đến hội đồng thẩm định. Bạn có muốn tiếp tục?", newStatus: "Chờ thẩm định" },
-        { label: "Chỉnh sửa", icon: Pencil },
-        { label: "Xóa", icon: Trash2 },
+        view, edit,
+        { label: "Gửi duyệt", icon: Send, needsConfirm: true, confirmTitle: "Xác nhận gửi duyệt", confirmDesc: "Đăng ký sẽ được gửi tới đơn vị tiếp nhận.", newStatus: "Chờ tiếp nhận" },
+        del,
       ];
-    case "Chờ thẩm định":
-      return [{ label: "Xem chi tiết", icon: Eye }];
-    case "Từ chối":
+    case "Chờ tiếp nhận":
       return [
-        { label: "Xem chi tiết", icon: Eye },
-        { label: "Chỉnh sửa", icon: Pencil },
-        { label: "Xóa", icon: Trash2 },
+        view,
+        { label: "Tiếp nhận", icon: Inbox, needsConfirm: true, confirmTitle: "Xác nhận tiếp nhận", confirmDesc: "Tiếp nhận đăng ký để chuyển sang chờ duyệt.", newStatus: "Chờ duyệt" },
+        { label: "Từ chối tiếp nhận", icon: XCircle, needsConfirm: true, confirmTitle: "Xác nhận từ chối tiếp nhận", confirmDesc: "Đăng ký sẽ chuyển sang trạng thái Từ chối tiếp nhận.", newStatus: "Từ chối tiếp nhận" },
+        { label: "Thu hồi gửi duyệt", icon: RotateCcw, needsConfirm: true, confirmTitle: "Xác nhận thu hồi gửi duyệt", confirmDesc: "Đăng ký sẽ được thu hồi về Nháp.", newStatus: "Nháp" },
       ];
-    case "Đã ngừng":
+    case "Từ chối tiếp nhận":
       return [
-        { label: "Xem chi tiết", icon: Eye },
-        { label: "Mở bán", icon: Play, needsConfirm: true, confirmTitle: "Xác nhận mở bán", confirmDesc: "Sản phẩm sẽ được mở bán trở lại. Bạn có muốn tiếp tục?", newStatus: "Đang bán" },
+        view, edit,
+        { label: "Gửi duyệt", icon: Send, needsConfirm: true, confirmTitle: "Xác nhận gửi duyệt lại", confirmDesc: "Đăng ký sẽ được gửi lại tới đơn vị tiếp nhận.", newStatus: "Chờ tiếp nhận" },
       ];
+    case "Chờ duyệt":
+      return [
+        view,
+        { label: "Duyệt", icon: ThumbsUp, needsConfirm: true, confirmTitle: "Xác nhận duyệt", confirmDesc: "Đăng ký sẽ được duyệt và chuyển sang Đang bán.", newStatus: "Đang bán" },
+        { label: "Từ chối duyệt", icon: Ban, needsConfirm: true, confirmTitle: "Xác nhận từ chối duyệt", confirmDesc: "Đăng ký sẽ chuyển sang trạng thái Từ chối duyệt.", newStatus: "Từ chối duyệt" },
+        { label: "Thu hồi đăng ký", icon: RotateCcw, needsConfirm: true, confirmTitle: "Xác nhận thu hồi đăng ký", confirmDesc: "Đăng ký chưa được duyệt sẽ được thu hồi về Nháp.", newStatus: "Nháp" },
+        del,
+      ];
+    case "Đang bán":
+      return [
+        view, edit,
+        { label: "Thu hồi đăng ký", icon: RotateCcw, needsConfirm: true, confirmTitle: "Xác nhận thu hồi đăng ký", confirmDesc: "Sản phẩm sẽ ngừng bán và quay về trạng thái Nháp.", newStatus: "Nháp" },
+      ];
+    case "Từ chối duyệt":
+      return [view, edit, del];
   }
 }
 
@@ -154,6 +158,7 @@ const SellerProducts = () => {
   const [appliedSearch, setAppliedSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("retail");
+  const [statusTab, setStatusTab] = useState<"all" | ProductStatus>("all");
 
   const [advSearch, setAdvSearch] = useState("");
   const [advCategories, setAdvCategories] = useState<string[]>([]);
@@ -176,8 +181,8 @@ const SellerProducts = () => {
   } | null>(null);
 
   const [confirmDialog, setConfirmDialog] = useState<{
-    open: boolean; title: string; desc: string; productCode: string; newStatus: ProductStatus;
-  }>({ open: false, title: "", desc: "", productCode: "", newStatus: "Đang bán" });
+    open: boolean; title: string; desc: string; productCode: string; newStatus?: ProductStatus; isDelete?: boolean;
+  }>({ open: false, title: "", desc: "", productCode: "" });
 
   const filterCount = useMemo(() => {
     if (!appliedFilters) return 0;
@@ -223,14 +228,29 @@ const SellerProducts = () => {
     arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
 
   const handleConfirmAction = () => {
-    setProducts(prev => prev.map(p =>
-      p.code === confirmDialog.productCode ? { ...p, status: confirmDialog.newStatus } : p
-    ));
+    if (confirmDialog.isDelete) {
+      setProducts(prev => prev.filter(p => p.code !== confirmDialog.productCode));
+    } else if (confirmDialog.newStatus) {
+      const newSt = confirmDialog.newStatus;
+      setProducts(prev => prev.map(p =>
+        p.code === confirmDialog.productCode ? { ...p, status: newSt } : p
+      ));
+    }
     setConfirmDialog(prev => ({ ...prev, open: false }));
   };
 
-  const comboCount = 4; // Static count for demo
-  const apiCount = 3; // Static count for demo
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: products.length };
+    allStatuses.forEach(s => { counts[s] = products.filter(p => p.status === s).length; });
+    return counts;
+  }, [products]);
+
+  const visibleProducts = useMemo(() => {
+    return products.filter(p => statusTab === "all" || p.status === statusTab);
+  }, [products, statusTab]);
+
+  const comboCount = 4;
+  const apiCount = 3;
 
   return (
     <div className="space-y-8">
@@ -238,14 +258,14 @@ const SellerProducts = () => {
       <div>
         <h1 className="text-3xl font-bold text-foreground">Sản phẩm của tôi</h1>
         <p className="text-base text-muted-foreground mt-2">
-          Quản lý {products.length} sản phẩm dữ liệu đang chào bán trên Sàn Dữ liệu Quốc gia
+          Quản lý {products.length} đăng ký gói dữ liệu trên Sàn Dữ liệu Quốc gia
         </p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <div className="flex items-center justify-between">
           <TabsList>
-            <TabsTrigger value="retail">Sản phẩm bán lẻ ({products.length})</TabsTrigger>
+            <TabsTrigger value="retail">Gói dữ liệu ({products.length})</TabsTrigger>
             <TabsTrigger value="combo">Gói kết hợp ({comboCount})</TabsTrigger>
             <TabsTrigger value="api">Dịch vụ phân tích dữ liệu ({apiCount})</TabsTrigger>
           </TabsList>
@@ -276,21 +296,15 @@ const SellerProducts = () => {
         </div>
 
         <TabsContent value="retail" className="space-y-6 mt-0">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        {statusStats.map((stat) => (
-          <Card key={stat.title}>
-            <CardContent className="p-5 flex items-start justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">{stat.title}</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stat.value}</p>
-              </div>
-              <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center`}>
-                <stat.icon className="w-5 h-5 text-primary-foreground" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+          {/* Status sub-tabs */}
+          <Tabs value={statusTab} onValueChange={(v) => setStatusTab(v as typeof statusTab)}>
+            <TabsList className="flex-wrap h-auto">
+              <TabsTrigger value="all">Tất cả ({statusCounts.all})</TabsTrigger>
+              {allStatuses.map(s => (
+                <TabsTrigger key={s} value={s}>{s} ({statusCounts[s] || 0})</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
       {/* Search + Filter bar */}
       <Card>
@@ -364,18 +378,8 @@ const SellerProducts = () => {
                   </label>
                 ))}
               </div>
-              {advCategories.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {advCategories.map(cat => (
-                    <Badge key={cat} variant="secondary" className="gap-1 text-xs">
-                      {cat} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvCategories(prev => prev.filter(c => c !== cat))} />
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
-            {/* Tags */}
             <div className="space-y-2">
               <Label>Tags</Label>
               <div className="space-y-2">
@@ -386,36 +390,18 @@ const SellerProducts = () => {
                   </label>
                 ))}
               </div>
-              {advTags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {advTags.map(tag => (
-                    <Badge key={tag} variant="secondary" className="gap-1 text-xs">
-                      {tag} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvTags(prev => prev.filter(t => t !== tag))} />
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="space-y-2">
               <Label>Trạng thái</Label>
               <div className="space-y-2">
-                {statusOptions.map(st => (
+                {allStatuses.map(st => (
                   <label key={st} className="flex items-center gap-2 cursor-pointer">
                     <Checkbox checked={advStatuses.includes(st)} onCheckedChange={() => setAdvStatuses(prev => toggleArrayItem(prev, st))} />
                     <span className="text-sm">{st}</span>
                   </label>
                 ))}
               </div>
-              {advStatuses.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {advStatuses.map(st => (
-                    <Badge key={st} variant="secondary" className="gap-1 text-xs">
-                      {st} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvStatuses(prev => prev.filter(s => s !== st))} />
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="space-y-2">
@@ -435,11 +421,6 @@ const SellerProducts = () => {
                   {ratingOptions.map(r => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
                 </SelectContent>
               </Select>
-              {advRating && (
-                <Badge variant="secondary" className="gap-1 text-xs mt-1">
-                  {advRating} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvRating("")} />
-                </Badge>
-              )}
             </div>
 
             <div className="space-y-2">
@@ -452,15 +433,6 @@ const SellerProducts = () => {
                   </label>
                 ))}
               </div>
-              {advFrequencies.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {advFrequencies.map(f => (
-                    <Badge key={f} variant="secondary" className="gap-1 text-xs">
-                      {f} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvFrequencies(prev => prev.filter(x => x !== f))} />
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="space-y-2">
@@ -473,23 +445,14 @@ const SellerProducts = () => {
                   </label>
                 ))}
               </div>
-              {advFormats.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {advFormats.map(f => (
-                    <Badge key={f} variant="secondary" className="gap-1 text-xs">
-                      {f} <X className="w-3 h-3 cursor-pointer" onClick={() => setAdvFormats(prev => prev.filter(x => x !== f))} />
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="space-y-2">
               <Label>Ngày tạo</Label>
               <div className="flex items-center gap-2">
-                <Input type="date" placeholder="Từ ngày" value={advDateFrom} onChange={(e) => setAdvDateFrom(e.target.value)} />
+                <Input type="date" value={advDateFrom} onChange={(e) => setAdvDateFrom(e.target.value)} />
                 <span className="text-muted-foreground">—</span>
-                <Input type="date" placeholder="Đến ngày" value={advDateTo} onChange={(e) => setAdvDateTo(e.target.value)} />
+                <Input type="date" value={advDateTo} onChange={(e) => setAdvDateTo(e.target.value)} />
               </div>
             </div>
 
@@ -532,7 +495,7 @@ const SellerProducts = () => {
 
       {/* Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {products.map((product) => {
+        {visibleProducts.map((product) => {
           const actions = getActions(product.status);
           return (
             <Card key={product.code} className="overflow-hidden">
@@ -559,7 +522,6 @@ const SellerProducts = () => {
                         </Badge>
                       </div>
                       <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
-                      {/* Tag badges */}
                       {product.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {product.tags.map(tag => (
@@ -592,17 +554,19 @@ const SellerProducts = () => {
                   </div>
                 </div>
 
-                <div className="grid border-t" style={{ gridTemplateColumns: `repeat(${actions.length}, 1fr)` }}>
+                <div className="flex flex-wrap border-t">
                   {actions.map((action, idx) => {
-                    const colorStyle = actionButtonStyles[action.label] || "";
+                    const colorStyle = actionStyles[action.label] || "";
+                    const flexBasis = `${100 / Math.min(actions.length, 4)}%`;
                     const handleClick = () => {
-                      if (action.needsConfirm && action.newStatus) {
+                      if (action.needsConfirm) {
                         setConfirmDialog({
                           open: true,
                           title: action.confirmTitle || "Xác nhận",
                           desc: action.confirmDesc || "",
                           productCode: product.code,
                           newStatus: action.newStatus,
+                          isDelete: action.isDelete,
                         });
                       }
                     };
@@ -612,10 +576,27 @@ const SellerProducts = () => {
                         <Button
                           key={action.label}
                           variant="ghost"
-                          className={`rounded-none h-11 gap-2 text-sm ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                          className={`rounded-none h-11 gap-2 text-sm flex-1 min-w-[120px] ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                          style={{ flexBasis }}
                           asChild
                         >
                           <Link to={`/seller/products/${product.code}`}>
+                            <action.icon className="w-4 h-4" /> {action.label}
+                          </Link>
+                        </Button>
+                      );
+                    }
+
+                    if (action.label === "Chỉnh sửa") {
+                      return (
+                        <Button
+                          key={action.label}
+                          variant="ghost"
+                          className={`rounded-none h-11 gap-2 text-sm flex-1 min-w-[120px] ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                          style={{ flexBasis }}
+                          asChild
+                        >
+                          <Link to="/seller/products/new">
                             <action.icon className="w-4 h-4" /> {action.label}
                           </Link>
                         </Button>
@@ -626,7 +607,8 @@ const SellerProducts = () => {
                       <Button
                         key={action.label}
                         variant="ghost"
-                        className={`rounded-none h-11 gap-2 text-sm ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                        className={`rounded-none h-11 gap-2 text-sm flex-1 min-w-[120px] ${idx > 0 ? "border-l" : ""} ${colorStyle}`}
+                        style={{ flexBasis }}
                         onClick={handleClick}
                       >
                         <action.icon className="w-4 h-4" /> {action.label}
@@ -638,6 +620,13 @@ const SellerProducts = () => {
             </Card>
           );
         })}
+        {visibleProducts.length === 0 && (
+          <Card className="lg:col-span-2">
+            <CardContent className="p-10 text-center text-muted-foreground">
+              Không có đăng ký nào ở trạng thái này.
+            </CardContent>
+          </Card>
+        )}
       </div>
         </TabsContent>
 

@@ -6,7 +6,8 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import {
   ArrowLeft, DollarSign, ShoppingCart, Eye, TrendingUp,
-  Star, CheckCircle, Database, FileText, Ban, Play, Trash2, Send, Pencil, EyeOff
+  Star, CheckCircle, Database, FileText, Trash2, Send, Pencil, EyeOff,
+  RotateCcw, Inbox, ThumbsUp, Ban, XCircle, CreditCard, Undo2, HardDrive
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -18,7 +19,13 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 
-type ProductStatus = "Đang bán" | "Chờ thẩm định" | "Nháp" | "Từ chối" | "Đã ngừng";
+type ProductStatus =
+  | "Nháp"
+  | "Chờ tiếp nhận"
+  | "Từ chối tiếp nhận"
+  | "Chờ duyệt"
+  | "Đang bán"
+  | "Từ chối duyệt";
 
 const revenueData = [
   { month: "T5/2025", revenue: 180 },
@@ -88,45 +95,68 @@ const SellerProductDetail = () => {
   const getButtons = () => {
     const btns: { label: string; icon: typeof Eye; onClick: () => void }[] = [];
 
-    if (["Đang bán", "Nháp", "Chờ thẩm định"].includes(status)) {
+    if (["Đang bán", "Nháp", "Chờ tiếp nhận", "Chờ duyệt"].includes(status)) {
       btns.push({
         label: "Xem như khách hàng", icon: customerView ? EyeOff : Eye,
         onClick: () => setCustomerView(!customerView),
       });
     }
 
-    if (status === "Nháp") {
+    if (["Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
       btns.push({
-        label: "Gửi thẩm định", icon: Send,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận gửi thẩm định", desc: "Sản phẩm sẽ được gửi đến hội đồng thẩm định.", action: () => handleStatusChange("Chờ thẩm định", "Đã gửi thẩm định") }),
+        label: "Gửi duyệt", icon: Send,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận gửi duyệt", desc: "Đăng ký sẽ được gửi đến đơn vị tiếp nhận.", action: () => handleStatusChange("Chờ tiếp nhận", "Đã gửi duyệt") }),
       });
     }
 
-    if (["Đang bán", "Nháp", "Từ chối"].includes(status)) {
+    if (["Đang bán", "Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
       btns.push({
         label: "Chỉnh sửa", icon: Pencil,
         onClick: () => navigate("/seller/products/new"),
       });
     }
 
+    if (status === "Chờ tiếp nhận") {
+      btns.push({
+        label: "Tiếp nhận", icon: Inbox,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận tiếp nhận", desc: "Đăng ký sẽ chuyển sang Chờ duyệt.", action: () => handleStatusChange("Chờ duyệt", "Đã tiếp nhận đăng ký") }),
+      });
+      btns.push({
+        label: "Từ chối tiếp nhận", icon: XCircle,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối tiếp nhận", desc: "Đăng ký sẽ chuyển sang Từ chối tiếp nhận.", action: () => handleStatusChange("Từ chối tiếp nhận", "Đã từ chối tiếp nhận") }),
+      });
+      btns.push({
+        label: "Thu hồi gửi duyệt", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi gửi duyệt", desc: "Đăng ký sẽ thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi gửi duyệt") }),
+      });
+    }
+
+    if (status === "Chờ duyệt") {
+      btns.push({
+        label: "Duyệt", icon: ThumbsUp,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận duyệt", desc: "Đăng ký sẽ được duyệt và mở bán.", action: () => handleStatusChange("Đang bán", "Đã duyệt và mở bán sản phẩm") }),
+      });
+      btns.push({
+        label: "Từ chối duyệt", icon: Ban,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối duyệt", desc: "Đăng ký sẽ chuyển sang Từ chối duyệt.", action: () => handleStatusChange("Từ chối duyệt", "Đã từ chối duyệt") }),
+      });
+      btns.push({
+        label: "Thu hồi đăng ký", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Đăng ký chưa được duyệt sẽ được thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
+      });
+    }
+
     if (status === "Đang bán") {
       btns.push({
-        label: "Ngừng bán", icon: Ban,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận ngừng bán", desc: "Bạn có chắc chắn muốn ngừng bán sản phẩm này?", action: () => handleStatusChange("Đã ngừng", "Đã ngừng bán sản phẩm") }),
+        label: "Thu hồi đăng ký", icon: RotateCcw,
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Sản phẩm sẽ ngừng bán và quay về trạng thái Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
       });
     }
 
-    if (status === "Đã ngừng") {
-      btns.push({
-        label: "Mở bán", icon: Play,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận mở bán", desc: "Sản phẩm sẽ được mở bán trở lại.", action: () => handleStatusChange("Đang bán", "Đã mở bán sản phẩm") }),
-      });
-    }
-
-    if (["Nháp", "Từ chối"].includes(status)) {
+    if (["Nháp", "Chờ duyệt", "Từ chối duyệt"].includes(status)) {
       btns.push({
         label: "Xóa", icon: Trash2,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận xóa", desc: "Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.", action: handleDelete }),
+        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận xóa", desc: "Bạn có chắc chắn muốn xóa đăng ký này? Hành động không thể hoàn tác.", action: handleDelete }),
       });
     }
 
@@ -136,11 +166,12 @@ const SellerProductDetail = () => {
   const buttons = getButtons();
 
   const statusBadgeClass: Record<ProductStatus, string> = {
-    "Đang bán": "bg-success text-success-foreground",
-    "Chờ thẩm định": "bg-warning text-warning-foreground",
     "Nháp": "bg-info text-info-foreground",
-    "Từ chối": "bg-destructive text-destructive-foreground",
-    "Đã ngừng": "bg-muted text-muted-foreground",
+    "Chờ tiếp nhận": "bg-warning text-warning-foreground",
+    "Từ chối tiếp nhận": "bg-destructive text-destructive-foreground",
+    "Chờ duyệt": "bg-warning text-warning-foreground",
+    "Đang bán": "bg-success text-success-foreground",
+    "Từ chối duyệt": "bg-destructive text-destructive-foreground",
   };
 
   return (
@@ -346,6 +377,39 @@ const SellerProductDetail = () => {
             </div>
           </div>
 
+          {/* Payment / Refund / Storage */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
+                <CreditCard className="w-4 h-4 text-info" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Thông tin thanh toán</p>
+                <p className="text-sm font-medium">Chuyển khoản, Ví điện tử</p>
+                <p className="text-xs text-muted-foreground">Vietcombank · Đã bao gồm VAT 10%</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
+                <Undo2 className="w-4 h-4 text-warning" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Chính sách hoàn tiền</p>
+                <p className="text-sm font-medium">Hoàn 100% trong 7 ngày</p>
+                <p className="text-xs text-muted-foreground">Áp dụng khi dữ liệu sai schema &gt; 5%</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+                <HardDrive className="w-4 h-4 text-success" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Kho lưu trữ</p>
+                <p className="text-sm font-medium">Kho Sàn DLQG · 50 GB</p>
+                <p className="text-xs text-muted-foreground">Khu vực Hà Nội · Lưu 12 tháng</p>
+              </div>
+            </div>
+          </div>
           {/* Detail */}
           <div>
             <p className="font-semibold text-sm mb-2">Tổng quan</p>
