@@ -618,12 +618,12 @@ const SellerProducts = () => {
       </div>
         </TabsContent>
 
-        <TabsContent value="combo" className="mt-0">
-          <SellerComboPackages />
+        <TabsContent value="api" className="mt-0">
+          <SellerApiProducts />
         </TabsContent>
 
-        <TabsContent value="api" className="mt-0">
-          <SellerApiServices />
+        <TabsContent value="analysis" className="mt-0">
+          <SellerAnalysisProducts />
         </TabsContent>
       </Tabs>
     </div>
