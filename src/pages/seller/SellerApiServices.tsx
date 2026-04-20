@@ -400,8 +400,12 @@ const addInputField = () => {
                         <p className="text-base font-bold text-success">{formatCurrency(api.price)}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Giới hạn</p>
-                        <p className="text-base font-bold">{api.rateLimit || "—"}</p>
+                        <p className="text-sm text-muted-foreground">Loại phân tích</p>
+                        <p className="text-base font-bold">{api.analysisType || "—"}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Thời gian XL</p>
+                        <p className="text-base font-bold">{api.processingTime || "—"}</p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Ngày tạo</p>
@@ -515,24 +519,63 @@ const addInputField = () => {
                 <Label className="text-sm">Mô tả</Label>
                 <Textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Mô tả chi tiết về dịch vụ phân tích dữ liệu" rows={3} />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm">Endpoint</Label>
-                  <Input value={formData.endpoint} onChange={e => setFormData(p => ({ ...p, endpoint: e.target.value }))} placeholder="https://..." />
-                </div>
-                <div>
-                  <Label className="text-sm">Phương thức xác thực</Label>
-                  <Select value={formData.authMethod} onValueChange={v => setFormData(p => ({ ...p, authMethod: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Label className="text-sm">Loại phân tích <span className="text-destructive">*</span></Label>
+                  <Select value={formData.analysisType} onValueChange={v => setFormData(p => ({ ...p, analysisType: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn loại phân tích" /></SelectTrigger>
                     <SelectContent>
-                      {["API Key", "OAuth 2.0", "JWT", "Basic Auth"].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                      {["Phân tích dự đoán", "Phân tích mô tả", "Phân tích chẩn đoán", "Phân tích quy chuẩn", "Phân tích định lượng"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm">Giới hạn gọi (Rate limit)</Label>
-                  <Input value={formData.rateLimit} onChange={e => setFormData(p => ({ ...p, rateLimit: e.target.value }))} placeholder="VD: 1000 req/giờ" />
+                  <Label className="text-sm">Phương pháp</Label>
+                  <Select value={formData.methodology} onValueChange={v => setFormData(p => ({ ...p, methodology: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn phương pháp" /></SelectTrigger>
+                    <SelectContent>
+                      {["Machine Learning", "Statistical", "Deep Learning", "NLP", "Time Series", "Clustering"].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-sm">Thuật toán</Label>
+                  <Input value={formData.algorithm} onChange={e => setFormData(p => ({ ...p, algorithm: e.target.value }))} placeholder="VD: ARIMA, LSTM, K-means" />
+                </div>
+                <div>
+                  <Label className="text-sm">Định dạng đầu vào</Label>
+                  <Select value={formData.inputFormat} onValueChange={v => setFormData(p => ({ ...p, inputFormat: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                    <SelectContent>
+                      {["CSV", "Excel", "JSON", "TXT", "XML", "Parquet"].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm">Số lượng tối đa</Label>
+                  <Input value={formData.maxRecords} onChange={e => setFormData(p => ({ ...p, maxRecords: e.target.value }))} placeholder="VD: 100,000 bản ghi" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm">Thời gian xử lý (ước tính)</Label>
+                  <Input value={formData.processingTime} onChange={e => setFormData(p => ({ ...p, processingTime: e.target.value }))} placeholder="VD: 2-4 giờ" />
+                </div>
+                <div>
+                  <Label className="text-sm">Định dạng đầu ra</Label>
+                  <Select value={formData.outputFormat} onValueChange={v => setFormData(p => ({ ...p, outputFormat: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                    <SelectContent>
+                      {["Báo cáo PDF", "Dashboard", "Dataset", "JSON", "Excel", "API Response"].map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label className="text-sm">Mô tả đầu ra</Label>
+                <Textarea value={formData.outputDescription} onChange={e => setFormData(p => ({ ...p, outputDescription: e.target.value }))} placeholder="Mô tả chi tiết về kết quả đầu ra của phân tích" rows={2} />
               </div>
               <div>
                 <Label className="text-sm mb-2 block">Dữ liệu mẫu (response)</Label>
