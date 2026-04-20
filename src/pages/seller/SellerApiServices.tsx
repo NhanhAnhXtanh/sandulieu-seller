@@ -892,7 +892,6 @@ const addInputField = () => {
                   </div>
                 </div>
               </TabsContent>
-              </TabsContent>
               <TabsContent value="payment" className="mt-4 space-y-2">
                 {[
                   ["Phương thức", detailApi.paymentMethod], ["Ngân hàng", detailApi.bankName],
