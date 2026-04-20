@@ -67,10 +67,15 @@ const SellerProductNew = () => {
   const [confirmDraft, setConfirmDraft] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
 
-  // Step 4: Payment
+  // Step 4: Payment - bank accounts loaded from Settings > Thanh toán & thuế
+  const savedBankAccounts = [
+    { id: "1", bank: "Vietcombank", accountNumber: "•••• 3847", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hồ Chí Minh", isDefault: true },
+    { id: "2", bank: "Techcombank", accountNumber: "•••• 9821", accountName: "CTCP Dữ liệu Tài chính Việt", branch: "CN Hà Nội", isDefault: false },
+  ];
+  const defaultBank = savedBankAccounts.find(b => b.isDefault) ?? savedBankAccounts[0];
   const [paymentMethods, setPaymentMethods] = useState<string[]>(["Chuyển khoản"]);
-  const [paymentAccount, setPaymentAccount] = useState("");
-  const [paymentBank, setPaymentBank] = useState("");
+  const [paymentBankId, setPaymentBankId] = useState<string>(defaultBank.id);
+  const selectedBank = savedBankAccounts.find(b => b.id === paymentBankId) ?? defaultBank;
   const [paymentNote, setPaymentNote] = useState("");
   const [vatIncluded, setVatIncluded] = useState(true);
 
