@@ -5,11 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  XCircle, Eye, Pencil, Plus, Filter,
-  Star, Search, X, Download, Ban, Send, Trash2, Image as ImageIcon,
+  XCircle, Eye, Pencil, Filter,
+  Star, Search, X, Ban, Send, Trash2, Image as ImageIcon,
   Inbox, ThumbsUp, RotateCcw,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
