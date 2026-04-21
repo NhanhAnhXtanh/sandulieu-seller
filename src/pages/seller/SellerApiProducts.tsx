@@ -5,11 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  XCircle, Eye, Pencil, Plus, Filter,
-  Star, Search, X, Download, Ban, Send, Trash2, Image as ImageIcon,
+  XCircle, Eye, Pencil, Filter,
+  Star, Search, X, Ban, Send, Trash2, Image as ImageIcon,
   Inbox, ThumbsUp, RotateCcw,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -498,16 +497,10 @@ const SellerApiProducts = () => {
         {visibleProducts.length === 0 && (
           <Card className="lg:col-span-2">
             <CardContent className="p-10 text-center text-muted-foreground">
-              Không có đăng ký dịch vụ API nào ở trạng thái này.
+              Không có đăng ký dịch vụ khai thác dữ liệu (API) nào ở trạng thái này.
             </CardContent>
           </Card>
         )}
-      </div>
-
-      <div className="flex justify-end">
-        <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-          <Link to="/seller/products/new"><Plus className="w-4 h-4" /> Đăng dịch vụ API mới</Link>
-        </Button>
       </div>
     </div>
   );
