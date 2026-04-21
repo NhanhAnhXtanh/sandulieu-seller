@@ -474,6 +474,14 @@ const SellerAnalysisProducts = () => {
                     const colorStyle = actionStyles[action.label] || "";
                     const flexBasis = `${100 / Math.min(actions.length, 4)}%`;
                     const handleClick = () => {
+                      if (action.label === "Xem chi tiết") {
+                        navigate(`/seller/analysis-products/${product.code}`);
+                        return;
+                      }
+                      if (action.label === "Chỉnh sửa") {
+                        navigate(`/seller/analysis-products/${product.code}/edit`);
+                        return;
+                      }
                       if (action.needsConfirm) {
                         setConfirmDialog({
                           open: true,
@@ -509,12 +517,6 @@ const SellerAnalysisProducts = () => {
             </CardContent>
           </Card>
         )}
-      </div>
-
-      <div className="flex justify-end">
-        <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-          <Link to="/seller/products/new"><Plus className="w-4 h-4" /> Đăng dịch vụ phân tích mới</Link>
-        </Button>
       </div>
     </div>
   );
