@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -135,6 +136,7 @@ function getActions(status: ApiStatus): ActionDef[] {
 }
 
 const SellerApiProducts = () => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState<ApiProduct[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [, setAppliedSearch] = useState("");
@@ -466,6 +468,14 @@ const SellerApiProducts = () => {
                     const colorStyle = actionStyles[action.label] || "";
                     const flexBasis = `${100 / Math.min(actions.length, 4)}%`;
                     const handleClick = () => {
+                      if (action.label === "Xem chi tiết") {
+                        navigate(`/seller/api-products/${product.code}`);
+                        return;
+                      }
+                      if (action.label === "Chỉnh sửa") {
+                        navigate(`/seller/api-products/${product.code}/edit`);
+                        return;
+                      }
                       if (action.needsConfirm) {
                         setConfirmDialog({
                           open: true,
