@@ -136,6 +136,7 @@ function getActions(status: AnalysisStatus): ActionDef[] {
 }
 
 const SellerAnalysisProducts = () => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState<AnalysisProduct[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [, setAppliedSearch] = useState("");
@@ -228,14 +229,19 @@ const SellerAnalysisProducts = () => {
 
   return (
     <div className="space-y-6">
-      <Tabs value={statusTab} onValueChange={(v) => setStatusTab(v as typeof statusTab)}>
-        <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="all">Tất cả ({statusCounts.all})</TabsTrigger>
-          {allStatuses.map(s => (
-            <TabsTrigger key={s} value={s}>{s} ({statusCounts[s] || 0})</TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <Tabs value={statusTab} onValueChange={(v) => setStatusTab(v as typeof statusTab)} className="flex-1">
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="all">Tất cả ({statusCounts.all})</TabsTrigger>
+            {allStatuses.map(s => (
+              <TabsTrigger key={s} value={s}>{s} ({statusCounts[s] || 0})</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground shrink-0">
+          <Link to="/seller/analysis-products/new"><Plus className="w-4 h-4" /> Đăng sản phẩm mới</Link>
+        </Button>
+      </div>
 
       <Card>
         <CardContent className="p-4">
