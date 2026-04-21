@@ -16,6 +16,7 @@ import SellerNotifications from "./pages/seller/SellerNotifications.tsx";
 import SellerProducts from "./pages/seller/SellerProducts.tsx";
 import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
 import SellerApiProductNew from "./pages/seller/SellerApiProductNew.tsx";
+import SellerApiProductDetail from "./pages/seller/SellerApiProductDetail.tsx";
 import SellerPricing from "./pages/seller/SellerPricing.tsx";
 import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
 import SellerSandboxList from "./pages/seller/SellerSandboxList.tsx";
@@ -73,6 +74,7 @@ const App = () => (
             <Route path="products/new" element={<SellerProductNew />} />
             <Route path="api-products/new" element={<SellerApiProductNew />} />
             <Route path="api-products/:id/edit" element={<SellerApiProductNew />} />
+            <Route path="api-products/:id" element={<SellerApiProductDetail />} />
             <Route path="products/:id" element={<SellerProductDetail />} />
             <Route path="pricing" element={<SellerPricing />} />
             <Route path="sandbox" element={<SellerSandbox />}>
