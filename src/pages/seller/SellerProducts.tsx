@@ -266,13 +266,20 @@ const SellerProducts = () => {
         <div className="flex items-center justify-between">
           <TabsList>
             <TabsTrigger value="retail">Gói dữ liệu ({products.length})</TabsTrigger>
-            <TabsTrigger value="api">Dịch vụ API ({apiCount})</TabsTrigger>
+            <TabsTrigger value="api">Dịch vụ khai thác dữ liệu (API) ({apiCount})</TabsTrigger>
             <TabsTrigger value="analysis">Dịch vụ phân tích dữ liệu ({analysisCount})</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
             {activeTab === "retail" && (
               <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
                 <Link to="/seller/products/new">
+                  <Plus className="w-4 h-4" /> Đăng sản phẩm mới
+                </Link>
+              </Button>
+            )}
+            {activeTab === "api" && (
+              <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
+                <Link to="/seller/api-products/new">
                   <Plus className="w-4 h-4" /> Đăng sản phẩm mới
                 </Link>
               </Button>
