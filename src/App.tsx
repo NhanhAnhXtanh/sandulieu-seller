@@ -17,6 +17,8 @@ import SellerProducts from "./pages/seller/SellerProducts.tsx";
 import SellerProductNew from "./pages/seller/SellerProductNew.tsx";
 import SellerApiProductNew from "./pages/seller/SellerApiProductNew.tsx";
 import SellerApiProductDetail from "./pages/seller/SellerApiProductDetail.tsx";
+import SellerAnalysisProductNew from "./pages/seller/SellerAnalysisProductNew.tsx";
+import SellerAnalysisProductDetail from "./pages/seller/SellerAnalysisProductDetail.tsx";
 import SellerPricing from "./pages/seller/SellerPricing.tsx";
 import SellerSandbox from "./pages/seller/SellerSandbox.tsx";
 import SellerSandboxList from "./pages/seller/SellerSandboxList.tsx";
@@ -75,6 +77,9 @@ const App = () => (
             <Route path="api-products/new" element={<SellerApiProductNew />} />
             <Route path="api-products/:id/edit" element={<SellerApiProductNew />} />
             <Route path="api-products/:id" element={<SellerApiProductDetail />} />
+            <Route path="analysis-products/new" element={<SellerAnalysisProductNew />} />
+            <Route path="analysis-products/:id/edit" element={<SellerAnalysisProductNew />} />
+            <Route path="analysis-products/:id" element={<SellerAnalysisProductDetail />} />
             <Route path="products/:id" element={<SellerProductDetail />} />
             <Route path="pricing" element={<SellerPricing />} />
             <Route path="sandbox" element={<SellerSandbox />}>

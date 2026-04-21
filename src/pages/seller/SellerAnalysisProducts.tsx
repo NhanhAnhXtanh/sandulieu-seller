@@ -9,7 +9,7 @@ import {
   Star, Search, X, Ban, Send, Trash2, Image as ImageIcon,
   Inbox, ThumbsUp, RotateCcw,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -136,6 +136,7 @@ function getActions(status: AnalysisStatus): ActionDef[] {
 }
 
 const SellerAnalysisProducts = () => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState<AnalysisProduct[]>(initialProducts);
   const [search, setSearch] = useState("");
   const [, setAppliedSearch] = useState("");
@@ -228,14 +229,19 @@ const SellerAnalysisProducts = () => {
 
   return (
     <div className="space-y-6">
-      <Tabs value={statusTab} onValueChange={(v) => setStatusTab(v as typeof statusTab)}>
-        <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="all">Tất cả ({statusCounts.all})</TabsTrigger>
-          {allStatuses.map(s => (
-            <TabsTrigger key={s} value={s}>{s} ({statusCounts[s] || 0})</TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <Tabs value={statusTab} onValueChange={(v) => setStatusTab(v as typeof statusTab)} className="flex-1">
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="all">Tất cả ({statusCounts.all})</TabsTrigger>
+            {allStatuses.map(s => (
+              <TabsTrigger key={s} value={s}>{s} ({statusCounts[s] || 0})</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground shrink-0">
+          <Link to="/seller/analysis-products/new"><Plus className="w-4 h-4" /> Đăng sản phẩm mới</Link>
+        </Button>
+      </div>
 
       <Card>
         <CardContent className="p-4">
@@ -468,6 +474,14 @@ const SellerAnalysisProducts = () => {
                     const colorStyle = actionStyles[action.label] || "";
                     const flexBasis = `${100 / Math.min(actions.length, 4)}%`;
                     const handleClick = () => {
+                      if (action.label === "Xem chi tiết") {
+                        navigate(`/seller/analysis-products/${product.code}`);
+                        return;
+                      }
+                      if (action.label === "Chỉnh sửa") {
+                        navigate(`/seller/analysis-products/${product.code}/edit`);
+                        return;
+                      }
                       if (action.needsConfirm) {
                         setConfirmDialog({
                           open: true,
@@ -503,12 +517,6 @@ const SellerAnalysisProducts = () => {
             </CardContent>
           </Card>
         )}
-      </div>
-
-      <div className="flex justify-end">
-        <Button asChild className="gap-2 bg-info hover:bg-info/90 text-info-foreground">
-          <Link to="/seller/products/new"><Plus className="w-4 h-4" /> Đăng dịch vụ phân tích mới</Link>
-        </Button>
       </div>
     </div>
   );
