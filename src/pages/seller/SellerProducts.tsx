@@ -406,6 +406,9 @@ const SellerProducts = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm text-muted-foreground">{product.code}</span>
+                    <Badge className={`${productTypeBadgeStyles[product.productType]} text-[12px]`}>
+                      {product.productType}
+                    </Badge>
                     <Badge className={`${categoryBadgeStyles[product.category] || "bg-secondary text-secondary-foreground border-0"} text-[12px]`}>
                       {product.category}
                     </Badge>
