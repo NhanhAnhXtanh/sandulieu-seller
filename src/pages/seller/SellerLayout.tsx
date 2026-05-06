@@ -42,10 +42,6 @@ const sidebarGroups: SidebarGroup[] = [
     label: "SẢN PHẨM DỮ LIỆU",
     items: [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
-      
-      { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
-      { icon: ShieldCheck, label: "Xác thực nguồn gốc", path: "/seller/data-verification", badge: null },
-      { icon: DollarSign, label: "Thẩm định giá", path: "/seller/valuation", badge: null },
       {
         icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
         children: [
