@@ -80,7 +80,6 @@ const sidebarGroups: SidebarGroup[] = [
     label: "THÔNG TIN & HỖ TRỢ",
     items: [
       { icon: Newspaper, label: "Tin tức & Thông tin", path: "/seller/news", badge: null },
-      { icon: Globe, label: "Hình thức mua bán", path: "/seller/trade-formats", badge: null },
       { icon: HelpCircle, label: "Câu hỏi thường gặp", path: "/seller/faq", badge: null },
       { icon: MessageCircle, label: "Phản ánh & Kiến nghị", path: "/seller/feedback", badge: null },
       
