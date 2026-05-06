@@ -9,7 +9,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
@@ -21,7 +21,7 @@ import {
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
   Database, DollarSign, Send, X, CheckCircle, Save,
-  CreditCard, Undo2, HardDrive, Search as SearchIcon, ShieldCheck, AlertTriangle
+  CreditCard, Undo2, HardDrive, AlertTriangle, Star, StarOff
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
