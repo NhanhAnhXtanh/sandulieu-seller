@@ -42,10 +42,6 @@ const sidebarGroups: SidebarGroup[] = [
     label: "SẢN PHẨM DỮ LIỆU",
     items: [
       { icon: Package, label: "Sản phẩm của tôi", path: "/seller/products", badge: "18" },
-      
-      { icon: Tag, label: "Giá sản phẩm", path: "/seller/pricing", badge: null },
-      { icon: ShieldCheck, label: "Xác thực nguồn gốc", path: "/seller/data-verification", badge: null },
-      { icon: DollarSign, label: "Thẩm định giá", path: "/seller/valuation", badge: null },
       {
         icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
         children: [
@@ -84,7 +80,6 @@ const sidebarGroups: SidebarGroup[] = [
     label: "THÔNG TIN & HỖ TRỢ",
     items: [
       { icon: Newspaper, label: "Tin tức & Thông tin", path: "/seller/news", badge: null },
-      { icon: Globe, label: "Hình thức mua bán", path: "/seller/trade-formats", badge: null },
       { icon: HelpCircle, label: "Câu hỏi thường gặp", path: "/seller/faq", badge: null },
       { icon: MessageCircle, label: "Phản ánh & Kiến nghị", path: "/seller/feedback", badge: null },
       
