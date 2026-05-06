@@ -417,6 +417,9 @@ const SellerProducts = () => {
                     </Badge>
                   </div>
                   <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
+                  {product.shortDesc && (
+                    <p className="text-sm text-muted-foreground/80 mt-1 line-clamp-2">{product.shortDesc}</p>
+                  )}
                   {product.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {product.tags.map(tag => (
