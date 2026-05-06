@@ -22,11 +22,18 @@ type ProductStatus =
   | "Từ chối"
   | "Ngừng bán";
 
+type ProductType =
+  | "Gói sản phẩm"
+  | "Dịch vụ khai thác dữ liệu (API)"
+  | "Dịch vụ phân tích dữ liệu";
+
 interface Product {
   code: string;
   category: string;
   status: ProductStatus;
+  productType: ProductType;
   name: string;
+  shortDesc: string;
   price: string;
   unit: string;
   sold: string;
@@ -34,6 +41,18 @@ interface Product {
   tags: string[];
   thumbnail?: string;
 }
+
+const productTypes: ProductType[] = [
+  "Gói sản phẩm",
+  "Dịch vụ khai thác dữ liệu (API)",
+  "Dịch vụ phân tích dữ liệu",
+];
+
+const productTypeBadgeStyles: Record<ProductType, string> = {
+  "Gói sản phẩm": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
+  "Dịch vụ khai thác dữ liệu (API)": "bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0",
+  "Dịch vụ phân tích dữ liệu": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+};
 
 const allStatuses: ProductStatus[] = [
   "Nháp", "Chờ thẩm định", "Đang bán", "Từ chối", "Ngừng bán",
