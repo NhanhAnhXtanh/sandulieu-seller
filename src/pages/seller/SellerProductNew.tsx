@@ -55,7 +55,33 @@ const SellerProductNew = () => {
   const [productNameEn, setProductNameEn] = useState("");
   const [fieldMain, setFieldMain] = useState("");
   const [shortDesc, setShortDesc] = useState("");
-  const [description, setDescription] = useState("## Tổng quan\n\n## Nội dung bộ dữ liệu\n");
+  const [overview, setOverview] = useState("");
+  const [datasetContent, setDatasetContent] = useState("");
+  const [dataOrigin, setDataOrigin] = useState("");
+
+  // Attached docs
+  type AttachedDoc = { id: string; name: string; title: string };
+  const [attachedDocs, setAttachedDocs] = useState<AttachedDoc[]>([]);
+
+  // Product images (max 10), one chosen as cover
+  type ProductImage = { id: string; name: string; url?: string };
+  const [productImages, setProductImages] = useState<ProductImage[]>([]);
+  const [coverImageId, setCoverImageId] = useState<string>("");
+
+  // Step 2 - exploitation method per data format
+  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "">("");
+  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "">("");
+  const [fileType, setFileType] = useState("");
+  const [dbSource, setDbSource] = useState("");
+  // API fields
+  const [apiKind, setApiKind] = useState("");
+  const [apiBaseUrl, setApiBaseUrl] = useState("");
+  const [apiAuth, setApiAuth] = useState("");
+  const [apiRateLimit, setApiRateLimit] = useState("");
+  const [apiResponseFormat, setApiResponseFormat] = useState("");
+  const [apiResponseSchema, setApiResponseSchema] = useState("");
+  const [apiDocFile, setApiDocFile] = useState("");
+
   const [totalRecords, setTotalRecords] = useState("");
   const [updateFrequency, setUpdateFrequency] = useState("");
   const [fixedPrice, setFixedPrice] = useState("");
