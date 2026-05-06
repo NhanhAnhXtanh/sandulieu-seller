@@ -232,8 +232,8 @@ const SellerProductNew = () => {
       </div>
 
       {/* Content */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-        <div className="xl:col-span-3 space-y-6">
+      <div className="space-y-6">
+        <div className="space-y-6">
           {/* Step 1: Basic Info */}
           {currentStep === 1 && (
             <Card>
@@ -1018,62 +1018,6 @@ const SellerProductNew = () => {
           </div>
         </div>
 
-        {/* Right sidebar */}
-        <div className="space-y-4">
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <p className="font-semibold">Tiến trình</p>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Hoàn thành</span>
-                <span className="font-medium text-info">{currentStep}/7 bước</span>
-              </div>
-              <Progress value={(currentStep / 7) * 100} className="h-2" />
-              <div className="space-y-2 mt-2">
-                {steps.map((step) => (
-                  <div key={step.num} className="flex items-center gap-2 text-sm">
-                    <span className={cn(
-                      "w-2.5 h-2.5 rounded-full shrink-0",
-                      currentStep > step.num ? "bg-success" : currentStep === step.num ? "bg-gold" : "bg-muted"
-                    )} />
-                    <span className={currentStep >= step.num ? "text-foreground" : "text-muted-foreground"}>
-                      {step.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <p className="font-semibold">Checklist DCAT-VN</p>
-              <div className="space-y-2">
-                {checklistItems.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-sm">
-                    <span className={cn(
-                      "w-2.5 h-2.5 rounded-full shrink-0",
-                      item.done ? "bg-success" : "bg-muted"
-                    )} />
-                    <span className={item.done ? "text-foreground" : "text-muted-foreground"}>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-5 space-y-2">
-              <p className="font-semibold">Mẹo</p>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Tên rõ ràng, có từ khóa giúp SEO trên Catalog</li>
-                <li>• Mô tả chi tiết tăng conversion rate 40%</li>
-                <li>• Thêm ảnh đại diện giúp nổi bật</li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
       {/* Tag Dialog */}
