@@ -202,21 +202,6 @@ const SellerProductNew = () => {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Quy trình 7 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2" onClick={() => { setDupChecking(true); setDupOpen(true); setDupResults([]); setTimeout(() => { setDupChecking(false); setDupResults([
-            { name: "Báo cáo tín dụng SME 2025", owner: "FiinGroup", similarity: 78 },
-            { name: "Credit Scoring SME Q4/2025", owner: "CIC", similarity: 64 },
-            { name: "SME Analytics Việt Nam", owner: "VietCredit", similarity: 52 },
-          ]); }, 1200); }}>
-            <SearchIcon className="w-4 h-4" /> Kiểm tra trùng đăng ký
-          </Button>
-          <Button variant="outline" className="gap-2" onClick={() => setCondOpen(true)}>
-            <ShieldCheck className="w-4 h-4" /> Kiểm tra điều kiện đăng ký
-          </Button>
         </div>
       </div>
 
