@@ -263,7 +263,19 @@ const SellerProducts = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Danh mục</Label>
+              <Label>Loại sản phẩm</Label>
+              <div className="space-y-2">
+                {productTypes.map(pt => (
+                  <label key={pt} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advProductTypes.includes(pt)} onCheckedChange={() => setAdvProductTypes(prev => toggleArrayItem(prev, pt))} />
+                    <span className="text-sm">{pt}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Lĩnh vực</Label>
               <div className="space-y-2">
                 {categories.map(cat => (
                   <label key={cat} className="flex items-center gap-2 cursor-pointer">
