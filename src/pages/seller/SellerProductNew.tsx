@@ -300,12 +300,32 @@ const SellerProductNew = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Mô tả chi tiết (markdown) *</Label>
+                  <Label>Tổng quan *</Label>
                   <Textarea
-                    rows={8}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={descriptionPlaceholder}
+                    rows={5}
+                    value={overview}
+                    onChange={(e) => setOverview(e.target.value)}
+                    placeholder="Mô tả tổng quan về sản phẩm: nguồn gốc, phạm vi, đối tượng sử dụng..."
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Nội dung bộ dữ liệu *</Label>
+                  <Textarea
+                    rows={6}
+                    value={datasetContent}
+                    onChange={(e) => setDatasetContent(e.target.value)}
+                    placeholder="Mô tả chi tiết các trường dữ liệu, ý nghĩa, đơn vị, cấu trúc..."
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Nguồn gốc dữ liệu</Label>
+                  <Textarea
+                    rows={3}
+                    value={dataOrigin}
+                    onChange={(e) => setDataOrigin(e.target.value)}
+                    placeholder="Thông tin về nguồn gốc, phương thức thu thập và tính hợp pháp của dữ liệu"
                   />
                 </div>
 
@@ -326,13 +346,101 @@ const SellerProductNew = () => {
                   </div>
                 </div>
 
+                {/* Attached docs */}
                 <div className="space-y-2">
-                  <Label>Ảnh đại diện sản phẩm</Label>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB</p>
-                    <Button variant="outline" className="mt-3">Chọn ảnh</Button>
+                  <Label>Tài liệu đính kèm</Label>
+                  {attachedDocs.length > 0 && (
+                    <div className="space-y-2">
+                      {attachedDocs.map((doc) => (
+                        <div key={doc.id} className="border rounded-lg p-3 flex items-center gap-3 bg-muted/30">
+                          <FileText className="w-5 h-5 text-primary shrink-0" />
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <p className="text-sm font-medium truncate">{doc.name}</p>
+                            <Input
+                              placeholder="Nhập tiêu đề/mô tả tài liệu"
+                              value={doc.title}
+                              onChange={(e) => setAttachedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, title: e.target.value } : d))}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1 h-7" onClick={() => { setAttachedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, name: `${d.name.replace(/-v\d+/, "")}-v2.pdf` } : d)); toast.success("Đã thay thế tài liệu"); }}>
+                              <Upload className="w-3 h-3" /> Thay
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 h-7 text-destructive hover:text-destructive" onClick={() => { setAttachedDocs(prev => prev.filter(d => d.id !== doc.id)); toast.success("Đã xóa tài liệu"); }}>
+                              <X className="w-3 h-3" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                    <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">PDF, DOCX, XLSX · Có thể tải nhiều tài liệu</p>
+                    <Button variant="outline" className="mt-3 gap-2" onClick={() => {
+                      const id = `doc-${Date.now()}`;
+                      setAttachedDocs(prev => [...prev, { id, name: `tai-lieu-${prev.length + 1}.pdf`, title: "" }]);
+                      toast.success("Đã tải lên tài liệu");
+                    }}>
+                      <Plus className="w-4 h-4" /> Tải lên tài liệu
+                    </Button>
                   </div>
+                </div>
+
+                {/* Product images (multi, choose cover) */}
+                <div className="space-y-2">
+                  <Label>Ảnh sản phẩm <span className="text-xs text-muted-foreground">(tối đa 10 ảnh, chọn 1 ảnh đại diện)</span></Label>
+                  {productImages.length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                      {productImages.map((img) => (
+                        <div key={img.id} className={cn(
+                          "relative border rounded-lg overflow-hidden bg-muted/30 aspect-[4/3] group",
+                          coverImageId === img.id ? "ring-2 ring-info border-info" : ""
+                        )}>
+                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-2 text-center">
+                            <span className="truncate">{img.name}</span>
+                          </div>
+                          {coverImageId === img.id && (
+                            <Badge className="absolute top-1 left-1 bg-info text-info-foreground text-[10px] gap-1 px-1.5 py-0.5">
+                              <Star className="w-3 h-3 fill-current" /> Ảnh đại diện
+                            </Badge>
+                          )}
+                          <div className="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                            {coverImageId !== img.id && (
+                              <Button size="sm" variant="secondary" className="h-6 px-2 text-[10px] gap-1" onClick={() => { setCoverImageId(img.id); toast.success("Đã chọn ảnh đại diện"); }}>
+                                <StarOff className="w-3 h-3" /> Đặt ĐD
+                              </Button>
+                            )}
+                            <Button size="sm" variant="destructive" className="h-6 px-2 text-[10px]" onClick={() => {
+                              setProductImages(prev => prev.filter(i => i.id !== img.id));
+                              if (coverImageId === img.id) setCoverImageId("");
+                              toast.success("Đã xóa ảnh");
+                            }}>
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {productImages.length < 10 && (
+                    <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                      <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB/ảnh · Còn lại {10 - productImages.length} ảnh</p>
+                      <Button variant="outline" className="mt-3 gap-2" onClick={() => {
+                        const id = `img-${Date.now()}`;
+                        setProductImages(prev => {
+                          const next = [...prev, { id, name: `anh-san-pham-${prev.length + 1}.jpg` }];
+                          return next;
+                        });
+                        if (!coverImageId) setCoverImageId(id);
+                        toast.success("Đã tải lên ảnh");
+                      }}>
+                        <Plus className="w-4 h-4" /> Chọn ảnh
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
