@@ -22,11 +22,18 @@ type ProductStatus =
   | "Từ chối"
   | "Ngừng bán";
 
+type ProductType =
+  | "Gói sản phẩm"
+  | "Dịch vụ khai thác dữ liệu (API)"
+  | "Dịch vụ phân tích dữ liệu";
+
 interface Product {
   code: string;
   category: string;
   status: ProductStatus;
+  productType: ProductType;
   name: string;
+  shortDesc: string;
   price: string;
   unit: string;
   sold: string;
@@ -34,6 +41,18 @@ interface Product {
   tags: string[];
   thumbnail?: string;
 }
+
+const productTypes: ProductType[] = [
+  "Gói sản phẩm",
+  "Dịch vụ khai thác dữ liệu (API)",
+  "Dịch vụ phân tích dữ liệu",
+];
+
+const productTypeBadgeStyles: Record<ProductType, string> = {
+  "Gói sản phẩm": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)] border-0",
+  "Dịch vụ khai thác dữ liệu (API)": "bg-[hsl(270,60%,92%)] text-[hsl(270,60%,35%)] border-0",
+  "Dịch vụ phân tích dữ liệu": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+};
 
 const allStatuses: ProductStatus[] = [
   "Nháp", "Chờ thẩm định", "Đang bán", "Từ chối", "Ngừng bán",
@@ -56,22 +75,22 @@ const categoryBadgeStyles: Record<string, string> = {
 };
 
 const initialProducts: Product[] = [
-  { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", name: "Báo cáo tín dụng doanh nghiệp toàn diện", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9, tags: ["Credit Scoring", "SME", "Ngân hàng"], thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=120&h=80&fit=crop" },
-  { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", name: "Chỉ số thị trường chứng khoán realtime", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8, tags: ["Realtime", "Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=120&h=80&fit=crop" },
-  { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7, tags: ["Ngoại tệ", "Realtime"], thumbnail: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=120&h=80&fit=crop" },
-  { code: "SP-TC-004", category: "Kinh tế", status: "Chờ thẩm định", name: "Dự báo kinh tế vĩ mô 2026-2027", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Vĩ mô", "GDP"], thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&h=80&fit=crop" },
-  { code: "SP-TC-005", category: "Tài chính", status: "Chờ thẩm định", name: "Phân tích ngành ngân hàng Q1/2026", price: "25.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Ngân hàng", "SME"], thumbnail: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=120&h=80&fit=crop" },
-  { code: "SP-TC-006", category: "Bất động sản", status: "Nháp", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["BĐS"], thumbnail: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=120&h=80&fit=crop" },
-  { code: "SP-TC-007", category: "Tài chính", status: "Từ chối", name: "Phân tích rủi ro tín dụng cá nhân 2025", price: "12.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Rủi ro", "Credit Scoring"], thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=120&h=80&fit=crop" },
-  { code: "SP-TC-008", category: "Kinh tế", status: "Ngừng bán", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["GDP", "Vĩ mô"], thumbnail: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=120&h=80&fit=crop" },
-  { code: "SP-TC-009", category: "Tài chính", status: "Đang bán", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8, tags: ["Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-001", category: "Tài chính", status: "Đang bán", productType: "Gói sản phẩm", name: "Báo cáo tín dụng doanh nghiệp toàn diện", shortDesc: "Báo cáo tín dụng 200K SME · cập nhật hàng quý · phù hợp cho ngân hàng & tổ chức cho vay.", price: "48.000.000 ₫", unit: "/bộ/quý", sold: "142 lượt", rating: 4.9, tags: ["Credit Scoring", "SME", "Ngân hàng"], thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=120&h=80&fit=crop" },
+  { code: "SP-TC-002", category: "Tài chính", status: "Đang bán", productType: "Dịch vụ khai thác dữ liệu (API)", name: "Chỉ số thị trường chứng khoán realtime", shortDesc: "API streaming chỉ số thị trường realtime · 50ms latency · phục vụ trading & risk monitoring.", price: "15.000.000 ₫", unit: "/tháng", sold: "89 lượt", rating: 4.8, tags: ["Realtime", "Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=120&h=80&fit=crop" },
+  { code: "SP-TC-003", category: "Tài chính", status: "Đang bán", productType: "Dịch vụ khai thác dữ liệu (API)", name: "Dữ liệu tỷ giá ngoại tệ 28 cặp", shortDesc: "API tỷ giá 28 cặp ngoại tệ chính · cập nhật theo phút · ổn định 99.9% uptime.", price: "8.000.000 ₫", unit: "/tháng", sold: "124 lượt", rating: 4.7, tags: ["Ngoại tệ", "Realtime"], thumbnail: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=120&h=80&fit=crop" },
+  { code: "SP-TC-004", category: "Kinh tế", status: "Chờ thẩm định", productType: "Dịch vụ phân tích dữ liệu", name: "Dự báo kinh tế vĩ mô 2026-2027", shortDesc: "Mô hình ML dự báo GDP, CPI, tỷ giá · methodology XGBoost · báo cáo phân tích kèm theo.", price: "35.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Vĩ mô", "GDP"], thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-005", category: "Tài chính", status: "Chờ thẩm định", productType: "Gói sản phẩm", name: "Phân tích ngành ngân hàng Q1/2026", shortDesc: "Bộ dữ liệu phân tích ngành ngân hàng Q1/2026 · 30+ chỉ tiêu · so sánh top 20 ngân hàng.", price: "25.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Ngân hàng", "SME"], thumbnail: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=120&h=80&fit=crop" },
+  { code: "SP-TC-006", category: "Bất động sản", status: "Nháp", productType: "Gói sản phẩm", name: "Báo cáo thị trường bất động sản TP.HCM Q1/2026", shortDesc: "Tổng hợp giao dịch BĐS TP.HCM Q1/2026 · phân khúc, giá, thanh khoản, dự báo 6 tháng.", price: "18.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["BĐS"], thumbnail: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=120&h=80&fit=crop" },
+  { code: "SP-TC-007", category: "Tài chính", status: "Từ chối", productType: "Dịch vụ phân tích dữ liệu", name: "Phân tích rủi ro tín dụng cá nhân 2025", shortDesc: "Mô hình scoring rủi ro tín dụng cá nhân · accuracy 87% · API call & batch processing.", price: "12.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["Rủi ro", "Credit Scoring"], thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=120&h=80&fit=crop" },
+  { code: "SP-TC-008", category: "Kinh tế", status: "Ngừng bán", productType: "Gói sản phẩm", name: "Dữ liệu GDP theo tỉnh thành 2020-2025", shortDesc: "Dữ liệu GDP 63 tỉnh thành 2020-2025 · cấu trúc CSV/Parquet · kèm data dictionary.", price: "22.000.000 ₫", unit: "/bộ", sold: "—", rating: null, tags: ["GDP", "Vĩ mô"], thumbnail: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=120&h=80&fit=crop" },
+  { code: "SP-TC-009", category: "Tài chính", status: "Đang bán", productType: "Gói sản phẩm", name: "Bộ dữ liệu lịch sử giao dịch CK 2020-2025", shortDesc: "Lịch sử giao dịch chứng khoán 2020-2025 · 5 năm · OHLCV + corporate actions.", price: "85.000.000 ₫", unit: "/bộ", sold: "32 lượt", rating: 4.8, tags: ["Chứng khoán"], thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=120&h=80&fit=crop" },
 ];
 
 const categories = ["Tài chính", "Kinh tế", "Bất động sản", "Y tế", "Giáo dục"];
 const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại tệ", "Ngân hàng", "Vĩ mô", "BĐS", "Rủi ro", "GDP"];
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
-const formatOptions = ["DB", "File"];
+const formatOptions = ["DB", "File", "API"];
 const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
@@ -87,6 +106,7 @@ const SellerProducts = () => {
   const [statusTab, setStatusTab] = useState<"all" | ProductStatus>("all");
 
   const [advSearch, setAdvSearch] = useState("");
+  const [advProductTypes, setAdvProductTypes] = useState<string[]>([]);
   const [advCategories, setAdvCategories] = useState<string[]>([]);
   const [advStatuses, setAdvStatuses] = useState<string[]>([]);
   const [advPriceFrom, setAdvPriceFrom] = useState("");
@@ -100,7 +120,7 @@ const SellerProducts = () => {
   const [advTags, setAdvTags] = useState<string[]>([]);
 
   const [appliedFilters, setAppliedFilters] = useState<{
-    search: string; categories: string[]; statuses: string[];
+    search: string; productTypes: string[]; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
     frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
     tags: string[];
@@ -110,6 +130,7 @@ const SellerProducts = () => {
     if (!appliedFilters) return 0;
     let count = 0;
     if (appliedFilters.search) count++;
+    if (appliedFilters.productTypes.length) count++;
     if (appliedFilters.categories.length) count++;
     if (appliedFilters.statuses.length) count++;
     if (appliedFilters.priceFrom || appliedFilters.priceTo) count++;
@@ -123,14 +144,14 @@ const SellerProducts = () => {
   }, [appliedFilters]);
 
   const hasAnyAdvFilter = useMemo(() => {
-    return !!(advSearch || advCategories.length || advStatuses.length ||
+    return !!(advSearch || advProductTypes.length || advCategories.length || advStatuses.length ||
       advPriceFrom || advPriceTo || advRating || advSort ||
       advFrequencies.length || advFormats.length || advDateFrom || advDateTo || advTags.length);
-  }, [advSearch, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
+  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
-      search: advSearch, categories: [...advCategories], statuses: [...advStatuses],
+      search: advSearch, productTypes: [...advProductTypes], categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
       frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
       tags: [...advTags],
@@ -139,7 +160,7 @@ const SellerProducts = () => {
   };
 
   const handleClearFilters = () => {
-    setAdvSearch(""); setAdvCategories([]); setAdvStatuses([]);
+    setAdvSearch(""); setAdvProductTypes([]); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
     setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
     setAdvTags([]);
@@ -242,7 +263,19 @@ const SellerProducts = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Danh mục</Label>
+              <Label>Loại sản phẩm</Label>
+              <div className="space-y-2">
+                {productTypes.map(pt => (
+                  <label key={pt} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advProductTypes.includes(pt)} onCheckedChange={() => setAdvProductTypes(prev => toggleArrayItem(prev, pt))} />
+                    <span className="text-sm">{pt}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Lĩnh vực</Label>
               <div className="space-y-2">
                 {categories.map(cat => (
                   <label key={cat} className="flex items-center gap-2 cursor-pointer">
@@ -373,6 +406,9 @@ const SellerProducts = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm text-muted-foreground">{product.code}</span>
+                    <Badge className={`${productTypeBadgeStyles[product.productType]} text-[12px]`}>
+                      {product.productType}
+                    </Badge>
                     <Badge className={`${categoryBadgeStyles[product.category] || "bg-secondary text-secondary-foreground border-0"} text-[12px]`}>
                       {product.category}
                     </Badge>
@@ -381,6 +417,9 @@ const SellerProducts = () => {
                     </Badge>
                   </div>
                   <p className="text-base font-semibold text-foreground mt-1">{product.name}</p>
+                  {product.shortDesc && (
+                    <p className="text-sm text-muted-foreground/80 mt-1 line-clamp-2">{product.shortDesc}</p>
+                  )}
                   {product.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {product.tags.map(tag => (

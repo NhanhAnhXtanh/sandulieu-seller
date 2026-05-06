@@ -9,7 +9,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
@@ -21,7 +21,7 @@ import {
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
   Database, DollarSign, Send, X, CheckCircle, Save,
-  CreditCard, Undo2, HardDrive, Search as SearchIcon, ShieldCheck, AlertTriangle
+  CreditCard, Undo2, HardDrive, AlertTriangle, Star, StarOff
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,33 @@ const SellerProductNew = () => {
   const [productNameEn, setProductNameEn] = useState("");
   const [fieldMain, setFieldMain] = useState("");
   const [shortDesc, setShortDesc] = useState("");
-  const [description, setDescription] = useState("## Tổng quan\n\n## Nội dung bộ dữ liệu\n");
+  const [overview, setOverview] = useState("");
+  const [datasetContent, setDatasetContent] = useState("");
+  const [dataOrigin, setDataOrigin] = useState("");
+
+  // Attached docs
+  type AttachedDoc = { id: string; name: string; title: string };
+  const [attachedDocs, setAttachedDocs] = useState<AttachedDoc[]>([]);
+
+  // Product images (max 10), one chosen as cover
+  type ProductImage = { id: string; name: string; url?: string };
+  const [productImages, setProductImages] = useState<ProductImage[]>([]);
+  const [coverImageId, setCoverImageId] = useState<string>("");
+
+  // Step 2 - exploitation method per data format
+  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "">("");
+  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "">("");
+  const [fileType, setFileType] = useState("");
+  const [dbSource, setDbSource] = useState("");
+  // API fields
+  const [apiKind, setApiKind] = useState("");
+  const [apiBaseUrl, setApiBaseUrl] = useState("");
+  const [apiAuth, setApiAuth] = useState("");
+  const [apiRateLimit, setApiRateLimit] = useState("");
+  const [apiResponseFormat, setApiResponseFormat] = useState("");
+  const [apiResponseSchema, setApiResponseSchema] = useState("");
+  const [apiDocFile, setApiDocFile] = useState("");
+
   const [totalRecords, setTotalRecords] = useState("");
   const [updateFrequency, setUpdateFrequency] = useState("");
   const [fixedPrice, setFixedPrice] = useState("");
@@ -176,21 +202,6 @@ const SellerProductNew = () => {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Đăng sản phẩm dữ liệu mới</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Quy trình 7 bước theo chuẩn DCAT-VN · Sau khi hoàn tất sẽ gửi tới Hội đồng thẩm định (3-5 ngày)
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2" onClick={() => { setDupChecking(true); setDupOpen(true); setDupResults([]); setTimeout(() => { setDupChecking(false); setDupResults([
-            { name: "Báo cáo tín dụng SME 2025", owner: "FiinGroup", similarity: 78 },
-            { name: "Credit Scoring SME Q4/2025", owner: "CIC", similarity: 64 },
-            { name: "SME Analytics Việt Nam", owner: "VietCredit", similarity: 52 },
-          ]); }, 1200); }}>
-            <SearchIcon className="w-4 h-4" /> Kiểm tra trùng đăng ký
-          </Button>
-          <Button variant="outline" className="gap-2" onClick={() => setCondOpen(true)}>
-            <ShieldCheck className="w-4 h-4" /> Kiểm tra điều kiện đăng ký
-          </Button>
         </div>
       </div>
 
@@ -221,23 +232,12 @@ const SellerProductNew = () => {
       </div>
 
       {/* Content */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-        <div className="xl:col-span-3 space-y-6">
+      <div className="space-y-6">
+        <div className="space-y-6">
           {/* Step 1: Basic Info */}
           {currentStep === 1 && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bước 1: Thông tin chung</CardTitle>
-                <p className="text-sm text-muted-foreground">Tên, mô tả, phân loại</p>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <Alert className="border-info/30 bg-info/5">
-                  <Info className="w-4 h-4 text-info" />
-                  <AlertDescription className="text-sm">
-                    <strong className="text-info">Chuẩn DCAT-VN:</strong>{" "}
-                    Mọi sản phẩm dữ liệu phải khai báo metadata đầy đủ để tương thích với catalog quốc gia và dễ dàng tìm kiếm bởi bên mua.
-                  </AlertDescription>
-                </Alert>
+              <CardContent className="space-y-5 pt-6">
 
                 <div className="space-y-2">
                   <Label>Mã sản phẩm</Label>
@@ -300,12 +300,32 @@ const SellerProductNew = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Mô tả chi tiết (markdown) *</Label>
+                  <Label>Tổng quan *</Label>
                   <Textarea
-                    rows={8}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={descriptionPlaceholder}
+                    rows={5}
+                    value={overview}
+                    onChange={(e) => setOverview(e.target.value)}
+                    placeholder="Mô tả tổng quan về sản phẩm: nguồn gốc, phạm vi, đối tượng sử dụng..."
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Nội dung bộ dữ liệu *</Label>
+                  <Textarea
+                    rows={6}
+                    value={datasetContent}
+                    onChange={(e) => setDatasetContent(e.target.value)}
+                    placeholder="Mô tả chi tiết các trường dữ liệu, ý nghĩa, đơn vị, cấu trúc..."
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Nguồn gốc dữ liệu</Label>
+                  <Textarea
+                    rows={3}
+                    value={dataOrigin}
+                    onChange={(e) => setDataOrigin(e.target.value)}
+                    placeholder="Thông tin về nguồn gốc, phương thức thu thập và tính hợp pháp của dữ liệu"
                   />
                 </div>
 
@@ -326,13 +346,101 @@ const SellerProductNew = () => {
                   </div>
                 </div>
 
+                {/* Attached docs */}
                 <div className="space-y-2">
-                  <Label>Ảnh đại diện sản phẩm</Label>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB</p>
-                    <Button variant="outline" className="mt-3">Chọn ảnh</Button>
+                  <Label>Tài liệu đính kèm</Label>
+                  {attachedDocs.length > 0 && (
+                    <div className="space-y-2">
+                      {attachedDocs.map((doc) => (
+                        <div key={doc.id} className="border rounded-lg p-3 flex items-center gap-3 bg-muted/30">
+                          <FileText className="w-5 h-5 text-primary shrink-0" />
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <p className="text-sm font-medium truncate">{doc.name}</p>
+                            <Input
+                              placeholder="Nhập tiêu đề/mô tả tài liệu"
+                              value={doc.title}
+                              onChange={(e) => setAttachedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, title: e.target.value } : d))}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1 h-7" onClick={() => { setAttachedDocs(prev => prev.map(d => d.id === doc.id ? { ...d, name: `${d.name.replace(/-v\d+/, "")}-v2.pdf` } : d)); toast.success("Đã thay thế tài liệu"); }}>
+                              <Upload className="w-3 h-3" /> Thay
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 h-7 text-destructive hover:text-destructive" onClick={() => { setAttachedDocs(prev => prev.filter(d => d.id !== doc.id)); toast.success("Đã xóa tài liệu"); }}>
+                              <X className="w-3 h-3" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                    <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">PDF, DOCX, XLSX · Có thể tải nhiều tài liệu</p>
+                    <Button variant="outline" className="mt-3 gap-2" onClick={() => {
+                      const id = `doc-${Date.now()}`;
+                      setAttachedDocs(prev => [...prev, { id, name: `tai-lieu-${prev.length + 1}.pdf`, title: "" }]);
+                      toast.success("Đã tải lên tài liệu");
+                    }}>
+                      <Plus className="w-4 h-4" /> Tải lên tài liệu
+                    </Button>
                   </div>
+                </div>
+
+                {/* Product images (multi, choose cover) */}
+                <div className="space-y-2">
+                  <Label>Ảnh sản phẩm <span className="text-xs text-muted-foreground">(tối đa 10 ảnh, chọn 1 ảnh đại diện)</span></Label>
+                  {productImages.length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                      {productImages.map((img) => (
+                        <div key={img.id} className={cn(
+                          "relative border rounded-lg overflow-hidden bg-muted/30 aspect-[4/3] group",
+                          coverImageId === img.id ? "ring-2 ring-info border-info" : ""
+                        )}>
+                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-2 text-center">
+                            <span className="truncate">{img.name}</span>
+                          </div>
+                          {coverImageId === img.id && (
+                            <Badge className="absolute top-1 left-1 bg-info text-info-foreground text-[10px] gap-1 px-1.5 py-0.5">
+                              <Star className="w-3 h-3 fill-current" /> Ảnh đại diện
+                            </Badge>
+                          )}
+                          <div className="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                            {coverImageId !== img.id && (
+                              <Button size="sm" variant="secondary" className="h-6 px-2 text-[10px] gap-1" onClick={() => { setCoverImageId(img.id); toast.success("Đã chọn ảnh đại diện"); }}>
+                                <StarOff className="w-3 h-3" /> Đặt ĐD
+                              </Button>
+                            )}
+                            <Button size="sm" variant="destructive" className="h-6 px-2 text-[10px]" onClick={() => {
+                              setProductImages(prev => prev.filter(i => i.id !== img.id));
+                              if (coverImageId === img.id) setCoverImageId("");
+                              toast.success("Đã xóa ảnh");
+                            }}>
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {productImages.length < 10 && (
+                    <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                      <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB/ảnh · Còn lại {10 - productImages.length} ảnh</p>
+                      <Button variant="outline" className="mt-3 gap-2" onClick={() => {
+                        const id = `img-${Date.now()}`;
+                        setProductImages(prev => {
+                          const next = [...prev, { id, name: `anh-san-pham-${prev.length + 1}.jpg` }];
+                          return next;
+                        });
+                        if (!coverImageId) setCoverImageId(id);
+                        toast.success("Đã tải lên ảnh");
+                      }}>
+                        <Plus className="w-4 h-4" /> Chọn ảnh
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -341,56 +449,79 @@ const SellerProductNew = () => {
           {/* Step 2: Schema & Data */}
           {currentStep === 2 && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bước 2: Cấu trúc dữ liệu</CardTitle>
-                <p className="text-sm text-muted-foreground">Định nghĩa schema, upload sample data</p>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <Label>Định dạng dữ liệu *</Label>
-                  <div className="flex gap-4">
-                    {["File", "DB"].map(fmt => (
-                      <label key={fmt} className="flex items-center gap-2 cursor-pointer">
-                        <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
-                        <span className="text-sm font-medium">{fmt}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
+              <CardContent className="space-y-5 pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Tổng số bản ghi</Label>
-                    <Input placeholder="vd: 200.000" value={totalRecords} onChange={(e) => setTotalRecords(e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Tần suất cập nhật</Label>
-                    <Select value={updateFrequency} onValueChange={setUpdateFrequency}>
-                      <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="realtime">Realtime</SelectItem>
-                        <SelectItem value="hourly">Hàng giờ</SelectItem>
-                        <SelectItem value="daily">Hàng ngày</SelectItem>
-                        <SelectItem value="weekly">Hàng tuần</SelectItem>
-                        <SelectItem value="monthly">Hàng tháng</SelectItem>
-                        <SelectItem value="quarterly">Hàng quý</SelectItem>
-                        <SelectItem value="yearly">Hàng năm</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {showFileDbFields && (
-                  <>
-                    <div className="space-y-2">
-                      <Label>Schema định nghĩa (JSON Schema) *</Label>
-                      <Textarea rows={6} placeholder='{"type": "object", "properties": {"company_id": {"type": "string"}, "credit_score": {"type": "integer"}}}' className="font-mono text-sm" />
+                    <Label>Định dạng dữ liệu *</Label>
+                    <div className="flex flex-wrap gap-4 pt-2">
+                      {["File", "DB", "API"].map(fmt => (
+                        <label key={fmt} className="flex items-center gap-2 cursor-pointer">
+                          <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
+                          <span className="text-sm font-medium">{fmt}</span>
+                        </label>
+                      ))}
                     </div>
-
+                  </div>
+                  {(dataFormats.includes("File") || dataFormats.includes("DB")) && (
                     <div className="space-y-2">
-                      <Label>Upload dữ liệu mẫu *</Label>
+                      <Label>Hình thức khai thác *</Label>
+                      <RadioGroup
+                        value={dataFormats.includes("File") ? fileExploit : dbExploit}
+                        onValueChange={(v) => {
+                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox");
+                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox");
+                        }}
+                        className="flex gap-6 pt-2"
+                      >
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="download" /> <span className="text-sm">Tải về</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua sandbox</span>
+                        </label>
+                      </RadioGroup>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Tần suất cập nhật</Label>
+                  <Select value={updateFrequency} onValueChange={setUpdateFrequency}>
+                    <SelectTrigger><SelectValue placeholder="Chọn" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="realtime">Realtime</SelectItem>
+                      <SelectItem value="hourly">Hàng giờ</SelectItem>
+                      <SelectItem value="daily">Hàng ngày</SelectItem>
+                      <SelectItem value="weekly">Hàng tuần</SelectItem>
+                      <SelectItem value="monthly">Hàng tháng</SelectItem>
+                      <SelectItem value="quarterly">Hàng quý</SelectItem>
+                      <SelectItem value="yearly">Hàng năm</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* === FILE format fields === */}
+                {dataFormats.includes("File") && (
+                  <div className="space-y-5 border rounded-lg p-4 bg-muted/20">
+                    <p className="text-sm font-semibold">Thông tin định dạng File</p>
+                    <div className="space-y-2">
+                      <Label>Loại file *</Label>
+                      <Select value={fileType} onValueChange={setFileType}>
+                        <SelectTrigger><SelectValue placeholder="Chọn loại file" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="word">Word</SelectItem>
+                          <SelectItem value="excel">Excel</SelectItem>
+                          <SelectItem value="pdf">PDF</SelectItem>
+                          <SelectItem value="zip">Zip</SelectItem>
+                          <SelectItem value="csv">CSV</SelectItem>
+                          <SelectItem value="plain">Plain text</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>File dữ liệu *</Label>
                       {sampleFile ? (
-                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-muted/30">
+                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-background">
                           <div className="flex items-center gap-3 min-w-0">
                             <FileText className="w-5 h-5 text-primary shrink-0" />
                             <div className="min-w-0">
@@ -399,10 +530,10 @@ const SellerProductNew = () => {
                             </div>
                           </div>
                           <div className="flex gap-2 shrink-0">
-                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setSampleFile("sample-data-v2.csv"); toast.success("Đã thay thế file mẫu"); }}>
+                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setSampleFile("data-file-v2.csv"); toast.success("Đã thay thế file dữ liệu"); }}>
                               <Upload className="w-3.5 h-3.5" /> Thay thế
                             </Button>
-                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setSampleFile(""); toast.success("Đã xóa file mẫu"); }}>
+                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setSampleFile(""); toast.success("Đã xóa file dữ liệu"); }}>
                               <X className="w-3.5 h-3.5" /> Xóa
                             </Button>
                           </div>
@@ -410,17 +541,160 @@ const SellerProductNew = () => {
                       ) : (
                         <div className="border-2 border-dashed rounded-lg p-8 text-center">
                           <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-sm font-medium">Tải lên file mẫu</p>
+                          <p className="text-sm font-medium">Tải lên file dữ liệu</p>
                           <p className="text-xs text-muted-foreground mt-1">CSV, JSON, Excel, Parquet · Tối đa 50MB</p>
-                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setSampleFile("sample-data.csv"); toast.success("Đã tải lên file mẫu"); }}>
+                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setSampleFile("data-file.csv"); toast.success("Đã tải lên file dữ liệu"); }}>
                             <Plus className="w-4 h-4" /> Chọn file
                           </Button>
                         </div>
                       )}
                     </div>
-                  </>
+                  </div>
                 )}
 
+                {/* === DB format fields === */}
+                {dataFormats.includes("DB") && (
+                  <div className="space-y-5 border rounded-lg p-4 bg-muted/20">
+                    <p className="text-sm font-semibold">Thông tin định dạng DB</p>
+                    <div className="space-y-2">
+                      <Label>DB nguồn *</Label>
+                      <Input placeholder="vd: PostgreSQL · prod-db.cic.gov.vn / database / schema" value={dbSource} onChange={(e) => setDbSource(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>File dữ liệu *</Label>
+                      {sampleFile ? (
+                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-background">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-5 h-5 text-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{sampleFile}</p>
+                              <p className="text-xs text-muted-foreground">Đã tải lên · 2.3 MB</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setSampleFile("data-file-v2.sql"); toast.success("Đã thay thế file dữ liệu"); }}>
+                              <Upload className="w-3.5 h-3.5" /> Thay thế
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setSampleFile(""); toast.success("Đã xóa file dữ liệu"); }}>
+                              <X className="w-3.5 h-3.5" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                          <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-sm font-medium">Tải lên file dữ liệu</p>
+                          <p className="text-xs text-muted-foreground mt-1">SQL dump, Parquet, CSV · Tối đa 50MB</p>
+                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setSampleFile("data-file.sql"); toast.success("Đã tải lên file dữ liệu"); }}>
+                            <Plus className="w-4 h-4" /> Chọn file
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* === API format fields === */}
+                {dataFormats.includes("API") && (
+                  <div className="space-y-5 border rounded-lg p-4 bg-muted/20">
+                    <p className="text-sm font-semibold">Thông tin định dạng API</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Kiểu API *</Label>
+                        <Select value={apiKind} onValueChange={setApiKind}>
+                          <SelectTrigger><SelectValue placeholder="Chọn kiểu API" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="rest">REST API</SelectItem>
+                            <SelectItem value="graphql">GraphQL</SelectItem>
+                            <SelectItem value="grpc">gRPC</SelectItem>
+                            <SelectItem value="websocket">WebSocket</SelectItem>
+                            <SelectItem value="soap">SOAP</SelectItem>
+                            <SelectItem value="streaming">Streaming API</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Cơ chế xác thực *</Label>
+                        <Select value={apiAuth} onValueChange={setApiAuth}>
+                          <SelectTrigger><SelectValue placeholder="Chọn cơ chế xác thực" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="apikey">API Key</SelectItem>
+                            <SelectItem value="oauth2">OAuth2</SelectItem>
+                            <SelectItem value="jwt">JWT</SelectItem>
+                            <SelectItem value="basic">Basic Auth</SelectItem>
+                            <SelectItem value="mtls">mTLS</SelectItem>
+                            <SelectItem value="ipwhitelist">IP whitelist</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Base URL *</Label>
+                      <Input placeholder="vd: https://api.cic.gov.vn/v1" value={apiBaseUrl} onChange={(e) => setApiBaseUrl(e.target.value)} />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Rate limit</Label>
+                        <Input placeholder="vd: 1000 req/phút · 50K req/tháng" value={apiRateLimit} onChange={(e) => setApiRateLimit(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Định dạng response *</Label>
+                        <Select value={apiResponseFormat} onValueChange={setApiResponseFormat}>
+                          <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="json">JSON</SelectItem>
+                            <SelectItem value="xml">XML</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="protobuf">Protobuf</SelectItem>
+                            <SelectItem value="msgpack">MessagePack</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Schema response mẫu *</Label>
+                      <Textarea
+                        rows={6}
+                        value={apiResponseSchema}
+                        onChange={(e) => setApiResponseSchema(e.target.value)}
+                        placeholder='{"status": "success", "data": [{"id": "string", "score": 0}]}'
+                        className="font-mono text-sm"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Tài liệu API</Label>
+                      {apiDocFile ? (
+                        <div className="border rounded-lg p-4 flex items-center justify-between gap-3 bg-background">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-5 h-5 text-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">{apiDocFile}</p>
+                              <p className="text-xs text-muted-foreground">Đã tải lên · 1.1 MB</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <Button variant="outline" size="sm" className="gap-1" onClick={() => { setApiDocFile("api-spec-v2.yaml"); toast.success("Đã thay thế tài liệu API"); }}>
+                              <Upload className="w-3.5 h-3.5" /> Thay thế
+                            </Button>
+                            <Button variant="outline" size="sm" className="gap-1 text-destructive hover:text-destructive" onClick={() => { setApiDocFile(""); toast.success("Đã xóa tài liệu API"); }}>
+                              <X className="w-3.5 h-3.5" /> Xóa
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                          <FileText className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">OpenAPI/Swagger, Postman collection, PDF</p>
+                          <Button variant="outline" className="mt-3 gap-2" onClick={() => { setApiDocFile("api-spec.yaml"); toast.success("Đã tải lên tài liệu API"); }}>
+                            <Plus className="w-4 h-4" /> Chọn file
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Data dictionary - shared */}
                 <div className="space-y-2">
                   <Label>Data Dictionary (tài liệu mô tả các trường)</Label>
                   {dictFile ? (
@@ -744,62 +1018,6 @@ const SellerProductNew = () => {
           </div>
         </div>
 
-        {/* Right sidebar */}
-        <div className="space-y-4">
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <p className="font-semibold">Tiến trình</p>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Hoàn thành</span>
-                <span className="font-medium text-info">{currentStep}/7 bước</span>
-              </div>
-              <Progress value={(currentStep / 7) * 100} className="h-2" />
-              <div className="space-y-2 mt-2">
-                {steps.map((step) => (
-                  <div key={step.num} className="flex items-center gap-2 text-sm">
-                    <span className={cn(
-                      "w-2.5 h-2.5 rounded-full shrink-0",
-                      currentStep > step.num ? "bg-success" : currentStep === step.num ? "bg-gold" : "bg-muted"
-                    )} />
-                    <span className={currentStep >= step.num ? "text-foreground" : "text-muted-foreground"}>
-                      {step.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-5 space-y-3">
-              <p className="font-semibold">Checklist DCAT-VN</p>
-              <div className="space-y-2">
-                {checklistItems.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-sm">
-                    <span className={cn(
-                      "w-2.5 h-2.5 rounded-full shrink-0",
-                      item.done ? "bg-success" : "bg-muted"
-                    )} />
-                    <span className={item.done ? "text-foreground" : "text-muted-foreground"}>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-5 space-y-2">
-              <p className="font-semibold">Mẹo</p>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Tên rõ ràng, có từ khóa giúp SEO trên Catalog</li>
-                <li>• Mô tả chi tiết tăng conversion rate 40%</li>
-                <li>• Thêm ảnh đại diện giúp nổi bật</li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
       {/* Tag Dialog */}
