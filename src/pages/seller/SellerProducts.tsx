@@ -120,7 +120,7 @@ const SellerProducts = () => {
   const [advTags, setAdvTags] = useState<string[]>([]);
 
   const [appliedFilters, setAppliedFilters] = useState<{
-    search: string; categories: string[]; statuses: string[];
+    search: string; productTypes: string[]; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
     frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
     tags: string[];
@@ -130,6 +130,7 @@ const SellerProducts = () => {
     if (!appliedFilters) return 0;
     let count = 0;
     if (appliedFilters.search) count++;
+    if (appliedFilters.productTypes.length) count++;
     if (appliedFilters.categories.length) count++;
     if (appliedFilters.statuses.length) count++;
     if (appliedFilters.priceFrom || appliedFilters.priceTo) count++;
@@ -143,14 +144,14 @@ const SellerProducts = () => {
   }, [appliedFilters]);
 
   const hasAnyAdvFilter = useMemo(() => {
-    return !!(advSearch || advCategories.length || advStatuses.length ||
+    return !!(advSearch || advProductTypes.length || advCategories.length || advStatuses.length ||
       advPriceFrom || advPriceTo || advRating || advSort ||
       advFrequencies.length || advFormats.length || advDateFrom || advDateTo || advTags.length);
-  }, [advSearch, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
+  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
-      search: advSearch, categories: [...advCategories], statuses: [...advStatuses],
+      search: advSearch, productTypes: [...advProductTypes], categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
       frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
       tags: [...advTags],
@@ -159,7 +160,7 @@ const SellerProducts = () => {
   };
 
   const handleClearFilters = () => {
-    setAdvSearch(""); setAdvCategories([]); setAdvStatuses([]);
+    setAdvSearch(""); setAdvProductTypes([]); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
     setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
     setAdvTags([]);
