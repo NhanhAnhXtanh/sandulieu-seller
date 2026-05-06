@@ -90,7 +90,7 @@ const categories = ["Tài chính", "Kinh tế", "Bất động sản", "Y tế",
 const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại tệ", "Ngân hàng", "Vĩ mô", "BĐS", "Rủi ro", "GDP"];
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
-const formatOptions = ["DB", "File"];
+const formatOptions = ["DB", "File", "API"];
 const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
@@ -106,6 +106,7 @@ const SellerProducts = () => {
   const [statusTab, setStatusTab] = useState<"all" | ProductStatus>("all");
 
   const [advSearch, setAdvSearch] = useState("");
+  const [advProductTypes, setAdvProductTypes] = useState<string[]>([]);
   const [advCategories, setAdvCategories] = useState<string[]>([]);
   const [advStatuses, setAdvStatuses] = useState<string[]>([]);
   const [advPriceFrom, setAdvPriceFrom] = useState("");
