@@ -237,18 +237,7 @@ const SellerProductNew = () => {
           {/* Step 1: Basic Info */}
           {currentStep === 1 && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bước 1: Thông tin chung</CardTitle>
-                <p className="text-sm text-muted-foreground">Tên, mô tả, phân loại</p>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <Alert className="border-info/30 bg-info/5">
-                  <Info className="w-4 h-4 text-info" />
-                  <AlertDescription className="text-sm">
-                    <strong className="text-info">Chuẩn DCAT-VN:</strong>{" "}
-                    Mọi sản phẩm dữ liệu phải khai báo metadata đầy đủ để tương thích với catalog quốc gia và dễ dàng tìm kiếm bởi bên mua.
-                  </AlertDescription>
-                </Alert>
+              <CardContent className="space-y-5 pt-6">
 
                 <div className="space-y-2">
                   <Label>Mã sản phẩm</Label>
