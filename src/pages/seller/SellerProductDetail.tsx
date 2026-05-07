@@ -163,25 +163,52 @@ const SellerProductDetail = () => {
     "Ngừng bán": "bg-muted text-muted-foreground",
   };
 
-  const handleSubmitReply = (id: number) => {
-    const text = (replyDraft[id] || "").trim();
+  const handleSubmitReply = (reviewId: number) => {
+    const text = (replyDraft[reviewId] || "").trim();
     if (!text) return;
-    setReviews(prev => prev.map(r => r.id === id ? { ...r, reply: text } : r));
-    setReplyDraft(prev => ({ ...prev, [id]: "" }));
+    const date = new Date().toLocaleDateString("vi-VN");
+    setReviews(prev => prev.map(r => r.id === reviewId
+      ? { ...r, replies: [...r.replies, { id: Date.now(), author: "Bên bán", date, content: text }] }
+      : r));
+    setReplyDraft(prev => ({ ...prev, [reviewId]: "" }));
     toast.success("Đã gửi phản hồi");
   };
 
+  const handleSaveEditReply = () => {
+    if (!editingReply) return;
+    const text = editDraft.trim();
+    if (!text) return;
+    setReviews(prev => prev.map(r => r.id === editingReply.reviewId
+      ? { ...r, replies: r.replies.map(rep => rep.id === editingReply.replyId ? { ...rep, content: text } : rep) }
+      : r));
+    setEditingReply(null);
+    setEditDraft("");
+    toast.success("Đã cập nhật phản hồi");
+  };
+
   const handleSaveVersion = () => {
-    if (!newVersion.version.trim() || !newVersion.note.trim()) {
-      toast.error("Vui lòng nhập tên phiên bản và nội dung cập nhật");
+    if (!newVersion.code.trim() || !newVersion.name.trim() || !newVersion.note.trim()) {
+      toast.error("Vui lòng nhập đầy đủ Mã, Tên phiên bản và Nội dung cập nhật");
+      return;
+    }
+    if (productFormat !== "api" && !newVersion.fileData.trim()) {
+      toast.error("Vui lòng cung cấp File dữ liệu");
+      return;
+    }
+    if (productFormat === "api" && (!newVersion.baseUrl.trim() || !newVersion.schema.trim())) {
+      toast.error("Vui lòng cung cấp Base URL và Schema response mẫu");
+      return;
+    }
+    if (!newVersion.keepOld && customersOnOldVersion > 0) {
+      toast.error(`Không thể hủy phiên bản cũ — đang có ${customersOnOldVersion} khách hàng sử dụng. Bắt buộc giữ phiên bản cũ.`);
       return;
     }
     const date = new Date().toLocaleDateString("vi-VN");
-    setChangelog(prev => [{ date, version: newVersion.version, note: newVersion.note }, ...prev]);
-    addLifecycle(`Cập nhật phiên bản ${newVersion.version}`, newVersion.keepOld ? "Giữ nguyên phiên bản cũ" : "Hủy phiên bản cũ");
+    setChangelog(prev => [{ date, version: newVersion.code, versionName: newVersion.name, note: newVersion.note }, ...prev]);
+    addLifecycle(`Cập nhật phiên bản ${newVersion.code} - ${newVersion.name}`, newVersion.keepOld ? "Giữ nguyên phiên bản cũ" : "Hủy phiên bản cũ");
     toast.success("Đã cập nhật phiên bản mới (không cần duyệt lại)");
     setVersionDialog(false);
-    setNewVersion({ version: "", note: "", keepOld: true });
+    setNewVersion({ code: "", name: "", note: "", keepOld: true, fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: "" });
   };
 
   return (
