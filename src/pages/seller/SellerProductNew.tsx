@@ -88,6 +88,12 @@ const SellerProductNew = () => {
   const [priceUnit, setPriceUnit] = useState("");
   const [billingCycle, setBillingCycle] = useState("monthly");
   const [usagePrice, setUsagePrice] = useState("");
+  // Step 3 - Pricing
+  const [exploitPolicy, setExploitPolicy] = useState<"current" | "current_updates">("current");
+  const [priceModeFileDb, setPriceModeFileDb] = useState<"fixed" | "negotiate">("fixed");
+  const [priceModeApi, setPriceModeApi] = useState<"usage" | "negotiate">("usage");
+  const [vatStatus, setVatStatus] = useState<"included" | "excluded">("excluded");
+  const [paymentTerm, setPaymentTerm] = useState<"postpaid" | "prepaid">("postpaid");
 
   // Confirm dialogs
   const [confirmDraft, setConfirmDraft] = useState(false);
