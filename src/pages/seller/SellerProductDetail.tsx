@@ -394,24 +394,20 @@ const SellerProductDetail = () => {
             ) : productFormat === "file" ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">File</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Loại file</p><p className="text-sm font-medium">CSV / Parquet</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">2,4 GB</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Số bản ghi</p><p className="text-sm font-medium">842.000 dòng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">Tải xuống</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng quý</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Loại file</p><p className="text-sm font-medium">CSV</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">data-v2.3.csv</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">data-dictionary.pdf</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Encoding</p><p className="text-sm font-medium">UTF-8</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng quý</p></div>
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">DB (Database)</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Loại DB</p><p className="text-sm font-medium">PostgreSQL 15</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Số bảng</p><p className="text-sm font-medium">12 bảng</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">8,2 GB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">DB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">Khai thác qua Sandbox</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng tháng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">DB nguồn</p><p className="text-sm font-medium">PostgreSQL · prod-db.cic.gov.vn / credit_db / public</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">dump-v2.3.sql</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">schema-doc.pdf</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Hình thức bàn giao</p><p className="text-sm font-medium">Dump file + restore script</p></div>
-                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng tháng</p></div>
               </div>
             )}
           </section>
