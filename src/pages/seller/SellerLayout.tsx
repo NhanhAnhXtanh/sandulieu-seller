@@ -66,14 +66,8 @@ const sidebarGroups: SidebarGroup[] = [
       { icon: FileSignature, label: "Hợp đồng", path: "/seller/contracts", badge: "3" },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
-      {
-        icon: Star, label: "Đánh giá & Bình luận", path: "/seller/reviews", badge: null,
-        children: [
-          { icon: Star, label: "Đánh giá", path: "/seller/ratings" },
-          { icon: MessageCircle, label: "Bình luận", path: "/seller/comments" },
-        ],
-      },
-      { icon: AlertTriangle, label: "Khiếu nại", path: "/seller/complaints", badge: "3" },
+      { icon: Star, label: "Đánh giá & Bình luận", path: "/seller/ratings", badge: null },
+      { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: null },
     ],
   },
   {
