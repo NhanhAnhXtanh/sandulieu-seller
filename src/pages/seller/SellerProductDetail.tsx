@@ -415,13 +415,23 @@ const SellerProductDetail = () => {
           {/* Section 3: Pricing */}
           <section className="pt-4 border-t">
             <p className="font-semibold text-base mb-3 flex items-center gap-2"><DollarSign className="w-4 h-4 text-info" /> 3. Giá bán</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div><p className="text-xs text-muted-foreground mb-1">Chính sách khai thác</p><p className="text-sm font-medium">Phiên bản hiện tại và các phiên bản cập nhật</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Hình thức giá</p><p className="text-sm font-medium">Theo mức sử dụng</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Giá bán</p><p className="text-sm font-medium">2.000 ₫ / lượt gọi</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">VAT</p><p className="text-sm font-medium">Đã bao gồm</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Chu kỳ thanh toán</p><p className="text-sm font-medium">Trả trước (nạp quota)</p></div>
-            </div>
+            {productFormat === "api" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Chính sách khai thác</p><p className="text-sm font-medium">Phiên bản hiện tại và các phiên bản cập nhật</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức giá</p><p className="text-sm font-medium">Theo mức sử dụng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Giá bán</p><p className="text-sm font-medium">2.000 ₫ / lượt gọi</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">VAT</p><p className="text-sm font-medium">Đã bao gồm</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Chu kỳ thanh toán</p><p className="text-sm font-medium">Trả trước (nạp quota)</p></div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Chính sách khai thác</p><p className="text-sm font-medium">Phiên bản hiện tại và các phiên bản cập nhật</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức giá</p><p className="text-sm font-medium">Giá cố định</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Giá bán</p><p className="text-sm font-medium">48.000.000 ₫</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Đơn vị tính</p><p className="text-sm font-medium">VND/bộ/quý</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">VAT</p><p className="text-sm font-medium">Đã bao gồm</p></div>
+              </div>
+            )}
           </section>
 
           {/* Section 4: Policies */}
