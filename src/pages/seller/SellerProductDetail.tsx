@@ -429,11 +429,14 @@ const SellerProductDetail = () => {
         <CardContent className="space-y-3">
           {changelog.map((c, i) => (
             <div key={i} className="flex gap-4 p-3 border rounded-lg">
-              <div className="shrink-0 text-center min-w-[90px]">
+              <div className="shrink-0 text-center min-w-[100px]">
                 <Badge variant="outline" className="font-mono">{c.version}</Badge>
                 <p className="text-xs text-muted-foreground mt-1">{c.date}</p>
               </div>
-              <p className="text-sm text-foreground">{c.note}</p>
+              <div className="min-w-0">
+                {c.versionName && <p className="text-sm font-semibold mb-0.5">{c.versionName}</p>}
+                <p className="text-sm text-foreground">{c.note}</p>
+              </div>
             </div>
           ))}
         </CardContent>
