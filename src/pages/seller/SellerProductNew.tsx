@@ -70,6 +70,7 @@ const SellerProductNew = () => {
   // Step 2 - exploitation method per data format
   const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "">("");
   const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "">("");
+  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "">("");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
   // API fields
