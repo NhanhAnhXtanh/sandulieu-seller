@@ -578,23 +578,65 @@ const SellerProductDetail = () => {
 
       {/* Version update dialog */}
       <Dialog open={versionDialog} onOpenChange={setVersionDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Cập nhật phiên bản mới</DialogTitle>
             <DialogDescription>Cập nhật phiên bản dữ liệu mới không yêu cầu thẩm định lại. Để chỉnh sửa thông tin/giá/cấu hình, sử dụng nút "Chỉnh sửa" (sẽ phải gửi duyệt lại).</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div>
-              <Label>Tên phiên bản (vd: v2.4.0)</Label>
-              <Input value={newVersion.version} onChange={(e) => setNewVersion(p => ({ ...p, version: e.target.value }))} placeholder="v2.4.0" />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Mã phiên bản <span className="text-destructive">*</span></Label>
+                <Input value={newVersion.code} onChange={(e) => setNewVersion(p => ({ ...p, code: e.target.value }))} placeholder="v2.4.0" />
+              </div>
+              <div>
+                <Label>Tên phiên bản <span className="text-destructive">*</span></Label>
+                <Input value={newVersion.name} onChange={(e) => setNewVersion(p => ({ ...p, name: e.target.value }))} placeholder="VD: Bổ sung dữ liệu Q2/2026" />
+              </div>
             </div>
             <div>
-              <Label>Nội dung cập nhật</Label>
-              <Textarea value={newVersion.note} onChange={(e) => setNewVersion(p => ({ ...p, note: e.target.value }))} placeholder="Mô tả những thay đổi trong phiên bản này..." rows={4} />
+              <Label>Nội dung cập nhật <span className="text-destructive">*</span></Label>
+              <Textarea value={newVersion.note} onChange={(e) => setNewVersion(p => ({ ...p, note: e.target.value }))} placeholder="Mô tả những thay đổi trong phiên bản này..." rows={3} />
             </div>
-            <div className="flex items-center gap-3">
-              <input type="checkbox" id="keepOld" checked={newVersion.keepOld} onChange={(e) => setNewVersion(p => ({ ...p, keepOld: e.target.checked }))} />
-              <Label htmlFor="keepOld" className="cursor-pointer">Giữ nguyên phiên bản cũ (khách đang dùng có thể tiếp tục sử dụng)</Label>
+
+            {(productFormat === "file" || productFormat === "db") && (
+              <>
+                <div>
+                  <Label>File dữ liệu <span className="text-destructive">*</span></Label>
+                  <Input value={newVersion.fileData} onChange={(e) => setNewVersion(p => ({ ...p, fileData: e.target.value }))} placeholder={productFormat === "db" ? "dump-v2.4.sql" : "data-v2.4.csv"} />
+                </div>
+                <div>
+                  <Label>Data dictionary</Label>
+                  <Input value={newVersion.dictionary} onChange={(e) => setNewVersion(p => ({ ...p, dictionary: e.target.value }))} placeholder="data-dictionary-v2.4.pdf" />
+                </div>
+              </>
+            )}
+
+            {productFormat === "api" && (
+              <>
+                <div>
+                  <Label>Base URL <span className="text-destructive">*</span></Label>
+                  <Input value={newVersion.baseUrl} onChange={(e) => setNewVersion(p => ({ ...p, baseUrl: e.target.value }))} placeholder="https://api.sandulieu.gov.vn/credit/v2" />
+                </div>
+                <div>
+                  <Label>Schema response mẫu <span className="text-destructive">*</span></Label>
+                  <Textarea value={newVersion.schema} onChange={(e) => setNewVersion(p => ({ ...p, schema: e.target.value }))} placeholder='{"company_id":"...","credit_score":850,...}' rows={3} />
+                </div>
+                <div>
+                  <Label>Tài liệu API</Label>
+                  <Input value={newVersion.apiDoc} onChange={(e) => setNewVersion(p => ({ ...p, apiDoc: e.target.value }))} placeholder="api-spec-v2.4.yaml" />
+                </div>
+              </>
+            )}
+
+            <div className="flex items-start gap-3 p-3 bg-muted/30 rounded">
+              <input type="checkbox" id="keepOld" className="mt-1" checked={newVersion.keepOld} onChange={(e) => setNewVersion(p => ({ ...p, keepOld: e.target.checked }))} />
+              <Label htmlFor="keepOld" className="cursor-pointer leading-snug">
+                Giữ nguyên phiên bản cũ (khách đang dùng có thể tiếp tục sử dụng)
+                {!newVersion.keepOld && customersOnOldVersion > 0 && (
+                  <span className="block text-xs text-destructive mt-1">⚠ Đang có {customersOnOldVersion} khách hàng sử dụng phiên bản cũ — bắt buộc giữ phiên bản cũ.</span>
+                )}
+              </Label>
             </div>
           </div>
           <DialogFooter>
