@@ -34,6 +34,10 @@ const statusBadge: Record<TicketStatus, string> = {
   "Mới": "bg-info text-info-foreground",
   "Đang xử lý": "bg-warning text-warning-foreground",
   "Đóng": "bg-muted text-muted-foreground",
+  "Chờ xác nhận GD": "bg-info text-info-foreground",
+  "Tạo giao dịch": "bg-success text-success-foreground",
+  "Từ chối": "bg-destructive text-destructive-foreground",
+  "Hết hạn": "bg-muted text-muted-foreground",
 };
 
 const priorityBadge: Record<Ticket["priority"], string> = {
