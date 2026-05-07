@@ -1,196 +1,198 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowLeft, DollarSign, ShoppingCart, Eye, TrendingUp,
-  Star, CheckCircle, Database, FileText, Trash2, Send, Pencil, EyeOff,
-  RotateCcw, Inbox, ThumbsUp, Ban, XCircle, CreditCard, Undo2, HardDrive
+  Star, CheckCircle, Database, Send, Pencil, Ban, PlayCircle,
+  History, MessageSquare, Plus, FileText, Shield, RefreshCcw, Tag
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
+} from "@/components/ui/dialog";
+import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 import { toast } from "sonner";
 
-type ProductStatus =
-  | "Nháp"
-  | "Chờ tiếp nhận"
-  | "Từ chối tiếp nhận"
-  | "Chờ duyệt"
-  | "Đang bán"
-  | "Từ chối duyệt";
+type ProductStatus = "Nháp" | "Chờ thẩm định" | "Đang bán" | "Từ chối" | "Ngừng bán";
 
 const revenueData = [
-  { month: "T5/2025", revenue: 180 },
-  { month: "T6/2025", revenue: 200 },
-  { month: "T7/2025", revenue: 220 },
-  { month: "T8/2025", revenue: 190 },
-  { month: "T9/2025", revenue: 250 },
-  { month: "T10/2025", revenue: 280 },
-  { month: "T11/2025", revenue: 240 },
-  { month: "T12/2025", revenue: 300 },
-  { month: "T1/2026", revenue: 320 },
-  { month: "T2/2026", revenue: 350 },
-  { month: "T3/2026", revenue: 380 },
-  { month: "T4/2026", revenue: 420 },
+  { month: "T5/2025", revenue: 180 }, { month: "T6/2025", revenue: 200 },
+  { month: "T7/2025", revenue: 220 }, { month: "T8/2025", revenue: 190 },
+  { month: "T9/2025", revenue: 250 }, { month: "T10/2025", revenue: 280 },
+  { month: "T11/2025", revenue: 240 }, { month: "T12/2025", revenue: 300 },
+  { month: "T1/2026", revenue: 320 }, { month: "T2/2026", revenue: 350 },
+  { month: "T3/2026", revenue: 380 }, { month: "T4/2026", revenue: 420 },
 ];
 
 const topCustomers = [
   { rank: 1, name: "Ngân hàng TMCP Việt Nam", orders: "24 đơn", lastBuy: "Mua gần nhất 2 giờ trước", revenue: "1.152.000.000 ₫" },
   { rank: 2, name: "CTCP Chứng khoán SSI", orders: "18 đơn", lastBuy: "Mua gần nhất 5 giờ trước", revenue: "864.000.000 ₫" },
   { rank: 3, name: "VietinBank", orders: "14 đơn", lastBuy: "Mua gần nhất 1 ngày trước", revenue: "672.000.000 ₫" },
-  { rank: 4, name: "Techcombank", orders: "12 đơn", lastBuy: "Mua gần nhất 2 ngày trước", revenue: "576.000.000 ₫" },
-  { rank: 5, name: "MB Bank", orders: "10 đơn", lastBuy: "Mua gần nhất 3 ngày trước", revenue: "480.000.000 ₫" },
 ];
 
-const competitors = [
-  { name: "CIC Credit Report", rating: 4.7, price: "52.000.000 ₫" },
-  { name: "VietCredit Platinum", rating: 4.5, price: "45.000.000 ₫" },
-  { name: "FiinGroup Analytics", rating: 4.6, price: "50.000.000 ₫" },
+const initialReviews = [
+  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", reply: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." },
+  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", reply: "" },
+  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", reply: "" },
 ];
 
-const qualityMetrics = [
-  { label: "Tính chính xác", score: 96, color: "bg-success" },
-  { label: "Độ đầy đủ", score: 92, color: "bg-info" },
-  { label: "Tính nhất quán", score: 95, color: "bg-info" },
-  { label: "Tính kịp thời", score: 88, color: "bg-warning" },
-  { label: "Hợp lệ (validity)", score: 98, color: "bg-success" },
-  { label: "Tính độc nhất", score: 96, color: "bg-info" },
+const initialChangelog = [
+  { date: "02/04/2026", version: "v2.3.0", note: "Bổ sung 12.000 doanh nghiệp mới ngành công nghệ. Cập nhật điểm tín dụng quý 1/2026." },
+  { date: "15/01/2026", version: "v2.2.0", note: "Tối ưu schema response, giảm 30% kích thước payload. Bổ sung trường ngành nghề chi tiết VSIC cấp 4." },
+  { date: "10/10/2025", version: "v2.1.0", note: "Cập nhật xếp hạng theo chuẩn S&P mới. Thêm chỉ số nợ xấu nhóm 5." },
 ];
 
-const reviews = [
-  { author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME." },
-  { author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công." },
-  { author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử." },
-  { author: "Phạm Quốc Bảo", org: "MB Bank", date: "20/03/2026", stars: 5, content: "Chất lượng dữ liệu vượt trội so với các sản phẩm tương tự trên thị trường." },
-  { author: "Hoàng Thị Mai", org: "BIDV", date: "15/03/2026", stars: 4, content: "Tốt cho phân tích rủi ro. Mong muốn bổ sung thêm dữ liệu ngành nghề chi tiết hơn." },
+const initialLifecycle = [
+  { date: "12/01/2025 09:30", actor: "Nguyễn Văn A (Bên bán)", action: "Tạo sản phẩm", note: "Khởi tạo bản nháp ban đầu" },
+  { date: "12/01/2025 14:15", actor: "Nguyễn Văn A (Bên bán)", action: "Lưu nháp", note: "" },
+  { date: "13/01/2025 08:20", actor: "Nguyễn Văn A (Bên bán)", action: "Gửi thẩm định", note: "Hoàn thiện đầy đủ thông tin" },
+  { date: "15/01/2025 10:45", actor: "Hội đồng thẩm định", action: "Duyệt", note: "Đạt yêu cầu chất lượng dữ liệu (94,2/100)" },
+  { date: "02/04/2026 16:00", actor: "Nguyễn Văn A (Bên bán)", action: "Cập nhật phiên bản v2.3.0", note: "Bổ sung dữ liệu doanh nghiệp công nghệ" },
 ];
 
 const SellerProductDetail = () => {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<ProductStatus>("Đang bán");
-  const [customerView, setCustomerView] = useState(false);
-  const [confirmDialog, setConfirmDialog] = useState<{
-    open: boolean; title: string; desc: string; action: () => void;
-  }>({ open: false, title: "", desc: "", action: () => {} });
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const customerView = searchParams.get("customerView") === "1";
+  const initialStatus = (searchParams.get("status") as ProductStatus) || "Đang bán";
 
-  const handleStatusChange = (newStatus: ProductStatus, msg: string) => {
-    setStatus(newStatus);
-    toast.success(msg);
+  const [status, setStatus] = useState<ProductStatus>(initialStatus);
+  const [stoppedBySeller, setStoppedBySeller] = useState(true);
+  const [reviews, setReviews] = useState(initialReviews);
+  const [changelog, setChangelog] = useState(initialChangelog);
+  const [lifecycle, setLifecycle] = useState(initialLifecycle);
+  const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
+  const [versionDialog, setVersionDialog] = useState(false);
+  const [newVersion, setNewVersion] = useState({ version: "", note: "", keepOld: true });
+
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean; title: string; desc: string; needNote?: boolean; noteLabel?: string; action: (note?: string) => void;
+  }>({ open: false, title: "", desc: "", action: () => {} });
+  const [confirmNote, setConfirmNote] = useState("");
+
+  const addLifecycle = (action: string, note = "") =>
+    setLifecycle(prev => [...prev, {
+      date: new Date().toLocaleString("vi-VN"),
+      actor: "Nguyễn Văn A (Bên bán)", action, note,
+    }]);
+
+  const handleConfirm = () => {
+    confirmDialog.action(confirmNote);
     setConfirmDialog(prev => ({ ...prev, open: false }));
+    setConfirmNote("");
   };
 
-  const handleDelete = () => {
-    toast.success("Đã xóa sản phẩm");
-    navigate("/seller/products");
+  const openCustomerView = () => {
+    const url = `/seller/products/${id ?? "1"}?customerView=1&status=${encodeURIComponent(status)}`;
+    window.open(url, "_blank");
   };
 
   const getButtons = () => {
-    const btns: { label: string; icon: typeof Eye; onClick: () => void }[] = [];
-
-    if (["Đang bán", "Nháp", "Chờ tiếp nhận", "Chờ duyệt"].includes(status)) {
-      btns.push({
-        label: "Xem như khách hàng", icon: customerView ? EyeOff : Eye,
-        onClick: () => setCustomerView(!customerView),
-      });
-    }
-
-    if (["Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
-      btns.push({
-        label: "Gửi duyệt", icon: Send,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận gửi duyệt", desc: "Đăng ký sẽ được gửi đến đơn vị tiếp nhận.", action: () => handleStatusChange("Chờ tiếp nhận", "Đã gửi duyệt") }),
-      });
-    }
-
-    if (["Đang bán", "Nháp", "Từ chối tiếp nhận", "Từ chối duyệt"].includes(status)) {
-      btns.push({
-        label: "Chỉnh sửa", icon: Pencil,
-        onClick: () => navigate("/seller/products/new"),
-      });
-    }
-
-    if (status === "Chờ tiếp nhận") {
-      btns.push({
-        label: "Tiếp nhận", icon: Inbox,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận tiếp nhận", desc: "Đăng ký sẽ chuyển sang Chờ duyệt.", action: () => handleStatusChange("Chờ duyệt", "Đã tiếp nhận đăng ký") }),
-      });
-      btns.push({
-        label: "Từ chối tiếp nhận", icon: XCircle,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối tiếp nhận", desc: "Đăng ký sẽ chuyển sang Từ chối tiếp nhận.", action: () => handleStatusChange("Từ chối tiếp nhận", "Đã từ chối tiếp nhận") }),
-      });
-      btns.push({
-        label: "Thu hồi gửi duyệt", icon: RotateCcw,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi gửi duyệt", desc: "Đăng ký sẽ thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi gửi duyệt") }),
-      });
-    }
-
-    if (status === "Chờ duyệt") {
-      btns.push({
-        label: "Duyệt", icon: ThumbsUp,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận duyệt", desc: "Đăng ký sẽ được duyệt và mở bán.", action: () => handleStatusChange("Đang bán", "Đã duyệt và mở bán sản phẩm") }),
-      });
-      btns.push({
-        label: "Từ chối duyệt", icon: Ban,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận từ chối duyệt", desc: "Đăng ký sẽ chuyển sang Từ chối duyệt.", action: () => handleStatusChange("Từ chối duyệt", "Đã từ chối duyệt") }),
-      });
-      btns.push({
-        label: "Thu hồi đăng ký", icon: RotateCcw,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Đăng ký chưa được duyệt sẽ được thu hồi về Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
-      });
-    }
-
+    const btns: { label: string; icon: typeof Eye; variant?: "default" | "outline"; onClick: () => void }[] = [];
     if (status === "Đang bán") {
+      btns.push({ label: "Xem như khách hàng", icon: Eye, onClick: openCustomerView });
+      btns.push({ label: "Chỉnh sửa", icon: Pencil, onClick: () => navigate("/seller/products/new") });
       btns.push({
-        label: "Thu hồi đăng ký", icon: RotateCcw,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận thu hồi đăng ký", desc: "Sản phẩm sẽ ngừng bán và quay về trạng thái Nháp.", action: () => handleStatusChange("Nháp", "Đã thu hồi đăng ký") }),
+        label: "Ngừng bán", icon: Ban,
+        onClick: () => setConfirmDialog({
+          open: true, title: "Xác nhận ngừng bán",
+          desc: "Sản phẩm sẽ chuyển sang trạng thái Ngừng bán và không còn hiển thị trên Sàn.",
+          needNote: true, noteLabel: "Lý do ngừng bán",
+          action: (note) => { setStatus("Ngừng bán"); setStoppedBySeller(true); addLifecycle("Ngừng bán (bên bán)", note || ""); toast.success("Đã ngừng bán sản phẩm"); }
+        })
       });
     }
-
-    if (["Nháp", "Chờ duyệt", "Từ chối duyệt"].includes(status)) {
+    if (status === "Nháp") {
+      btns.push({ label: "Xem như khách hàng", icon: Eye, onClick: openCustomerView });
+      btns.push({ label: "Chỉnh sửa", icon: Pencil, onClick: () => navigate("/seller/products/new") });
       btns.push({
-        label: "Xóa", icon: Trash2,
-        onClick: () => setConfirmDialog({ open: true, title: "Xác nhận xóa", desc: "Bạn có chắc chắn muốn xóa đăng ký này? Hành động không thể hoàn tác.", action: handleDelete }),
+        label: "Gửi thẩm định", icon: Send,
+        onClick: () => setConfirmDialog({
+          open: true, title: "Xác nhận gửi thẩm định",
+          desc: "Sản phẩm sẽ được gửi đến hội đồng thẩm định.",
+          action: () => { setStatus("Chờ thẩm định"); addLifecycle("Gửi thẩm định"); toast.success("Đã gửi thẩm định"); }
+        })
       });
     }
-
+    if (status === "Chờ thẩm định") {
+      btns.push({ label: "Xem như khách hàng", icon: Eye, onClick: openCustomerView });
+    }
+    if (status === "Từ chối") {
+      btns.push({ label: "Chỉnh sửa", icon: Pencil, onClick: () => navigate("/seller/products/new") });
+    }
+    if (status === "Ngừng bán" && stoppedBySeller) {
+      btns.push({
+        label: "Mở bán", icon: PlayCircle,
+        onClick: () => setConfirmDialog({
+          open: true, title: "Xác nhận mở bán lại",
+          desc: "Sản phẩm sẽ được mở bán trở lại trên Sàn.",
+          action: () => { setStatus("Đang bán"); addLifecycle("Mở bán lại"); toast.success("Đã mở bán sản phẩm"); }
+        })
+      });
+    }
     return btns;
   };
 
-  const buttons = getButtons();
+  const buttons = customerView ? [] : getButtons();
 
   const statusBadgeClass: Record<ProductStatus, string> = {
     "Nháp": "bg-info text-info-foreground",
-    "Chờ tiếp nhận": "bg-warning text-warning-foreground",
-    "Từ chối tiếp nhận": "bg-destructive text-destructive-foreground",
-    "Chờ duyệt": "bg-warning text-warning-foreground",
+    "Chờ thẩm định": "bg-warning text-warning-foreground",
     "Đang bán": "bg-success text-success-foreground",
-    "Từ chối duyệt": "bg-destructive text-destructive-foreground",
+    "Từ chối": "bg-destructive text-destructive-foreground",
+    "Ngừng bán": "bg-muted text-muted-foreground",
+  };
+
+  const handleSubmitReply = (id: number) => {
+    const text = (replyDraft[id] || "").trim();
+    if (!text) return;
+    setReviews(prev => prev.map(r => r.id === id ? { ...r, reply: text } : r));
+    setReplyDraft(prev => ({ ...prev, [id]: "" }));
+    toast.success("Đã gửi phản hồi");
+  };
+
+  const handleSaveVersion = () => {
+    if (!newVersion.version.trim() || !newVersion.note.trim()) {
+      toast.error("Vui lòng nhập tên phiên bản và nội dung cập nhật");
+      return;
+    }
+    const date = new Date().toLocaleDateString("vi-VN");
+    setChangelog(prev => [{ date, version: newVersion.version, note: newVersion.note }, ...prev]);
+    addLifecycle(`Cập nhật phiên bản ${newVersion.version}`, newVersion.keepOld ? "Giữ nguyên phiên bản cũ" : "Hủy phiên bản cũ");
+    toast.success("Đã cập nhật phiên bản mới (không cần duyệt lại)");
+    setVersionDialog(false);
+    setNewVersion({ version: "", note: "", keepOld: true });
   };
 
   return (
     <div className="space-y-6">
-      <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
-      </Link>
+      {!customerView && (
+        <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
+        </Link>
+      )}
 
       {customerView && (
-        <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 flex items-center justify-between">
-          <p className="text-sm text-warning font-medium">👁 Đang xem ở chế độ khách hàng</p>
-          <Button size="sm" variant="outline" onClick={() => setCustomerView(false)}>Thoát chế độ xem</Button>
+        <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
+          <p className="text-sm text-warning font-medium">👁 Đang xem ở chế độ khách hàng (tab xem trước)</p>
         </div>
       )}
 
       {/* Hero */}
       <div className="bg-navy-gradient rounded-xl p-8 text-primary-foreground relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/5 -translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10 flex items-start justify-between">
+        <div className="relative z-10 flex items-start justify-between gap-6">
           <div className="flex gap-5">
             <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
               <Database className="w-8 h-8 text-gold" />
@@ -199,14 +201,13 @@ const SellerProductDetail = () => {
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <span className="text-sm opacity-80">SP-TC-001</span>
                 <Badge className={statusBadgeClass[status]}>{status}</Badge>
-                <Badge className="bg-warning text-warning-foreground">Best Seller</Badge>
+                {!customerView && <Badge className="bg-warning text-warning-foreground">Best Seller</Badge>}
               </div>
               <h1 className="text-3xl font-bold mb-1">Báo cáo tín dụng doanh nghiệp toàn diện</h1>
-              <p className="text-base opacity-80 mb-2">(Comprehensive Corporate Credit Report)</p>
               <p className="text-base opacity-80 max-w-2xl">
-                Phân tích tín dụng 360° cho doanh nghiệp · 842.000 DN trong cơ sở dữ liệu · Cập nhật hàng tuần · Phù hợp cho ngân hàng, tổ chức tài chính, quỹ đầu tư.
+                Phân tích tín dụng 360° cho doanh nghiệp · 842.000 DN trong CSDL · Cập nhật hàng tuần.
               </p>
-              <div className="flex items-center gap-6 mt-4">
+              <div className="flex items-center gap-6 mt-4 flex-wrap">
                 <div>
                   <p className="text-sm opacity-60">Giá</p>
                   <p className="text-xl font-bold text-gold">48.000.000 ₫/bộ/quý</p>
@@ -224,19 +225,26 @@ const SellerProductDetail = () => {
                 <div>
                   <p className="text-sm opacity-60">Đánh giá</p>
                   <p className="font-bold flex items-center gap-1">
-                    <Star className="w-4 h-4 text-warning fill-warning" /> 4,9/5 (48 reviews)
+                    <Star className="w-4 h-4 text-warning fill-warning" /> 4,9/5 ({reviews.length} reviews)
                   </p>
                 </div>
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
-            {buttons.map(btn => (
-              <Button key={btn.label} variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 gap-2" onClick={btn.onClick}>
-                <btn.icon className="w-4 h-4" /> {btn.label}
-              </Button>
-            ))}
-          </div>
+          {buttons.length > 0 && (
+            <div className="flex flex-col gap-2 shrink-0">
+              {buttons.map(btn => (
+                <Button key={btn.label} variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 gap-2" onClick={btn.onClick}>
+                  <btn.icon className="w-4 h-4" /> {btn.label}
+                </Button>
+              ))}
+              {status === "Đang bán" && !customerView && (
+                <Button variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 gap-2" onClick={() => setVersionDialog(true)}>
+                  <RefreshCcw className="w-4 h-4" /> Cập nhật phiên bản
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -267,260 +275,168 @@ const SellerProductDetail = () => {
         </div>
       )}
 
-      {/* Revenue chart + Product status */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-        {!customerView && (
-          <Card className="xl:col-span-2">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg">Doanh thu 12 tháng</CardTitle>
-                  <p className="text-sm text-muted-foreground">Tổng: 2.840.000.000 ₫ · Trung bình: 236.666.666 ₫/tháng</p>
-                </div>
-                <Badge variant="outline" className="text-success border-success gap-1">
-                  <TrendingUp className="w-3 h-3" /> +32% YoY
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
-                  <YAxis
-                    tick={{ fontSize: 12 }}
-                    stroke="hsl(var(--muted-foreground))"
-                    tickFormatter={(v) => `${v}tr`}
-                    domain={[0, 500]}
-                    ticks={[0, 100, 200, 300, 400, 500]}
-                  />
-                  <Tooltip
-                    formatter={(value: number) => [`${value} triệu ₫`, "Doanh thu"]}
-                    labelStyle={{ fontWeight: 600 }}
-                    contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))" }}
-                  />
-                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--info))" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                </LineChart>
-              </ResponsiveContainer>
-              <div className="grid grid-cols-4 gap-4 pt-4 border-t mt-4">
-                {[
-                  { label: "Khách mới", value: "18", sub: "+6 tháng này", color: "text-success" },
-                  { label: "Khách quay lại", value: "72%", sub: "+8% YoY", color: "text-success" },
-                  { label: "Giá trị TB/đơn", value: "20.000.000 ₫", sub: "", color: "" },
-                  { label: "Lifetime value", value: "142.000.000 ₫", sub: "", color: "" },
-                ].map((m) => (
-                  <div key={m.label} className="text-center">
-                    <p className="text-xs text-muted-foreground">{m.label}</p>
-                    <p className="text-lg font-bold">{m.value}</p>
-                    {m.sub && <p className={`text-xs ${m.color}`}>{m.sub}</p>}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card className={customerView ? "xl:col-span-3" : ""}>
+      {/* Revenue chart - seller only */}
+      {!customerView && (
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Trạng thái sản phẩm</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {[
-              { label: "Trạng thái", value: status, dot: true },
-              { label: "Ngày đăng", value: "12/01/2025" },
-              { label: "Cập nhật lần cuối", value: "02/04/2026" },
-              { label: "Tần suất cập nhật", value: "Hàng tuần" },
-              { label: "Số bản ghi", value: "842.000" },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{item.label}</span>
-                {item.dot ? (
-                  <span className="flex items-center gap-1.5 font-medium text-success">
-                    <span className="w-2 h-2 rounded-full bg-success" /> {item.value}
-                  </span>
-                ) : (
-                  <span className="font-medium">{item.value}</span>
-                )}
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg">Doanh thu 12 tháng</CardTitle>
+                <p className="text-sm text-muted-foreground">Tổng: 2.840.000.000 ₫ · Trung bình: 236.666.666 ₫/tháng</p>
               </div>
-            ))}
+              <Badge variant="outline" className="text-success border-success gap-1">
+                <TrendingUp className="w-3 h-3" /> +32% YoY
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={revenueData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" tickFormatter={(v) => `${v}tr`} />
+                <Tooltip formatter={(v: number) => [`${v} triệu ₫`, "Doanh thu"]} contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))" }} />
+                <Line type="monotone" dataKey="revenue" stroke="hsl(var(--info))" strokeWidth={2} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
-      </div>
+      )}
 
-      {/* Product info */}
+      {/* Product info - reorganized matching wizard steps */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Thông tin sản phẩm</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Meta info */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-4 border-b">
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">Lĩnh vực</p>
-              <p className="text-sm font-medium">Tài chính - Ngân hàng</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">Danh mục</p>
-              <p className="text-sm font-medium">Tín dụng doanh nghiệp</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">Tag</p>
-              <div className="flex flex-wrap gap-1">
-                {["Tín dụng", "Doanh nghiệp", "Xếp hạng"].map(t => (
-                  <Badge key={t} variant="outline" className="text-xs">{t}</Badge>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p>
-              <p className="text-sm font-medium">API, CSV</p>
-            </div>
-          </div>
-
-          {/* Payment / Refund / Storage */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
-                <CreditCard className="w-4 h-4 text-info" />
-              </div>
+        <CardContent className="space-y-6">
+          {/* Section 1: General info */}
+          <section>
+            <p className="font-semibold text-base mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-info" /> 1. Thông tin chung</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+              <div><p className="text-xs text-muted-foreground mb-1">Loại sản phẩm</p><p className="text-sm font-medium">Gói dữ liệu</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Lĩnh vực</p><p className="text-sm font-medium">Tài chính - Ngân hàng</p></div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Thông tin thanh toán</p>
-                <p className="text-sm font-medium">Chuyển khoản, Ví điện tử</p>
-                <p className="text-xs text-muted-foreground">Vietcombank · Đã bao gồm VAT 10%</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
-                <Undo2 className="w-4 h-4 text-warning" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Chính sách hoàn tiền</p>
-                <p className="text-sm font-medium">Hoàn 100% trong 7 ngày</p>
-                <p className="text-xs text-muted-foreground">Áp dụng khi dữ liệu sai schema &gt; 5%</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
-                <HardDrive className="w-4 h-4 text-success" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Kho lưu trữ</p>
-                <p className="text-sm font-medium">Kho Sàn DLQG · 50 GB</p>
-                <p className="text-xs text-muted-foreground">Khu vực Hà Nội · Lưu 12 tháng</p>
-              </div>
-            </div>
-          </div>
-          {/* Detail */}
-          <div>
-            <p className="font-semibold text-sm mb-2">Tổng quan</p>
-            <p className="text-sm text-foreground">
-              <strong>Báo cáo tín dụng doanh nghiệp toàn diện</strong> cung cấp phân tích 360° về sức khỏe tín dụng của hơn 842.000 doanh nghiệp đang hoạt động tại Việt Nam. Bao gồm điểm tín dụng (0-1000), xếp hạng AAA→CCC theo chuẩn S&P, lịch sử thanh toán, nợ xấu, và các chỉ số tài chính trọng yếu.
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-sm mb-2">Nội dung bộ dữ liệu</p>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                "842.000 doanh nghiệp đang hoạt động",
-                "Điểm tín dụng 0-1000 (cập nhật hàng tuần)",
-                "Xếp hạng AAA → CCC theo chuẩn S&P",
-                "Lịch sử thanh toán 5 năm gần nhất",
-                "Nợ xấu nhóm 1-5 (nếu có)",
-                "Doanh thu & lợi nhuận 3 năm",
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-success shrink-0" />
-                  <span>{item}</span>
+                <p className="text-xs text-muted-foreground mb-1">Tag</p>
+                <div className="flex flex-wrap gap-1">
+                  {["Tín dụng", "Doanh nghiệp", "Xếp hạng"].map(t => (
+                    <Badge key={t} variant="outline" className="text-xs gap-1"><Tag className="w-3 h-3" />{t}</Badge>
+                  ))}
                 </div>
-              ))}
+              </div>
+              <div><p className="text-xs text-muted-foreground mb-1">Nguồn gốc dữ liệu</p><p className="text-sm font-medium">Tổng hợp từ NHNN, GDT, CIC</p></div>
             </div>
-          </div>
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-semibold mb-1">Tổng quan</p>
+                <p className="text-sm text-foreground">Báo cáo tín dụng doanh nghiệp toàn diện cung cấp phân tích 360° về sức khỏe tín dụng của hơn 842.000 doanh nghiệp đang hoạt động tại Việt Nam.</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold mb-2">Nội dung bộ dữ liệu</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {["842.000 doanh nghiệp đang hoạt động", "Điểm tín dụng 0-1000 (cập nhật hàng tuần)", "Xếp hạng AAA → CCC theo chuẩn S&P", "Lịch sử thanh toán 5 năm gần nhất", "Nợ xấu nhóm 1-5", "Doanh thu & lợi nhuận 3 năm"].map((it, i) => (
+                    <div key={i} className="flex items-center gap-2 text-sm"><CheckCircle className="w-4 h-4 text-success shrink-0" /><span>{it}</span></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 2: Data structure */}
+          <section className="pt-4 border-t">
+            <p className="font-semibold text-base mb-3 flex items-center gap-2"><Database className="w-4 h-4 text-info" /> 2. Cấu trúc dữ liệu</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">API</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Tài liệu API</p><p className="text-sm font-medium text-info underline cursor-pointer">api-docs.pdf</p></div>
+            </div>
+          </section>
+
+          {/* Section 3: Pricing */}
+          <section className="pt-4 border-t">
+            <p className="font-semibold text-base mb-3 flex items-center gap-2"><DollarSign className="w-4 h-4 text-info" /> 3. Giá bán</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div><p className="text-xs text-muted-foreground mb-1">Chính sách khai thác</p><p className="text-sm font-medium">Phiên bản hiện tại và các phiên bản cập nhật</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Hình thức giá</p><p className="text-sm font-medium">Theo mức sử dụng</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Giá bán</p><p className="text-sm font-medium">2.000 ₫ / lượt gọi</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">VAT</p><p className="text-sm font-medium">Đã bao gồm</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Chu kỳ thanh toán</p><p className="text-sm font-medium">Trả trước (nạp quota)</p></div>
+            </div>
+          </section>
+
+          {/* Section 4: Policies */}
+          <section className="pt-4 border-t">
+            <p className="font-semibold text-base mb-3 flex items-center gap-2"><Shield className="w-4 h-4 text-info" /> 4. Chính sách</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div><p className="text-xs text-muted-foreground mb-1">Mục đích sử dụng</p><p className="text-sm font-medium">Thương mại</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Chính sách AI</p><p className="text-sm font-medium">Cho phép huấn luyện AI</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Chia sẻ dữ liệu</p><p className="text-sm font-medium">Không cho phép chia sẻ lại</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Hoàn tiền</p><p className="text-sm font-medium">Có hỗ trợ</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Thời hạn hoàn tiền</p><p className="text-sm font-medium">7 ngày</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Mức hoàn tiền tối đa</p><p className="text-sm font-medium">100%</p></div>
+              <div className="col-span-full"><p className="text-xs text-muted-foreground mb-1">Điều kiện hoàn tiền</p><p className="text-sm font-medium">Áp dụng khi dữ liệu sai schema &gt; 5% hoặc API downtime &gt; 1% trong tháng.</p></div>
+            </div>
+          </section>
         </CardContent>
       </Card>
 
-      {/* Top customers + Competitors — hidden in customer view */}
-      {!customerView && (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <Card className="xl:col-span-2">
-            <CardHeader>
-              <CardTitle className="text-lg">Top khách hàng mua sản phẩm này</CardTitle>
-              <p className="text-sm text-muted-foreground">Xếp theo doanh thu 12 tháng</p>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {topCustomers.map((c) => (
-                <div key={c.rank} className="flex items-center gap-4 p-3 border rounded-lg">
-                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-bold text-muted-foreground">
-                    {c.rank}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">{c.name}</p>
-                    <p className="text-xs text-muted-foreground">{c.orders} · {c.lastBuy}</p>
-                  </div>
-                  <p className="font-bold text-success text-sm">{c.revenue}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Đối thủ cạnh tranh</CardTitle>
-              <p className="text-sm text-muted-foreground">Sản phẩm tương tự trên Sàn</p>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {competitors.map((c) => (
-                <div key={c.name} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div>
-                    <p className="font-semibold text-sm">{c.name}</p>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Star className="w-3 h-3 text-warning fill-warning" /> {c.rating}
-                    </p>
-                  </div>
-                  <p className="font-medium text-sm">{c.price}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Data Quality */}
+      {/* Changelog - visible to both seller & customer */}
       <Card>
         <CardHeader>
-          <div>
-            <CardTitle className="text-lg">Chất lượng dữ liệu (Hội đồng thẩm định)</CardTitle>
-            <p className="text-sm text-muted-foreground">Điểm tổng: <strong>94,2/100</strong></p>
-          </div>
+          <CardTitle className="text-lg flex items-center gap-2"><RefreshCcw className="w-4 h-4" /> Lịch sử cập nhật phiên bản</CardTitle>
+          <p className="text-sm text-muted-foreground">{changelog.length} phiên bản</p>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4">
-            {qualityMetrics.map((m) => (
-              <div key={m.label} className="space-y-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">{m.label}</span>
-                  <span className="font-bold">{m.score}/100</span>
-                </div>
-                <Progress value={m.score} className="h-2" />
+        <CardContent className="space-y-3">
+          {changelog.map((c, i) => (
+            <div key={i} className="flex gap-4 p-3 border rounded-lg">
+              <div className="shrink-0 text-center min-w-[90px]">
+                <Badge variant="outline" className="font-mono">{c.version}</Badge>
+                <p className="text-xs text-muted-foreground mt-1">{c.date}</p>
               </div>
-            ))}
-          </div>
+              <p className="text-sm text-foreground">{c.note}</p>
+            </div>
+          ))}
         </CardContent>
       </Card>
 
-      {/* Reviews */}
+      {/* Top customers - seller only */}
+      {!customerView && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Top khách hàng mua sản phẩm này</CardTitle>
+            <p className="text-sm text-muted-foreground">Xếp theo doanh thu 12 tháng</p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {topCustomers.map((c) => (
+              <div key={c.rank} className="flex items-center gap-4 p-3 border rounded-lg">
+                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-bold text-muted-foreground">{c.rank}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm">{c.name}</p>
+                  <p className="text-xs text-muted-foreground">{c.orders} · {c.lastBuy}</p>
+                </div>
+                <p className="font-bold text-success text-sm">{c.revenue}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Reviews with reply */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Đánh giá sản phẩm</CardTitle>
           <p className="text-sm text-muted-foreground">{reviews.length} đánh giá · Trung bình 4,9/5</p>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           {reviews.map((r, i) => (
-            <div key={i} className={i > 0 ? "pt-4 border-t" : ""}>
+            <div key={r.id} className={i > 0 ? "pt-4 border-t" : ""}>
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
-                    {r.author.charAt(0)}
-                  </div>
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">{r.author.charAt(0)}</div>
                   <div>
                     <p className="text-sm font-semibold">{r.author}</p>
                     <p className="text-xs text-muted-foreground">{r.org}</p>
@@ -534,24 +450,102 @@ const SellerProductDetail = () => {
                 ))}
               </div>
               <p className="text-sm text-foreground ml-10">{r.content}</p>
+
+              {r.reply && (
+                <div className="ml-10 mt-2 p-3 bg-muted/40 border-l-2 border-info rounded">
+                  <p className="text-xs font-semibold text-info mb-1 flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán</p>
+                  <p className="text-sm">{r.reply}</p>
+                </div>
+              )}
+
+              {!customerView && !r.reply && (
+                <div className="ml-10 mt-2 space-y-2">
+                  <Textarea
+                    placeholder="Viết phản hồi cho đánh giá này..."
+                    value={replyDraft[r.id] || ""}
+                    onChange={(e) => setReplyDraft(prev => ({ ...prev, [r.id]: e.target.value }))}
+                    rows={2}
+                  />
+                  <Button size="sm" onClick={() => handleSubmitReply(r.id)} className="gap-1">
+                    <Send className="w-3 h-3" /> Gửi phản hồi
+                  </Button>
+                </div>
+              )}
             </div>
           ))}
         </CardContent>
       </Card>
 
+      {/* Lifecycle - seller only */}
+      {!customerView && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2"><History className="w-4 h-4" /> Tiến trình vòng đời sản phẩm</CardTitle>
+            <p className="text-sm text-muted-foreground">Lịch sử thao tác (chỉ hiển thị với bên bán)</p>
+          </CardHeader>
+          <CardContent>
+            <div className="relative pl-6 space-y-4">
+              <div className="absolute left-2 top-2 bottom-2 w-px bg-border" />
+              {[...lifecycle].reverse().map((e, i) => (
+                <div key={i} className="relative">
+                  <div className="absolute -left-[18px] top-1.5 w-3 h-3 rounded-full bg-info border-2 border-background" />
+                  <p className="text-sm font-semibold">{e.action}</p>
+                  <p className="text-xs text-muted-foreground">{e.date} · {e.actor}</p>
+                  {e.note && <p className="text-sm mt-1 text-muted-foreground italic">Ghi chú: {e.note}</p>}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Confirm Dialog */}
-      <AlertDialog open={confirmDialog.open} onOpenChange={(open) => setConfirmDialog(prev => ({ ...prev, open }))}>
+      <AlertDialog open={confirmDialog.open} onOpenChange={(open) => { setConfirmDialog(prev => ({ ...prev, open })); if (!open) setConfirmNote(""); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{confirmDialog.title}</AlertDialogTitle>
             <AlertDialogDescription>{confirmDialog.desc}</AlertDialogDescription>
           </AlertDialogHeader>
+          {confirmDialog.needNote && (
+            <div className="space-y-2">
+              <Label>{confirmDialog.noteLabel}</Label>
+              <Textarea value={confirmNote} onChange={(e) => setConfirmNote(e.target.value)} placeholder="Nhập ghi chú..." />
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDialog.action}>Xác nhận</AlertDialogAction>
+            <AlertDialogAction onClick={handleConfirm}>Xác nhận</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Version update dialog */}
+      <Dialog open={versionDialog} onOpenChange={setVersionDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cập nhật phiên bản mới</DialogTitle>
+            <DialogDescription>Cập nhật phiên bản dữ liệu mới không yêu cầu thẩm định lại. Để chỉnh sửa thông tin/giá/cấu hình, sử dụng nút "Chỉnh sửa" (sẽ phải gửi duyệt lại).</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Tên phiên bản (vd: v2.4.0)</Label>
+              <Input value={newVersion.version} onChange={(e) => setNewVersion(p => ({ ...p, version: e.target.value }))} placeholder="v2.4.0" />
+            </div>
+            <div>
+              <Label>Nội dung cập nhật</Label>
+              <Textarea value={newVersion.note} onChange={(e) => setNewVersion(p => ({ ...p, note: e.target.value }))} placeholder="Mô tả những thay đổi trong phiên bản này..." rows={4} />
+            </div>
+            <div className="flex items-center gap-3">
+              <input type="checkbox" id="keepOld" checked={newVersion.keepOld} onChange={(e) => setNewVersion(p => ({ ...p, keepOld: e.target.checked }))} />
+              <Label htmlFor="keepOld" className="cursor-pointer">Giữ nguyên phiên bản cũ (khách đang dùng có thể tiếp tục sử dụng)</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setVersionDialog(false)}>Hủy</Button>
+            <Button onClick={handleSaveVersion} className="gap-1"><Plus className="w-4 h-4" /> Phát hành phiên bản</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
