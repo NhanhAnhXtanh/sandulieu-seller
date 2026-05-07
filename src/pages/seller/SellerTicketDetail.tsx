@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,18 +9,36 @@ import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
+} from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
+} from "@/components/ui/alert-dialog";
+import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake } from "lucide-react";
 import { ticketsSeed, TicketStatus } from "./SellerTickets";
 import { toast } from "sonner";
 
-type Msg = { id: number; author: string; role: "Bên mua" | "Bên bán"; date: string; content: string };
+type Attachment = { name: string; size: number };
+type Msg = { id: number; author: string; org?: string; role: "Bên mua" | "Bên bán"; date: string; content: string; attachments?: Attachment[] };
 
 const initialMsgs: Msg[] = [
-  { id: 1, author: "Nguyễn Văn Hùng", role: "Bên mua", date: "05/05/2026 09:30", content: "Chào shop, mình gọi API /credit-score thấy trả về 500 với một số mã DN cụ thể (mã 0312345678). Nhờ shop hỗ trợ kiểm tra giúp." },
-  { id: 2, author: "Trần Thị Mai", role: "Bên bán", date: "05/05/2026 10:15", content: "Cảm ơn anh đã phản hồi. Bên em đang kiểm tra và sẽ cập nhật trong vòng 24h ạ." },
+  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", role: "Bên mua", date: "05/05/2026 09:30", content: "Chào shop, mình gọi API /credit-score thấy trả về 500 với một số mã DN cụ thể (mã 0312345678). Nhờ shop hỗ trợ kiểm tra giúp." },
+  { id: 2, author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán", date: "05/05/2026 10:15", content: "Cảm ơn anh đã phản hồi. Bên em đang kiểm tra và sẽ cập nhật trong vòng 24h ạ." },
 ];
 
 const orgMembers = ["Trần Thị Mai", "Phạm Văn B", "Nguyễn Thị Hồng", "Lê Quốc Việt"];
+
+const statusBadge: Record<TicketStatus, string> = {
+  "Mới": "bg-info text-info-foreground",
+  "Đang xử lý": "bg-warning text-warning-foreground",
+  "Đóng": "bg-muted text-muted-foreground",
+  "Chờ xác nhận GD": "bg-info text-info-foreground",
+  "Tạo giao dịch": "bg-success text-success-foreground",
+  "Từ chối": "bg-destructive text-destructive-foreground",
+  "Hết hạn": "bg-muted text-muted-foreground",
+};
 
 const SellerTicketDetail = () => {
   const { id } = useParams();
@@ -30,21 +48,40 @@ const SellerTicketDetail = () => {
   const [status, setStatus] = useState<TicketStatus>(ticket.status);
   const [msgs, setMsgs] = useState<Msg[]>(initialMsgs);
   const [reply, setReply] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [priority, setPriority] = useState(ticket.priority);
   const [category, setCategory] = useState(ticket.category);
   const [assignee, setAssignee] = useState(ticket.assignee === "Chưa phân công" ? "" : ticket.assignee);
   const [tags, setTags] = useState<string[]>(["Quan trọng"]);
   const [newTag, setNewTag] = useState("");
+  const [showTxn, setShowTxn] = useState(false);
 
-  const closed = status === "Đóng";
+  const closed = status === "Đóng" || status === "Hết hạn" || status === "Từ chối";
+  const readonly = closed;
+
+  // Transaction form
+  const [txn, setTxn] = useState({
+    code: `GD-${Date.now().toString().slice(-6)}`,
+    expiry: "",
+    sellerNote: "",
+  });
+
+  const handleFiles = (files: FileList | null) => {
+    if (!files) return;
+    const arr: Attachment[] = Array.from(files).map(f => ({ name: f.name, size: f.size }));
+    setAttachments(prev => [...prev, ...arr]);
+  };
 
   const handleSend = () => {
-    if (!reply.trim()) return;
+    if (!reply.trim() && attachments.length === 0) return;
     setMsgs(prev => [...prev, {
-      id: Date.now(), author: "Trần Thị Mai", role: "Bên bán",
-      date: new Date().toLocaleString("vi-VN"), content: reply.trim()
+      id: Date.now(), author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán",
+      date: new Date().toLocaleString("vi-VN"), content: reply.trim(),
+      attachments: attachments.length ? attachments : undefined,
     }]);
     setReply("");
+    setAttachments([]);
     if (status === "Mới") setStatus("Đang xử lý");
     toast.success("Đã gửi phản hồi");
   };
@@ -54,17 +91,21 @@ const SellerTicketDetail = () => {
     toast.success("Đã đóng ticket");
   };
 
+  const submitTxn = () => {
+    if (!txn.expiry) {
+      toast.error("Vui lòng nhập thời hạn hiệu lực");
+      return;
+    }
+    setStatus("Chờ xác nhận GD");
+    setShowTxn(false);
+    toast.success("Đã gửi giao dịch chờ bên mua xác nhận");
+  };
+
   const addTag = () => {
     const t = newTag.trim();
     if (!t || tags.includes(t)) return;
     setTags(prev => [...prev, t]);
     setNewTag("");
-  };
-
-  const statusBadge: Record<TicketStatus, string> = {
-    "Mới": "bg-info text-info-foreground",
-    "Đang xử lý": "bg-warning text-warning-foreground",
-    "Đóng": "bg-muted text-muted-foreground",
   };
 
   return (
@@ -87,11 +128,34 @@ const SellerTicketDetail = () => {
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">Yêu cầu bởi <span className="font-medium">{ticket.requester}</span> · {ticket.requestDate}</p>
           </div>
-          {!closed && (
-            <Button variant="outline" className="gap-2" onClick={handleClose}>
-              <CheckCircle2 className="w-4 h-4" /> Đóng ticket
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {status === "Đang xử lý" && (
+              <Button className="gap-2" onClick={() => setShowTxn(true)}>
+                <Handshake className="w-4 h-4" /> Khởi tạo giao dịch
+              </Button>
+            )}
+            {!readonly && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <CheckCircle2 className="w-4 h-4" /> Đóng ticket
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Xác nhận đóng ticket?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Sau khi đóng, ticket sẽ chuyển sang chế độ chỉ xem và không thể phản hồi thêm.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Hủy</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleClose}>Đóng ticket</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
         </CardHeader>
       </Card>
 
@@ -102,20 +166,47 @@ const SellerTicketDetail = () => {
             {msgs.map(m => (
               <div key={m.id} className={`p-3 rounded-lg border-l-4 ${m.role === "Bên bán" ? "border-info bg-info/5" : "border-muted bg-muted/30"}`}>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-sm font-semibold">{m.author} <span className="text-xs font-normal text-muted-foreground">· {m.role}</span></p>
+                  <p className="text-sm font-semibold">
+                    {m.author}
+                    {m.org && <span className="text-xs font-normal text-muted-foreground"> · {m.org}</span>}
+                    <span className="text-xs font-normal text-muted-foreground"> · {m.role}</span>
+                  </p>
                   <p className="text-xs text-muted-foreground">{m.date}</p>
                 </div>
                 <p className="text-sm whitespace-pre-wrap">{m.content}</p>
+                {m.attachments && m.attachments.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {m.attachments.map((a, i) => (
+                      <Badge key={i} variant="outline" className="gap-1 font-normal">
+                        <Paperclip className="w-3 h-3" /> {a.name}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
-            {!closed ? (
+            {!readonly && (
               <div className="space-y-2 pt-3 border-t">
                 <Label>Phản hồi bên mua</Label>
                 <Textarea rows={3} value={reply} onChange={e => setReply(e.target.value)} placeholder="Nhập nội dung phản hồi..." />
-                <Button onClick={handleSend} className="gap-2"><Send className="w-4 h-4" /> Gửi phản hồi</Button>
+                {attachments.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {attachments.map((a, i) => (
+                      <Badge key={i} variant="outline" className="gap-1 font-normal">
+                        <Paperclip className="w-3 h-3" /> {a.name}
+                        <button onClick={() => setAttachments(prev => prev.filter((_, idx) => idx !== i))}><X className="w-3 h-3" /></button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <input ref={fileRef} type="file" multiple className="hidden" onChange={e => { handleFiles(e.target.files); if (fileRef.current) fileRef.current.value = ""; }} />
+                  <Button variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}>
+                    <Paperclip className="w-4 h-4" /> Đính kèm
+                  </Button>
+                  <Button onClick={handleSend} className="gap-2"><Send className="w-4 h-4" /> Gửi phản hồi</Button>
+                </div>
               </div>
-            ) : (
-              <p className="text-sm text-muted-foreground italic pt-3 border-t">Ticket đã đóng — chỉ xem lại nội dung.</p>
             )}
           </CardContent>
         </Card>
@@ -126,7 +217,7 @@ const SellerTicketDetail = () => {
             <CardContent className="space-y-3">
               <div>
                 <Label className="text-xs">Người xử lý</Label>
-                <Select value={assignee} onValueChange={setAssignee} disabled={closed}>
+                <Select value={assignee} onValueChange={setAssignee} disabled={readonly}>
                   <SelectTrigger><SelectValue placeholder="Chọn thành viên" /></SelectTrigger>
                   <SelectContent>
                     {orgMembers.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
@@ -141,7 +232,7 @@ const SellerTicketDetail = () => {
             <CardContent className="space-y-3">
               <div>
                 <Label className="text-xs">Độ ưu tiên</Label>
-                <Select value={priority} onValueChange={(v) => setPriority(v as typeof priority)} disabled={closed}>
+                <Select value={priority} onValueChange={(v) => setPriority(v as typeof priority)} disabled={readonly}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {["Thấp", "Trung bình", "Cao", "Khẩn cấp"].map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -150,7 +241,7 @@ const SellerTicketDetail = () => {
               </div>
               <div>
                 <Label className="text-xs">Phân loại</Label>
-                <Select value={category} onValueChange={setCategory} disabled={closed}>
+                <Select value={category} onValueChange={setCategory} disabled={readonly}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {["Hỗ trợ kỹ thuật", "Lỗi dữ liệu", "Yêu cầu tính năng", "Tư vấn sử dụng", "Khác"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -163,11 +254,11 @@ const SellerTicketDetail = () => {
                   {tags.map(t => (
                     <Badge key={t} variant="outline" className="gap-1">
                       {t}
-                      {!closed && <button onClick={() => setTags(prev => prev.filter(x => x !== t))}><X className="w-3 h-3" /></button>}
+                      {!readonly && <button onClick={() => setTags(prev => prev.filter(x => x !== t))}><X className="w-3 h-3" /></button>}
                     </Badge>
                   ))}
                 </div>
-                {!closed && (
+                {!readonly && (
                   <div className="flex gap-2">
                     <Input value={newTag} onChange={e => setNewTag(e.target.value)} placeholder="Thêm tag mới..." onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} />
                     <Button size="icon" variant="outline" onClick={addTag}><Plus className="w-4 h-4" /></Button>
@@ -178,6 +269,72 @@ const SellerTicketDetail = () => {
           </Card>
         </div>
       </div>
+
+      {/* Create Transaction Dialog */}
+      <Dialog open={showTxn} onOpenChange={setShowTxn}>
+        <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Handshake className="w-5 h-5" /> Khởi tạo giao dịch</DialogTitle>
+            <DialogDescription>Bên mua sẽ nhận được yêu cầu xác nhận sau khi gửi.</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5">
+            <div>
+              <h4 className="text-sm font-semibold mb-2">Thông tin giao dịch</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Mã giao dịch</Label>
+                  <Input value={txn.code} onChange={e => setTxn({ ...txn, code: e.target.value })} />
+                </div>
+                <div>
+                  <Label className="text-xs">Ticket nguồn</Label>
+                  <Input value={ticket.id} disabled />
+                </div>
+                <div className="col-span-2">
+                  <Label className="text-xs">Sản phẩm</Label>
+                  <Input value={ticket.product} disabled />
+                </div>
+                <div>
+                  <Label className="text-xs">Bên mua</Label>
+                  <Input value={ticket.requester} disabled />
+                </div>
+                <div>
+                  <Label className="text-xs">Bên bán</Label>
+                  <Input value="Trần Thị Mai (Sàn Dữ liệu Việt)" disabled />
+                </div>
+                <div className="col-span-2">
+                  <Label className="text-xs">Ghi chú thêm bên bán</Label>
+                  <Textarea rows={2} value={txn.sellerNote} onChange={e => setTxn({ ...txn, sellerNote: e.target.value })} placeholder="Bổ sung thông tin liên hệ, điều khoản..." />
+                </div>
+                <div className="col-span-2">
+                  <Label className="text-xs">Thời hạn hiệu lực *</Label>
+                  <Input type="date" value={txn.expiry} onChange={e => setTxn({ ...txn, expiry: e.target.value })} />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold mb-2">Thông tin sản phẩm</h4>
+              <div className="p-3 rounded-lg bg-muted text-sm space-y-1">
+                <p><span className="text-muted-foreground">Tên sản phẩm:</span> {ticket.product}</p>
+                <p><span className="text-muted-foreground">Danh mục:</span> Tài chính – Tín dụng</p>
+                <p><span className="text-muted-foreground">Định dạng:</span> API</p>
+                <p><span className="text-muted-foreground">Phiên bản hiện tại:</span> v1.2.0</p>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold mb-2 flex items-center gap-2"><FileText className="w-4 h-4" /> Tài liệu đính kèm</h4>
+              <Button variant="outline" className="gap-2"><Paperclip className="w-4 h-4" /> Thêm tài liệu</Button>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowTxn(false)}>Hủy</Button>
+            <Button onClick={submitTxn}>Gửi giao dịch</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
