@@ -737,46 +737,123 @@ const SellerProductNew = () => {
           )}
 
           {/* Step 3: Pricing */}
-          {currentStep === 3 && (
+          {currentStep === 3 && (() => {
+            const isApi = dataFormats.includes("API") && !dataFormats.includes("File") && !dataFormats.includes("DB");
+            const hasFileDb = dataFormats.includes("File") || dataFormats.includes("DB");
+            const isUsage = isApi && priceModeApi === "usage";
+            const isFixed = hasFileDb && priceModeFileDb === "fixed";
+            const showPriceInput = isFixed || isUsage;
+            return (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bước 3: Giá bán</CardTitle>
-                <p className="text-sm text-muted-foreground">Thiết lập giá bán và các gói dịch vụ</p>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
+              <CardContent className="space-y-5 pt-6">
+                {hasFileDb && (
                   <div className="space-y-2">
-                    <Label>Giá bán *</Label>
-                    <Input placeholder="vd: 48.000.000" value={fixedPrice} onChange={(e) => setFixedPrice(e.target.value)} />
+                    <Label>Chính sách khai thác *</Label>
+                    <RadioGroup value={exploitPolicy} onValueChange={(v) => setExploitPolicy(v as any)} className="flex flex-col gap-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="current" />
+                        <span className="text-sm">Chỉ phiên bản hiện tại</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="current_updates" />
+                        <span className="text-sm">Phiên bản hiện tại và các phiên bản cập nhật</span>
+                      </label>
+                    </RadioGroup>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Đơn vị tính *</Label>
-                    <Select value={priceUnit} onValueChange={setPriceUnit}>
-                      <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
-                        <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
-                        <SelectItem value="vnd-bo-nam">VNĐ/bộ/năm</SelectItem>
-                        <SelectItem value="vnd-bo-1lan">VND/bộ (1 lần)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                )}
 
                 <div className="space-y-2">
-                  <Label>Format bàn giao</Label>
-                  <div className="flex gap-4">
-                    {["File", "DB"].map(fmt => (
-                      <label key={fmt} className="flex items-center gap-2 cursor-pointer">
-                        <Checkbox checked={deliveryFormats.includes(fmt)} onCheckedChange={() => toggleDeliveryFormat(fmt)} />
-                        <span className="text-sm font-medium">{fmt}</span>
+                  <Label>Giá bán *</Label>
+                  {hasFileDb ? (
+                    <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="fixed" /> <span className="text-sm">Giá cố định</span>
                       </label>
-                    ))}
-                  </div>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
+                      </label>
+                    </RadioGroup>
+                  ) : isApi ? (
+                    <RadioGroup value={priceModeApi} onValueChange={(v) => setPriceModeApi(v as any)} className="flex gap-6">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="usage" /> <span className="text-sm">Theo mức sử dụng</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
+                      </label>
+                    </RadioGroup>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình giá bán.</p>
+                  )}
                 </div>
+
+                {showPriceInput && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Mức giá *</Label>
+                      <Input
+                        placeholder={isUsage ? "vd: 1.000" : "vd: 48.000.000"}
+                        value={isUsage ? usagePrice : fixedPrice}
+                        onChange={(e) => isUsage ? setUsagePrice(e.target.value) : setFixedPrice(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Đơn vị tính *</Label>
+                      <Select value={priceUnit} onValueChange={setPriceUnit}>
+                        <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
+                        <SelectContent>
+                          {isFixed && (
+                            <>
+                              <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
+                              <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
+                              <SelectItem value="vnd-bo-nam">VND/bộ/năm</SelectItem>
+                              <SelectItem value="vnd-bo">VND/bộ</SelectItem>
+                            </>
+                          )}
+                          {isUsage && (
+                            <>
+                              <SelectItem value="vnd-luot">VND/lượt gọi</SelectItem>
+                              <SelectItem value="vnd-1000luot">VND/1000 lượt gọi</SelectItem>
+                              <SelectItem value="vnd-thang">VND/tháng</SelectItem>
+                            </>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {showPriceInput && (
+                  <div className="space-y-2">
+                    <Label>Giá đã gồm VAT hay chưa? *</Label>
+                    <RadioGroup value={vatStatus} onValueChange={(v) => setVatStatus(v as any)} className="flex gap-6">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="included" /> <span className="text-sm">Đã bao gồm VAT</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="excluded" /> <span className="text-sm">Chưa bao gồm VAT</span>
+                      </label>
+                    </RadioGroup>
+                  </div>
+                )}
+
+                {isUsage && (
+                  <div className="space-y-2">
+                    <Label>Chu kỳ thanh toán *</Label>
+                    <RadioGroup value={paymentTerm} onValueChange={(v) => setPaymentTerm(v as any)} className="flex flex-col gap-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="postpaid" /> <span className="text-sm">Trả sau (theo lượt gọi thực tế)</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <RadioGroupItem value="prepaid" /> <span className="text-sm">Trả trước (nạp quota)</span>
+                      </label>
+                    </RadioGroup>
+                  </div>
+                )}
               </CardContent>
             </Card>
-          )}
+            );
+          })()}
 
           {/* Step 4: Publish */}
           {/* Step 4: Payment */}
