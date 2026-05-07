@@ -487,17 +487,38 @@ const SellerProductDetail = () => {
               </div>
               <p className="text-sm text-foreground ml-10">{r.content}</p>
 
-              {r.reply && (
-                <div className="ml-10 mt-2 p-3 bg-muted/40 border-l-2 border-info rounded">
-                  <p className="text-xs font-semibold text-info mb-1 flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán</p>
-                  <p className="text-sm">{r.reply}</p>
+              {r.replies.length > 0 && (
+                <div className="ml-10 mt-2 space-y-2">
+                  {r.replies.map(rep => (
+                    <div key={rep.id} className="p-3 bg-muted/40 border-l-2 border-info rounded">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-xs font-semibold text-info flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán · {rep.date}</p>
+                        {!customerView && editingReply?.replyId !== rep.id && (
+                          <Button size="sm" variant="ghost" className="h-6 px-2 text-xs gap-1" onClick={() => { setEditingReply({ reviewId: r.id, replyId: rep.id }); setEditDraft(rep.content); }}>
+                            <Pencil className="w-3 h-3" /> Sửa
+                          </Button>
+                        )}
+                      </div>
+                      {editingReply?.replyId === rep.id ? (
+                        <div className="space-y-2">
+                          <Textarea value={editDraft} onChange={(e) => setEditDraft(e.target.value)} rows={2} />
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={handleSaveEditReply}>Lưu</Button>
+                            <Button size="sm" variant="outline" onClick={() => { setEditingReply(null); setEditDraft(""); }}>Hủy</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm">{rep.content}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {!customerView && !r.reply && (
+              {!customerView && (
                 <div className="ml-10 mt-2 space-y-2">
                   <Textarea
-                    placeholder="Viết phản hồi cho đánh giá này..."
+                    placeholder={r.replies.length > 0 ? "Gửi phản hồi tiếp theo..." : "Viết phản hồi cho đánh giá này..."}
                     value={replyDraft[r.id] || ""}
                     onChange={(e) => setReplyDraft(prev => ({ ...prev, [r.id]: e.target.value }))}
                     rows={2}
