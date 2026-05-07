@@ -67,7 +67,7 @@ const SellerTickets = () => {
     return true;
   });
 
-  const columns: TicketStatus[] = ["Mới", "Đang xử lý", "Đóng"];
+  const columns: TicketStatus[] = ["Mới", "Đang xử lý", "Chờ xác nhận GD", "Tạo giao dịch", "Từ chối", "Hết hạn", "Đóng"];
 
   return (
     <div className="space-y-6">
