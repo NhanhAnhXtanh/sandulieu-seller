@@ -21,8 +21,9 @@ import {
 import {
   ArrowLeft, ArrowRight, Upload, Plus, Info, FileText,
   Database, DollarSign, Send, X, CheckCircle, Save,
-  CreditCard, Undo2, HardDrive, AlertTriangle, Star, StarOff
+  AlertTriangle, Star, StarOff, Shield, HelpCircle
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
