@@ -87,10 +87,13 @@ const SellerTickets = () => {
       </div>
 
       <Card>
-        <CardContent className="p-4 grid grid-cols-1 md:grid-cols-6 gap-3">
-          <div className="md:col-span-2 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input placeholder="Tìm theo mã, sản phẩm, người yêu cầu..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
+        <CardContent className="p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+          <div className="md:col-span-2">
+            <Label className="text-xs invisible">Tìm kiếm</Label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Tìm theo mã, sản phẩm, người yêu cầu..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
+            </div>
           </div>
           <div>
             <Label className="text-xs">Từ ngày</Label>
@@ -106,9 +109,9 @@ const SellerTickets = () => {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
-                <SelectItem value="Mới">Mới</SelectItem>
-                <SelectItem value="Đang xử lý">Đang xử lý</SelectItem>
-                <SelectItem value="Đóng">Đóng</SelectItem>
+                {(["Mới","Đang xử lý","Chờ xác nhận GD","Tạo giao dịch","Từ chối","Hết hạn","Đóng"] as TicketStatus[]).map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
