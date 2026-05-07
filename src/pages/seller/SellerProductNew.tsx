@@ -458,14 +458,18 @@ const SellerProductNew = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Định dạng dữ liệu *</Label>
-                    <div className="flex flex-wrap gap-4 pt-2">
+                    <RadioGroup
+                      value={dataFormats[0] || ""}
+                      onValueChange={(v) => setDataFormats([v])}
+                      className="flex flex-wrap gap-6 pt-2"
+                    >
                       {["File", "DB", "API"].map(fmt => (
                         <label key={fmt} className="flex items-center gap-2 cursor-pointer">
-                          <Checkbox checked={dataFormats.includes(fmt)} onCheckedChange={() => toggleFormat(fmt)} />
+                          <RadioGroupItem value={fmt} />
                           <span className="text-sm font-medium">{fmt}</span>
                         </label>
                       ))}
-                    </div>
+                    </RadioGroup>
                   </div>
                   {(dataFormats.includes("File") || dataFormats.includes("DB")) && (
                     <div className="space-y-2">
@@ -483,6 +487,23 @@ const SellerProductNew = () => {
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua sandbox</span>
+                        </label>
+                      </RadioGroup>
+                    </div>
+                  )}
+                  {dataFormats.includes("API") && (
+                    <div className="space-y-2">
+                      <Label>Hình thức khai thác *</Label>
+                      <RadioGroup
+                        value={apiExploit}
+                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox")}
+                        className="flex gap-6 pt-2"
+                      >
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="gateway" /> <span className="text-sm">API Gateway</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua Sandbox</span>
                         </label>
                       </RadioGroup>
                     </div>
