@@ -53,6 +53,8 @@ import SellerNewsDetail from "./pages/seller/SellerNewsDetail.tsx";
 import SellerTradeFormats from "./pages/seller/SellerTradeFormats.tsx";
 import SellerFAQ from "./pages/seller/SellerFAQ.tsx";
 import SellerFeedback from "./pages/seller/SellerFeedback.tsx";
+import SellerTickets from "./pages/seller/SellerTickets.tsx";
+import SellerTicketDetail from "./pages/seller/SellerTicketDetail.tsx";
 
 
 const queryClient = new QueryClient();
@@ -108,8 +110,9 @@ const App = () => (
             <Route path="crm" element={<SellerCRM />} />
             <Route path="reviews" element={<SellerRatings />} />
             <Route path="ratings" element={<SellerRatings />} />
-            <Route path="comments" element={<SellerComments />} />
-            <Route path="complaints" element={<SellerComplaints />} />
+            <Route path="comments" element={<SellerRatings />} />
+            <Route path="tickets" element={<SellerTickets />} />
+            <Route path="tickets/:id" element={<SellerTicketDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
             <Route path="support" element={<SellerSupport />} />
