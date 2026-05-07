@@ -1221,7 +1221,7 @@ const SellerProductNew = () => {
               { label: "Đã định nghĩa giá bán", done: pricingMethod === "fixed" ? !!(fixedPrice && priceUnit) : !!usagePrice },
               { label: "Đã chọn phương thức thanh toán", done: paymentMethods.length > 0 },
               { label: "Đã khai báo chính sách hoàn tiền", done: !refundEnabled || !!(refundWindow && refundRate) },
-              { label: "Cấu hình kho lưu trữ (nếu có)", done: !needsStorage || !!(storageProvider && storageRegion && storageQuota) },
+              
               { label: "Tuân thủ Nghị định 13/2023/NĐ-CP về dữ liệu cá nhân", done: true },
             ].map((c, i) => (
               <div key={i} className="flex items-center gap-3 p-3 border rounded-lg">
