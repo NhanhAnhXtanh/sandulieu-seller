@@ -767,7 +767,7 @@ const SellerProductNew = () => {
             return (
             <Card>
               <CardContent className="space-y-5 pt-6">
-                {hasFileDb && (
+                {(hasFileDb || isApi) && (
                   <div className="space-y-2">
                     <Label>Chính sách khai thác *</Label>
                     <RadioGroup value={exploitPolicy} onValueChange={(v) => setExploitPolicy(v as any)} className="flex flex-col gap-2">
