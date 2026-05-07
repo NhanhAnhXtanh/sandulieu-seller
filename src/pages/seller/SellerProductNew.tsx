@@ -32,10 +32,8 @@ const steps = [
   { num: 1, icon: Database, label: "Thông tin chung" },
   { num: 2, icon: FileText, label: "Cấu trúc dữ liệu" },
   { num: 3, icon: DollarSign, label: "Giá bán" },
-  { num: 4, icon: CreditCard, label: "Thông tin thanh toán" },
-  { num: 5, icon: Undo2, label: "Chính sách hoàn tiền" },
-  { num: 6, icon: HardDrive, label: "Kho lưu trữ" },
-  { num: 7, icon: Send, label: "Xuất bản" },
+  { num: 4, icon: Shield, label: "Chính sách" },
+  { num: 5, icon: Send, label: "Xuất bản" },
 ];
 
 const SellerProductNew = () => {
