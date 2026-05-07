@@ -380,16 +380,40 @@ const SellerProductDetail = () => {
           {/* Section 2: Data structure */}
           <section className="pt-4 border-t">
             <p className="font-semibold text-base mb-3 flex items-center gap-2"><Database className="w-4 h-4 text-info" /> 2. Cấu trúc dữ liệu</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">API</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Tài liệu API</p><p className="text-sm font-medium text-info underline cursor-pointer">api-docs.pdf</p></div>
-            </div>
+            {productFormat === "api" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">API</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tài liệu API</p><p className="text-sm font-medium text-info underline cursor-pointer">api-docs.pdf</p></div>
+              </div>
+            ) : productFormat === "file" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">File</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Loại file</p><p className="text-sm font-medium">CSV / Parquet</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">2,4 GB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Số bản ghi</p><p className="text-sm font-medium">842.000 dòng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">data-v2.3.csv</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">data-dictionary.pdf</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Encoding</p><p className="text-sm font-medium">UTF-8</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng quý</p></div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">DB (Database)</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Loại DB</p><p className="text-sm font-medium">PostgreSQL 15</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Số bảng</p><p className="text-sm font-medium">12 bảng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">8,2 GB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">dump-v2.3.sql</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">schema-doc.pdf</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức bàn giao</p><p className="text-sm font-medium">Dump file + restore script</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng tháng</p></div>
+              </div>
+            )}
           </section>
 
           {/* Section 3: Pricing */}
