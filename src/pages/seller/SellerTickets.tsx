@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Search, List, LayoutGrid, Ticket as TicketIcon } from "lucide-react";
 
-export type TicketStatus = "Mới" | "Đang xử lý" | "Đóng";
+export type TicketStatus = "Mới" | "Đang xử lý" | "Đóng" | "Chờ xác nhận GD" | "Tạo giao dịch" | "Từ chối" | "Hết hạn";
 export interface Ticket {
   id: string; product: string; productId: string;
   requester: string; requestDate: string; status: TicketStatus;
