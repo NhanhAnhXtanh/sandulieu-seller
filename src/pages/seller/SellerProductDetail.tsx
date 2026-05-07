@@ -67,6 +67,9 @@ const SellerProductDetail = () => {
   const [searchParams] = useSearchParams();
   const customerView = searchParams.get("customerView") === "1";
   const initialStatus = (searchParams.get("status") as ProductStatus) || "Đang bán";
+  const productFormat = (searchParams.get("format") as "file" | "db" | "api") || "api";
+  // demo: assume there ARE customers using the old version (so toggling off "keepOld" should error)
+  const customersOnOldVersion = 7;
 
   const [status, setStatus] = useState<ProductStatus>(initialStatus);
   const [stoppedBySeller, setStoppedBySeller] = useState(true);
@@ -74,8 +77,13 @@ const SellerProductDetail = () => {
   const [changelog, setChangelog] = useState(initialChangelog);
   const [lifecycle, setLifecycle] = useState(initialLifecycle);
   const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
+  const [editingReply, setEditingReply] = useState<{ reviewId: number; replyId: number } | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const [versionDialog, setVersionDialog] = useState(false);
-  const [newVersion, setNewVersion] = useState({ version: "", note: "", keepOld: true });
+  const [newVersion, setNewVersion] = useState({
+    code: "", name: "", note: "", keepOld: true,
+    fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: ""
+  });
 
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean; title: string; desc: string; needNote?: boolean; noteLabel?: string; action: (note?: string) => void;
