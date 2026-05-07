@@ -753,6 +753,7 @@ const SellerProductNew = () => {
                     </div>
                   )}
                 </div>
+                )}
               </CardContent>
             </Card>
           )}
