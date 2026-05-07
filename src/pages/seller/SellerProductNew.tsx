@@ -111,18 +111,17 @@ const SellerProductNew = () => {
   const [paymentNote, setPaymentNote] = useState("");
   const [vatIncluded, setVatIncluded] = useState(true);
 
-  // Step 5: Refund
+  // Step 4: Usage Policy
+  const [usagePurpose, setUsagePurpose] = useState<"commercial" | "internal" | "research" | "contract">("commercial");
+  const [aiPolicy, setAiPolicy] = useState<"no_ai" | "allow_ai">("no_ai");
+  const [sharePolicy, setSharePolicy] = useState<"no_share" | "internal_share" | "partner_share" | "redistribute">("no_share");
+
+  // Step 4: Refund (merged into Chính sách)
   const [refundEnabled, setRefundEnabled] = useState(true);
   const [refundWindow, setRefundWindow] = useState("7");
   const [refundRate, setRefundRate] = useState("100");
   const [refundConditions, setRefundConditions] = useState("Hoàn tiền 100% nếu dữ liệu bàn giao không đúng schema đã công bố hoặc bị lỗi quá 5%.");
 
-  // Step 6: Storage
-  const [needsStorage, setNeedsStorage] = useState(false);
-  const [storageProvider, setStorageProvider] = useState("");
-  const [storageRegion, setStorageRegion] = useState("");
-  const [storageQuota, setStorageQuota] = useState("");
-  const [storageRetention, setStorageRetention] = useState("");
 
   // Step 2 file uploads
   const [sampleFile, setSampleFile] = useState("");
