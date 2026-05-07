@@ -40,16 +40,17 @@ const topCustomers = [
   { rank: 3, name: "VietinBank", orders: "14 đơn", lastBuy: "Mua gần nhất 1 ngày trước", revenue: "672.000.000 ₫" },
 ];
 
-const initialReviews = [
-  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", reply: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." },
-  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", reply: "" },
-  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", reply: "" },
+type Reply = { id: number; author: string; date: string; content: string };
+const initialReviews: Array<{ id: number; author: string; org: string; date: string; stars: number; content: string; replies: Reply[] }> = [
+  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." }] },
+  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", replies: [] },
+  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", replies: [] },
 ];
 
 const initialChangelog = [
-  { date: "02/04/2026", version: "v2.3.0", note: "Bổ sung 12.000 doanh nghiệp mới ngành công nghệ. Cập nhật điểm tín dụng quý 1/2026." },
-  { date: "15/01/2026", version: "v2.2.0", note: "Tối ưu schema response, giảm 30% kích thước payload. Bổ sung trường ngành nghề chi tiết VSIC cấp 4." },
-  { date: "10/10/2025", version: "v2.1.0", note: "Cập nhật xếp hạng theo chuẩn S&P mới. Thêm chỉ số nợ xấu nhóm 5." },
+  { date: "02/04/2026", version: "v2.3.0", versionName: "Bổ sung doanh nghiệp công nghệ Q1/2026", note: "Bổ sung 12.000 doanh nghiệp mới ngành công nghệ. Cập nhật điểm tín dụng quý 1/2026." },
+  { date: "15/01/2026", version: "v2.2.0", versionName: "Tối ưu schema response", note: "Tối ưu schema response, giảm 30% kích thước payload. Bổ sung trường ngành nghề chi tiết VSIC cấp 4." },
+  { date: "10/10/2025", version: "v2.1.0", versionName: "Cập nhật chuẩn S&P", note: "Cập nhật xếp hạng theo chuẩn S&P mới. Thêm chỉ số nợ xấu nhóm 5." },
 ];
 
 const initialLifecycle = [
