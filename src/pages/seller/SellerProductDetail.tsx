@@ -40,16 +40,17 @@ const topCustomers = [
   { rank: 3, name: "VietinBank", orders: "14 đơn", lastBuy: "Mua gần nhất 1 ngày trước", revenue: "672.000.000 ₫" },
 ];
 
-const initialReviews = [
-  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", reply: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." },
-  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", reply: "" },
-  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", reply: "" },
+type Reply = { id: number; author: string; date: string; content: string };
+const initialReviews: Array<{ id: number; author: string; org: string; date: string; stars: number; content: string; replies: Reply[] }> = [
+  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." }] },
+  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", replies: [] },
+  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", replies: [] },
 ];
 
 const initialChangelog = [
-  { date: "02/04/2026", version: "v2.3.0", note: "Bổ sung 12.000 doanh nghiệp mới ngành công nghệ. Cập nhật điểm tín dụng quý 1/2026." },
-  { date: "15/01/2026", version: "v2.2.0", note: "Tối ưu schema response, giảm 30% kích thước payload. Bổ sung trường ngành nghề chi tiết VSIC cấp 4." },
-  { date: "10/10/2025", version: "v2.1.0", note: "Cập nhật xếp hạng theo chuẩn S&P mới. Thêm chỉ số nợ xấu nhóm 5." },
+  { date: "02/04/2026", version: "v2.3.0", versionName: "Bổ sung doanh nghiệp công nghệ Q1/2026", note: "Bổ sung 12.000 doanh nghiệp mới ngành công nghệ. Cập nhật điểm tín dụng quý 1/2026." },
+  { date: "15/01/2026", version: "v2.2.0", versionName: "Tối ưu schema response", note: "Tối ưu schema response, giảm 30% kích thước payload. Bổ sung trường ngành nghề chi tiết VSIC cấp 4." },
+  { date: "10/10/2025", version: "v2.1.0", versionName: "Cập nhật chuẩn S&P", note: "Cập nhật xếp hạng theo chuẩn S&P mới. Thêm chỉ số nợ xấu nhóm 5." },
 ];
 
 const initialLifecycle = [
@@ -66,6 +67,9 @@ const SellerProductDetail = () => {
   const [searchParams] = useSearchParams();
   const customerView = searchParams.get("customerView") === "1";
   const initialStatus = (searchParams.get("status") as ProductStatus) || "Đang bán";
+  const productFormat = (searchParams.get("format") as "file" | "db" | "api") || "api";
+  // demo: assume there ARE customers using the old version (so toggling off "keepOld" should error)
+  const customersOnOldVersion = 7;
 
   const [status, setStatus] = useState<ProductStatus>(initialStatus);
   const [stoppedBySeller, setStoppedBySeller] = useState(true);
@@ -73,8 +77,13 @@ const SellerProductDetail = () => {
   const [changelog, setChangelog] = useState(initialChangelog);
   const [lifecycle, setLifecycle] = useState(initialLifecycle);
   const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
+  const [editingReply, setEditingReply] = useState<{ reviewId: number; replyId: number } | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const [versionDialog, setVersionDialog] = useState(false);
-  const [newVersion, setNewVersion] = useState({ version: "", note: "", keepOld: true });
+  const [newVersion, setNewVersion] = useState({
+    code: "", name: "", note: "", keepOld: true,
+    fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: ""
+  });
 
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean; title: string; desc: string; needNote?: boolean; noteLabel?: string; action: (note?: string) => void;
@@ -154,25 +163,52 @@ const SellerProductDetail = () => {
     "Ngừng bán": "bg-muted text-muted-foreground",
   };
 
-  const handleSubmitReply = (id: number) => {
-    const text = (replyDraft[id] || "").trim();
+  const handleSubmitReply = (reviewId: number) => {
+    const text = (replyDraft[reviewId] || "").trim();
     if (!text) return;
-    setReviews(prev => prev.map(r => r.id === id ? { ...r, reply: text } : r));
-    setReplyDraft(prev => ({ ...prev, [id]: "" }));
+    const date = new Date().toLocaleDateString("vi-VN");
+    setReviews(prev => prev.map(r => r.id === reviewId
+      ? { ...r, replies: [...r.replies, { id: Date.now(), author: "Bên bán", date, content: text }] }
+      : r));
+    setReplyDraft(prev => ({ ...prev, [reviewId]: "" }));
     toast.success("Đã gửi phản hồi");
   };
 
+  const handleSaveEditReply = () => {
+    if (!editingReply) return;
+    const text = editDraft.trim();
+    if (!text) return;
+    setReviews(prev => prev.map(r => r.id === editingReply.reviewId
+      ? { ...r, replies: r.replies.map(rep => rep.id === editingReply.replyId ? { ...rep, content: text } : rep) }
+      : r));
+    setEditingReply(null);
+    setEditDraft("");
+    toast.success("Đã cập nhật phản hồi");
+  };
+
   const handleSaveVersion = () => {
-    if (!newVersion.version.trim() || !newVersion.note.trim()) {
-      toast.error("Vui lòng nhập tên phiên bản và nội dung cập nhật");
+    if (!newVersion.code.trim() || !newVersion.name.trim() || !newVersion.note.trim()) {
+      toast.error("Vui lòng nhập đầy đủ Mã, Tên phiên bản và Nội dung cập nhật");
+      return;
+    }
+    if (productFormat !== "api" && !newVersion.fileData.trim()) {
+      toast.error("Vui lòng cung cấp File dữ liệu");
+      return;
+    }
+    if (productFormat === "api" && (!newVersion.baseUrl.trim() || !newVersion.schema.trim())) {
+      toast.error("Vui lòng cung cấp Base URL và Schema response mẫu");
+      return;
+    }
+    if (!newVersion.keepOld && customersOnOldVersion > 0) {
+      toast.error(`Không thể hủy phiên bản cũ — đang có ${customersOnOldVersion} khách hàng sử dụng. Bắt buộc giữ phiên bản cũ.`);
       return;
     }
     const date = new Date().toLocaleDateString("vi-VN");
-    setChangelog(prev => [{ date, version: newVersion.version, note: newVersion.note }, ...prev]);
-    addLifecycle(`Cập nhật phiên bản ${newVersion.version}`, newVersion.keepOld ? "Giữ nguyên phiên bản cũ" : "Hủy phiên bản cũ");
+    setChangelog(prev => [{ date, version: newVersion.code, versionName: newVersion.name, note: newVersion.note }, ...prev]);
+    addLifecycle(`Cập nhật phiên bản ${newVersion.code} - ${newVersion.name}`, newVersion.keepOld ? "Giữ nguyên phiên bản cũ" : "Hủy phiên bản cũ");
     toast.success("Đã cập nhật phiên bản mới (không cần duyệt lại)");
     setVersionDialog(false);
-    setNewVersion({ version: "", note: "", keepOld: true });
+    setNewVersion({ code: "", name: "", note: "", keepOld: true, fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: "" });
   };
 
   return (
@@ -344,16 +380,40 @@ const SellerProductDetail = () => {
           {/* Section 2: Data structure */}
           <section className="pt-4 border-t">
             <p className="font-semibold text-base mb-3 flex items-center gap-2"><Database className="w-4 h-4 text-info" /> 2. Cấu trúc dữ liệu</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">API</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
-              <div><p className="text-xs text-muted-foreground mb-1">Tài liệu API</p><p className="text-sm font-medium text-info underline cursor-pointer">api-docs.pdf</p></div>
-            </div>
+            {productFormat === "api" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">API</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tài liệu API</p><p className="text-sm font-medium text-info underline cursor-pointer">api-docs.pdf</p></div>
+              </div>
+            ) : productFormat === "file" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">File</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Loại file</p><p className="text-sm font-medium">CSV / Parquet</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">2,4 GB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Số bản ghi</p><p className="text-sm font-medium">842.000 dòng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">data-v2.3.csv</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">data-dictionary.pdf</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Encoding</p><p className="text-sm font-medium">UTF-8</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng quý</p></div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div><p className="text-xs text-muted-foreground mb-1">Định dạng dữ liệu</p><p className="text-sm font-medium">DB (Database)</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Loại DB</p><p className="text-sm font-medium">PostgreSQL 15</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Số bảng</p><p className="text-sm font-medium">12 bảng</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Kích thước</p><p className="text-sm font-medium">8,2 GB</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">File dữ liệu</p><p className="text-sm font-medium text-info underline cursor-pointer">dump-v2.3.sql</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Data dictionary</p><p className="text-sm font-medium text-info underline cursor-pointer">schema-doc.pdf</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Hình thức bàn giao</p><p className="text-sm font-medium">Dump file + restore script</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Hàng tháng</p></div>
+              </div>
+            )}
           </section>
 
           {/* Section 3: Pricing */}
@@ -393,11 +453,14 @@ const SellerProductDetail = () => {
         <CardContent className="space-y-3">
           {changelog.map((c, i) => (
             <div key={i} className="flex gap-4 p-3 border rounded-lg">
-              <div className="shrink-0 text-center min-w-[90px]">
+              <div className="shrink-0 text-center min-w-[100px]">
                 <Badge variant="outline" className="font-mono">{c.version}</Badge>
                 <p className="text-xs text-muted-foreground mt-1">{c.date}</p>
               </div>
-              <p className="text-sm text-foreground">{c.note}</p>
+              <div className="min-w-0">
+                {c.versionName && <p className="text-sm font-semibold mb-0.5">{c.versionName}</p>}
+                <p className="text-sm text-foreground">{c.note}</p>
+              </div>
             </div>
           ))}
         </CardContent>
@@ -451,17 +514,38 @@ const SellerProductDetail = () => {
               </div>
               <p className="text-sm text-foreground ml-10">{r.content}</p>
 
-              {r.reply && (
-                <div className="ml-10 mt-2 p-3 bg-muted/40 border-l-2 border-info rounded">
-                  <p className="text-xs font-semibold text-info mb-1 flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán</p>
-                  <p className="text-sm">{r.reply}</p>
+              {r.replies.length > 0 && (
+                <div className="ml-10 mt-2 space-y-2">
+                  {r.replies.map(rep => (
+                    <div key={rep.id} className="p-3 bg-muted/40 border-l-2 border-info rounded">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-xs font-semibold text-info flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán · {rep.date}</p>
+                        {!customerView && editingReply?.replyId !== rep.id && (
+                          <Button size="sm" variant="ghost" className="h-6 px-2 text-xs gap-1" onClick={() => { setEditingReply({ reviewId: r.id, replyId: rep.id }); setEditDraft(rep.content); }}>
+                            <Pencil className="w-3 h-3" /> Sửa
+                          </Button>
+                        )}
+                      </div>
+                      {editingReply?.replyId === rep.id ? (
+                        <div className="space-y-2">
+                          <Textarea value={editDraft} onChange={(e) => setEditDraft(e.target.value)} rows={2} />
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={handleSaveEditReply}>Lưu</Button>
+                            <Button size="sm" variant="outline" onClick={() => { setEditingReply(null); setEditDraft(""); }}>Hủy</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm">{rep.content}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {!customerView && !r.reply && (
+              {!customerView && (
                 <div className="ml-10 mt-2 space-y-2">
                   <Textarea
-                    placeholder="Viết phản hồi cho đánh giá này..."
+                    placeholder={r.replies.length > 0 ? "Gửi phản hồi tiếp theo..." : "Viết phản hồi cho đánh giá này..."}
                     value={replyDraft[r.id] || ""}
                     onChange={(e) => setReplyDraft(prev => ({ ...prev, [r.id]: e.target.value }))}
                     rows={2}
@@ -521,23 +605,65 @@ const SellerProductDetail = () => {
 
       {/* Version update dialog */}
       <Dialog open={versionDialog} onOpenChange={setVersionDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Cập nhật phiên bản mới</DialogTitle>
             <DialogDescription>Cập nhật phiên bản dữ liệu mới không yêu cầu thẩm định lại. Để chỉnh sửa thông tin/giá/cấu hình, sử dụng nút "Chỉnh sửa" (sẽ phải gửi duyệt lại).</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div>
-              <Label>Tên phiên bản (vd: v2.4.0)</Label>
-              <Input value={newVersion.version} onChange={(e) => setNewVersion(p => ({ ...p, version: e.target.value }))} placeholder="v2.4.0" />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Mã phiên bản <span className="text-destructive">*</span></Label>
+                <Input value={newVersion.code} onChange={(e) => setNewVersion(p => ({ ...p, code: e.target.value }))} placeholder="v2.4.0" />
+              </div>
+              <div>
+                <Label>Tên phiên bản <span className="text-destructive">*</span></Label>
+                <Input value={newVersion.name} onChange={(e) => setNewVersion(p => ({ ...p, name: e.target.value }))} placeholder="VD: Bổ sung dữ liệu Q2/2026" />
+              </div>
             </div>
             <div>
-              <Label>Nội dung cập nhật</Label>
-              <Textarea value={newVersion.note} onChange={(e) => setNewVersion(p => ({ ...p, note: e.target.value }))} placeholder="Mô tả những thay đổi trong phiên bản này..." rows={4} />
+              <Label>Nội dung cập nhật <span className="text-destructive">*</span></Label>
+              <Textarea value={newVersion.note} onChange={(e) => setNewVersion(p => ({ ...p, note: e.target.value }))} placeholder="Mô tả những thay đổi trong phiên bản này..." rows={3} />
             </div>
-            <div className="flex items-center gap-3">
-              <input type="checkbox" id="keepOld" checked={newVersion.keepOld} onChange={(e) => setNewVersion(p => ({ ...p, keepOld: e.target.checked }))} />
-              <Label htmlFor="keepOld" className="cursor-pointer">Giữ nguyên phiên bản cũ (khách đang dùng có thể tiếp tục sử dụng)</Label>
+
+            {(productFormat === "file" || productFormat === "db") && (
+              <>
+                <div>
+                  <Label>File dữ liệu <span className="text-destructive">*</span></Label>
+                  <Input value={newVersion.fileData} onChange={(e) => setNewVersion(p => ({ ...p, fileData: e.target.value }))} placeholder={productFormat === "db" ? "dump-v2.4.sql" : "data-v2.4.csv"} />
+                </div>
+                <div>
+                  <Label>Data dictionary</Label>
+                  <Input value={newVersion.dictionary} onChange={(e) => setNewVersion(p => ({ ...p, dictionary: e.target.value }))} placeholder="data-dictionary-v2.4.pdf" />
+                </div>
+              </>
+            )}
+
+            {productFormat === "api" && (
+              <>
+                <div>
+                  <Label>Base URL <span className="text-destructive">*</span></Label>
+                  <Input value={newVersion.baseUrl} onChange={(e) => setNewVersion(p => ({ ...p, baseUrl: e.target.value }))} placeholder="https://api.sandulieu.gov.vn/credit/v2" />
+                </div>
+                <div>
+                  <Label>Schema response mẫu <span className="text-destructive">*</span></Label>
+                  <Textarea value={newVersion.schema} onChange={(e) => setNewVersion(p => ({ ...p, schema: e.target.value }))} placeholder='{"company_id":"...","credit_score":850,...}' rows={3} />
+                </div>
+                <div>
+                  <Label>Tài liệu API</Label>
+                  <Input value={newVersion.apiDoc} onChange={(e) => setNewVersion(p => ({ ...p, apiDoc: e.target.value }))} placeholder="api-spec-v2.4.yaml" />
+                </div>
+              </>
+            )}
+
+            <div className="flex items-start gap-3 p-3 bg-muted/30 rounded">
+              <input type="checkbox" id="keepOld" className="mt-1" checked={newVersion.keepOld} onChange={(e) => setNewVersion(p => ({ ...p, keepOld: e.target.checked }))} />
+              <Label htmlFor="keepOld" className="cursor-pointer leading-snug">
+                Giữ nguyên phiên bản cũ (khách đang dùng có thể tiếp tục sử dụng)
+                {!newVersion.keepOld && customersOnOldVersion > 0 && (
+                  <span className="block text-xs text-destructive mt-1">⚠ Đang có {customersOnOldVersion} khách hàng sử dụng phiên bản cũ — bắt buộc giữ phiên bản cũ.</span>
+                )}
+              </Label>
             </div>
           </div>
           <DialogFooter>

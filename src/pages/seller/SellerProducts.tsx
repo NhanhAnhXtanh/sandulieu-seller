@@ -391,7 +391,13 @@ const SellerProducts = () => {
           <Card
             key={product.code}
             className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => navigate(`/seller/products/${product.code}`)}
+            onClick={() => {
+              const fmt = product.code === "SP-TC-006" ? "file"
+                : product.code === "SP-TC-008" ? "db"
+                : product.code === "SP-TC-009" ? "file"
+                : "api";
+              navigate(`/seller/products/${product.code}?format=${fmt}`);
+            }}
           >
             <CardContent className="p-5">
               <div className="flex items-start gap-4">
