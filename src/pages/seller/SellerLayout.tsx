@@ -10,7 +10,7 @@ import {
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
   HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck,
   FileSignature, ShieldAlert, Star, ShieldCheck, DollarSign, HardDrive, Receipt,
-  Newspaper, Globe, MessageCircle
+  Newspaper, Globe, MessageCircle, Ticket
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
