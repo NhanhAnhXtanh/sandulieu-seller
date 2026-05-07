@@ -720,7 +720,8 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                {/* Data dictionary - shared */}
+                {/* Data dictionary - hidden when format is API only */}
+                {(dataFormats.includes("File") || dataFormats.includes("DB")) && (
                 <div className="space-y-2">
                   <Label>Data Dictionary (tài liệu mô tả các trường)</Label>
                   {dictFile ? (
