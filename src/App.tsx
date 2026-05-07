@@ -110,8 +110,9 @@ const App = () => (
             <Route path="crm" element={<SellerCRM />} />
             <Route path="reviews" element={<SellerRatings />} />
             <Route path="ratings" element={<SellerRatings />} />
-            <Route path="comments" element={<SellerComments />} />
-            <Route path="complaints" element={<SellerComplaints />} />
+            <Route path="comments" element={<SellerRatings />} />
+            <Route path="tickets" element={<SellerTickets />} />
+            <Route path="tickets/:id" element={<SellerTicketDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
             <Route path="support" element={<SellerSupport />} />
