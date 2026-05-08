@@ -71,7 +71,7 @@ const sidebarGroups: SidebarGroup[] = [
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
       { icon: Star, label: "Đánh giá & Bình luận", path: "/seller/ratings", badge: null },
-      { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: null },
+      { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: String(newTicketsCount) },
     ],
   },
   {
@@ -191,7 +191,9 @@ const SellerLayout = () => {
                             "text-[10px] px-1.5 py-0 h-5 shrink-0",
                             item.badge === "Mới"
                               ? "bg-info text-info-foreground"
-                              : "bg-white/20 text-white"
+                              : goldBadgeLabels.has(item.label)
+                                ? "bg-gold text-navy-dark font-semibold"
+                                : "bg-white/20 text-white"
                           )}
                         >
                           {item.badge}
