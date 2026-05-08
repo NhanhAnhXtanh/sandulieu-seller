@@ -132,10 +132,17 @@ const SellerTicketDetail = () => {
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">Yêu cầu bởi <span className="font-medium">{ticket.requester}</span> · {ticket.requestDate}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {status === "Đang xử lý" && (
               <Button className="gap-2" onClick={() => setShowTxn(true)}>
                 <Handshake className="w-4 h-4" /> Khởi tạo giao dịch
+              </Button>
+            )}
+            {(status === "Chờ xác nhận GD" || status === "Tạo giao dịch") && (
+              <Button asChild variant="outline" className="gap-2">
+                <Link to={`/transactions/GD-240501/confirm`}>
+                  <Handshake className="w-4 h-4" /> Xem trang xác nhận GD (bên mua)
+                </Link>
               </Button>
             )}
             {!readonly && (
