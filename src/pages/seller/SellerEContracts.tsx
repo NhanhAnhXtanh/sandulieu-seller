@@ -11,27 +11,31 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Hash } from "lucide-react";
+import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
 
 const statusBadge: Record<ContractStatus, string> = {
   "Nháp": "bg-muted text-muted-foreground",
-  "Chờ bên mua ký": "bg-info text-info-foreground",
-  "Chờ bên bán ký": "bg-info text-info-foreground",
-  "Sắp có hiệu lực": "bg-warning text-warning-foreground",
-  "Đang hiệu lực": "bg-success text-success-foreground",
-  "Sắp hết hiệu lực": "bg-warning text-warning-foreground",
+  "Đang thương thảo": "bg-info text-info-foreground",
+  "Chờ ký": "bg-info text-info-foreground",
+  "Chờ thanh toán": "bg-warning text-warning-foreground",
+  "Chờ bàn giao": "bg-warning text-warning-foreground",
+  "Có hiệu lực": "bg-success text-success-foreground",
   "Hết hiệu lực": "bg-muted text-muted-foreground",
-  "Đã chấm dứt": "bg-destructive text-destructive-foreground",
-  "Đã thanh lý": "bg-muted text-muted-foreground",
 };
 
 const SellerEContracts = () => {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
 
-  const rows = useMemo(() => eContracts.map(c => ({ ...c, status: computeLifecycle(c) })), []);
+  const rows = useMemo(
+    () => eContracts.map(c => {
+      const live = computeLifecycle(c);
+      return { ...c, status: live.status, subStatus: live.subStatus };
+    }),
+    []
+  );
   const filtered = rows.filter(c => {
     if (status !== "all" && c.status !== status) return false;
     if (search) {
@@ -42,9 +46,9 @@ const SellerEContracts = () => {
   });
 
   const total = rows.length;
-  const active = rows.filter(c => c.status === "Đang hiệu lực").length;
-  const expiringSoon = rows.filter(c => c.status === "Sắp hết hiệu lực").length;
-  const terminated = rows.filter(c => c.status === "Đã chấm dứt").length;
+  const active = rows.filter(c => c.status === "Có hiệu lực").length;
+  const expiringSoon = rows.filter(c => c.subStatus === "Sắp hết hiệu lực").length;
+  const terminated = rows.filter(c => c.subStatus === "Đã chấm dứt").length;
 
   return (
     <div className="space-y-6">
@@ -60,7 +64,7 @@ const SellerEContracts = () => {
       <div className="grid grid-cols-4 gap-4">
         {[
           { label: "Tổng hợp đồng", value: total, color: "text-info" },
-          { label: "Đang hiệu lực", value: active, color: "text-success" },
+          { label: "Có hiệu lực", value: active, color: "text-success" },
           { label: "Sắp hết hiệu lực", value: expiringSoon, color: "text-warning" },
           { label: "Đã chấm dứt", value: terminated, color: "text-destructive" },
         ].map(s => (
@@ -128,7 +132,12 @@ const SellerEContracts = () => {
                     {c.effectiveType === "Không thời hạn" ? "Không thời hạn" : `${c.effectiveFrom} → ${c.effectiveTo}`}
                   </TableCell>
                   <TableCell className="font-medium">{formatVND(c.pricing.total)}</TableCell>
-                  <TableCell><Badge className={statusBadge[c.status]}>{c.status}</Badge></TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <Badge className={statusBadge[c.status]}>{c.status}</Badge>
+                      {c.subStatus && <span className="text-xs text-muted-foreground">{c.subStatus}</span>}
+                    </div>
+                  </TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="ghost" size="sm">
                       <Link to={`/seller/e-contracts/${c.id}`}><Eye className="w-4 h-4" /></Link>
