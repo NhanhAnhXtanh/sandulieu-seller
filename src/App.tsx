@@ -55,6 +55,9 @@ import SellerFAQ from "./pages/seller/SellerFAQ.tsx";
 import SellerFeedback from "./pages/seller/SellerFeedback.tsx";
 import SellerTickets from "./pages/seller/SellerTickets.tsx";
 import SellerTicketDetail from "./pages/seller/SellerTicketDetail.tsx";
+import SellerEContracts from "./pages/seller/SellerEContracts.tsx";
+import SellerEContractDetail from "./pages/seller/SellerEContractDetail.tsx";
+import TransactionConfirm from "./pages/seller/TransactionConfirm.tsx";
 
 
 const queryClient = new QueryClient();
