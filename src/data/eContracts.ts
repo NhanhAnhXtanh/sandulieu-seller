@@ -309,6 +309,43 @@ export const transactions: Transaction[] = [
   },
 ];
 
+// Helper tạo nhanh bản ghi mock với các trạng thái khác nhau
+const buyer = (name: string, taxCode: string, rep: string): Party => ({
+  ...buyerParty1, name, taxCode, representative: rep,
+});
+
+const mkBase = (id: string, txnId: string, b: Party, status: ContractStatus, opts: Partial<EContract> = {}): EContract => ({
+  id, txnId,
+  createdAt: opts.createdAt || "01/05/2026 09:00",
+  status,
+  effectiveType: opts.effectiveType || "Có thời hạn",
+  effectiveFrom: opts.effectiveFrom || "01/05/2026",
+  effectiveTo: opts.effectiveTo || "30/04/2027",
+  seller: sellerParty,
+  buyer: b,
+  product: opts.product || productAPI,
+  pricing: opts.pricing || pricingAPI,
+  legal: legalDefault,
+  signatures: opts.signatures || [],
+  negotiation: opts.negotiation || [],
+  amendments: opts.amendments || [],
+  payment: opts.payment,
+  handover: opts.handover,
+  termination: opts.termination,
+  settlement: opts.settlement,
+  revoked: opts.revoked,
+  hash: opts.hash,
+  timestamp: opts.timestamp,
+  pdfUrl: opts.pdfUrl,
+  subStatus: opts.subStatus,
+  audit: opts.audit || [
+    { id: "x1", user: "system", action: `Khởi tạo bản ghi (${status})`, timestamp: opts.createdAt || "01/05/2026 09:00", ip: "-", device: "-" },
+  ],
+});
+
+const sigBuyer = (rep: string, t: string): SignatureRecord => ({ party: "Bên mua", signer: rep, signedAt: t, ip: "203.113.152.10", device: "Chrome / Windows", otpRef: `OTP-${Math.floor(Math.random()*900000+100000)}` });
+const sigSeller = (t: string): SignatureRecord => ({ party: "Bên bán", signer: sellerParty.representative, signedAt: t, ip: "118.69.42.18", device: "Safari / macOS", otpRef: `OTP-${Math.floor(Math.random()*900000+100000)}` });
+
 export const eContracts: EContract[] = [
   {
     id: "HĐĐT-2026-0001",
@@ -347,6 +384,156 @@ export const eContracts: EContract[] = [
       { id: "11", user: "Bùi Minh Khoa", action: "Xác nhận đã nhận bàn giao — hợp đồng có hiệu lực", timestamp: "01/05/2026 10:30", ip: "203.113.152.10", device: "Chrome / Windows" },
     ],
   },
+  // ===== Có hiệu lực #2 (sắp hết hạn) =====
+  mkBase("HĐĐT-2026-0002", "GD-240501",
+    buyer("Ngân hàng TMCP Quân đội (MBBank)", "0100283873", "Lê Văn Sơn - Phó TGĐ"),
+    "Có hiệu lực", {
+      createdAt: "10/04/2026 09:00",
+      effectiveFrom: "15/04/2026", effectiveTo: "01/06/2026",
+      product: { ...productAPI, name: "API tra cứu lịch sử tín dụng cá nhân", productId: "5" },
+      pricing: { ...pricingAPI, value: 180_000, total: 198_000_000 },
+      signatures: [sigBuyer("Lê Văn Sơn", "10/04/2026 10:20"), sigSeller("10/04/2026 10:35")],
+      payment: { paid: true, paidAt: "10/04/2026 14:00", method: "Chuyển khoản", txnRef: "FT26041045" },
+      handover: { delivered: true, deliveredAt: "11/04/2026 09:00", tokens: ["API key #ak_b921", "Quota 1,500,000/tháng"], buyerConfirmed: true, buyerConfirmedAt: "11/04/2026 10:00" },
+      hash: "0x" + "B".repeat(40), timestamp: "10/04/2026 10:35:00",
+    }),
+  // ===== Nháp x2 =====
+  mkBase("HĐĐT-2026-0003", "GD-240502",
+    buyer("CTCP Chứng khoán SSI", "0301051721", "Nguyễn Hồng Nam - TGĐ"),
+    "Nháp", { createdAt: "05/05/2026 10:00", product: { ...productAPI, name: "Báo cáo tài chính niêm yết", format: "File", productId: "8" }, pricing: { ...pricingAPI, type: "Cố định", unit: "Trọn gói", value: 120_000_000, total: 132_000_000 } }),
+  mkBase("HĐĐT-2026-0004", "GD-240503",
+    buyer("Tổng công ty Bảo hiểm BIDV (BIC)", "0100942235", "Phan Quang Tuấn"),
+    "Nháp", { createdAt: "06/05/2026 11:30" }),
+  // ===== Đang thương thảo x2 =====
+  mkBase("HĐĐT-2026-0005", "GD-240504",
+    buyer("CTCP FPT", "0101248141", "Nguyễn Văn Khoa - TGĐ"),
+    "Đang thương thảo", {
+      createdAt: "04/05/2026 14:00", subStatus: "Buyer yêu cầu chỉnh sửa",
+      negotiation: [
+        { id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Mời bên mua xem xét điều khoản.", createdAt: "04/05/2026 14:10" },
+        { id: "n2", by: "Bên mua", type: "Yêu cầu chỉnh sửa", sections: ["SLA", "Thanh toán"], comment: "Đề nghị nâng SLA lên 99.9% và gia hạn thanh toán 30 ngày.", createdAt: "05/05/2026 09:00" },
+      ],
+    }),
+  mkBase("HĐĐT-2026-0006", "GD-240505",
+    buyer("Ngân hàng TMCP Á Châu (ACB)", "0301452948", "Trần Hùng Huy"),
+    "Đang thương thảo", {
+      createdAt: "06/05/2026 09:00",
+      negotiation: [{ id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Bên bán gửi hợp đồng để bên mua xem xét.", createdAt: "06/05/2026 09:10" }],
+    }),
+  // ===== Chờ ký x2 =====
+  mkBase("HĐĐT-2026-0007", "GD-240506",
+    buyer("CTCP VNG", "0303490464", "Lê Hồng Minh"),
+    "Chờ ký", { createdAt: "03/05/2026 15:00" }),
+  mkBase("HĐĐT-2026-0008", "GD-240507",
+    buyer("Tập đoàn Vingroup", "0101245486", "Nguyễn Việt Quang"),
+    "Chờ ký", {
+      createdAt: "04/05/2026 10:00", subStatus: "Buyer đã ký",
+      signatures: [sigBuyer("Nguyễn Việt Quang", "04/05/2026 11:20")],
+    }),
+  // ===== Chờ thanh toán x2 =====
+  mkBase("HĐĐT-2026-0009", "GD-240508",
+    buyer("Ngân hàng TPBank", "0102744865", "Đỗ Minh Phú"),
+    "Chờ thanh toán", {
+      createdAt: "01/05/2026 10:00",
+      signatures: [sigBuyer("Đỗ Minh Phú", "01/05/2026 11:00"), sigSeller("01/05/2026 11:15")],
+      hash: "0x" + "C".repeat(40), timestamp: "01/05/2026 11:15:00",
+    }),
+  mkBase("HĐĐT-2026-0010", "GD-240509",
+    buyer("CTCP Thế Giới Di Động", "0303217354", "Đoàn Văn Hiểu Em"),
+    "Chờ thanh toán", {
+      createdAt: "02/05/2026 09:00",
+      product: { ...productAPI, name: "Dữ liệu khách hàng B2C ngành bán lẻ", format: "File", productId: "9" },
+      pricing: { ...pricingAPI, type: "Cố định", unit: "Trọn gói", value: 80_000_000, total: 88_000_000 },
+      signatures: [sigBuyer("Đoàn Văn Hiểu Em", "02/05/2026 10:00"), sigSeller("02/05/2026 10:10")],
+      hash: "0x" + "D".repeat(40), timestamp: "02/05/2026 10:10:00",
+    }),
+  // ===== Chờ bàn giao x2 =====
+  mkBase("HĐĐT-2026-0011", "GD-240510",
+    buyer("Ngân hàng VPBank", "0100233583", "Nguyễn Đức Vinh"),
+    "Chờ bàn giao", {
+      createdAt: "28/04/2026 10:00",
+      signatures: [sigBuyer("Nguyễn Đức Vinh", "28/04/2026 11:00"), sigSeller("28/04/2026 11:10")],
+      payment: { paid: true, paidAt: "29/04/2026 10:00", method: "Chuyển khoản", txnRef: "FT26042901" },
+      hash: "0x" + "E".repeat(40), timestamp: "28/04/2026 11:10:00",
+    }),
+  mkBase("HĐĐT-2026-0012", "GD-240511",
+    buyer("CTCP Thanh toán Quốc gia (NAPAS)", "0101470749", "Nguyễn Quang Hưng"),
+    "Chờ bàn giao", {
+      createdAt: "27/04/2026 09:00", subStatus: "Chờ buyer xác nhận bàn giao",
+      signatures: [sigBuyer("Nguyễn Quang Hưng", "27/04/2026 10:00"), sigSeller("27/04/2026 10:10")],
+      payment: { paid: true, paidAt: "27/04/2026 14:00", method: "Chuyển khoản", txnRef: "FT26042740" },
+      handover: { delivered: true, deliveredAt: "28/04/2026 09:00", tokens: ["API key #ak_n4p1", "Quota 5,000,000/tháng"], buyerConfirmed: false },
+      hash: "0x" + "F".repeat(40), timestamp: "27/04/2026 10:10:00",
+    }),
+  // ===== Hết hiệu lực x2 =====
+  mkBase("HĐĐT-2025-0099", "GD-230999",
+    buyer("Ngân hàng Agribank", "0100686174", "Phạm Đức Ấn"),
+    "Hết hiệu lực", {
+      createdAt: "01/03/2025 09:00", effectiveFrom: "10/03/2025", effectiveTo: "10/03/2026",
+      signatures: [sigBuyer("Phạm Đức Ấn", "01/03/2025 10:00"), sigSeller("01/03/2025 10:10")],
+      payment: { paid: true, paidAt: "02/03/2025 09:00", method: "Chuyển khoản", txnRef: "FT25030201" },
+      handover: { delivered: true, deliveredAt: "03/03/2025 09:00", tokens: ["API key #ak_agr1"], buyerConfirmed: true, buyerConfirmedAt: "03/03/2025 10:00" },
+      hash: "0x" + "1".repeat(40), timestamp: "01/03/2025 10:10:00",
+    }),
+  mkBase("HĐĐT-2025-0150", "GD-230950",
+    buyer("CTCP Bán lẻ Kỹ thuật số FPT (FRT)", "0303622848", "Hoàng Trung Kiên"),
+    "Hết hiệu lực", {
+      createdAt: "10/02/2026 09:00", effectiveFrom: "15/02/2026", effectiveTo: "15/02/2027",
+      subStatus: "Đã thanh lý",
+      signatures: [sigBuyer("Hoàng Trung Kiên", "10/02/2026 10:00"), sigSeller("10/02/2026 10:10")],
+      payment: { paid: true, paidAt: "11/02/2026 09:00", method: "Chuyển khoản", txnRef: "FT26021101" },
+      handover: { delivered: true, deliveredAt: "12/02/2026 09:00", tokens: ["API key #ak_frt1"], buyerConfirmed: true, buyerConfirmedAt: "12/02/2026 10:00" },
+      hash: "0x" + "2".repeat(40), timestamp: "10/02/2026 10:10:00",
+      termination: {
+        id: "TER-9001", initiator: "Bên mua", reason: "Không còn nhu cầu",
+        detail: "Bên mua đề nghị chấm dứt sớm do tái cấu trúc hệ thống nội bộ.",
+        createdAt: "20/04/2026 09:00", status: "Đã chấm dứt",
+        signatures: [sigBuyer("Hoàng Trung Kiên", "21/04/2026 09:00"), sigSeller("21/04/2026 10:00")],
+        hash: "0x" + "3".repeat(40), timestamp: "21/04/2026 10:00:00",
+      },
+      revoked: { at: "21/04/2026 10:05", tokens: ["API key", "Gateway access", "Quota"] },
+      settlement: {
+        id: "TL-9001", contractId: "HĐĐT-2025-0150",
+        effectiveFrom: "15/02/2026", effectiveTo: "21/04/2026",
+        paymentStatus: "Đã hoàn 30% phí còn lại",
+        handoverStatus: "Đã thu hồi quyền truy cập",
+        remainingObligations: "Không", completed: true,
+        status: "Đã thanh lý",
+        signatures: [sigBuyer("Hoàng Trung Kiên", "25/04/2026 09:00"), sigSeller("25/04/2026 10:00")],
+        hash: "0x" + "4".repeat(40), timestamp: "25/04/2026 10:00:00",
+      },
+    }),
+  // ===== Đang luồng yêu cầu thanh lý hợp đồng trước hạn =====
+  mkBase("HĐĐT-2026-0013", "GD-240512",
+    buyer("CTCP Sữa Việt Nam (Vinamilk)", "0300588569", "Mai Kiều Liên"),
+    "Có hiệu lực", {
+      createdAt: "01/04/2026 10:00", effectiveFrom: "05/04/2026", effectiveTo: "05/04/2027",
+      subStatus: "Đang đề nghị thanh lý",
+      signatures: [sigBuyer("Mai Kiều Liên", "01/04/2026 11:00"), sigSeller("01/04/2026 11:10")],
+      payment: { paid: true, paidAt: "02/04/2026 10:00", method: "Chuyển khoản", txnRef: "FT26040201" },
+      handover: { delivered: true, deliveredAt: "03/04/2026 09:00", tokens: ["API key #ak_vnm1", "Quota 800,000/tháng"], buyerConfirmed: true, buyerConfirmedAt: "03/04/2026 10:00" },
+      hash: "0x" + "5".repeat(40), timestamp: "01/04/2026 11:10:00",
+      termination: {
+        id: "TER-1001", initiator: "Bên mua", reason: "Hai bên thỏa thuận",
+        detail: "Bên mua đề nghị chấm dứt trước hạn vào 30/06/2026, đồng thời đề nghị thanh lý hợp đồng theo phương án hoàn phí.",
+        createdAt: "02/05/2026 09:00", status: "Chờ bên bán ký",
+        signatures: [sigBuyer("Mai Kiều Liên", "02/05/2026 10:00")],
+      },
+      settlement: {
+        id: "TL-1001", contractId: "HĐĐT-2026-0013",
+        effectiveFrom: "05/04/2026", effectiveTo: "30/06/2026",
+        paymentStatus: "Hoàn lại 40% phí của 9 tháng còn lại",
+        handoverStatus: "Sẽ thu hồi API key vào ngày chấm dứt",
+        remainingObligations: "Bên mua xoá toàn bộ dữ liệu đã khai thác trong 7 ngày",
+        completed: false, status: "Chờ bên mua ký", signatures: [],
+      },
+      audit: [
+        { id: "a1", user: "system", action: "Hợp đồng có hiệu lực", timestamp: "03/04/2026 10:00", ip: "-", device: "-" },
+        { id: "a2", user: "Mai Kiều Liên", action: "Bên mua đề nghị chấm dứt hợp đồng trước hạn (Hai bên thỏa thuận)", timestamp: "02/05/2026 09:00", ip: "203.113.152.10", device: "Chrome / Windows" },
+        { id: "a3", user: "Mai Kiều Liên", action: "Bên mua ký OTP đề nghị chấm dứt", timestamp: "02/05/2026 10:00", ip: "203.113.152.10", device: "Chrome / Windows" },
+        { id: "a4", user: "Trần Thị Mai", action: "Bên bán tạo dự thảo biên bản thanh lý kèm phương án hoàn phí", timestamp: "02/05/2026 14:00", ip: "118.69.42.18", device: "Safari / macOS" },
+      ],
+    }),
 ];
 
 // ====== Helpers ======

@@ -403,13 +403,13 @@ const SellerEContractDetail = () => {
               <Button onClick={signSeller} className="gap-2"><KeyRound className="w-4 h-4" /> Bên bán ký OTP</Button>
             )}
             {contract.status === "Chờ thanh toán" && (
-              <Button onClick={confirmPayment} className="gap-2"><CreditCard className="w-4 h-4" /> Xác nhận thanh toán</Button>
+              <Badge variant="outline" className="gap-1"><CreditCard className="w-3 h-3" /> Chờ bên mua thanh toán QR</Badge>
             )}
             {contract.status === "Chờ bàn giao" && !contract.handover?.delivered && (
               <Button onClick={sellerHandover} className="gap-2"><Truck className="w-4 h-4" /> Bàn giao dữ liệu/API</Button>
             )}
             {contract.status === "Chờ bàn giao" && contract.handover?.delivered && !contract.handover.buyerConfirmed && (
-              <Button onClick={buyerConfirmHandover} variant="outline" className="gap-2"><CheckCircle2 className="w-4 h-4" /> Buyer xác nhận đã nhận bàn giao</Button>
+              <Badge variant="outline" className="gap-1"><CheckCircle2 className="w-3 h-3" /> Chờ bên mua xác nhận đã nhận</Badge>
             )}
             {isImmutable && (
               <Button variant="outline" className="gap-2" onClick={() => toast.success("Đang tải PDF hợp đồng đã ký...")}>
@@ -578,15 +578,35 @@ const SellerEContractDetail = () => {
             <Card>
               <CardHeader className="pb-2 flex-row items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2"><CreditCard className="w-4 h-4 text-info" /> Thanh toán</CardTitle>
-                {contract.status === "Chờ thanh toán" && (
-                  <Button size="sm" onClick={confirmPayment}>Ghi nhận thanh toán</Button>
-                )}
+                <Badge variant="outline">{contract.payment?.paid ? "Đã thanh toán" : (contract.status === "Chờ thanh toán" ? "Chờ bên mua thanh toán" : "Chưa thanh toán")}</Badge>
               </CardHeader>
-              <CardContent className="text-sm space-y-1">
-                {!contract.payment && <p className="text-muted-foreground">Chưa thanh toán. Hợp đồng cần đủ 2 chữ ký OTP trước khi thanh toán.</p>}
+              <CardContent className="text-sm space-y-3">
+                {!contract.payment && contract.status !== "Chờ thanh toán" && (
+                  <p className="text-muted-foreground">Hợp đồng cần đủ 2 chữ ký OTP trước khi sinh QR thanh toán.</p>
+                )}
+                {!contract.payment?.paid && contract.status === "Chờ thanh toán" && (
+                  <div className="flex gap-4 items-start">
+                    <div className="shrink-0 p-2 bg-white border rounded-lg">
+                      <img
+                        alt="QR thanh toán hợp đồng"
+                        className="w-36 h-36"
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`VietQR|VCB|0011001234567|CTCP%20Du%20lieu%20Tai%20chinh%20Viet|${contract.pricing.total}|${contract.id}`)}`}
+                      />
+                    </div>
+                    <div className="space-y-1 text-sm flex-1">
+                      <p className="font-semibold">Mã QR VietQR cho hợp đồng <span className="font-mono text-info">{contract.id}</span></p>
+                      <p>Ngân hàng: <span className="font-medium">Vietcombank — 0011 0012 34567</span></p>
+                      <p>Đơn vị thụ hưởng: <span className="font-medium">{contract.seller.name}</span></p>
+                      <p>Số tiền: <span className="font-bold text-info">{formatVND(contract.pricing.total)}</span></p>
+                      <p>Nội dung: <span className="font-mono">{contract.id}</span></p>
+                      <p className="text-xs text-muted-foreground">Bên mua quét QR & thanh toán — hệ thống tự động đối soát theo nội dung chuyển khoản và chuyển trạng thái.</p>
+                      <Button size="sm" variant="outline" className="mt-2" onClick={confirmPayment}>Mô phỏng bên mua đã thanh toán QR</Button>
+                    </div>
+                  </div>
+                )}
                 {contract.payment && (
                   <>
-                    <Row label="Trạng thái" value={contract.payment.paid ? "Đã thanh toán" : "Chưa thanh toán"} />
+                    <Row label="Trạng thái" value={contract.payment.paid ? "Đã thanh toán (auto map từ QR)" : "Chưa thanh toán"} />
                     <Row label="Phương thức" value={contract.payment.method || "—"} />
                     <Row label="Mã giao dịch" value={<span className="font-mono">{contract.payment.txnRef}</span>} />
                     <Row label="Thời điểm" value={contract.payment.paidAt || "—"} />
@@ -609,12 +629,7 @@ const SellerEContractDetail = () => {
                     <Row label="Đã bàn giao" value={contract.handover.delivered ? "Có" : "Chưa"} />
                     <Row label="Thời điểm" value={contract.handover.deliveredAt || "—"} />
                     <Row label="Tokens / quyền" value={(contract.handover.tokens || []).join(", ")} />
-                    <Row label="Buyer xác nhận" value={contract.handover.buyerConfirmed ? `Đã xác nhận (${contract.handover.buyerConfirmedAt})` : "Chưa xác nhận"} />
-                    {!contract.handover.buyerConfirmed && contract.handover.delivered && (
-                      <Button size="sm" variant="outline" onClick={buyerConfirmHandover} className="mt-2 gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Buyer xác nhận đã nhận bàn giao
-                      </Button>
-                    )}
+                    <Row label="Buyer xác nhận" value={contract.handover.buyerConfirmed ? `Đã xác nhận (${contract.handover.buyerConfirmedAt})` : "Chưa xác nhận (chờ bên mua)"} />
                   </>
                 )}
               </CardContent>
