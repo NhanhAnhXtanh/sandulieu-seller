@@ -309,6 +309,43 @@ export const transactions: Transaction[] = [
   },
 ];
 
+// Helper tạo nhanh bản ghi mock với các trạng thái khác nhau
+const buyer = (name: string, taxCode: string, rep: string): Party => ({
+  ...buyerParty1, name, taxCode, representative: rep,
+});
+
+const mkBase = (id: string, txnId: string, b: Party, status: ContractStatus, opts: Partial<EContract> = {}): EContract => ({
+  id, txnId,
+  createdAt: opts.createdAt || "01/05/2026 09:00",
+  status,
+  effectiveType: opts.effectiveType || "Có thời hạn",
+  effectiveFrom: opts.effectiveFrom || "01/05/2026",
+  effectiveTo: opts.effectiveTo || "30/04/2027",
+  seller: sellerParty,
+  buyer: b,
+  product: opts.product || productAPI,
+  pricing: opts.pricing || pricingAPI,
+  legal: legalDefault,
+  signatures: opts.signatures || [],
+  negotiation: opts.negotiation || [],
+  amendments: opts.amendments || [],
+  payment: opts.payment,
+  handover: opts.handover,
+  termination: opts.termination,
+  settlement: opts.settlement,
+  revoked: opts.revoked,
+  hash: opts.hash,
+  timestamp: opts.timestamp,
+  pdfUrl: opts.pdfUrl,
+  subStatus: opts.subStatus,
+  audit: opts.audit || [
+    { id: "x1", user: "system", action: `Khởi tạo bản ghi (${status})`, timestamp: opts.createdAt || "01/05/2026 09:00", ip: "-", device: "-" },
+  ],
+});
+
+const sigBuyer = (rep: string, t: string): SignatureRecord => ({ party: "Bên mua", signer: rep, signedAt: t, ip: "203.113.152.10", device: "Chrome / Windows", otpRef: `OTP-${Math.floor(Math.random()*900000+100000)}` });
+const sigSeller = (t: string): SignatureRecord => ({ party: "Bên bán", signer: sellerParty.representative, signedAt: t, ip: "118.69.42.18", device: "Safari / macOS", otpRef: `OTP-${Math.floor(Math.random()*900000+100000)}` });
+
 export const eContracts: EContract[] = [
   {
     id: "HĐĐT-2026-0001",
