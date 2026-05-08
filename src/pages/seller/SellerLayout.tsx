@@ -67,7 +67,6 @@ const sidebarGroups: SidebarGroup[] = [
         ],
       },
       { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
-      { icon: FileSignature, label: "Hợp đồng", path: "/seller/contracts", badge: "3" },
       { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },

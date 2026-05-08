@@ -94,7 +94,9 @@ export type AuditEntry = {
   note?: string;
 };
 
-export type AmendmentKind = "Hợp đồng điều chỉnh" | "Văn bản sửa đổi" | "Phụ lục";
+export type AmendmentKind = "Hợp đồng điều chỉnh" | "Phụ lục";
+
+export type AmendmentAttachment = { name: string; size: number; type: string };
 
 export type Amendment = {
   id: string;
@@ -108,6 +110,7 @@ export type Amendment = {
   signatures: SignatureRecord[];
   hash?: string;
   timestamp?: string;
+  attachments?: AmendmentAttachment[];
 };
 
 export type TerminationRequest = {

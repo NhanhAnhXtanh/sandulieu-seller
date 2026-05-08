@@ -66,6 +66,7 @@ const SellerEContractDetail = () => {
   const [amendForm, setAmendForm] = useState<{ kind: Amendment["kind"]; title: string; reason: string; changes: string }>({
     kind: "Hợp đồng điều chỉnh", title: "", reason: "", changes: "",
   });
+  const [amendFiles, setAmendFiles] = useState<{ name: string; size: number; type: string }[]>([]);
 
   // Termination
   const [termOpen, setTermOpen] = useState(false);
@@ -131,12 +132,13 @@ const SellerEContractDetail = () => {
     const a: Amendment = {
       id, kind: amendForm.kind, title: amendForm.title, reason: amendForm.reason, changes: amendForm.changes,
       createdAt: new Date().toLocaleString("vi-VN"), createdBy: contract.seller.representative,
-      status: "Chờ bên mua ký", signatures: [],
+      status: "Chờ bên mua ký", signatures: [], attachments: amendFiles,
     };
     contract.amendments.push(a);
     addAudit(contract.seller.representative, `Tạo ${amendForm.kind}: ${amendForm.title}`);
     setAmendOpen(false);
     setAmendForm({ kind: "Hợp đồng điều chỉnh", title: "", reason: "", changes: "" });
+    setAmendFiles([]);
     toast.success(`${amendForm.kind} đã tạo, chờ bên mua ký OTP`);
     refresh();
   };
@@ -275,12 +277,6 @@ const SellerEContractDetail = () => {
             <p className="text-sm text-muted-foreground mt-1">
               Tạo: {contract.createdAt} · Hiệu lực: {contract.effectiveType === "Không thời hạn" ? "Không thời hạn" : `${contract.effectiveFrom} → ${contract.effectiveTo}`}
             </p>
-            {contract.hash && (
-              <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 font-mono"><Hash className="w-3 h-3" /> {contract.hash}</span>
-                <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {contract.timestamp}</span>
-              </div>
-            )}
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
             {contract.status === "Chờ bên mua ký" && contract.signatures.every(s => s.party !== "Bên mua") && (
@@ -585,7 +581,6 @@ const SellerEContractDetail = () => {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Hợp đồng điều chỉnh">Hợp đồng điều chỉnh</SelectItem>
-                  <SelectItem value="Văn bản sửa đổi">Văn bản sửa đổi</SelectItem>
                   <SelectItem value="Phụ lục">Phụ lục hợp đồng</SelectItem>
                 </SelectContent>
               </Select>
@@ -602,6 +597,23 @@ const SellerEContractDetail = () => {
               <Label className="text-xs">Nội dung thay đổi *</Label>
               <Textarea rows={4} value={amendForm.changes} onChange={e => setAmendForm({ ...amendForm, changes: e.target.value })}
                 placeholder="Mô tả chi tiết: thay đổi điều khoản / thời hạn / giá / quyền khai thác / version policy / quota..." />
+            </div>
+            <div>
+              <Label className="text-xs">Tệp đính kèm</Label>
+              <Input type="file" multiple onChange={e => {
+                const files = Array.from(e.target.files || []).map(f => ({ name: f.name, size: f.size, type: f.type }));
+                setAmendFiles(prev => [...prev, ...files]);
+              }} />
+              {amendFiles.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {amendFiles.map((f, i) => (
+                    <li key={i} className="flex items-center justify-between bg-muted/40 rounded px-2 py-1">
+                      <span className="truncate">{f.name} <span className="text-muted-foreground">({(f.size/1024).toFixed(1)} KB)</span></span>
+                      <Button variant="ghost" size="sm" className="h-6 px-2" onClick={() => setAmendFiles(prev => prev.filter((_, idx) => idx !== i))}>Xóa</Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
           <DialogFooter>

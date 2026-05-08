@@ -115,7 +115,6 @@ const SellerEContracts = () => {
                 <TableHead>Hiệu lực</TableHead>
                 <TableHead>Giá trị</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>Hash</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -130,9 +129,6 @@ const SellerEContracts = () => {
                   </TableCell>
                   <TableCell className="font-medium">{formatVND(c.pricing.total)}</TableCell>
                   <TableCell><Badge className={statusBadge[c.status]}>{c.status}</Badge></TableCell>
-                  <TableCell className="text-xs font-mono text-muted-foreground">
-                    {c.hash ? <span className="inline-flex items-center gap-1"><Hash className="w-3 h-3" />{c.hash.slice(0, 12)}…</span> : "—"}
-                  </TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="ghost" size="sm">
                       <Link to={`/seller/e-contracts/${c.id}`}><Eye className="w-4 h-4" /></Link>
@@ -141,7 +137,7 @@ const SellerEContracts = () => {
                 </TableRow>
               ))}
               {filtered.length === 0 && (
-                <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có hợp đồng</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Không có hợp đồng</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
