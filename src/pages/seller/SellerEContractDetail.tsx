@@ -596,6 +596,23 @@ const SellerEContractDetail = () => {
               <Textarea rows={4} value={amendForm.changes} onChange={e => setAmendForm({ ...amendForm, changes: e.target.value })}
                 placeholder="Mô tả chi tiết: thay đổi điều khoản / thời hạn / giá / quyền khai thác / version policy / quota..." />
             </div>
+            <div>
+              <Label className="text-xs">Tệp đính kèm</Label>
+              <Input type="file" multiple onChange={e => {
+                const files = Array.from(e.target.files || []).map(f => ({ name: f.name, size: f.size, type: f.type }));
+                setAmendFiles(prev => [...prev, ...files]);
+              }} />
+              {amendFiles.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {amendFiles.map((f, i) => (
+                    <li key={i} className="flex items-center justify-between bg-muted/40 rounded px-2 py-1">
+                      <span className="truncate">{f.name} <span className="text-muted-foreground">({(f.size/1024).toFixed(1)} KB)</span></span>
+                      <Button variant="ghost" size="sm" className="h-6 px-2" onClick={() => setAmendFiles(prev => prev.filter((_, idx) => idx !== i))}>Xóa</Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAmendOpen(false)}>Hủy</Button>
