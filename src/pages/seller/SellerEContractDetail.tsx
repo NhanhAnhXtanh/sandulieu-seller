@@ -409,7 +409,7 @@ const SellerEContractDetail = () => {
               <Button onClick={sellerHandover} className="gap-2"><Truck className="w-4 h-4" /> Bàn giao dữ liệu/API</Button>
             )}
             {contract.status === "Chờ bàn giao" && contract.handover?.delivered && !contract.handover.buyerConfirmed && (
-              <Button onClick={buyerConfirmHandover} variant="outline" className="gap-2"><CheckCircle2 className="w-4 h-4" /> Buyer xác nhận đã nhận bàn giao</Button>
+              <Badge variant="outline" className="gap-1"><CheckCircle2 className="w-3 h-3" /> Chờ bên mua xác nhận đã nhận</Badge>
             )}
             {isImmutable && (
               <Button variant="outline" className="gap-2" onClick={() => toast.success("Đang tải PDF hợp đồng đã ký...")}>
