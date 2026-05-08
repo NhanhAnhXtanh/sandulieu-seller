@@ -609,12 +609,7 @@ const SellerEContractDetail = () => {
                     <Row label="Đã bàn giao" value={contract.handover.delivered ? "Có" : "Chưa"} />
                     <Row label="Thời điểm" value={contract.handover.deliveredAt || "—"} />
                     <Row label="Tokens / quyền" value={(contract.handover.tokens || []).join(", ")} />
-                    <Row label="Buyer xác nhận" value={contract.handover.buyerConfirmed ? `Đã xác nhận (${contract.handover.buyerConfirmedAt})` : "Chưa xác nhận"} />
-                    {!contract.handover.buyerConfirmed && contract.handover.delivered && (
-                      <Button size="sm" variant="outline" onClick={buyerConfirmHandover} className="mt-2 gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Buyer xác nhận đã nhận bàn giao
-                      </Button>
-                    )}
+                    <Row label="Buyer xác nhận" value={contract.handover.buyerConfirmed ? `Đã xác nhận (${contract.handover.buyerConfirmedAt})` : "Chưa xác nhận (chờ bên mua)"} />
                   </>
                 )}
               </CardContent>
