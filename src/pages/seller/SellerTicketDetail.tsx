@@ -16,7 +16,11 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake } from "lucide-react";
+import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake, CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import { ticketsSeed, TicketStatus } from "./SellerTickets";
 import { toast } from "sonner";
 
@@ -61,9 +65,9 @@ const SellerTicketDetail = () => {
   const readonly = closed;
 
   // Transaction form
-  const [txn, setTxn] = useState({
+  const [txn, setTxn] = useState<{ code: string; expiry?: Date; sellerNote: string }>({
     code: `GD-${Date.now().toString().slice(-6)}`,
-    expiry: "",
+    expiry: undefined,
     sellerNote: "",
   });
 
@@ -284,7 +288,7 @@ const SellerTicketDetail = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Mã giao dịch</Label>
-                  <Input value={txn.code} onChange={e => setTxn({ ...txn, code: e.target.value })} />
+                  <Input value={txn.code} disabled />
                 </div>
                 <div>
                   <Label className="text-xs">Ticket nguồn</Label>
@@ -308,7 +312,17 @@ const SellerTicketDetail = () => {
                 </div>
                 <div className="col-span-2">
                   <Label className="text-xs">Thời hạn hiệu lực *</Label>
-                  <Input type="date" value={txn.expiry} onChange={e => setTxn({ ...txn, expiry: e.target.value })} />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !txn.expiry && "text-muted-foreground")}>
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {txn.expiry ? format(txn.expiry, "dd/MM/yyyy") : <span>dd/mm/yyyy</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar mode="single" selected={txn.expiry} onSelect={(d) => setTxn({ ...txn, expiry: d })} initialFocus className="p-3 pointer-events-auto" />
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </div>
             </div>
