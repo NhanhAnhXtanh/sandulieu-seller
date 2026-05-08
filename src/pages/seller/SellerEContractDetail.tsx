@@ -66,6 +66,7 @@ const SellerEContractDetail = () => {
   const [amendForm, setAmendForm] = useState<{ kind: Amendment["kind"]; title: string; reason: string; changes: string }>({
     kind: "Hợp đồng điều chỉnh", title: "", reason: "", changes: "",
   });
+  const [amendFiles, setAmendFiles] = useState<{ name: string; size: number; type: string }[]>([]);
 
   // Termination
   const [termOpen, setTermOpen] = useState(false);
@@ -131,12 +132,13 @@ const SellerEContractDetail = () => {
     const a: Amendment = {
       id, kind: amendForm.kind, title: amendForm.title, reason: amendForm.reason, changes: amendForm.changes,
       createdAt: new Date().toLocaleString("vi-VN"), createdBy: contract.seller.representative,
-      status: "Chờ bên mua ký", signatures: [],
+      status: "Chờ bên mua ký", signatures: [], attachments: amendFiles,
     };
     contract.amendments.push(a);
     addAudit(contract.seller.representative, `Tạo ${amendForm.kind}: ${amendForm.title}`);
     setAmendOpen(false);
     setAmendForm({ kind: "Hợp đồng điều chỉnh", title: "", reason: "", changes: "" });
+    setAmendFiles([]);
     toast.success(`${amendForm.kind} đã tạo, chờ bên mua ký OTP`);
     refresh();
   };
