@@ -15,6 +15,10 @@ import {
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import { ticketsSeed } from "./SellerTickets";
+
+const newTicketsCount = ticketsSeed.filter(t => t.status === "Mới").length;
+const goldBadgeLabels = new Set(["Thông báo", "Sản phẩm của tôi", "Hợp đồng", "Khách hàng (CRM)", "Quản lý ticket"]);
 
 interface SidebarItem {
   icon: React.ElementType;
