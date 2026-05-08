@@ -281,44 +281,76 @@ const SellerTicketDetail = () => {
         </div>
       </div>
 
-      {/* Create Transaction Dialog */}
+      {/* Create Transaction Dialog — đồng bộ với màn xác nhận của bên mua */}
       <Dialog open={showTxn} onOpenChange={setShowTxn}>
-        <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Handshake className="w-5 h-5" /> Khởi tạo giao dịch</DialogTitle>
-            <DialogDescription>Bên mua sẽ nhận được yêu cầu xác nhận sau khi gửi.</DialogDescription>
+            <DialogDescription>Bên mua sẽ nhận được yêu cầu xác nhận với đúng nội dung dưới đây.</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-5">
-            <div>
-              <h4 className="text-sm font-semibold mb-2">Thông tin giao dịch</h4>
+          <div className="space-y-5 text-sm">
+            {/* Thông tin giao dịch */}
+            <section>
+              <h4 className="font-semibold mb-3">Thông tin giao dịch</h4>
+              <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Mã giao dịch</span><span className="col-span-2 font-mono">{txn.code}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Trạng thái</span><span className="col-span-2"><Badge className="bg-foreground text-background">Chờ bên mua xác nhận</Badge></span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Ngày tạo</span><span className="col-span-2">{new Date().toLocaleString("vi-VN")}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Ticket nguồn</span><span className="col-span-2 font-mono text-info">{ticket.id}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Người tạo giao dịch</span><span className="col-span-2">Trần Thị Mai</span></div>
+              </div>
+            </section>
+
+            <Separator />
+
+            {/* Bên bán & Bên mua */}
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="border rounded-lg p-4 space-y-2">
+                <p className="font-semibold flex items-center gap-2 mb-2 text-info"><Building2 className="w-4 h-4" /> Bên bán</p>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Loại</span><span className="col-span-2">Tổ chức</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Tên</span><span className="col-span-2">CTCP Dữ liệu Tài chính Việt</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">MST</span><span className="col-span-2">0312345678</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Địa chỉ</span><span className="col-span-2">Tầng 12, Tòa Sunwah, 115 Nguyễn Huệ, Q.1, TP.HCM</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Email</span><span className="col-span-2">contract@datafin.vn</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">SĐT</span><span className="col-span-2">028.3822.1234</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Đại diện pháp luật</span><span className="col-span-2">Trần Thị Mai - Tổng Giám đốc</span></div>
+              </div>
+              <div className="border rounded-lg p-4 space-y-2">
+                <p className="font-semibold flex items-center gap-2 mb-2 text-info"><User className="w-4 h-4" /> Bên mua</p>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Loại</span><span className="col-span-2">Tổ chức</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Tên</span><span className="col-span-2">{ticket.requester}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">MST</span><span className="col-span-2">0100111948</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Địa chỉ</span><span className="col-span-2">108 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Email</span><span className="col-span-2">procurement@vietinbank.vn</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">SĐT</span><span className="col-span-2">024.3942.1030</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Đại diện pháp luật</span><span className="col-span-2">Nguyễn Văn Hùng - Phó TGĐ</span></div>
+              </div>
+            </section>
+
+            <Separator />
+
+            {/* Sản phẩm dữ liệu */}
+            <section>
+              <p className="font-semibold flex items-center gap-2 mb-3 text-info"><FileText className="w-4 h-4" /> Sản phẩm dữ liệu</p>
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2">
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Tên sản phẩm</span><span className="col-span-2">{ticket.product}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Mã sản phẩm</span><span className="col-span-2">{ticket.productId}</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Định dạng</span><span className="col-span-2">API</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Phiên bản</span><span className="col-span-2">v1.2.0</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Danh mục</span><span className="col-span-2">Tài chính – Tín dụng</span></div>
+                <div className="grid grid-cols-3 gap-2"><span className="text-muted-foreground">Tần suất cập nhật</span><span className="col-span-2">Realtime</span></div>
+              </div>
+            </section>
+
+            <Separator />
+
+            {/* Form điều chỉnh thêm */}
+            <section className="space-y-3">
+              <h4 className="font-semibold">Bổ sung từ bên bán</h4>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs">Mã giao dịch</Label>
-                  <Input value={txn.code} disabled />
-                </div>
-                <div>
-                  <Label className="text-xs">Ticket nguồn</Label>
-                  <Input value={ticket.id} disabled />
-                </div>
-                <div className="col-span-2">
-                  <Label className="text-xs">Sản phẩm</Label>
-                  <Input value={ticket.product} disabled />
-                </div>
-                <div>
-                  <Label className="text-xs">Bên mua</Label>
-                  <Input value={ticket.requester} disabled />
-                </div>
-                <div>
-                  <Label className="text-xs">Bên bán</Label>
-                  <Input value="Trần Thị Mai (Sàn Dữ liệu Việt)" disabled />
-                </div>
-                <div className="col-span-2">
-                  <Label className="text-xs">Ghi chú thêm bên bán</Label>
-                  <Textarea rows={2} value={txn.sellerNote} onChange={e => setTxn({ ...txn, sellerNote: e.target.value })} placeholder="Bổ sung thông tin liên hệ, điều khoản..." />
-                </div>
-                <div className="col-span-2">
-                  <Label className="text-xs">Thời hạn hiệu lực *</Label>
+                  <Label className="text-xs">Thời hạn hiệu lực giao dịch *</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !txn.expiry && "text-muted-foreground")}>
@@ -331,23 +363,16 @@ const SellerTicketDetail = () => {
                     </PopoverContent>
                   </Popover>
                 </div>
+                <div>
+                  <Label className="text-xs">Tài liệu đính kèm</Label>
+                  <Button variant="outline" className="w-full gap-2"><Paperclip className="w-4 h-4" /> Thêm tài liệu</Button>
+                </div>
+                <div className="col-span-2">
+                  <Label className="text-xs">Ghi chú thêm bên bán</Label>
+                  <Textarea rows={2} value={txn.sellerNote} onChange={e => setTxn({ ...txn, sellerNote: e.target.value })} placeholder="Bổ sung thông tin liên hệ, điều khoản..." />
+                </div>
               </div>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold mb-2">Thông tin sản phẩm</h4>
-              <div className="p-3 rounded-lg bg-muted text-sm space-y-1">
-                <p><span className="text-muted-foreground">Tên sản phẩm:</span> {ticket.product}</p>
-                <p><span className="text-muted-foreground">Danh mục:</span> Tài chính – Tín dụng</p>
-                <p><span className="text-muted-foreground">Định dạng:</span> API</p>
-                <p><span className="text-muted-foreground">Phiên bản hiện tại:</span> v1.2.0</p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold mb-2 flex items-center gap-2"><FileText className="w-4 h-4" /> Tài liệu đính kèm</h4>
-              <Button variant="outline" className="gap-2"><Paperclip className="w-4 h-4" /> Thêm tài liệu</Button>
-            </div>
+            </section>
           </div>
 
           <DialogFooter>
