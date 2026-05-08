@@ -403,7 +403,7 @@ const SellerEContractDetail = () => {
               <Button onClick={signSeller} className="gap-2"><KeyRound className="w-4 h-4" /> Bên bán ký OTP</Button>
             )}
             {contract.status === "Chờ thanh toán" && (
-              <Button onClick={confirmPayment} className="gap-2"><CreditCard className="w-4 h-4" /> Xác nhận thanh toán</Button>
+              <Badge variant="outline" className="gap-1"><CreditCard className="w-3 h-3" /> Chờ bên mua thanh toán QR</Badge>
             )}
             {contract.status === "Chờ bàn giao" && !contract.handover?.delivered && (
               <Button onClick={sellerHandover} className="gap-2"><Truck className="w-4 h-4" /> Bàn giao dữ liệu/API</Button>
