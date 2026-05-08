@@ -1,5 +1,5 @@
 // ===== Shared store cho module Hợp đồng điện tử =====
-// Tách riêng để KHÔNG ảnh hưởng module hợp đồng cũ (SellerContracts.tsx).
+// Tách riêng để KHÔNG ảnh hưởng module hợp đồng cũ.
 
 export type Party = {
   type: "Tổ chức" | "Cá nhân";
@@ -39,6 +39,14 @@ export type LegalTerms = {
   ai: string;
   personalData: string;
   dispute: string;
+  // Bên bán được phép sửa các điều khoản dưới đây
+  payment: string;
+  handover: string;
+  termination: string;
+  sla: string;
+  exportPolicy: string;
+  redistribution: string;
+  purpose: string;
 };
 
 export type TxnStatus =
@@ -60,19 +68,32 @@ export type Transaction = {
   pricing: PricingSnapshot;
   legal: LegalTerms;
   contractId?: string;
-  // snapshot frozen tại thời điểm buyer xác nhận
   frozenAt?: string;
 };
 
+// ====== TRẠNG THÁI HỢP ĐỒNG (theo flow mới) ======
 export type ContractStatus =
   | "Nháp"
-  | "Chờ bên mua ký"
-  | "Chờ bên bán ký"
-  | "Sắp có hiệu lực"
-  | "Đang hiệu lực"
+  | "Đang thương thảo"
+  | "Chờ ký"
+  | "Chờ thanh toán"
+  | "Chờ bàn giao"
+  | "Có hiệu lực"
+  | "Hết hiệu lực";
+
+// Trạng thái phụ — tracking nghiệp vụ
+export type ContractSubStatus =
+  | "Buyer yêu cầu chỉnh sửa"
+  | "Seller đã gửi lại"
+  | "Buyer từ chối hợp đồng"
+  | "Buyer đã ký"
+  | "Seller đã ký"
+  | "Chờ buyer xác nhận bàn giao"
   | "Sắp hết hiệu lực"
-  | "Hết hiệu lực"
+  | "Đang điều chỉnh"
+  | "Đang đề nghị chấm dứt"
   | "Đã chấm dứt"
+  | "Đang đề nghị thanh lý"
   | "Đã thanh lý";
 
 export type SignatureRecord = {
@@ -94,7 +115,10 @@ export type AuditEntry = {
   note?: string;
 };
 
-export type AmendmentKind = "Hợp đồng điều chỉnh" | "Phụ lục";
+export type AmendmentKind =
+  | "Hợp đồng điều chỉnh"
+  | "Phụ lục"
+  | "Văn bản sửa đổi";
 
 export type AmendmentAttachment = { name: string; size: number; type: string };
 
@@ -103,7 +127,7 @@ export type Amendment = {
   kind: AmendmentKind;
   title: string;
   reason: string;
-  changes: string; // mô tả thay đổi
+  changes: string;
   createdAt: string;
   createdBy: string;
   status: "Nháp" | "Chờ bên mua ký" | "Chờ bên bán ký" | "Có hiệu lực";
@@ -119,7 +143,7 @@ export type TerminationRequest = {
   reason: string;
   detail: string;
   createdAt: string;
-  status: "Đang đề nghị" | "Bên còn lại đã xem" | "Chờ bên mua ký" | "Chờ bên bán ký" | "Đã chấm dứt" | "Bị từ chối";
+  status: "Đang đề nghị" | "Chờ bên mua ký" | "Chờ bên bán ký" | "Đã chấm dứt" | "Bị từ chối";
   signatures: SignatureRecord[];
   hash?: string;
   timestamp?: string;
@@ -140,15 +164,40 @@ export type Settlement = {
   timestamp?: string;
 };
 
+export type NegotiationRound = {
+  id: string;
+  by: "Bên mua" | "Bên bán";
+  type: "Yêu cầu chỉnh sửa" | "Gửi thương thảo" | "Gửi lại";
+  sections?: string[]; // ví dụ ['SLA', 'Thanh toán']
+  comment: string;
+  createdAt: string;
+};
+
+export type PaymentInfo = {
+  paid: boolean;
+  paidAt?: string;
+  method?: string;
+  txnRef?: string;
+};
+
+export type HandoverInfo = {
+  delivered: boolean;
+  deliveredAt?: string;
+  tokens?: string[]; // download token / api key / sandbox entitlement
+  buyerConfirmed: boolean;
+  buyerConfirmedAt?: string;
+};
+
 export type EContract = {
   id: string;
   txnId: string;
   createdAt: string;
   status: ContractStatus;
+  subStatus?: ContractSubStatus;
   effectiveType: "Có thời hạn" | "Không thời hạn";
   effectiveFrom: string; // dd/MM/yyyy
   effectiveTo?: string;
-  // snapshot từ transaction
+  // snapshot frozen
   seller: Party;
   buyer: Party;
   product: ProductSnapshot;
@@ -158,11 +207,14 @@ export type EContract = {
   signatures: SignatureRecord[];
   hash?: string;
   timestamp?: string;
-  // điều chỉnh / phụ lục / chấm dứt / thanh lý
+  pdfUrl?: string;
+  // flows
+  negotiation: NegotiationRound[];
+  payment?: PaymentInfo;
+  handover?: HandoverInfo;
   amendments: Amendment[];
   termination?: TerminationRequest;
   settlement?: Settlement;
-  // thu hồi quyền khai thác
   revoked?: { at: string; tokens: string[] };
   audit: AuditEntry[];
 };
@@ -218,6 +270,14 @@ const legalDefault: LegalTerms = {
     "Việc xử lý dữ liệu cá nhân phải tuân thủ Nghị định 13/2023/NĐ-CP và các quy định liên quan.",
   dispute:
     "Mọi tranh chấp phát sinh sẽ được giải quyết thông qua thương lượng. Nếu không thành sẽ đưa ra Trung tâm Trọng tài Quốc tế Việt Nam (VIAC) tại TP.HCM.",
+  payment: "Thanh toán 100% trong vòng 7 ngày kể từ ngày hợp đồng có hiệu lực qua chuyển khoản.",
+  handover: "Bên bán bàn giao API key/dữ liệu trong vòng 02 ngày làm việc sau khi xác nhận thanh toán.",
+  termination:
+    "Hai bên có quyền đề nghị chấm dứt khi vi phạm điều khoản, vi phạm bảo mật hoặc theo thỏa thuận.",
+  sla: "Uptime tối thiểu 99.5%/tháng. Thời gian phản hồi sự cố ≤ 4 giờ làm việc.",
+  exportPolicy: "Cho phép xuất báo cáo nội bộ, không xuất bản công khai.",
+  redistribution: "Không được phân phối lại cho bên thứ ba.",
+  purpose: "Phục vụ hoạt động nghiệp vụ nội bộ của bên mua.",
 };
 
 export const transactions: Transaction[] = [
@@ -249,14 +309,12 @@ export const transactions: Transaction[] = [
   },
 ];
 
-const today = "08/05/2026";
-
 export const eContracts: EContract[] = [
   {
     id: "HĐĐT-2026-0001",
     txnId: "GD-240428",
     createdAt: "30/04/2026 10:15",
-    status: "Đang hiệu lực",
+    status: "Có hiệu lực",
     effectiveType: "Có thời hạn",
     effectiveFrom: "01/05/2026",
     effectiveTo: "30/04/2027",
@@ -269,16 +327,24 @@ export const eContracts: EContract[] = [
       { party: "Bên mua", signer: "Bùi Minh Khoa", signedAt: "30/04/2026 11:02", ip: "203.113.152.10", device: "Chrome 124 / Windows", otpRef: "OTP-481209" },
       { party: "Bên bán", signer: "Trần Thị Mai", signedAt: "30/04/2026 11:18", ip: "118.69.42.18", device: "Safari 17 / macOS", otpRef: "OTP-481215" },
     ],
-    hash: "0xA31F9B7E…F4D2",
-    timestamp: "30/04/2026 11:18:42 UTC+7",
+    negotiation: [
+      { id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Đã hoàn thiện điều khoản, mời bên mua xem xét.", createdAt: "30/04/2026 10:25" },
+    ],
+    payment: { paid: true, paidAt: "30/04/2026 14:30", method: "Chuyển khoản", txnRef: "FT26041122" },
+    handover: { delivered: true, deliveredAt: "01/05/2026 09:00", tokens: ["API key #ak_42c1", "Quota 2,000,000/tháng"], buyerConfirmed: true, buyerConfirmedAt: "01/05/2026 10:30" },
     amendments: [],
     audit: [
       { id: "1", user: "Bùi Minh Khoa", action: "Bên mua xác nhận giao dịch", timestamp: "30/04/2026 10:10", ip: "203.113.152.10", device: "Chrome / Windows" },
       { id: "2", user: "system", action: "Freeze snapshot giao dịch", timestamp: "30/04/2026 10:10", ip: "-", device: "-" },
-      { id: "3", user: "Trần Thị Mai", action: "Tạo hợp đồng điện tử", timestamp: "30/04/2026 10:15", ip: "118.69.42.18", device: "Safari / macOS" },
-      { id: "4", user: "Bùi Minh Khoa", action: "Ký OTP bên mua", timestamp: "30/04/2026 11:02", ip: "203.113.152.10", device: "Chrome / Windows" },
-      { id: "5", user: "Trần Thị Mai", action: "Ký OTP bên bán", timestamp: "30/04/2026 11:18", ip: "118.69.42.18", device: "Safari / macOS" },
-      { id: "6", user: "system", action: "Sinh trusted timestamp + integrity hash", timestamp: "30/04/2026 11:18", ip: "-", device: "-" },
+      { id: "3", user: "system", action: "Tạo nháp hợp đồng điện tử", timestamp: "30/04/2026 10:15", ip: "-", device: "-" },
+      { id: "4", user: "Trần Thị Mai", action: "Gửi thương thảo hợp đồng", timestamp: "30/04/2026 10:25", ip: "118.69.42.18", device: "Safari / macOS" },
+      { id: "5", user: "Bùi Minh Khoa", action: "Bên mua xác nhận hợp đồng", timestamp: "30/04/2026 10:55", ip: "203.113.152.10", device: "Chrome / Windows" },
+      { id: "6", user: "Bùi Minh Khoa", action: "Ký OTP bên mua", timestamp: "30/04/2026 11:02", ip: "203.113.152.10", device: "Chrome / Windows" },
+      { id: "7", user: "Trần Thị Mai", action: "Ký OTP bên bán", timestamp: "30/04/2026 11:18", ip: "118.69.42.18", device: "Safari / macOS" },
+      { id: "8", user: "system", action: "Sinh trusted timestamp + integrity hash + PDF bất biến", timestamp: "30/04/2026 11:18", ip: "-", device: "-" },
+      { id: "9", user: "Bùi Minh Khoa", action: "Thanh toán hợp đồng (FT26041122)", timestamp: "30/04/2026 14:30", ip: "203.113.152.10", device: "Chrome / Windows" },
+      { id: "10", user: "Trần Thị Mai", action: "Bàn giao API key + quota", timestamp: "01/05/2026 09:00", ip: "118.69.42.18", device: "Safari / macOS" },
+      { id: "11", user: "Bùi Minh Khoa", action: "Xác nhận đã nhận bàn giao — hợp đồng có hiệu lực", timestamp: "01/05/2026 10:30", ip: "203.113.152.10", device: "Chrome / Windows" },
     ],
   },
 ];
@@ -300,25 +366,29 @@ export const trustedTimestamp = () => {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} UTC+7`;
 };
 
-export const computeLifecycle = (c: EContract): ContractStatus => {
-  if (c.status === "Đã thanh lý" || c.status === "Đã chấm dứt") return c.status;
-  if (c.signatures.length < 2) return c.status;
-  if (c.effectiveType === "Không thời hạn") return "Đang hiệu lực";
-  // parse dd/MM/yyyy
-  const parse = (s: string) => {
-    const [d, m, y] = s.split("/").map(Number);
-    return new Date(y, m - 1, d);
-  };
+const parseDate = (s: string) => {
+  const [d, m, y] = s.split("/").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+// Tự động tracking lifecycle hiệu lực hợp đồng
+export const computeLifecycle = (c: EContract): { status: ContractStatus; subStatus?: ContractSubStatus } => {
+  // Các giai đoạn pre-effective giữ nguyên
+  if (c.status !== "Có hiệu lực" && c.status !== "Hết hiệu lực") {
+    return { status: c.status, subStatus: c.subStatus };
+  }
+  if (c.subStatus === "Đã chấm dứt" || c.subStatus === "Đã thanh lý") {
+    return { status: "Hết hiệu lực", subStatus: c.subStatus };
+  }
+  if (c.effectiveType === "Không thời hạn") return { status: "Có hiệu lực", subStatus: c.subStatus };
   const now = new Date();
-  const from = parse(c.effectiveFrom);
-  const to = c.effectiveTo ? parse(c.effectiveTo) : null;
-  if (now < from) return "Sắp có hiệu lực";
-  if (to && now > to) return "Hết hiệu lực";
+  const to = c.effectiveTo ? parseDate(c.effectiveTo) : null;
+  if (to && now > to) return { status: "Hết hiệu lực", subStatus: c.subStatus };
   if (to) {
     const days = (to.getTime() - now.getTime()) / 86_400_000;
-    if (days <= 30) return "Sắp hết hiệu lực";
+    if (days <= 30) return { status: "Có hiệu lực", subStatus: "Sắp hết hiệu lực" };
   }
-  return "Đang hiệu lực";
+  return { status: "Có hiệu lực", subStatus: c.subStatus };
 };
 
 export const findTransaction = (id: string) => transactions.find(t => t.id === id);
