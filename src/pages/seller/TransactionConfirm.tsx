@@ -61,7 +61,7 @@ const TransactionConfirm = () => {
       id: contractId,
       txnId: txn.id,
       createdAt: new Date().toLocaleString("vi-VN"),
-      status: "Chờ bên mua ký",
+      status: "Nháp",
       effectiveType: "Có thời hạn",
       effectiveFrom: new Date().toLocaleDateString("vi-VN"),
       effectiveTo: new Date(Date.now() + 365 * 86_400_000).toLocaleDateString("vi-VN"),
@@ -71,6 +71,7 @@ const TransactionConfirm = () => {
       pricing: txn.pricing,
       legal: txn.legal,
       signatures: [],
+      negotiation: [],
       amendments: [],
       audit: [
         { id: "a1", user: txn.buyer.representative, action: "Bên mua xác nhận giao dịch", timestamp: txn.frozenAt!, ip: "203.113.152.10", device: "Chrome / Windows" },
