@@ -46,9 +46,22 @@ const SellerEContracts = () => {
   });
 
   const total = rows.length;
-  const active = rows.filter(c => c.status === "Có hiệu lực").length;
+  const countByStatus = (s: ContractStatus) => rows.filter(c => c.status === s).length;
   const expiringSoon = rows.filter(c => c.subStatus === "Sắp hết hiệu lực").length;
-  const terminated = rows.filter(c => c.subStatus === "Đã chấm dứt").length;
+  const terminated = rows.filter(c => c.subStatus === "Đã chấm dứt" || c.subStatus === "Đã thanh lý").length;
+
+  const statusCards: { label: string; value: number; color: string }[] = [
+    { label: "Tổng hợp đồng", value: total, color: "text-info" },
+    { label: "Nháp", value: countByStatus("Nháp"), color: "text-muted-foreground" },
+    { label: "Đang thương thảo", value: countByStatus("Đang thương thảo"), color: "text-info" },
+    { label: "Chờ ký", value: countByStatus("Chờ ký"), color: "text-info" },
+    { label: "Chờ thanh toán", value: countByStatus("Chờ thanh toán"), color: "text-warning" },
+    { label: "Chờ bàn giao", value: countByStatus("Chờ bàn giao"), color: "text-warning" },
+    { label: "Có hiệu lực", value: countByStatus("Có hiệu lực"), color: "text-success" },
+    { label: "Hết hiệu lực", value: countByStatus("Hết hiệu lực"), color: "text-muted-foreground" },
+    { label: "Sắp hết hiệu lực", value: expiringSoon, color: "text-warning" },
+    { label: "Đã chấm dứt / thanh lý", value: terminated, color: "text-destructive" },
+  ];
 
   return (
     <div className="space-y-6">
@@ -61,13 +74,8 @@ const SellerEContracts = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
-        {[
-          { label: "Tổng hợp đồng", value: total, color: "text-info" },
-          { label: "Có hiệu lực", value: active, color: "text-success" },
-          { label: "Sắp hết hiệu lực", value: expiringSoon, color: "text-warning" },
-          { label: "Đã chấm dứt", value: terminated, color: "text-destructive" },
-        ].map(s => (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        {statusCards.map(s => (
           <Card key={s.label}>
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground">{s.label}</p>
