@@ -275,12 +275,6 @@ const SellerEContractDetail = () => {
             <p className="text-sm text-muted-foreground mt-1">
               Tạo: {contract.createdAt} · Hiệu lực: {contract.effectiveType === "Không thời hạn" ? "Không thời hạn" : `${contract.effectiveFrom} → ${contract.effectiveTo}`}
             </p>
-            {contract.hash && (
-              <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 font-mono"><Hash className="w-3 h-3" /> {contract.hash}</span>
-                <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {contract.timestamp}</span>
-              </div>
-            )}
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
             {contract.status === "Chờ bên mua ký" && contract.signatures.every(s => s.party !== "Bên mua") && (
@@ -585,7 +579,6 @@ const SellerEContractDetail = () => {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Hợp đồng điều chỉnh">Hợp đồng điều chỉnh</SelectItem>
-                  <SelectItem value="Văn bản sửa đổi">Văn bản sửa đổi</SelectItem>
                   <SelectItem value="Phụ lục">Phụ lục hợp đồng</SelectItem>
                 </SelectContent>
               </Select>
