@@ -73,6 +73,7 @@ const App = () => (
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/vneid-login" element={<VNeIDLogin />} />
+          <Route path="/transactions/:id/confirm" element={<TransactionConfirm />} />
           <Route path="/seller" element={<SellerLayout />}>
             <Route index element={<SellerDashboard />} />
             <Route path="revenue" element={<SellerRevenue />} />
@@ -116,6 +117,8 @@ const App = () => (
             <Route path="comments" element={<SellerRatings />} />
             <Route path="tickets" element={<SellerTickets />} />
             <Route path="tickets/:id" element={<SellerTicketDetail />} />
+            <Route path="e-contracts" element={<SellerEContracts />} />
+            <Route path="e-contracts/:id" element={<SellerEContractDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
             <Route path="support" element={<SellerSupport />} />
