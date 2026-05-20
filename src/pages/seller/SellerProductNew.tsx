@@ -1030,10 +1030,11 @@ const SellerProductNew = () => {
             const shareMap = { no_share: "Không được chia sẻ", internal_share: "Chỉ chia sẻ nội bộ", partner_share: "Được chia sẻ cho đối tác", redistribute: "Được phân phối lại" };
             const exploitPolicyMap = { current: "Chỉ phiên bản hiện tại", current_updates: "Phiên bản hiện tại và các phiên bản cập nhật" };
             const formatLabel = dataFormats[0] || "—";
+            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", gateway: "API Gateway", analysis: "Phân tích dữ liệu" };
             let exploitMethod = "—";
-            if (formatLabel === "File") exploitMethod = fileExploit === "download" ? "Tải về" : fileExploit === "sandbox" ? "Khai thác qua sandbox" : "—";
-            else if (formatLabel === "DB") exploitMethod = dbExploit === "download" ? "Tải về" : dbExploit === "sandbox" ? "Khai thác qua sandbox" : "—";
-            else if (formatLabel === "API") exploitMethod = apiExploit === "gateway" ? "API Gateway" : apiExploit === "sandbox" ? "Khai thác qua Sandbox" : "—";
+            if (formatLabel === "File") exploitMethod = exploitMap[fileExploit] || "—";
+            else if (formatLabel === "DB") exploitMethod = exploitMap[dbExploit] || "—";
+            else if (formatLabel === "API") exploitMethod = exploitMap[apiExploit] || "—";
             let priceDisplay = "Thương lượng";
             if (serviceType === "free") priceDisplay = "Miễn phí";
             else if (isFixed) priceDisplay = `${fixedPrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
