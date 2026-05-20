@@ -771,7 +771,7 @@ const SellerProductNew = () => {
             const hasFileDb = dataFormats.includes("File") || dataFormats.includes("DB");
             const isUsage = isApi && priceModeApi === "usage";
             const isFixed = hasFileDb && priceModeFileDb === "fixed";
-            const showPriceInput = isFixed || isUsage;
+            const showPriceInput = (isFixed || isUsage) && serviceType === "paid";
             return (
             <Card>
               <CardContent className="space-y-5 pt-6">
