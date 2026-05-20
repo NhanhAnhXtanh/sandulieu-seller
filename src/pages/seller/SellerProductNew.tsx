@@ -478,16 +478,19 @@ const SellerProductNew = () => {
                       <RadioGroup
                         value={dataFormats.includes("File") ? fileExploit : dbExploit}
                         onValueChange={(v) => {
-                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox");
-                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox");
+                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox" | "analysis");
+                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox" | "analysis");
                         }}
-                        className="flex gap-6 pt-2"
+                        className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="download" /> <span className="text-sm">Tải về</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua sandbox</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
                         </label>
                       </RadioGroup>
                     </div>
