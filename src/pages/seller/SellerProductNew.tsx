@@ -880,19 +880,6 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                {isUsage && serviceType === "paid" && (
-                  <div className="space-y-2">
-                    <Label>Chu kỳ thanh toán *</Label>
-                    <RadioGroup value={paymentTerm} onValueChange={(v) => setPaymentTerm(v as any)} className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="postpaid" /> <span className="text-sm">Trả sau (theo lượt gọi thực tế)</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="prepaid" /> <span className="text-sm">Trả trước (nạp quota)</span>
-                      </label>
-                    </RadioGroup>
-                  </div>
-                )}
               </CardContent>
             </Card>
             );
