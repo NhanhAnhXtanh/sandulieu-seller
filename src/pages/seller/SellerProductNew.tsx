@@ -500,14 +500,17 @@ const SellerProductNew = () => {
                       <Label>Hình thức khai thác *</Label>
                       <RadioGroup
                         value={apiExploit}
-                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox")}
-                        className="flex gap-6 pt-2"
+                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox" | "analysis")}
+                        className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="gateway" /> <span className="text-sm">API Gateway</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua Sandbox</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
                         </label>
                       </RadioGroup>
                     </div>
