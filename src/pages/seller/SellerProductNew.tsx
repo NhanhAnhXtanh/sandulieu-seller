@@ -802,6 +802,7 @@ const SellerProductNew = () => {
                   </Select>
                 </div>
 
+                {serviceType === "paid" && (
                 <div className="space-y-2">
                   <Label>Giá bán *</Label>
                   {hasFileDb ? (
