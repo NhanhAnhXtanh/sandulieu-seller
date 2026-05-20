@@ -644,6 +644,23 @@ const SellerProductNew = () => {
                         </div>
                       )}
                     </div>
+                    {dbExploit === "analysis" && (
+                      <div className="space-y-2 border-t pt-4">
+                        <p className="text-sm font-semibold">Thông tin kết quả phân tích</p>
+                        <Label>Loại file *</Label>
+                        <Select value={analysisDbFileType} onValueChange={setAnalysisDbFileType}>
+                          <SelectTrigger><SelectValue placeholder="Chọn loại file" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="word">Word</SelectItem>
+                            <SelectItem value="excel">Excel</SelectItem>
+                            <SelectItem value="pdf">PDF</SelectItem>
+                            <SelectItem value="zip">Zip</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="plain">Plain text</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
