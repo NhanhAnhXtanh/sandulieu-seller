@@ -71,6 +71,9 @@ const SellerProductNew = () => {
   const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
   const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
   const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [analysisFileType, setAnalysisFileType] = useState<string>("");
+  const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
+  const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
   const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
