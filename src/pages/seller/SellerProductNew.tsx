@@ -31,7 +31,7 @@ import { toast } from "sonner";
 const steps = [
   { num: 1, icon: Database, label: "Thông tin chung" },
   { num: 2, icon: FileText, label: "Cấu trúc dữ liệu" },
-  { num: 3, icon: DollarSign, label: "Giá bán" },
+  { num: 3, icon: DollarSign, label: "Loại hình cung cấp dịch vụ" },
   { num: 4, icon: Shield, label: "Chính sách" },
   { num: 5, icon: Send, label: "Xuất bản" },
 ];
@@ -68,9 +68,10 @@ const SellerProductNew = () => {
   const [coverImageId, setCoverImageId] = useState<string>("");
 
   // Step 2 - exploitation method per data format
-  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "">("");
-  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "">("");
-  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "">("");
+  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
+  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
+  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
   // API fields
@@ -477,16 +478,19 @@ const SellerProductNew = () => {
                       <RadioGroup
                         value={dataFormats.includes("File") ? fileExploit : dbExploit}
                         onValueChange={(v) => {
-                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox");
-                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox");
+                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox" | "analysis");
+                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox" | "analysis");
                         }}
-                        className="flex gap-6 pt-2"
+                        className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="download" /> <span className="text-sm">Tải về</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua sandbox</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
                         </label>
                       </RadioGroup>
                     </div>
@@ -496,14 +500,17 @@ const SellerProductNew = () => {
                       <Label>Hình thức khai thác *</Label>
                       <RadioGroup
                         value={apiExploit}
-                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox")}
-                        className="flex gap-6 pt-2"
+                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox" | "analysis")}
+                        className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="gateway" /> <span className="text-sm">API Gateway</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua Sandbox</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
                         </label>
                       </RadioGroup>
                     </div>
@@ -764,7 +771,7 @@ const SellerProductNew = () => {
             const hasFileDb = dataFormats.includes("File") || dataFormats.includes("DB");
             const isUsage = isApi && priceModeApi === "usage";
             const isFixed = hasFileDb && priceModeFileDb === "fixed";
-            const showPriceInput = isFixed || isUsage;
+            const showPriceInput = (isFixed || isUsage) && serviceType === "paid";
             return (
             <Card>
               <CardContent className="space-y-5 pt-6">
@@ -784,6 +791,18 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
+                <div className="space-y-2">
+                  <Label>Hình thức cung cấp *</Label>
+                  <Select value={serviceType} onValueChange={(v) => setServiceType(v as "free" | "paid")}>
+                    <SelectTrigger className="md:w-1/2"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="free">Miễn phí</SelectItem>
+                      <SelectItem value="paid">Có phí</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {serviceType === "paid" && (
                 <div className="space-y-2">
                   <Label>Giá bán *</Label>
                   {hasFileDb ? (
@@ -808,6 +827,8 @@ const SellerProductNew = () => {
                     <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình giá bán.</p>
                   )}
                 </div>
+                )}
+
 
                 {showPriceInput && (
                   <div className="grid grid-cols-2 gap-4">
@@ -859,7 +880,7 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                {isUsage && (
+                {isUsage && serviceType === "paid" && (
                   <div className="space-y-2">
                     <Label>Chu kỳ thanh toán *</Label>
                     <RadioGroup value={paymentTerm} onValueChange={(v) => setPaymentTerm(v as any)} className="flex flex-col gap-2">
@@ -1009,12 +1030,14 @@ const SellerProductNew = () => {
             const shareMap = { no_share: "Không được chia sẻ", internal_share: "Chỉ chia sẻ nội bộ", partner_share: "Được chia sẻ cho đối tác", redistribute: "Được phân phối lại" };
             const exploitPolicyMap = { current: "Chỉ phiên bản hiện tại", current_updates: "Phiên bản hiện tại và các phiên bản cập nhật" };
             const formatLabel = dataFormats[0] || "—";
+            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", gateway: "API Gateway", analysis: "Phân tích dữ liệu" };
             let exploitMethod = "—";
-            if (formatLabel === "File") exploitMethod = fileExploit === "download" ? "Tải về" : fileExploit === "sandbox" ? "Khai thác qua sandbox" : "—";
-            else if (formatLabel === "DB") exploitMethod = dbExploit === "download" ? "Tải về" : dbExploit === "sandbox" ? "Khai thác qua sandbox" : "—";
-            else if (formatLabel === "API") exploitMethod = apiExploit === "gateway" ? "API Gateway" : apiExploit === "sandbox" ? "Khai thác qua Sandbox" : "—";
+            if (formatLabel === "File") exploitMethod = exploitMap[fileExploit] || "—";
+            else if (formatLabel === "DB") exploitMethod = exploitMap[dbExploit] || "—";
+            else if (formatLabel === "API") exploitMethod = exploitMap[apiExploit] || "—";
             let priceDisplay = "Thương lượng";
-            if (isFixed) priceDisplay = `${fixedPrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
+            if (serviceType === "free") priceDisplay = "Miễn phí";
+            else if (isFixed) priceDisplay = `${fixedPrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
             else if (isUsage) priceDisplay = `${usagePrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
             return (
             <Card>
