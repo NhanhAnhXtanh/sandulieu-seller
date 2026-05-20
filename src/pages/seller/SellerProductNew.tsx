@@ -121,6 +121,8 @@ const SellerProductNew = () => {
   const [usagePurpose, setUsagePurpose] = useState<"commercial" | "internal" | "research" | "contract">("commercial");
   const [aiPolicy, setAiPolicy] = useState<"no_ai" | "allow_ai">("no_ai");
   const [sharePolicy, setSharePolicy] = useState<"no_share" | "internal_share" | "partner_share" | "redistribute">("no_share");
+  const [operatingLicenseText, setOperatingLicenseText] = useState("Dữ liệu được cấp phép theo Hợp đồng SLA Sàn Dữ liệu Quốc gia. Bên mua chỉ được sử dụng cho mục đích nội bộ và sản phẩm phái sinh đã đăng ký; không được phân phối lại dữ liệu thô cho bên thứ ba khi chưa có văn bản chấp thuận của đơn vị chủ quản.");
+  const [operatingLicenseFile, setOperatingLicenseFile] = useState("giay-phep-su-dung.pdf");
 
   // Step 4: Refund (merged into Chính sách)
   const [refundEnabled, setRefundEnabled] = useState(true);
@@ -952,34 +954,6 @@ const SellerProductNew = () => {
                 <div className="space-y-5">
                   <h3 className="text-base font-semibold">Chính sách sử dụng</h3>
 
-                  {serviceType === "free" && (
-                    <div className="space-y-2">
-                      <Label>Thời hạn dùng thử *</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          type="number"
-                          min="1"
-                          value={trialDuration}
-                          onChange={(e) => setTrialDuration(e.target.value)}
-                          placeholder="Nhập thời hạn"
-                          className="flex-1"
-                        />
-                        <Select value={trialUnit} onValueChange={(v) => setTrialUnit(v as any)}>
-                          <SelectTrigger className="w-40">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="day">Ngày</SelectItem>
-                            <SelectItem value="week">Tuần</SelectItem>
-                            <SelectItem value="month">Tháng</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <p className="text-xs text-muted-foreground">Khoảng thời gian người dùng được sử dụng miễn phí sản phẩm.</p>
-                    </div>
-                  )}
-
-
                   <div className="space-y-2">
                     <Label>Mục đích sử dụng *</Label>
                     <RadioGroup value={usagePurpose} onValueChange={(v) => setUsagePurpose(v as any)} className="flex flex-col gap-2">
@@ -1027,6 +1001,55 @@ const SellerProductNew = () => {
                       </label>
                     </RadioGroup>
                   </div>
+
+                  <div className="space-y-2">
+                    <Label>Giấy phép sử dụng *</Label>
+                    <Textarea
+                      rows={4}
+                      value={operatingLicenseText}
+                      onChange={(e) => setOperatingLicenseText(e.target.value)}
+                      placeholder="Mô tả điều khoản giấy phép sử dụng dữ liệu..."
+                    />
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={(e) => setOperatingLicenseFile(e.target.files?.[0]?.name ?? operatingLicenseFile)}
+                        className="flex-1"
+                      />
+                      {operatingLicenseFile && (
+                        <span className="text-sm text-muted-foreground truncate max-w-[240px]">{operatingLicenseFile}</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">Nhập nội dung giấy phép và đính kèm file (PDF/DOC) nếu có.</p>
+                  </div>
+
+                  {serviceType === "free" && (
+                    <div className="space-y-2">
+                      <Label>Thời hạn dùng thử *</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          min="1"
+                          value={trialDuration}
+                          onChange={(e) => setTrialDuration(e.target.value)}
+                          placeholder="Nhập thời hạn"
+                          className="flex-1"
+                        />
+                        <Select value={trialUnit} onValueChange={(v) => setTrialUnit(v as any)}>
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="day">Ngày</SelectItem>
+                            <SelectItem value="week">Tuần</SelectItem>
+                            <SelectItem value="month">Tháng</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Khoảng thời gian người dùng được sử dụng miễn phí sản phẩm.</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="border-t" />
@@ -1066,11 +1089,11 @@ const SellerProductNew = () => {
                               </Tooltip>
                             </TooltipProvider>
                           </Label>
-                          <Input type="number" placeholder="vd: 7" value={refundWindow} onChange={(e) => setRefundWindow(e.target.value)} />
+                          <Input type="number" placeholder="vd: 7" value={refundWindow} onChange={(e) => setRefundWindow(e.target.value)} className="w-full" />
                         </div>
                         <div className="space-y-2">
                           <Label>Mức hoàn tiền tối đa (%) *</Label>
-                          <Input type="number" placeholder="vd: 100" value={refundRate} onChange={(e) => setRefundRate(e.target.value)} />
+                          <Input type="number" placeholder="vd: 100" value={refundRate} onChange={(e) => setRefundRate(e.target.value)} className="w-full" />
                         </div>
                       </div>
                       <div className="space-y-2">
