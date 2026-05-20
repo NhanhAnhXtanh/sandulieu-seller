@@ -1052,9 +1052,10 @@ const SellerProductNew = () => {
                   )}
                 </div>
 
-                <div className="border-t" />
+                {serviceType === "paid" && <div className="border-t" />}
 
                 {/* Chính sách hoàn tiền */}
+                {serviceType === "paid" && (
                 <div className="space-y-5">
                   <h3 className="text-base font-semibold">Chính sách hoàn tiền</h3>
 
@@ -1103,6 +1104,7 @@ const SellerProductNew = () => {
                     </>
                   )}
                 </div>
+                )}
               </CardContent>
             </Card>
           )}
