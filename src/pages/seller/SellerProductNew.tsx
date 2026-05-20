@@ -880,7 +880,7 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                {isUsage && (
+                {isUsage && serviceType === "paid" && (
                   <div className="space-y-2">
                     <Label>Chu kỳ thanh toán *</Label>
                     <RadioGroup value={paymentTerm} onValueChange={(v) => setPaymentTerm(v as any)} className="flex flex-col gap-2">
