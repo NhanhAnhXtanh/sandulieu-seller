@@ -71,6 +71,9 @@ const SellerProductNew = () => {
   const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
   const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
   const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [analysisFileType, setAnalysisFileType] = useState<string>("");
+  const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
+  const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
   const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
@@ -582,6 +585,23 @@ const SellerProductNew = () => {
                         </div>
                       )}
                     </div>
+                    {fileExploit === "analysis" && (
+                      <div className="space-y-2 border-t pt-4">
+                        <p className="text-sm font-semibold">Thông tin kết quả phân tích</p>
+                        <Label>Loại file *</Label>
+                        <Select value={analysisFileType} onValueChange={setAnalysisFileType}>
+                          <SelectTrigger><SelectValue placeholder="Chọn loại file" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="word">Word</SelectItem>
+                            <SelectItem value="excel">Excel</SelectItem>
+                            <SelectItem value="pdf">PDF</SelectItem>
+                            <SelectItem value="zip">Zip</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="plain">Plain text</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -624,6 +644,23 @@ const SellerProductNew = () => {
                         </div>
                       )}
                     </div>
+                    {dbExploit === "analysis" && (
+                      <div className="space-y-2 border-t pt-4">
+                        <p className="text-sm font-semibold">Thông tin kết quả phân tích</p>
+                        <Label>Loại file *</Label>
+                        <Select value={analysisDbFileType} onValueChange={setAnalysisDbFileType}>
+                          <SelectTrigger><SelectValue placeholder="Chọn loại file" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="word">Word</SelectItem>
+                            <SelectItem value="excel">Excel</SelectItem>
+                            <SelectItem value="pdf">PDF</SelectItem>
+                            <SelectItem value="zip">Zip</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="plain">Plain text</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -724,6 +761,22 @@ const SellerProductNew = () => {
                         </div>
                       )}
                     </div>
+                    {apiExploit === "analysis" && (
+                      <div className="space-y-2 border-t pt-4">
+                        <p className="text-sm font-semibold">Thông tin kết quả phân tích</p>
+                        <Label>Định dạng response *</Label>
+                        <Select value={analysisApiResponseFormat} onValueChange={setAnalysisApiResponseFormat}>
+                          <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="json">JSON</SelectItem>
+                            <SelectItem value="xml">XML</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="protobuf">Protobuf</SelectItem>
+                            <SelectItem value="msgpack">MessagePack</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
