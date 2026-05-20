@@ -761,6 +761,22 @@ const SellerProductNew = () => {
                         </div>
                       )}
                     </div>
+                    {apiExploit === "analysis" && (
+                      <div className="space-y-2 border-t pt-4">
+                        <p className="text-sm font-semibold">Thông tin kết quả phân tích</p>
+                        <Label>Định dạng response *</Label>
+                        <Select value={analysisApiResponseFormat} onValueChange={setAnalysisApiResponseFormat}>
+                          <SelectTrigger><SelectValue placeholder="Chọn định dạng" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="json">JSON</SelectItem>
+                            <SelectItem value="xml">XML</SelectItem>
+                            <SelectItem value="csv">CSV</SelectItem>
+                            <SelectItem value="protobuf">Protobuf</SelectItem>
+                            <SelectItem value="msgpack">MessagePack</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 )}
 
