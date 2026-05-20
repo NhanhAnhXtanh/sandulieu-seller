@@ -804,11 +804,11 @@ const SellerProductNew = () => {
 
                 {serviceType === "paid" && (
                 <div className="space-y-2">
-                  <Label>Giá bán *</Label>
+                  <Label>Chính sách giá *</Label>
                   {hasFileDb ? (
                     <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="fixed" /> <span className="text-sm">Giá cố định</span>
+                        <RadioGroupItem value="fixed" /> <span className="text-sm">Giá niêm yết</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
@@ -817,14 +817,14 @@ const SellerProductNew = () => {
                   ) : isApi ? (
                     <RadioGroup value={priceModeApi} onValueChange={(v) => setPriceModeApi(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="usage" /> <span className="text-sm">Theo mức sử dụng</span>
+                        <RadioGroupItem value="usage" /> <span className="text-sm">Giá niêm yết</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
                       </label>
                     </RadioGroup>
                   ) : (
-                    <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình giá bán.</p>
+                    <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình chính sách giá.</p>
                   )}
                 </div>
                 )}
@@ -880,19 +880,6 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                {isUsage && serviceType === "paid" && (
-                  <div className="space-y-2">
-                    <Label>Chu kỳ thanh toán *</Label>
-                    <RadioGroup value={paymentTerm} onValueChange={(v) => setPaymentTerm(v as any)} className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="postpaid" /> <span className="text-sm">Trả sau (theo lượt gọi thực tế)</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="prepaid" /> <span className="text-sm">Trả trước (nạp quota)</span>
-                      </label>
-                    </RadioGroup>
-                  </div>
-                )}
               </CardContent>
             </Card>
             );
@@ -1055,9 +1042,8 @@ const SellerProductNew = () => {
                     { label: "Hình thức khai thác", value: exploitMethod },
                     { label: "Tần suất cập nhật", value: updateFrequency ? { realtime: "Realtime", hourly: "Hàng giờ", daily: "Hàng ngày", weekly: "Hàng tuần", monthly: "Hàng tháng", quarterly: "Hàng quý", yearly: "Hàng năm" }[updateFrequency] || updateFrequency : "—" },
                     { label: "Chính sách khai thác", value: (hasFileDb || isApi) ? exploitPolicyMap[exploitPolicy] : "—" },
-                    { label: "Giá bán", value: priceDisplay },
+                    { label: "Chính sách giá", value: priceDisplay },
                     { label: "VAT", value: (isFixed || isUsage) ? (vatStatus === "included" ? "Đã bao gồm VAT" : "Chưa bao gồm VAT") : "—" },
-                    ...(isUsage ? [{ label: "Chu kỳ thanh toán", value: paymentTerm === "postpaid" ? "Trả sau (theo lượt gọi thực tế)" : "Trả trước (nạp quota)" }] : []),
                     { label: "Mục đích sử dụng", value: purposeMap[usagePurpose] },
                     { label: "Chính sách AI", value: aiMap[aiPolicy] },
                     { label: "Chia sẻ dữ liệu", value: shareMap[sharePolicy] },
