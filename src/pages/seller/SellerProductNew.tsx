@@ -804,11 +804,11 @@ const SellerProductNew = () => {
 
                 {serviceType === "paid" && (
                 <div className="space-y-2">
-                  <Label>Giá bán *</Label>
+                  <Label>Chính sách giá *</Label>
                   {hasFileDb ? (
                     <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="fixed" /> <span className="text-sm">Giá cố định</span>
+                        <RadioGroupItem value="fixed" /> <span className="text-sm">Giá niêm yết</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
@@ -817,14 +817,14 @@ const SellerProductNew = () => {
                   ) : isApi ? (
                     <RadioGroup value={priceModeApi} onValueChange={(v) => setPriceModeApi(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value="usage" /> <span className="text-sm">Theo mức sử dụng</span>
+                        <RadioGroupItem value="usage" /> <span className="text-sm">Giá niêm yết</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="negotiate" /> <span className="text-sm">Giá thương lượng</span>
                       </label>
                     </RadioGroup>
                   ) : (
-                    <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình giá bán.</p>
+                    <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình chính sách giá.</p>
                   )}
                 </div>
                 )}
