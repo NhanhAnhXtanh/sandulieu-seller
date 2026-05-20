@@ -75,6 +75,8 @@ const SellerProductNew = () => {
   const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
   const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
   const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
+  const [trialDuration, setTrialDuration] = useState("30");
+  const [trialUnit, setTrialUnit] = useState<"day" | "week" | "month">("day");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
   // API fields
@@ -949,6 +951,34 @@ const SellerProductNew = () => {
                 {/* Chính sách sử dụng */}
                 <div className="space-y-5">
                   <h3 className="text-base font-semibold">Chính sách sử dụng</h3>
+
+                  {serviceType === "free" && (
+                    <div className="space-y-2">
+                      <Label>Thời hạn dùng thử *</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          min="1"
+                          value={trialDuration}
+                          onChange={(e) => setTrialDuration(e.target.value)}
+                          placeholder="Nhập thời hạn"
+                          className="flex-1"
+                        />
+                        <Select value={trialUnit} onValueChange={(v) => setTrialUnit(v as any)}>
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="day">Ngày</SelectItem>
+                            <SelectItem value="week">Tuần</SelectItem>
+                            <SelectItem value="month">Tháng</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Khoảng thời gian người dùng được sử dụng miễn phí sản phẩm.</p>
+                    </div>
+                  )}
+
 
                   <div className="space-y-2">
                     <Label>Mục đích sử dụng *</Label>
