@@ -121,6 +121,8 @@ const SellerProductNew = () => {
   const [usagePurpose, setUsagePurpose] = useState<"commercial" | "internal" | "research" | "contract">("commercial");
   const [aiPolicy, setAiPolicy] = useState<"no_ai" | "allow_ai">("no_ai");
   const [sharePolicy, setSharePolicy] = useState<"no_share" | "internal_share" | "partner_share" | "redistribute">("no_share");
+  const [operatingLicenseText, setOperatingLicenseText] = useState("Dữ liệu được cấp phép theo Hợp đồng SLA Sàn Dữ liệu Quốc gia. Bên mua chỉ được sử dụng cho mục đích nội bộ và sản phẩm phái sinh đã đăng ký; không được phân phối lại dữ liệu thô cho bên thứ ba khi chưa có văn bản chấp thuận của đơn vị chủ quản.");
+  const [operatingLicenseFile, setOperatingLicenseFile] = useState("giay-phep-su-dung.pdf");
 
   // Step 4: Refund (merged into Chính sách)
   const [refundEnabled, setRefundEnabled] = useState(true);
