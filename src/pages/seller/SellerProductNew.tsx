@@ -1089,7 +1089,7 @@ const SellerProductNew = () => {
                               </Tooltip>
                             </TooltipProvider>
                           </Label>
-                          <Input type="number" placeholder="vd: 7" value={refundWindow} onChange={(e) => setRefundWindow(e.target.value)} />
+                          <Input type="number" placeholder="vd: 7" value={refundWindow} onChange={(e) => setRefundWindow(e.target.value)} className="w-full" />
                         </div>
                         <div className="space-y-2">
                           <Label>Mức hoàn tiền tối đa (%) *</Label>
