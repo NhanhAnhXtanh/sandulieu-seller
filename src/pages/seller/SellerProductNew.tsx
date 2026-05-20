@@ -1035,7 +1035,8 @@ const SellerProductNew = () => {
             else if (formatLabel === "DB") exploitMethod = dbExploit === "download" ? "Tải về" : dbExploit === "sandbox" ? "Khai thác qua sandbox" : "—";
             else if (formatLabel === "API") exploitMethod = apiExploit === "gateway" ? "API Gateway" : apiExploit === "sandbox" ? "Khai thác qua Sandbox" : "—";
             let priceDisplay = "Thương lượng";
-            if (isFixed) priceDisplay = `${fixedPrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
+            if (serviceType === "free") priceDisplay = "Miễn phí";
+            else if (isFixed) priceDisplay = `${fixedPrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
             else if (isUsage) priceDisplay = `${usagePrice || "—"} ${priceLabelMap[priceUnit] || ""}`;
             return (
             <Card>
