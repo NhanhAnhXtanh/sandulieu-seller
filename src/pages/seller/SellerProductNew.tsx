@@ -827,6 +827,8 @@ const SellerProductNew = () => {
                     <p className="text-sm text-muted-foreground">Vui lòng chọn định dạng dữ liệu ở Bước 2 để cấu hình giá bán.</p>
                   )}
                 </div>
+                )}
+
 
                 {showPriceInput && (
                   <div className="grid grid-cols-2 gap-4">
