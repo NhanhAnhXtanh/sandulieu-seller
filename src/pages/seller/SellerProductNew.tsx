@@ -1093,7 +1093,7 @@ const SellerProductNew = () => {
                         </div>
                         <div className="space-y-2">
                           <Label>Mức hoàn tiền tối đa (%) *</Label>
-                          <Input type="number" placeholder="vd: 100" value={refundRate} onChange={(e) => setRefundRate(e.target.value)} />
+                          <Input type="number" placeholder="vd: 100" value={refundRate} onChange={(e) => setRefundRate(e.target.value)} className="w-full" />
                         </div>
                       </div>
                       <div className="space-y-2">
