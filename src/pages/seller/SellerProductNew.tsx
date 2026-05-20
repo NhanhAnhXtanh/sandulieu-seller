@@ -792,6 +792,17 @@ const SellerProductNew = () => {
                 )}
 
                 <div className="space-y-2">
+                  <Label>Hình thức cung cấp *</Label>
+                  <Select value={serviceType} onValueChange={(v) => setServiceType(v as "free" | "paid")}>
+                    <SelectTrigger className="md:w-1/2"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="free">Miễn phí</SelectItem>
+                      <SelectItem value="paid">Có phí</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
                   <Label>Giá bán *</Label>
                   {hasFileDb ? (
                     <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
