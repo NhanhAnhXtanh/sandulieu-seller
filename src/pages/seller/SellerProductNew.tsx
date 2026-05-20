@@ -1024,7 +1024,7 @@ const SellerProductNew = () => {
                     <p className="text-xs text-muted-foreground">Nhập nội dung giấy phép và đính kèm file (PDF/DOC) nếu có.</p>
                   </div>
 
-                  {serviceType === "free" && (
+                  {(fileExploit === "sandbox" || dbExploit === "sandbox" || apiExploit === "sandbox") && (
                     <div className="space-y-2">
                       <Label>Thời hạn dùng thử *</Label>
                       <div className="flex gap-2">
