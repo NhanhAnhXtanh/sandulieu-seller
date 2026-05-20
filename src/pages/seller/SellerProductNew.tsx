@@ -68,9 +68,10 @@ const SellerProductNew = () => {
   const [coverImageId, setCoverImageId] = useState<string>("");
 
   // Step 2 - exploitation method per data format
-  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "">("");
-  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "">("");
-  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "">("");
+  const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
+  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
+  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
   const [fileType, setFileType] = useState("");
   const [dbSource, setDbSource] = useState("");
   // API fields
