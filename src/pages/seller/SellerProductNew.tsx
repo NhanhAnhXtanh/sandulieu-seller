@@ -31,7 +31,7 @@ import { toast } from "sonner";
 const steps = [
   { num: 1, icon: Database, label: "Thông tin chung" },
   { num: 2, icon: FileText, label: "Cấu trúc dữ liệu" },
-  { num: 3, icon: DollarSign, label: "Giá bán" },
+  { num: 3, icon: DollarSign, label: "Loại hình cung cấp dịch vụ" },
   { num: 4, icon: Shield, label: "Chính sách" },
   { num: 5, icon: Send, label: "Xuất bản" },
 ];
