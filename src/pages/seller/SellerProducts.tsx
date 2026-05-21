@@ -140,6 +140,7 @@ const SellerProducts = () => {
     if (appliedFilters.sort) count++;
     if (appliedFilters.frequencies.length) count++;
     if (appliedFilters.formats.length) count++;
+    if (appliedFilters.serviceTypes.length) count++;
     if (appliedFilters.dateFrom || appliedFilters.dateTo) count++;
     if (appliedFilters.tags.length) count++;
     return count;
@@ -148,14 +149,14 @@ const SellerProducts = () => {
   const hasAnyAdvFilter = useMemo(() => {
     return !!(advSearch || advProductTypes.length || advCategories.length || advStatuses.length ||
       advPriceFrom || advPriceTo || advRating || advSort ||
-      advFrequencies.length || advFormats.length || advDateFrom || advDateTo || advTags.length);
-  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
+      advFrequencies.length || advFormats.length || advServiceTypes.length || advDateFrom || advDateTo || advTags.length);
+  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advServiceTypes, advDateFrom, advDateTo, advTags]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
       search: advSearch, productTypes: [...advProductTypes], categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
-      frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
+      frequencies: [...advFrequencies], formats: [...advFormats], serviceTypes: [...advServiceTypes], dateFrom: advDateFrom, dateTo: advDateTo,
       tags: [...advTags],
     });
     setFilterOpen(false);
@@ -164,7 +165,7 @@ const SellerProducts = () => {
   const handleClearFilters = () => {
     setAdvSearch(""); setAdvProductTypes([]); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
-    setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
+    setAdvFrequencies([]); setAdvFormats([]); setAdvServiceTypes([]); setAdvDateFrom(""); setAdvDateTo("");
     setAdvTags([]);
     setAppliedFilters(null);
   };
