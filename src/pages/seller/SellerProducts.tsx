@@ -124,7 +124,7 @@ const SellerProducts = () => {
   const [appliedFilters, setAppliedFilters] = useState<{
     search: string; productTypes: string[]; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
-    frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
+    frequencies: string[]; formats: string[]; serviceTypes: string[]; dateFrom: string; dateTo: string;
     tags: string[];
   } | null>(null);
 
