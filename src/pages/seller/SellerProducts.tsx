@@ -91,6 +91,7 @@ const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
 const formatOptions = ["DB", "File", "API"];
+const serviceTypeOptions = ["Có phí", "Miễn phí"];
 const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
