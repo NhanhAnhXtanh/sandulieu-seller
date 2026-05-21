@@ -116,6 +116,7 @@ const SellerProducts = () => {
   const [advSort, setAdvSort] = useState("");
   const [advFrequencies, setAdvFrequencies] = useState<string[]>([]);
   const [advFormats, setAdvFormats] = useState<string[]>([]);
+  const [advServiceTypes, setAdvServiceTypes] = useState<string[]>([]);
   const [advDateFrom, setAdvDateFrom] = useState("");
   const [advDateTo, setAdvDateTo] = useState("");
   const [advTags, setAdvTags] = useState<string[]>([]);
