@@ -357,6 +357,19 @@ const SellerProducts = () => {
             </div>
 
             <div className="space-y-2">
+              <Label>Hình thức cung cấp</Label>
+              <div className="space-y-2">
+                {serviceTypeOptions.map(s => (
+                  <label key={s} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advServiceTypes.includes(s)} onCheckedChange={() => setAdvServiceTypes(prev => toggleArrayItem(prev, s))} />
+                    <span className="text-sm">{s}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+
+            <div className="space-y-2">
               <Label>Ngày tạo</Label>
               <div className="flex items-center gap-2">
                 <Input type="date" value={advDateFrom} onChange={(e) => setAdvDateFrom(e.target.value)} />
