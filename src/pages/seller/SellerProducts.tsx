@@ -91,6 +91,7 @@ const allTags = ["Credit Scoring", "SME", "Realtime", "Chứng khoán", "Ngoại
 const ratingOptions = ["4.5 - 5", "4.0 - 4.5", "3.0 - 4.0", "< 3.0", "Chưa có đánh giá"];
 const frequencyOptions = ["Realtime", "Hàng giờ", "Hàng ngày", "Hàng tuần", "Hàng tháng", "Hàng quý", "Hàng năm"];
 const formatOptions = ["DB", "File", "API"];
+const serviceTypeOptions = ["Có phí", "Miễn phí"];
 const sortOptions = [
   "Giá tăng dần", "Giá giảm dần",
   "Đánh giá tăng dần", "Đánh giá giảm dần",
@@ -115,6 +116,7 @@ const SellerProducts = () => {
   const [advSort, setAdvSort] = useState("");
   const [advFrequencies, setAdvFrequencies] = useState<string[]>([]);
   const [advFormats, setAdvFormats] = useState<string[]>([]);
+  const [advServiceTypes, setAdvServiceTypes] = useState<string[]>([]);
   const [advDateFrom, setAdvDateFrom] = useState("");
   const [advDateTo, setAdvDateTo] = useState("");
   const [advTags, setAdvTags] = useState<string[]>([]);
@@ -122,7 +124,7 @@ const SellerProducts = () => {
   const [appliedFilters, setAppliedFilters] = useState<{
     search: string; productTypes: string[]; categories: string[]; statuses: string[];
     priceFrom: string; priceTo: string; rating: string; sort: string;
-    frequencies: string[]; formats: string[]; dateFrom: string; dateTo: string;
+    frequencies: string[]; formats: string[]; serviceTypes: string[]; dateFrom: string; dateTo: string;
     tags: string[];
   } | null>(null);
 
@@ -138,6 +140,7 @@ const SellerProducts = () => {
     if (appliedFilters.sort) count++;
     if (appliedFilters.frequencies.length) count++;
     if (appliedFilters.formats.length) count++;
+    if (appliedFilters.serviceTypes.length) count++;
     if (appliedFilters.dateFrom || appliedFilters.dateTo) count++;
     if (appliedFilters.tags.length) count++;
     return count;
@@ -146,14 +149,14 @@ const SellerProducts = () => {
   const hasAnyAdvFilter = useMemo(() => {
     return !!(advSearch || advProductTypes.length || advCategories.length || advStatuses.length ||
       advPriceFrom || advPriceTo || advRating || advSort ||
-      advFrequencies.length || advFormats.length || advDateFrom || advDateTo || advTags.length);
-  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advDateFrom, advDateTo, advTags]);
+      advFrequencies.length || advFormats.length || advServiceTypes.length || advDateFrom || advDateTo || advTags.length);
+  }, [advSearch, advProductTypes, advCategories, advStatuses, advPriceFrom, advPriceTo, advRating, advSort, advFrequencies, advFormats, advServiceTypes, advDateFrom, advDateTo, advTags]);
 
   const handleApplyFilters = () => {
     setAppliedFilters({
       search: advSearch, productTypes: [...advProductTypes], categories: [...advCategories], statuses: [...advStatuses],
       priceFrom: advPriceFrom, priceTo: advPriceTo, rating: advRating, sort: advSort,
-      frequencies: [...advFrequencies], formats: [...advFormats], dateFrom: advDateFrom, dateTo: advDateTo,
+      frequencies: [...advFrequencies], formats: [...advFormats], serviceTypes: [...advServiceTypes], dateFrom: advDateFrom, dateTo: advDateTo,
       tags: [...advTags],
     });
     setFilterOpen(false);
@@ -162,7 +165,7 @@ const SellerProducts = () => {
   const handleClearFilters = () => {
     setAdvSearch(""); setAdvProductTypes([]); setAdvCategories([]); setAdvStatuses([]);
     setAdvPriceFrom(""); setAdvPriceTo(""); setAdvRating(""); setAdvSort("");
-    setAdvFrequencies([]); setAdvFormats([]); setAdvDateFrom(""); setAdvDateTo("");
+    setAdvFrequencies([]); setAdvFormats([]); setAdvServiceTypes([]); setAdvDateFrom(""); setAdvDateTo("");
     setAdvTags([]);
     setAppliedFilters(null);
   };
@@ -352,6 +355,19 @@ const SellerProducts = () => {
                 ))}
               </div>
             </div>
+
+            <div className="space-y-2">
+              <Label>Hình thức cung cấp</Label>
+              <div className="space-y-2">
+                {serviceTypeOptions.map(s => (
+                  <label key={s} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={advServiceTypes.includes(s)} onCheckedChange={() => setAdvServiceTypes(prev => toggleArrayItem(prev, s))} />
+                    <span className="text-sm">{s}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
 
             <div className="space-y-2">
               <Label>Ngày tạo</Label>
