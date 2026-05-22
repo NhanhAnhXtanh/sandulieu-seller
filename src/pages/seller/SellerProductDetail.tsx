@@ -388,6 +388,7 @@ const SellerProductDetail = () => {
                 <div><p className="text-xs text-muted-foreground mb-1">Hình thức khai thác</p><p className="text-sm font-medium">API Gateway</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Kiểu API</p><p className="text-sm font-medium">REST</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Cơ chế xác thực</p><p className="text-sm font-medium">OAuth2</p></div>
+                <div><p className="text-xs text-muted-foreground mb-1">Tần suất cập nhật</p><p className="text-sm font-medium">Thời gian thực</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Base URL</p><p className="text-sm font-medium break-all">https://api.sandulieu.gov.vn/credit/v2</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Rate limit</p><p className="text-sm font-medium">1.000 req/phút</p></div>
                 <div><p className="text-xs text-muted-foreground mb-1">Định dạng response</p><p className="text-sm font-medium">JSON</p></div>
