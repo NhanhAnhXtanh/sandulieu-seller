@@ -76,7 +76,7 @@ const SellerProductNew = () => {
   const [analysisFileType, setAnalysisFileType] = useState<string>("");
   const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
   const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
-  const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
+  const serviceType: "free" | "paid" = servicePackage === "free" ? "free" : "paid";
   const [trialDuration, setTrialDuration] = useState("30");
   const [trialUnit, setTrialUnit] = useState<"day" | "week" | "month">("day");
   const [fileType, setFileType] = useState("");
