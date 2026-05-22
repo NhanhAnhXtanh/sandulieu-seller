@@ -74,14 +74,14 @@ const securityChecklistItems = [
 
 const initialSessions: SandboxSession[] = [
   {
-    code: "SBX-S-001", status: "Hoạt động", name: "Phân tích rủi ro tín dụng SME",
+    code: "SBX-S-001", status: "Đang hoạt động", name: "Phân tích rủi ro tín dụng SME",
     description: "Phân tích phân bố điểm tín dụng SME theo ngành nghề",
     datasets: ["DV-TCKT-001", "DV-DN-042"],
     budget: "68%", queries: 42, created: "03/04/2026",
     securityChecklist: securityChecklistItems,
   },
   {
-    code: "SBX-S-002", status: "Hoạt động", name: "Load test API credit report",
+    code: "SBX-S-002", status: "Đang hoạt động", name: "Load test API credit report",
     description: "Test hiệu năng API với 10K concurrent users",
     datasets: ["DV-TCKT-001"],
     budget: "45%", queries: 2480, created: "02/04/2026",
@@ -100,6 +100,21 @@ const initialSessions: SandboxSession[] = [
     datasets: ["SP-TC-002"],
     budget: "0%", queries: 0, created: "04/04/2026",
     securityChecklist: securityChecklistItems.slice(0, 4),
+  },
+  {
+    code: "SBX-S-005", status: "Chờ kiểm duyệt", name: "Phân tích tỷ giá theo phiên",
+    description: "Thử nghiệm phân tích biến động tỷ giá 28 cặp",
+    datasets: ["SP-TC-003"],
+    budget: "0%", queries: 0, created: "05/04/2026",
+    securityChecklist: securityChecklistItems,
+  },
+  {
+    code: "SBX-S-006", status: "Từ chối", name: "Thử nghiệm join dữ liệu tín dụng",
+    description: "Ghép dữ liệu tín dụng và danh sách DN",
+    datasets: ["DV-TCKT-001", "DV-DN-042"],
+    budget: "0%", queries: 0, created: "05/04/2026",
+    securityChecklist: securityChecklistItems.slice(0, 5),
+    rejectReason: "Checklist bảo mật chưa đầy đủ: thiếu chặn SELECT * và ghi NDAChain.",
   },
 ];
 
