@@ -930,21 +930,26 @@ const SellerProductNew = () => {
                       <Select value={priceUnit} onValueChange={setPriceUnit}>
                         <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
                         <SelectContent>
-                          {isFixed && (
-                            <>
-                              <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
-                              <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
-                              <SelectItem value="vnd-bo-nam">VND/bộ/năm</SelectItem>
-                              <SelectItem value="vnd-bo">VND/bộ</SelectItem>
-                            </>
-                          )}
-                          {isUsage && (
-                            <>
-                              <SelectItem value="vnd-luot">VND/lượt gọi</SelectItem>
-                              <SelectItem value="vnd-1000luot">VND/1000 lượt gọi</SelectItem>
-                              <SelectItem value="vnd-thang">VND/tháng</SelectItem>
-                            </>
-                          )}
+                          {(() => {
+                            const fmt = dataFormats[0];
+                            const exp = fmt === "File" ? fileExploit : fmt === "DB" ? dbExploit : fmt === "API" ? apiExploit : "";
+                            const opts: { value: string; label: string }[] = [];
+                            if (fmt === "File" && exp === "download") {
+                              opts.push({ value: "vnd-tep", label: "VND/tệp" });
+                              opts.push({ value: "vnd-bo-du-lieu", label: "VND/bộ dữ liệu" });
+                              opts.push({ value: "vnd-gb", label: "VND/GB" });
+                              opts.push({ value: "vnd-luot-tai", label: "VND/lượt tải" });
+                            } else if (fmt === "DB" && exp === "query") {
+                              opts.push({ value: "vnd-query", label: "VND/query" });
+                              opts.push({ value: "vnd-gb-query", label: "VND/GB query" });
+                            } else if (fmt === "API" && exp === "apicall") {
+                              opts.push({ value: "vnd-request", label: "VND/request" });
+                            } else if (exp === "analysis") {
+                              opts.push({ value: "vnd-phien-phan-tich", label: "VND/phiên phân tích" });
+                              opts.push({ value: "vnd-bao-cao", label: "VND/báo cáo" });
+                            }
+                            return opts.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>);
+                          })()}
                         </SelectContent>
                       </Select>
                     </div>
@@ -1144,9 +1149,10 @@ const SellerProductNew = () => {
             const isUsage = isApi && priceModeApi === "usage";
             const isFixed = hasFileDb && priceModeFileDb === "fixed";
             const priceLabelMap: Record<string, string> = {
-              "vnd-bo-thang": "VND/bộ/tháng", "vnd-bo-quy": "VND/bộ/quý",
-              "vnd-bo-nam": "VND/bộ/năm", "vnd-bo": "VND/bộ",
-              "vnd-luot": "VND/lượt gọi", "vnd-1000luot": "VND/1000 lượt gọi", "vnd-thang": "VND/tháng",
+              "vnd-tep": "VND/tệp", "vnd-bo-du-lieu": "VND/bộ dữ liệu", "vnd-gb": "VND/GB", "vnd-luot-tai": "VND/lượt tải",
+              "vnd-query": "VND/query", "vnd-gb-query": "VND/GB query",
+              "vnd-request": "VND/request",
+              "vnd-phien-phan-tich": "VND/phiên phân tích", "vnd-bao-cao": "VND/báo cáo",
             };
             const purposeMap = { commercial: "Được thương mại hóa", internal: "Chỉ sử dụng nội bộ", research: "Chỉ dùng nghiên cứu", contract: "Theo hợp đồng" };
             const aiMap = { no_ai: "Không được dùng cho AI", allow_ai: "Được dùng cho AI" };
