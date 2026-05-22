@@ -1164,7 +1164,7 @@ const SellerProductNew = () => {
             const shareMap = { no_share: "Không được chia sẻ", internal_share: "Chỉ chia sẻ nội bộ", partner_share: "Được chia sẻ cho đối tác", redistribute: "Được phân phối lại" };
             const exploitPolicyMap = { current: "Chỉ phiên bản hiện tại", current_updates: "Phiên bản hiện tại và các phiên bản cập nhật" };
             const formatLabel = dataFormats[0] || "—";
-            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", gateway: "API Gateway", analysis: "Phân tích dữ liệu" };
+            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", query: "Query", apicall: "API Call", analysis: "Phân tích dữ liệu" };
             let exploitMethod = "—";
             if (formatLabel === "File") exploitMethod = exploitMap[fileExploit] || "—";
             else if (formatLabel === "DB") exploitMethod = exploitMap[dbExploit] || "—";
