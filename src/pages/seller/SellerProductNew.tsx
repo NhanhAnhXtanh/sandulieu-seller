@@ -71,8 +71,8 @@ const SellerProductNew = () => {
 
   // Step 2 - exploitation method per data format
   const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
-  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
-  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [dbExploit, setDbExploit] = useState<"query" | "sandbox" | "analysis" | "">("");
+  const [apiExploit, setApiExploit] = useState<"apicall" | "sandbox" | "analysis" | "">("");
   const [analysisFileType, setAnalysisFileType] = useState<string>("");
   const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
   const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
@@ -510,22 +510,33 @@ const SellerProductNew = () => {
                       ))}
                     </RadioGroup>
                   </div>
-                  {(dataFormats.includes("File") || dataFormats.includes("DB")) && (
+                  {dataFormats.includes("File") && (
                     <div className="space-y-2">
                       <Label>Hình thức khai thác *</Label>
                       <RadioGroup
-                        value={dataFormats.includes("File") ? fileExploit : dbExploit}
-                        onValueChange={(v) => {
-                          if (dataFormats.includes("File")) setFileExploit(v as "download" | "sandbox" | "analysis");
-                          if (dataFormats.includes("DB")) setDbExploit(v as "download" | "sandbox" | "analysis");
-                        }}
+                        value={fileExploit}
+                        onValueChange={(v) => setFileExploit(v as "download" | "analysis")}
                         className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="download" /> <span className="text-sm">Tải về</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
-                          <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua sandbox</span>
+                          <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
+                        </label>
+                      </RadioGroup>
+                    </div>
+                  )}
+                  {dataFormats.includes("DB") && (
+                    <div className="space-y-2">
+                      <Label>Hình thức khai thác *</Label>
+                      <RadioGroup
+                        value={dbExploit}
+                        onValueChange={(v) => setDbExploit(v as "query" | "analysis")}
+                        className="flex flex-wrap gap-6 pt-2"
+                      >
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <RadioGroupItem value="query" /> <span className="text-sm">Query</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
@@ -538,14 +549,11 @@ const SellerProductNew = () => {
                       <Label>Hình thức khai thác *</Label>
                       <RadioGroup
                         value={apiExploit}
-                        onValueChange={(v) => setApiExploit(v as "gateway" | "sandbox" | "analysis")}
+                        onValueChange={(v) => setApiExploit(v as "apicall" | "analysis")}
                         className="flex flex-wrap gap-6 pt-2"
                       >
                         <label className="flex items-center gap-2 cursor-pointer">
-                          <RadioGroupItem value="gateway" /> <span className="text-sm">API Gateway</span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <RadioGroupItem value="sandbox" /> <span className="text-sm">Khai thác qua Sandbox</span>
+                          <RadioGroupItem value="apicall" /> <span className="text-sm">API Call</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <RadioGroupItem value="analysis" /> <span className="text-sm">Phân tích dữ liệu</span>
@@ -1156,7 +1164,7 @@ const SellerProductNew = () => {
             const shareMap = { no_share: "Không được chia sẻ", internal_share: "Chỉ chia sẻ nội bộ", partner_share: "Được chia sẻ cho đối tác", redistribute: "Được phân phối lại" };
             const exploitPolicyMap = { current: "Chỉ phiên bản hiện tại", current_updates: "Phiên bản hiện tại và các phiên bản cập nhật" };
             const formatLabel = dataFormats[0] || "—";
-            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", gateway: "API Gateway", analysis: "Phân tích dữ liệu" };
+            const exploitMap: Record<string, string> = { download: "Tải về", sandbox: "Khai thác qua sandbox", query: "Query", apicall: "API Call", analysis: "Phân tích dữ liệu" };
             let exploitMethod = "—";
             if (formatLabel === "File") exploitMethod = exploitMap[fileExploit] || "—";
             else if (formatLabel === "DB") exploitMethod = exploitMap[dbExploit] || "—";
