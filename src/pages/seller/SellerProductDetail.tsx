@@ -41,10 +41,11 @@ const topCustomers = [
 ];
 
 type Reply = { id: number; author: string; date: string; content: string };
-const initialReviews: Array<{ id: number; author: string; org: string; date: string; stars: number; content: string; replies: Reply[] }> = [
-  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." }] },
-  { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", replies: [] },
-  { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", replies: [] },
+type ReviewSource = "purchased" | "sandbox";
+const initialReviews: Array<{ id: number; author: string; org: string; orgType: string; source: ReviewSource; packageInfo: string; date: string; stars: number; content: string; replies: Reply[] }> = [
+  { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", orgType: "Doanh nghiệp", source: "purchased", packageInfo: "Gói Doanh nghiệp · 12 tháng · 10.000 request/tháng", date: "05/04/2026", stars: 5, content: "Dữ liệu rất chi tiết và chính xác. Hỗ trợ tốt cho việc đánh giá tín dụng doanh nghiệp SME.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã tin tưởng sử dụng sản phẩm. Chúng tôi sẽ tiếp tục cải tiến chất lượng." }] },
+  { id: 2, author: "Trần Thị Lan", org: "SSI", orgType: "Doanh nghiệp", source: "purchased", packageInfo: "Gói Doanh nghiệp · 6 tháng · 5.000 request/tháng", date: "01/04/2026", stars: 5, content: "Cập nhật kịp thời, schema rõ ràng. Đã tích hợp vào hệ thống scoring nội bộ thành công.", replies: [] },
+  { id: 3, author: "Lê Minh Đức", org: "Techcombank", orgType: "Doanh nghiệp", source: "sandbox", packageInfo: "Dùng thử Sandbox · 14 ngày · 1.000 request", date: "28/03/2026", stars: 4, content: "Nhìn chung tốt, tuy nhiên một số doanh nghiệp mới thành lập chưa có đủ dữ liệu lịch sử.", replies: [] },
 ];
 
 const initialChangelog = [
@@ -508,15 +509,25 @@ const SellerProductDetail = () => {
         <CardContent className="space-y-5">
           {reviews.map((r, i) => (
             <div key={r.id} className={i > 0 ? "pt-4 border-t" : ""}>
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">{r.author.charAt(0)}</div>
-                  <div>
-                    <p className="text-sm font-semibold">{r.author}</p>
-                    <p className="text-xs text-muted-foreground">{r.org}</p>
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-start gap-2 flex-1">
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground shrink-0">{r.author.charAt(0)}</div>
+                  <div className="flex-1 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold">{r.author} <span className="text-xs font-normal text-muted-foreground">· {r.org}</span></p>
+                      <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground">{r.orgType}</span>
+                    </div>
+                    <div>
+                      {r.source === "purchased" ? (
+                        <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-success/10 text-success font-medium">✓ Đã xác minh sử dụng</span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-info/10 text-info font-medium">Đánh giá từ môi trường Sandbox</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{r.packageInfo}</p>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{r.date}</p>
+                <p className="text-xs text-muted-foreground shrink-0 ml-2">{r.date}</p>
               </div>
               <div className="flex items-center gap-0.5 mb-1 ml-10">
                 {Array.from({ length: 5 }).map((_, si) => (
