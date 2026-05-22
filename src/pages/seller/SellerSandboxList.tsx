@@ -132,18 +132,58 @@ const SellerSandboxList = () => {
     open: false, code: "", name: ""
   });
 
-  const [formDialog, setFormDialog] = useState<{
+  type SandboxType = "API" | "Dữ liệu" | "Phân tích dữ liệu";
+  type DataFormat = "File" | "DB" | "API";
+
+  interface FormState {
     open: boolean;
     mode: "create" | "edit";
+    step: 1 | 2 | 3 | 4;
     code: string;
     name: string;
     description: string;
+    sandboxType: SandboxType;
+    dataFormat: DataFormat;
+    exploitMethod: string;
+    version: string;
     datasets: string[];
+    requestLimit: string;
+    rateLimit: string;
+    storageLimit: string;
+    concurrentSessions: string;
+    userLimit: string;
+    trialDuration: string;
+    autoRenew: boolean;
+    expiryPolicy: string;
+    termsOfUse: string;
+    dataSharingPolicy: string;
+    usagePurpose: string;
+    exploitRestrictions: string;
     securityChecklist: string[];
     editingCode: string | null;
-  }>({
-    open: false, mode: "create", code: "", name: "", description: "",
-    datasets: [], securityChecklist: [...securityChecklistItems], editingCode: null,
+  }
+
+  const generateNextCode = () => {
+    const nums = sessions
+      .map(s => parseInt(s.code.replace(/\D/g, ""), 10))
+      .filter(n => !isNaN(n));
+    const next = (nums.length ? Math.max(...nums) : 0) + 1;
+    return `SBX-S-${String(next).padStart(3, "0")}`;
+  };
+
+  const emptyForm = (): Omit<FormState, "open" | "mode" | "editingCode" | "code"> => ({
+    step: 1, name: "", description: "",
+    sandboxType: "Dữ liệu", dataFormat: "API", exploitMethod: "API Call", version: "v1.0",
+    datasets: [],
+    requestLimit: "10000", rateLimit: "100 req/s", storageLimit: "5 GB",
+    concurrentSessions: "3", userLimit: "5", trialDuration: "30 ngày",
+    autoRenew: false, expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+    termsOfUse: "", dataSharingPolicy: "", usagePurpose: "", exploitRestrictions: "",
+    securityChecklist: [...securityChecklistItems],
+  });
+
+  const [formDialog, setFormDialog] = useState<FormState>({
+    open: false, mode: "create", code: "", editingCode: null, ...emptyForm(),
   });
 
   const [datasetSearch, setDatasetSearch] = useState("");
@@ -154,34 +194,47 @@ const SellerSandboxList = () => {
     return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q);
   });
 
+  const exploitOptionsFor = (fmt: DataFormat): string[] => {
+    if (fmt === "File") return ["Tải về", "Phân tích dữ liệu"];
+    if (fmt === "DB") return ["Query", "Phân tích dữ liệu"];
+    return ["API Call", "Phân tích dữ liệu"];
+  };
+
   const openCreateDialog = () => {
     setFormDialog({
-      open: true, mode: "create", code: "", name: "", description: "",
-      datasets: [], securityChecklist: [...securityChecklistItems], editingCode: null,
+      open: true, mode: "create", code: generateNextCode(), editingCode: null, ...emptyForm(),
     });
     setDatasetSearch("");
   };
 
   const openEditDialog = (s: SandboxSession) => {
     setFormDialog({
-      open: true, mode: "edit", code: s.code, name: s.name, description: s.description,
+      open: true, mode: "edit", code: s.code, editingCode: s.code,
+      ...emptyForm(),
+      name: s.name, description: s.description,
       datasets: s.datasets, securityChecklist: s.securityChecklist,
-      editingCode: s.code,
     });
     setDatasetSearch("");
   };
 
+  const goStep = (delta: number) => {
+    setFormDialog(prev => {
+      const next = Math.min(4, Math.max(1, prev.step + delta)) as 1 | 2 | 3 | 4;
+      return { ...prev, step: next };
+    });
+  };
+
   const handleSave = (asDraft: boolean) => {
-    if (!formDialog.code.trim() || !formDialog.name.trim()) {
-      toast.error("Vui lòng nhập đầy đủ mã và tên phiên sandbox");
+    if (!formDialog.name.trim()) {
+      toast.error("Vui lòng nhập tên phiên sandbox");
+      setFormDialog(prev => ({ ...prev, step: 1 }));
       return;
     }
     if (formDialog.datasets.length === 0) {
       toast.error("Vui lòng chọn ít nhất 1 dataset");
+      setFormDialog(prev => ({ ...prev, step: 2 }));
       return;
     }
-    const codeExists = sessions.some(s => s.code === formDialog.code && s.code !== formDialog.editingCode);
-    if (codeExists) { toast.error("Mã phiên đã tồn tại"); return; }
 
     if (formDialog.mode === "create") {
       const newSession: SandboxSession = {
