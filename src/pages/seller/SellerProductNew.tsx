@@ -71,8 +71,8 @@ const SellerProductNew = () => {
 
   // Step 2 - exploitation method per data format
   const [fileExploit, setFileExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
-  const [dbExploit, setDbExploit] = useState<"download" | "sandbox" | "analysis" | "">("");
-  const [apiExploit, setApiExploit] = useState<"gateway" | "sandbox" | "analysis" | "">("");
+  const [dbExploit, setDbExploit] = useState<"query" | "sandbox" | "analysis" | "">("");
+  const [apiExploit, setApiExploit] = useState<"apicall" | "sandbox" | "analysis" | "">("");
   const [analysisFileType, setAnalysisFileType] = useState<string>("");
   const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
   const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
