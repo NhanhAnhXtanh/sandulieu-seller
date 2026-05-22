@@ -49,9 +49,9 @@ const sidebarGroups: SidebarGroup[] = [
       {
         icon: Box, label: "Sandbox", path: "/seller/sandbox", badge: null,
         children: [
-          { icon: List, label: "Danh sách sandbox", path: "/seller/sandbox" },
-          { icon: ClipboardCheck, label: "Đăng ký sử dụng", path: "/seller/sandbox/registrations" },
-          { icon: HardDrive, label: "Phân vùng lưu trữ", path: "/seller/sandbox/storage" },
+          { icon: List, label: "Danh sách", path: "/seller/sandbox" },
+          { icon: ClipboardCheck, label: "Yêu cầu sử dụng", path: "/seller/sandbox/registrations" },
+          { icon: HardDrive, label: "Phạm vi dữ liệu", path: "/seller/sandbox/storage" },
         ],
       },
     ],
