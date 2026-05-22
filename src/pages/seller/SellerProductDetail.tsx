@@ -481,7 +481,7 @@ const SellerProductDetail = () => {
       {!customerView && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Top khách hàng mua sản phẩm này</CardTitle>
+            <CardTitle className="text-lg">Top khách hàng khai thác dữ liệu</CardTitle>
             <p className="text-sm text-muted-foreground">Xếp theo doanh thu 12 tháng</p>
           </CardHeader>
           <CardContent className="space-y-3">
