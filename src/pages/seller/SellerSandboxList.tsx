@@ -279,11 +279,37 @@ const SellerSandboxList = () => {
         ))}
       </div>
 
+      {/* Status filter tabs */}
+      <div className="flex flex-wrap gap-2">
+        {STATUS_TABS.map((tab) => {
+          const count = tab === "Tất cả" ? sessions.length : sessions.filter(s => s.status === tab).length;
+          const active = statusFilter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                active
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-foreground border-border hover:bg-muted"
+              }`}
+            >
+              {tab} <span className="opacity-70">({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Sessions */}
       <div className="space-y-3">
-        {sessions.map((session) => {
-          const canDelete = session.status === "Đã kết thúc" || session.status === "Nháp";
-          const canStop = session.status === "Hoạt động";
+        {sessions
+          .filter(s => statusFilter === "Tất cả" || s.status === statusFilter)
+          .map((session) => {
+          const canDelete = session.status === "Đã kết thúc" || session.status === "Nháp" || session.status === "Từ chối";
+          const canStop = session.status === "Đang hoạt động";
+          const canEdit = session.status === "Nháp" || session.status === "Từ chối" || session.status === "Đang hoạt động";
+          const canSubmit = session.status === "Nháp" || session.status === "Từ chối";
           return (
             <Card key={session.code}>
               <CardContent className="p-5 flex items-center justify-between">
@@ -298,6 +324,11 @@ const SellerSandboxList = () => {
                   <p className="text-sm text-muted-foreground">
                     Datasets: {session.datasets.join(", ")} · {session.queries} queries · Tạo {session.created}
                   </p>
+                  {session.status === "Từ chối" && session.rejectReason && (
+                    <p className="text-sm text-destructive mt-1">
+                      Lý do từ chối: {session.rejectReason}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-1">
                   <TooltipProvider>
@@ -310,16 +341,30 @@ const SellerSandboxList = () => {
                       <TooltipContent>Xem chi tiết</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Chỉnh sửa</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  {canEdit && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Chỉnh sửa</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                  {canSubmit && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => handleSubmitForReview(session.code)}>
+                            <Send className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{session.status === "Từ chối" ? "Gửi kiểm duyệt lại" : "Gửi kiểm duyệt"}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
                   {canStop && (
                     <TooltipProvider>
                       <Tooltip>
@@ -350,6 +395,7 @@ const SellerSandboxList = () => {
           );
         })}
       </div>
+
 
       {/* Create/Edit Dialog */}
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog(prev => ({ ...prev, open }))}>
