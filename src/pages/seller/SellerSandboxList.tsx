@@ -17,12 +17,12 @@ import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
 } from "@/components/ui/tooltip";
 import {
-  Zap, Code, Plus, Eye, Pencil, Trash2, Square, Search, Shield, CheckCircle
+  Zap, Code, Plus, Eye, Pencil, Trash2, Square, Search, Shield, CheckCircle, Send
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-type SandboxStatus = "Hoạt động" | "Đã kết thúc" | "Nháp";
+type SandboxStatus = "Nháp" | "Chờ kiểm duyệt" | "Đang hoạt động" | "Từ chối" | "Đã kết thúc";
 
 interface SandboxSession {
   code: string;
@@ -34,13 +34,20 @@ interface SandboxSession {
   queries: number;
   created: string;
   securityChecklist: string[];
+  rejectReason?: string;
 }
 
 const sandboxStatusStyles: Record<SandboxStatus, string> = {
-  "Hoạt động": "bg-success text-success-foreground",
-  "Đã kết thúc": "bg-muted text-muted-foreground",
   "Nháp": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)]",
+  "Chờ kiểm duyệt": "bg-warning text-warning-foreground",
+  "Đang hoạt động": "bg-success text-success-foreground",
+  "Từ chối": "bg-destructive text-destructive-foreground",
+  "Đã kết thúc": "bg-muted text-muted-foreground",
 };
+
+const STATUS_TABS: Array<"Tất cả" | SandboxStatus> = [
+  "Tất cả", "Nháp", "Chờ kiểm duyệt", "Đang hoạt động", "Từ chối", "Đã kết thúc",
+];
 
 const stats = [
   { title: "Phiên đang hoạt động", value: 2, icon: Zap, color: "bg-gold" },
