@@ -930,21 +930,26 @@ const SellerProductNew = () => {
                       <Select value={priceUnit} onValueChange={setPriceUnit}>
                         <SelectTrigger><SelectValue placeholder="Chọn đơn vị" /></SelectTrigger>
                         <SelectContent>
-                          {isFixed && (
-                            <>
-                              <SelectItem value="vnd-bo-thang">VND/bộ/tháng</SelectItem>
-                              <SelectItem value="vnd-bo-quy">VND/bộ/quý</SelectItem>
-                              <SelectItem value="vnd-bo-nam">VND/bộ/năm</SelectItem>
-                              <SelectItem value="vnd-bo">VND/bộ</SelectItem>
-                            </>
-                          )}
-                          {isUsage && (
-                            <>
-                              <SelectItem value="vnd-luot">VND/lượt gọi</SelectItem>
-                              <SelectItem value="vnd-1000luot">VND/1000 lượt gọi</SelectItem>
-                              <SelectItem value="vnd-thang">VND/tháng</SelectItem>
-                            </>
-                          )}
+                          {(() => {
+                            const fmt = dataFormats[0];
+                            const exp = fmt === "File" ? fileExploit : fmt === "DB" ? dbExploit : fmt === "API" ? apiExploit : "";
+                            const opts: { value: string; label: string }[] = [];
+                            if (fmt === "File" && exp === "download") {
+                              opts.push({ value: "vnd-tep", label: "VND/tệp" });
+                              opts.push({ value: "vnd-bo-du-lieu", label: "VND/bộ dữ liệu" });
+                              opts.push({ value: "vnd-gb", label: "VND/GB" });
+                              opts.push({ value: "vnd-luot-tai", label: "VND/lượt tải" });
+                            } else if (fmt === "DB" && exp === "query") {
+                              opts.push({ value: "vnd-query", label: "VND/query" });
+                              opts.push({ value: "vnd-gb-query", label: "VND/GB query" });
+                            } else if (fmt === "API" && exp === "apicall") {
+                              opts.push({ value: "vnd-request", label: "VND/request" });
+                            } else if (exp === "analysis") {
+                              opts.push({ value: "vnd-phien-phan-tich", label: "VND/phiên phân tích" });
+                              opts.push({ value: "vnd-bao-cao", label: "VND/báo cáo" });
+                            }
+                            return opts.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>);
+                          })()}
                         </SelectContent>
                       </Select>
                     </div>
