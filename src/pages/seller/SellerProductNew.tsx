@@ -1057,7 +1057,7 @@ const SellerProductNew = () => {
                     <p className="text-xs text-muted-foreground">Nhập nội dung giấy phép và đính kèm file (PDF/DOC) nếu có.</p>
                   </div>
 
-                  {(fileExploit === "sandbox" || dbExploit === "sandbox" || apiExploit === "sandbox") && (
+                  {(servicePackage === "free" || fileExploit === "sandbox" || dbExploit === "sandbox" || apiExploit === "sandbox") && (
                     <div className="space-y-2">
                       <Label>Thời hạn dùng thử *</Label>
                       <div className="flex gap-2">
@@ -1083,6 +1083,21 @@ const SellerProductNew = () => {
                       <p className="text-xs text-muted-foreground">Khoảng thời gian người dùng được sử dụng miễn phí sản phẩm.</p>
                     </div>
                   )}
+
+                  <div className="space-y-2">
+                    <Label>Chu kỳ thanh toán *</Label>
+                    <Select value={billingCycle} onValueChange={setBillingCycle}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Chọn chu kỳ thanh toán" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="monthly">Tháng</SelectItem>
+                        <SelectItem value="quarterly">Quý</SelectItem>
+                        <SelectItem value="yearly">Năm</SelectItem>
+                        <SelectItem value="usage">Lượt sử dụng</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 {serviceType === "paid" && <div className="border-t" />}
