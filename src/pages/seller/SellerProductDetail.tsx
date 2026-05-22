@@ -350,6 +350,8 @@ const SellerProductDetail = () => {
             <p className="font-semibold text-base mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-info" /> 1. Thông tin chung</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               <div><p className="text-xs text-muted-foreground mb-1">Loại sản phẩm</p><p className="text-sm font-medium">Gói dữ liệu</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Loại dịch vụ</p><p className="text-sm font-medium">Bộ dữ liệu</p></div>
+              <div><p className="text-xs text-muted-foreground mb-1">Gói dịch vụ</p><p className="text-sm font-medium">Doanh nghiệp</p></div>
               <div><p className="text-xs text-muted-foreground mb-1">Lĩnh vực</p><p className="text-sm font-medium">Tài chính - Ngân hàng</p></div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">Tag</p>
