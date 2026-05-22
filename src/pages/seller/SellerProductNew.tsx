@@ -1149,9 +1149,10 @@ const SellerProductNew = () => {
             const isUsage = isApi && priceModeApi === "usage";
             const isFixed = hasFileDb && priceModeFileDb === "fixed";
             const priceLabelMap: Record<string, string> = {
-              "vnd-bo-thang": "VND/bộ/tháng", "vnd-bo-quy": "VND/bộ/quý",
-              "vnd-bo-nam": "VND/bộ/năm", "vnd-bo": "VND/bộ",
-              "vnd-luot": "VND/lượt gọi", "vnd-1000luot": "VND/1000 lượt gọi", "vnd-thang": "VND/tháng",
+              "vnd-tep": "VND/tệp", "vnd-bo-du-lieu": "VND/bộ dữ liệu", "vnd-gb": "VND/GB", "vnd-luot-tai": "VND/lượt tải",
+              "vnd-query": "VND/query", "vnd-gb-query": "VND/GB query",
+              "vnd-request": "VND/request",
+              "vnd-phien-phan-tich": "VND/phiên phân tích", "vnd-bao-cao": "VND/báo cáo",
             };
             const purposeMap = { commercial: "Được thương mại hóa", internal: "Chỉ sử dụng nội bộ", research: "Chỉ dùng nghiên cứu", contract: "Theo hợp đồng" };
             const aiMap = { no_ai: "Không được dùng cho AI", allow_ai: "Được dùng cho AI" };
