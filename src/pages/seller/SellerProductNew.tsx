@@ -873,7 +873,7 @@ const SellerProductNew = () => {
               <CardContent className="space-y-5 pt-6">
                 {(hasFileDb || isApi) && (
                   <div className="space-y-2">
-                    <Label>Chính sách khai thác *</Label>
+                    <Label>Giới hạn sử dụng *</Label>
                     <RadioGroup value={exploitPolicy} onValueChange={(v) => setExploitPolicy(v as any)} className="flex flex-col gap-2">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="current" />
@@ -887,20 +887,9 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <Label>Hình thức cung cấp *</Label>
-                  <Select value={serviceType} onValueChange={(v) => setServiceType(v as "free" | "paid")}>
-                    <SelectTrigger className="md:w-1/2"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="free">Miễn phí</SelectItem>
-                      <SelectItem value="paid">Có phí</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 {serviceType === "paid" && (
                 <div className="space-y-2">
-                  <Label>Chính sách giá *</Label>
+                  <Label>Hình thức giá *</Label>
                   {hasFileDb ? (
                     <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
