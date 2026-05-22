@@ -17,12 +17,12 @@ import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
 } from "@/components/ui/tooltip";
 import {
-  Zap, Code, Plus, Eye, Pencil, Trash2, Square, Search, Shield, CheckCircle
+  Zap, Code, Plus, Eye, Pencil, Trash2, Square, Search, Shield, CheckCircle, Send
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-type SandboxStatus = "Hoạt động" | "Đã kết thúc" | "Nháp";
+type SandboxStatus = "Nháp" | "Chờ kiểm duyệt" | "Đang hoạt động" | "Từ chối" | "Đã kết thúc";
 
 interface SandboxSession {
   code: string;
@@ -34,13 +34,20 @@ interface SandboxSession {
   queries: number;
   created: string;
   securityChecklist: string[];
+  rejectReason?: string;
 }
 
 const sandboxStatusStyles: Record<SandboxStatus, string> = {
-  "Hoạt động": "bg-success text-success-foreground",
-  "Đã kết thúc": "bg-muted text-muted-foreground",
   "Nháp": "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)]",
+  "Chờ kiểm duyệt": "bg-warning text-warning-foreground",
+  "Đang hoạt động": "bg-success text-success-foreground",
+  "Từ chối": "bg-destructive text-destructive-foreground",
+  "Đã kết thúc": "bg-muted text-muted-foreground",
 };
+
+const STATUS_TABS: Array<"Tất cả" | SandboxStatus> = [
+  "Tất cả", "Nháp", "Chờ kiểm duyệt", "Đang hoạt động", "Từ chối", "Đã kết thúc",
+];
 
 const stats = [
   { title: "Phiên đang hoạt động", value: 2, icon: Zap, color: "bg-gold" },
@@ -67,14 +74,14 @@ const securityChecklistItems = [
 
 const initialSessions: SandboxSession[] = [
   {
-    code: "SBX-S-001", status: "Hoạt động", name: "Phân tích rủi ro tín dụng SME",
+    code: "SBX-S-001", status: "Đang hoạt động", name: "Phân tích rủi ro tín dụng SME",
     description: "Phân tích phân bố điểm tín dụng SME theo ngành nghề",
     datasets: ["DV-TCKT-001", "DV-DN-042"],
     budget: "68%", queries: 42, created: "03/04/2026",
     securityChecklist: securityChecklistItems,
   },
   {
-    code: "SBX-S-002", status: "Hoạt động", name: "Load test API credit report",
+    code: "SBX-S-002", status: "Đang hoạt động", name: "Load test API credit report",
     description: "Test hiệu năng API với 10K concurrent users",
     datasets: ["DV-TCKT-001"],
     budget: "45%", queries: 2480, created: "02/04/2026",
@@ -94,11 +101,27 @@ const initialSessions: SandboxSession[] = [
     budget: "0%", queries: 0, created: "04/04/2026",
     securityChecklist: securityChecklistItems.slice(0, 4),
   },
+  {
+    code: "SBX-S-005", status: "Chờ kiểm duyệt", name: "Phân tích tỷ giá theo phiên",
+    description: "Thử nghiệm phân tích biến động tỷ giá 28 cặp",
+    datasets: ["SP-TC-003"],
+    budget: "0%", queries: 0, created: "05/04/2026",
+    securityChecklist: securityChecklistItems,
+  },
+  {
+    code: "SBX-S-006", status: "Từ chối", name: "Thử nghiệm join dữ liệu tín dụng",
+    description: "Ghép dữ liệu tín dụng và danh sách DN",
+    datasets: ["DV-TCKT-001", "DV-DN-042"],
+    budget: "0%", queries: 0, created: "05/04/2026",
+    securityChecklist: securityChecklistItems.slice(0, 5),
+    rejectReason: "Checklist bảo mật chưa đầy đủ: thiếu chặn SELECT * và ghi NDAChain.",
+  },
 ];
 
 const SellerSandboxList = () => {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<SandboxSession[]>(initialSessions);
+  const [statusFilter, setStatusFilter] = useState<"Tất cả" | SandboxStatus>("Tất cả");
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; code: string; name: string }>({
     open: false, code: "", name: ""
   });
@@ -159,25 +182,37 @@ const SellerSandboxList = () => {
 
     if (formDialog.mode === "create") {
       const newSession: SandboxSession = {
-        code: formDialog.code, status: asDraft ? "Nháp" : "Hoạt động",
+        code: formDialog.code, status: asDraft ? "Nháp" : "Chờ kiểm duyệt",
         name: formDialog.name, description: formDialog.description,
         datasets: formDialog.datasets,
         budget: "0%", queries: 0, created: new Date().toLocaleDateString("vi-VN"),
         securityChecklist: formDialog.securityChecklist,
       };
       setSessions(prev => [...prev, newSession]);
-      toast.success(asDraft ? "Đã lưu nháp phiên sandbox" : "Đã tạo phiên sandbox");
+      toast.success(asDraft ? "Đã lưu nháp phiên sandbox" : "Đã gửi phiên sandbox để kiểm duyệt");
     } else {
       setSessions(prev => prev.map(s => {
         if (s.code !== formDialog.editingCode) return s;
+        const shouldResubmit = !asDraft && (s.status === "Nháp" || s.status === "Từ chối");
         return {
           ...s, name: formDialog.name, description: formDialog.description,
           datasets: formDialog.datasets, securityChecklist: formDialog.securityChecklist,
+          status: shouldResubmit ? ("Chờ kiểm duyệt" as SandboxStatus) : s.status,
+          rejectReason: shouldResubmit ? undefined : s.rejectReason,
         };
       }));
-      toast.success("Đã cập nhật phiên sandbox");
+      const edited = sessions.find(s => s.code === formDialog.editingCode);
+      const willResubmit = !asDraft && edited && (edited.status === "Nháp" || edited.status === "Từ chối");
+      toast.success(willResubmit ? "Đã gửi lại phiên sandbox để kiểm duyệt" : "Đã cập nhật phiên sandbox");
     }
     setFormDialog(prev => ({ ...prev, open: false }));
+  };
+
+  const handleSubmitForReview = (code: string) => {
+    setSessions(prev => prev.map(s =>
+      s.code === code ? { ...s, status: "Chờ kiểm duyệt" as SandboxStatus, rejectReason: undefined } : s
+    ));
+    toast.success("Đã gửi phiên sandbox để kiểm duyệt");
   };
 
   const handleStop = () => {
@@ -244,11 +279,37 @@ const SellerSandboxList = () => {
         ))}
       </div>
 
+      {/* Status filter tabs */}
+      <div className="flex flex-wrap gap-2">
+        {STATUS_TABS.map((tab) => {
+          const count = tab === "Tất cả" ? sessions.length : sessions.filter(s => s.status === tab).length;
+          const active = statusFilter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                active
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-foreground border-border hover:bg-muted"
+              }`}
+            >
+              {tab} <span className="opacity-70">({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Sessions */}
       <div className="space-y-3">
-        {sessions.map((session) => {
-          const canDelete = session.status === "Đã kết thúc" || session.status === "Nháp";
-          const canStop = session.status === "Hoạt động";
+        {sessions
+          .filter(s => statusFilter === "Tất cả" || s.status === statusFilter)
+          .map((session) => {
+          const canDelete = session.status === "Đã kết thúc" || session.status === "Nháp" || session.status === "Từ chối";
+          const canStop = session.status === "Đang hoạt động";
+          const canEdit = session.status === "Nháp" || session.status === "Từ chối" || session.status === "Đang hoạt động";
+          const canSubmit = session.status === "Nháp" || session.status === "Từ chối";
           return (
             <Card key={session.code}>
               <CardContent className="p-5 flex items-center justify-between">
@@ -263,6 +324,11 @@ const SellerSandboxList = () => {
                   <p className="text-sm text-muted-foreground">
                     Datasets: {session.datasets.join(", ")} · {session.queries} queries · Tạo {session.created}
                   </p>
+                  {session.status === "Từ chối" && session.rejectReason && (
+                    <p className="text-sm text-destructive mt-1">
+                      Lý do từ chối: {session.rejectReason}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-1">
                   <TooltipProvider>
@@ -275,16 +341,30 @@ const SellerSandboxList = () => {
                       <TooltipContent>Xem chi tiết</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Chỉnh sửa</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  {canEdit && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Chỉnh sửa</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                  {canSubmit && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => handleSubmitForReview(session.code)}>
+                            <Send className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{session.status === "Từ chối" ? "Gửi kiểm duyệt lại" : "Gửi kiểm duyệt"}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
                   {canStop && (
                     <TooltipProvider>
                       <Tooltip>
@@ -315,6 +395,7 @@ const SellerSandboxList = () => {
           );
         })}
       </div>
+
 
       {/* Create/Edit Dialog */}
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog(prev => ({ ...prev, open }))}>
@@ -402,11 +483,13 @@ const SellerSandboxList = () => {
           </div>
           <DialogFooter className="flex gap-2">
             <Button variant="outline" onClick={() => setFormDialog(prev => ({ ...prev, open: false }))}>Hủy</Button>
-            {formDialog.mode === "create" && (
-              <Button variant="secondary" onClick={() => handleSave(true)}>Lưu nháp</Button>
-            )}
+            <Button variant="secondary" onClick={() => handleSave(true)}>Lưu nháp</Button>
             <Button onClick={() => handleSave(false)}>
-              {formDialog.mode === "create" ? "Tạo & Chạy" : "Lưu"}
+              {formDialog.mode === "create"
+                ? "Gửi kiểm duyệt"
+                : (formDialog.editingCode && sessions.find(s => s.code === formDialog.editingCode)?.status === "Từ chối"
+                    ? "Gửi kiểm duyệt lại"
+                    : "Lưu & Gửi kiểm duyệt")}
             </Button>
           </DialogFooter>
         </DialogContent>
