@@ -181,25 +181,37 @@ const SellerSandboxList = () => {
 
     if (formDialog.mode === "create") {
       const newSession: SandboxSession = {
-        code: formDialog.code, status: asDraft ? "Nháp" : "Hoạt động",
+        code: formDialog.code, status: asDraft ? "Nháp" : "Chờ kiểm duyệt",
         name: formDialog.name, description: formDialog.description,
         datasets: formDialog.datasets,
         budget: "0%", queries: 0, created: new Date().toLocaleDateString("vi-VN"),
         securityChecklist: formDialog.securityChecklist,
       };
       setSessions(prev => [...prev, newSession]);
-      toast.success(asDraft ? "Đã lưu nháp phiên sandbox" : "Đã tạo phiên sandbox");
+      toast.success(asDraft ? "Đã lưu nháp phiên sandbox" : "Đã gửi phiên sandbox để kiểm duyệt");
     } else {
       setSessions(prev => prev.map(s => {
         if (s.code !== formDialog.editingCode) return s;
+        const shouldResubmit = !asDraft && (s.status === "Nháp" || s.status === "Từ chối");
         return {
           ...s, name: formDialog.name, description: formDialog.description,
           datasets: formDialog.datasets, securityChecklist: formDialog.securityChecklist,
+          status: shouldResubmit ? ("Chờ kiểm duyệt" as SandboxStatus) : s.status,
+          rejectReason: shouldResubmit ? undefined : s.rejectReason,
         };
       }));
-      toast.success("Đã cập nhật phiên sandbox");
+      const edited = sessions.find(s => s.code === formDialog.editingCode);
+      const willResubmit = !asDraft && edited && (edited.status === "Nháp" || edited.status === "Từ chối");
+      toast.success(willResubmit ? "Đã gửi lại phiên sandbox để kiểm duyệt" : "Đã cập nhật phiên sandbox");
     }
     setFormDialog(prev => ({ ...prev, open: false }));
+  };
+
+  const handleSubmitForReview = (code: string) => {
+    setSessions(prev => prev.map(s =>
+      s.code === code ? { ...s, status: "Chờ kiểm duyệt" as SandboxStatus, rejectReason: undefined } : s
+    ));
+    toast.success("Đã gửi phiên sandbox để kiểm duyệt");
   };
 
   const handleStop = () => {
