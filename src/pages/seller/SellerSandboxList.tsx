@@ -483,11 +483,13 @@ const SellerSandboxList = () => {
           </div>
           <DialogFooter className="flex gap-2">
             <Button variant="outline" onClick={() => setFormDialog(prev => ({ ...prev, open: false }))}>Hủy</Button>
-            {formDialog.mode === "create" && (
-              <Button variant="secondary" onClick={() => handleSave(true)}>Lưu nháp</Button>
-            )}
+            <Button variant="secondary" onClick={() => handleSave(true)}>Lưu nháp</Button>
             <Button onClick={() => handleSave(false)}>
-              {formDialog.mode === "create" ? "Tạo & Chạy" : "Lưu"}
+              {formDialog.mode === "create"
+                ? "Gửi kiểm duyệt"
+                : (formDialog.editingCode && sessions.find(s => s.code === formDialog.editingCode)?.status === "Từ chối"
+                    ? "Gửi kiểm duyệt lại"
+                    : "Lưu & Gửi kiểm duyệt")}
             </Button>
           </DialogFooter>
         </DialogContent>
