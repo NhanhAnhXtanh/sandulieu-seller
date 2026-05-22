@@ -340,6 +340,35 @@ const SellerProductDetail = () => {
         </Card>
       )}
 
+      {/* Trạng thái sản phẩm - hiển thị ở chế độ khách hàng */}
+      {customerView && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Trạng thái sản phẩm</CardTitle>
+          </CardHeader>
+          <CardContent className="divide-y">
+            {[
+              { label: "Trạng thái", value: status, dot: true },
+              { label: "Ngày đăng", value: "12/01/2025" },
+              { label: "Cập nhật lần cuối", value: "02/04/2026" },
+              { label: "Tần suất cập nhật", value: "Hàng quý" },
+              { label: "Số bản ghi", value: "842.000" },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between text-base py-3 first:pt-0 last:pb-0">
+                <span className="text-muted-foreground">{item.label}</span>
+                {item.dot ? (
+                  <span className="flex items-center gap-1.5 font-medium text-success">
+                    <span className="w-2 h-2 rounded-full bg-success" /> {item.value}
+                  </span>
+                ) : (
+                  <span className="font-medium">{item.value}</span>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Product info - reorganized matching wizard steps */}
       <Card>
         <CardHeader>
