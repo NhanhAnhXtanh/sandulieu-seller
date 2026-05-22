@@ -52,6 +52,8 @@ const SellerProductNew = () => {
   // Form data for checklist tracking
   const [productName, setProductName] = useState("");
   const [productNameEn, setProductNameEn] = useState("");
+  const [serviceCategory, setServiceCategory] = useState("");
+  const [servicePackage, setServicePackage] = useState("");
   const [fieldMain, setFieldMain] = useState("");
   const [shortDesc, setShortDesc] = useState("");
   const [overview, setOverview] = useState("");
