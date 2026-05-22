@@ -76,7 +76,7 @@ const SellerProductNew = () => {
   const [analysisFileType, setAnalysisFileType] = useState<string>("");
   const [analysisDbFileType, setAnalysisDbFileType] = useState<string>("");
   const [analysisApiResponseFormat, setAnalysisApiResponseFormat] = useState<string>("");
-  const [serviceType, setServiceType] = useState<"free" | "paid">("paid");
+  const serviceType: "free" | "paid" = servicePackage === "free" ? "free" : "paid";
   const [trialDuration, setTrialDuration] = useState("30");
   const [trialUnit, setTrialUnit] = useState<"day" | "week" | "month">("day");
   const [fileType, setFileType] = useState("");
@@ -873,7 +873,7 @@ const SellerProductNew = () => {
               <CardContent className="space-y-5 pt-6">
                 {(hasFileDb || isApi) && (
                   <div className="space-y-2">
-                    <Label>Chính sách khai thác *</Label>
+                    <Label>Giới hạn sử dụng *</Label>
                     <RadioGroup value={exploitPolicy} onValueChange={(v) => setExploitPolicy(v as any)} className="flex flex-col gap-2">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value="current" />
@@ -887,20 +887,9 @@ const SellerProductNew = () => {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <Label>Hình thức cung cấp *</Label>
-                  <Select value={serviceType} onValueChange={(v) => setServiceType(v as "free" | "paid")}>
-                    <SelectTrigger className="md:w-1/2"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="free">Miễn phí</SelectItem>
-                      <SelectItem value="paid">Có phí</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 {serviceType === "paid" && (
                 <div className="space-y-2">
-                  <Label>Chính sách giá *</Label>
+                  <Label>Hình thức giá *</Label>
                   {hasFileDb ? (
                     <RadioGroup value={priceModeFileDb} onValueChange={(v) => setPriceModeFileDb(v as any)} className="flex gap-6">
                       <label className="flex items-center gap-2 cursor-pointer">
@@ -929,7 +918,7 @@ const SellerProductNew = () => {
                 {showPriceInput && (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Mức giá *</Label>
+                      <Label>Giá tham chiếu *</Label>
                       <Input
                         placeholder={isUsage ? "vd: 1.000" : "vd: 48.000.000"}
                         value={isUsage ? usagePrice : fixedPrice}
