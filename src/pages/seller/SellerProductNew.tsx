@@ -52,6 +52,8 @@ const SellerProductNew = () => {
   // Form data for checklist tracking
   const [productName, setProductName] = useState("");
   const [productNameEn, setProductNameEn] = useState("");
+  const [serviceCategory, setServiceCategory] = useState("");
+  const [servicePackage, setServicePackage] = useState("");
   const [fieldMain, setFieldMain] = useState("");
   const [shortDesc, setShortDesc] = useState("");
   const [overview, setOverview] = useState("");
@@ -274,6 +276,35 @@ const SellerProductNew = () => {
                     value={productNameEn}
                     onChange={(e) => setProductNameEn(e.target.value)}
                   />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Loại dịch vụ *</Label>
+                    <Select value={serviceCategory} onValueChange={setServiceCategory}>
+                      <SelectTrigger><SelectValue placeholder="Chọn loại dịch vụ" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dataset">Bộ dữ liệu</SelectItem>
+                        <SelectItem value="api">Dịch vụ API</SelectItem>
+                        <SelectItem value="analysis">Dịch vụ phân tích</SelectItem>
+                        <SelectItem value="report">Báo cáo</SelectItem>
+                        <SelectItem value="sandbox">Sandbox</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Gói dịch vụ *</Label>
+                    <Select value={servicePackage} onValueChange={setServicePackage}>
+                      <SelectTrigger><SelectValue placeholder="Chọn gói dịch vụ" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="free">Miễn phí</SelectItem>
+                        <SelectItem value="basic">Cơ bản</SelectItem>
+                        <SelectItem value="advanced">Nâng cao</SelectItem>
+                        <SelectItem value="enterprise">Doanh nghiệp</SelectItem>
+                        <SelectItem value="custom">Theo yêu cầu</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
