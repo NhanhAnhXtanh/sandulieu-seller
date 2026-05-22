@@ -918,7 +918,7 @@ const SellerProductNew = () => {
                 {showPriceInput && (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Mức giá *</Label>
+                      <Label>Giá tham chiếu *</Label>
                       <Input
                         placeholder={isUsage ? "vd: 1.000" : "vd: 48.000.000"}
                         value={isUsage ? usagePrice : fixedPrice}
