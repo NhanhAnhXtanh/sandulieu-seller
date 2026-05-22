@@ -1084,20 +1084,22 @@ const SellerProductNew = () => {
                     </div>
                   )}
 
-                  <div className="space-y-2">
-                    <Label>Chu kỳ thanh toán *</Label>
-                    <Select value={billingCycle} onValueChange={setBillingCycle}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Chọn chu kỳ thanh toán" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="monthly">Tháng</SelectItem>
-                        <SelectItem value="quarterly">Quý</SelectItem>
-                        <SelectItem value="yearly">Năm</SelectItem>
-                        <SelectItem value="usage">Lượt sử dụng</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {servicePackage !== "free" && (
+                    <div className="space-y-2">
+                      <Label>Chu kỳ thanh toán *</Label>
+                      <Select value={billingCycle} onValueChange={setBillingCycle}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Chọn chu kỳ thanh toán" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="monthly">Tháng</SelectItem>
+                          <SelectItem value="quarterly">Quý</SelectItem>
+                          <SelectItem value="yearly">Năm</SelectItem>
+                          <SelectItem value="usage">Lượt sử dụng</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
 
                 {serviceType === "paid" && <div className="border-t" />}
