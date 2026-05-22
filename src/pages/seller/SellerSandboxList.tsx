@@ -121,6 +121,7 @@ const initialSessions: SandboxSession[] = [
 const SellerSandboxList = () => {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<SandboxSession[]>(initialSessions);
+  const [statusFilter, setStatusFilter] = useState<"Tất cả" | SandboxStatus>("Tất cả");
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; code: string; name: string }>({
     open: false, code: "", name: ""
   });
