@@ -412,7 +412,7 @@ const SellerProducts = () => {
                 : product.code === "SP-TC-008" ? "db"
                 : product.code === "SP-TC-009" ? "file"
                 : "api";
-              navigate(`/seller/products/${product.code}?format=${fmt}`);
+              navigate(`/seller/products/${product.code}?format=${fmt}&status=${encodeURIComponent(product.status)}`);
             }}
           >
             <CardContent className="p-5">
