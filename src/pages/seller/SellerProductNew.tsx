@@ -304,6 +304,7 @@ const SellerProductNew = () => {
                         <SelectItem value="custom">Theo yêu cầu</SelectItem>
                       </SelectContent>
                     </Select>
+                    <p className="text-xs text-muted-foreground">Giá trị được chọn sẽ ảnh hưởng đến thông tin ở bước tiếp theo.</p>
                   </div>
                 </div>
 
