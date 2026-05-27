@@ -66,6 +66,7 @@ const sidebarGroups: SidebarGroup[] = [
           { icon: ClipboardCheck, label: "Đăng ký SP đấu giá", path: "/seller/auctions/submissions" },
         ],
       },
+      { icon: ClipboardCheck, label: "Đăng ký khai thác", path: "/seller/exploit-registrations", badge: null },
       { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
       { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
