@@ -31,6 +31,7 @@ import SellerAuctionNew from "./pages/seller/SellerAuctionNew.tsx";
 import SellerAuctionView from "./pages/seller/SellerAuctionView.tsx";
 import SellerAuctionSubmissions from "./pages/seller/SellerAuctionSubmissions.tsx";
 import SellerOrders from "./pages/seller/SellerOrders.tsx";
+import SellerExploitRegistrations from "./pages/seller/SellerExploitRegistrations.tsx";
 import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
 import SellerCRM from "./pages/seller/SellerCRM.tsx";
 import SellerComplaints from "./pages/seller/SellerComplaints.tsx";
@@ -109,6 +110,7 @@ const App = () => (
             <Route path="auctions/:id/view" element={<SellerAuctionView />} />
             <Route path="auctions/submissions" element={<SellerAuctionSubmissions />} />
             <Route path="orders" element={<SellerOrders />} />
+            <Route path="exploit-registrations" element={<SellerExploitRegistrations />} />
             <Route path="contracts" element={<SellerContracts />} />
             <Route path="rfq" element={<SellerRFQ />} />
             <Route path="crm" element={<SellerCRM />} />
