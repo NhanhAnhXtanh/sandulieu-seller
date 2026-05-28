@@ -59,6 +59,7 @@ import SellerTickets from "./pages/seller/SellerTickets.tsx";
 import SellerTicketDetail from "./pages/seller/SellerTicketDetail.tsx";
 import SellerEContracts from "./pages/seller/SellerEContracts.tsx";
 import SellerEContractDetail from "./pages/seller/SellerEContractDetail.tsx";
+import SellerEContractNew from "./pages/seller/SellerEContractNew.tsx";
 import TransactionConfirm from "./pages/seller/TransactionConfirm.tsx";
 
 
