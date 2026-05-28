@@ -200,6 +200,91 @@ const SellerEContracts = () => {
           hoạt động sàn dữ liệu. Hợp đồng sau khi đủ hai chữ ký OTP sẽ được sàn gắn trusted timestamp và integrity hash, bất biến.
         </CardContent>
       </Card>
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSignature className="w-5 h-5 text-primary" />
+              Chọn đơn hàng để lập hợp đồng
+            </DialogTitle>
+            <DialogDescription>
+              Chỉ hiển thị đơn hàng đã được Bên bán duyệt và <strong>chưa có hợp đồng</strong>.
+              Mỗi đơn hàng chỉ được gắn tối đa 1 hợp đồng gốc (ràng buộc 1–1).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Tìm theo mã đơn, bên mua, sản phẩm..."
+              value={pickerSearch}
+              onChange={e => setPickerSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="max-h-[420px] overflow-y-auto border rounded-lg">
+            {filteredEligible.length === 0 ? (
+              <div className="p-10 text-center text-muted-foreground space-y-2">
+                <Inbox className="w-8 h-8 mx-auto opacity-60" />
+                <p className="text-base">Không có đơn hàng nào đủ điều kiện lập hợp đồng.</p>
+                <p className="text-sm">Đơn cần được duyệt và chưa gắn hợp đồng nào.</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>Mã đơn hàng</TableHead>
+                    <TableHead>Bên mua</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                    <TableHead>Ngày duyệt</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredEligible.map(o => (
+                    <TableRow
+                      key={o.id}
+                      className={cn(
+                        "cursor-pointer",
+                        selectedOrderId === o.id && "bg-primary/5"
+                      )}
+                      onClick={() => setSelectedOrderId(o.id)}
+                    >
+                      <TableCell>
+                        <input
+                          type="radio"
+                          checked={selectedOrderId === o.id}
+                          onChange={() => setSelectedOrderId(o.id)}
+                          className="w-4 h-4 accent-primary"
+                        />
+                      </TableCell>
+                      <TableCell className="font-mono font-semibold text-info">{o.id}</TableCell>
+                      <TableCell>{o.buyer}</TableCell>
+                      <TableCell>
+                        <div>{o.product}</div>
+                        <div className="text-xs text-muted-foreground">{o.productCode}</div>
+                      </TableCell>
+                      <TableCell className="font-medium">{formatVND(o.value)}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{o.approvedAt}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPickerOpen(false)}>Hủy</Button>
+            <Button onClick={handleConfirmPick} disabled={!selectedOrderId}>
+              Lập hợp đồng từ đơn đã chọn
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
