@@ -90,13 +90,18 @@ const SellerEContracts = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <FileSignature className="w-7 h-7 text-info" /> Hợp đồng điện tử
-        </h1>
-        <p className="text-base text-muted-foreground mt-1">
-          Hợp đồng điện tử ký bằng OTP, có integrity hash & trusted timestamp, tuân thủ Luật Giao dịch điện tử.
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <FileSignature className="w-7 h-7 text-info" /> Hợp đồng điện tử
+          </h1>
+          <p className="text-base text-muted-foreground mt-1">
+            Hợp đồng điện tử ký bằng OTP, có integrity hash & trusted timestamp, tuân thủ Luật Giao dịch điện tử.
+          </p>
+        </div>
+        <Button onClick={() => { setSelectedOrderId(null); setPickerSearch(""); setPickerOpen(true); }}>
+          <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
