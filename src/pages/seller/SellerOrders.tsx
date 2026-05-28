@@ -478,7 +478,7 @@ const SellerOrders = () => {
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => { setDetailOrder(order); setDetailOpen(true); }}>
+                              <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => navigate(`/seller/orders/${order.id}`)}>
                                 <Eye className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
