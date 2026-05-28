@@ -96,7 +96,7 @@ const SellerEContracts = () => {
             <FileSignature className="w-7 h-7 text-info" /> Hợp đồng điện tử
           </h1>
           <p className="text-base text-muted-foreground mt-1">
-            Hợp đồng điện tử ký bằng OTP, có integrity hash & trusted timestamp, tuân thủ Luật Giao dịch điện tử.
+            Quản lý hồ sơ hợp đồng gắn với đơn hàng. Việc lập, thương thảo và ký kết do hai bên thực hiện ngoài hệ thống; sàn lưu trữ hồ sơ và theo dõi trạng thái phục vụ thanh toán, bàn giao và ghi nhận doanh thu.
           </p>
         </div>
         <Button onClick={() => { setSelectedOrderId(null); setPickerSearch(""); setPickerOpen(true); }}>
@@ -193,11 +193,11 @@ const SellerEContracts = () => {
 
       <Card className="bg-muted/30">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-info" /> Tuân thủ pháp luật</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-info" /> Hợp đồng ký ngoài hệ thống</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          Hệ thống ký điện tử tuân thủ Luật Giao dịch điện tử 2023, Luật Dữ liệu, Luật Bảo vệ dữ liệu cá nhân và Dự thảo Nghị định
-          hoạt động sàn dữ liệu. Hợp đồng sau khi đủ hai chữ ký OTP sẽ được sàn gắn trusted timestamp và integrity hash, bất biến.
+          Hai bên ký kết hợp đồng theo quy trình nội bộ (ký cứng hoặc ký số ngoài hệ thống). Sàn dữ liệu chỉ lưu trữ hồ sơ hợp đồng,
+          liên kết với đơn hàng và theo dõi trạng thái để vận hành thanh toán, bàn giao dữ liệu và ghi nhận doanh thu.
         </CardContent>
       </Card>
 
