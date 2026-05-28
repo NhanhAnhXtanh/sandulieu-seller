@@ -31,6 +31,7 @@ import SellerAuctionNew from "./pages/seller/SellerAuctionNew.tsx";
 import SellerAuctionView from "./pages/seller/SellerAuctionView.tsx";
 import SellerAuctionSubmissions from "./pages/seller/SellerAuctionSubmissions.tsx";
 import SellerOrders from "./pages/seller/SellerOrders.tsx";
+import SellerOrderDetail from "./pages/seller/SellerOrderDetail.tsx";
 import SellerExploitRegistrations from "./pages/seller/SellerExploitRegistrations.tsx";
 import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
 import SellerCRM from "./pages/seller/SellerCRM.tsx";
