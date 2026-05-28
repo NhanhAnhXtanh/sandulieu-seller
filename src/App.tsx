@@ -111,6 +111,7 @@ const App = () => (
             <Route path="auctions/:id/view" element={<SellerAuctionView />} />
             <Route path="auctions/submissions" element={<SellerAuctionSubmissions />} />
             <Route path="orders" element={<SellerOrders />} />
+            <Route path="orders/:id" element={<SellerOrderDetail />} />
             <Route path="exploit-registrations" element={<SellerExploitRegistrations />} />
             <Route path="contracts" element={<SellerContracts />} />
             <Route path="rfq" element={<SellerRFQ />} />
