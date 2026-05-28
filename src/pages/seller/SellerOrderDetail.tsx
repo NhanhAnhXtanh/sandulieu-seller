@@ -131,6 +131,11 @@ const SellerOrderDetail = () => {
   const cancelled = order.status === "cancelled";
   const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
 
+  // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
+  // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
+  const linkedContractId = getContractIdForOrder(order.id);
+  const hasContract = !!linkedContractId;
+
   const advance = (next: OrderStatus, msg: string) => {
     setOrder(o => ({ ...o, status: next }));
     toast({ title: msg });
