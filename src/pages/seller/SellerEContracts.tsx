@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,13 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
+} from "@/components/ui/dialog";
+import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus, ArrowRight, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
+import { getOrdersWithoutContract } from "@/data/contractDrafts";
 
 const statusBadge: Record<ContractStatus, string> = {
   "Nháp": "bg-muted text-muted-foreground",
@@ -26,8 +30,29 @@ const statusBadge: Record<ContractStatus, string> = {
 };
 
 const SellerEContracts = () => {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
+  const eligibleOrders = useMemo(() => getOrdersWithoutContract(), [pickerOpen]);
+  const filteredEligible = eligibleOrders.filter(o => {
+    if (!pickerSearch) return true;
+    const q = pickerSearch.toLowerCase();
+    return (
+      o.id.toLowerCase().includes(q) ||
+      o.buyer.toLowerCase().includes(q) ||
+      o.product.toLowerCase().includes(q)
+    );
+  });
+
+  const handleConfirmPick = () => {
+    if (!selectedOrderId) return;
+    setPickerOpen(false);
+    navigate(`/seller/e-contracts/new?orderId=${selectedOrderId}`);
+  };
 
   const rows = useMemo(
     () => eContracts.map(c => {
@@ -65,13 +90,18 @@ const SellerEContracts = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <FileSignature className="w-7 h-7 text-info" /> Hợp đồng điện tử
-        </h1>
-        <p className="text-base text-muted-foreground mt-1">
-          Hợp đồng điện tử ký bằng OTP, có integrity hash & trusted timestamp, tuân thủ Luật Giao dịch điện tử.
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <FileSignature className="w-7 h-7 text-info" /> Hợp đồng điện tử
+          </h1>
+          <p className="text-base text-muted-foreground mt-1">
+            Hợp đồng điện tử ký bằng OTP, có integrity hash & trusted timestamp, tuân thủ Luật Giao dịch điện tử.
+          </p>
+        </div>
+        <Button onClick={() => { setSelectedOrderId(null); setPickerSearch(""); setPickerOpen(true); }}>
+          <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -170,6 +200,91 @@ const SellerEContracts = () => {
           hoạt động sàn dữ liệu. Hợp đồng sau khi đủ hai chữ ký OTP sẽ được sàn gắn trusted timestamp và integrity hash, bất biến.
         </CardContent>
       </Card>
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSignature className="w-5 h-5 text-primary" />
+              Chọn đơn hàng để lập hợp đồng
+            </DialogTitle>
+            <DialogDescription>
+              Chỉ hiển thị đơn hàng đã được Bên bán duyệt và <strong>chưa có hợp đồng</strong>.
+              Mỗi đơn hàng chỉ được gắn tối đa 1 hợp đồng gốc (ràng buộc 1–1).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Tìm theo mã đơn, bên mua, sản phẩm..."
+              value={pickerSearch}
+              onChange={e => setPickerSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="max-h-[420px] overflow-y-auto border rounded-lg">
+            {filteredEligible.length === 0 ? (
+              <div className="p-10 text-center text-muted-foreground space-y-2">
+                <Inbox className="w-8 h-8 mx-auto opacity-60" />
+                <p className="text-base">Không có đơn hàng nào đủ điều kiện lập hợp đồng.</p>
+                <p className="text-sm">Đơn cần được duyệt và chưa gắn hợp đồng nào.</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>Mã đơn hàng</TableHead>
+                    <TableHead>Bên mua</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                    <TableHead>Ngày duyệt</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredEligible.map(o => (
+                    <TableRow
+                      key={o.id}
+                      className={cn(
+                        "cursor-pointer",
+                        selectedOrderId === o.id && "bg-primary/5"
+                      )}
+                      onClick={() => setSelectedOrderId(o.id)}
+                    >
+                      <TableCell>
+                        <input
+                          type="radio"
+                          checked={selectedOrderId === o.id}
+                          onChange={() => setSelectedOrderId(o.id)}
+                          className="w-4 h-4 accent-primary"
+                        />
+                      </TableCell>
+                      <TableCell className="font-mono font-semibold text-info">{o.id}</TableCell>
+                      <TableCell>{o.buyer}</TableCell>
+                      <TableCell>
+                        <div>{o.product}</div>
+                        <div className="text-xs text-muted-foreground">{o.productCode}</div>
+                      </TableCell>
+                      <TableCell className="font-medium">{formatVND(o.value)}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{o.approvedAt}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPickerOpen(false)}>Hủy</Button>
+            <Button onClick={handleConfirmPick} disabled={!selectedOrderId}>
+              Lập hợp đồng từ đơn đã chọn
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

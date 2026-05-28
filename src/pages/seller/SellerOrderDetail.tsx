@@ -4,12 +4,14 @@ import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
+  Plus, AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
+import { getContractIdForOrder } from "@/data/contractDrafts";
 
 type OrderStatus =
   | "awaiting_contract"
@@ -128,6 +130,11 @@ const SellerOrderDetail = () => {
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
   const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
+
+  // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
+  // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
+  const linkedContractId = getContractIdForOrder(order.id);
+  const hasContract = !!linkedContractId;
 
   const advance = (next: OrderStatus, msg: string) => {
     setOrder(o => ({ ...o, status: next }));
@@ -302,33 +309,67 @@ const SellerOrderDetail = () => {
               <CardTitle className="text-lg flex items-center gap-2">
                 <FileSignature className="w-5 h-5 text-primary" />Thông tin hợp đồng liên kết
               </CardTitle>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
-              >
-                <ExternalLink className="w-4 h-4 mr-2" />Xem hợp đồng điện tử
-              </Button>
+              {hasContract ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />Xem hợp đồng điện tử
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+                >
+                  <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-                <InfoRow label="Số hợp đồng" value={
-                  <span className="font-medium text-foreground">{order.contract.code}</span>
-                } />
-                <InfoRow label="Trạng thái hợp đồng" value={
-                  <Badge variant="outline">{order.contract.status}</Badge>
-                } />
-                <InfoRow label="Giá trị hợp đồng" value={
-                  <span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>
-                } />
-              </div>
+              {hasContract ? (
+                <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
+                  <InfoRow label="Số hợp đồng" value={
+                    <span className="font-medium text-foreground">{linkedContractId}</span>
+                  } />
+                  <InfoRow label="Trạng thái hợp đồng" value={
+                    <Badge variant="outline">{order.contract.status}</Badge>
+                  } />
+                  <InfoRow label="Giá trị hợp đồng" value={
+                    <span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>
+                  } />
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 p-4 rounded-lg border border-dashed bg-muted/30">
+                  <AlertCircle className="w-5 h-5 mt-0.5 text-[hsl(var(--warning))]" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className="bg-[hsl(var(--warning))]/10 text-[hsl(var(--warning))] border-[hsl(var(--warning))]/40">
+                        Chưa lập hợp đồng
+                      </Badge>
+                      <span className="text-sm text-muted-foreground">
+                        Đơn hàng đã duyệt nhưng chưa có hợp đồng điện tử liên kết.
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Bấm <strong>Lập hợp đồng</strong> để khởi tạo hợp đồng (Nháp) trong module Hợp đồng điện tử,
+                      đã prefill bên mua, bên bán, sản phẩm và giá trị đơn hàng. Mỗi đơn hàng chỉ có tối đa
+                      1 hợp đồng gốc.
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="p-3 rounded-lg bg-muted/50 border text-sm text-muted-foreground flex items-start gap-2">
                 <Clock className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
                   Mọi thao tác lập, thương thảo và ký hợp đồng được thực hiện tại module{" "}
                   <button
                     className="text-primary underline underline-offset-2"
-                    onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
+                    onClick={() =>
+                      hasContract
+                        ? navigate(`/seller/e-contracts/${linkedContractId}`)
+                        : navigate(`/seller/e-contracts/new?orderId=${order.id}`)
+                    }
                   >
                     Hợp đồng điện tử
                   </button>
@@ -337,6 +378,7 @@ const SellerOrderDetail = () => {
               </div>
             </CardContent>
           </Card>
+
 
           {/* Thanh toán */}
           <Card>

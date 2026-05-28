@@ -59,6 +59,7 @@ import SellerTickets from "./pages/seller/SellerTickets.tsx";
 import SellerTicketDetail from "./pages/seller/SellerTicketDetail.tsx";
 import SellerEContracts from "./pages/seller/SellerEContracts.tsx";
 import SellerEContractDetail from "./pages/seller/SellerEContractDetail.tsx";
+import SellerEContractNew from "./pages/seller/SellerEContractNew.tsx";
 import TransactionConfirm from "./pages/seller/TransactionConfirm.tsx";
 
 
@@ -122,6 +123,7 @@ const App = () => (
             <Route path="tickets" element={<SellerTickets />} />
             <Route path="tickets/:id" element={<SellerTicketDetail />} />
             <Route path="e-contracts" element={<SellerEContracts />} />
+            <Route path="e-contracts/new" element={<SellerEContractNew />} />
             <Route path="e-contracts/:id" element={<SellerEContractDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
