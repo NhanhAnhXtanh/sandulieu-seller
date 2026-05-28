@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,13 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
+} from "@/components/ui/dialog";
+import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus, ArrowRight, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
+import { getOrdersWithoutContract } from "@/data/contractDrafts";
 
 const statusBadge: Record<ContractStatus, string> = {
   "Nháp": "bg-muted text-muted-foreground",
