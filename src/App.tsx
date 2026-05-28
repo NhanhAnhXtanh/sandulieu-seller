@@ -123,6 +123,7 @@ const App = () => (
             <Route path="tickets" element={<SellerTickets />} />
             <Route path="tickets/:id" element={<SellerTicketDetail />} />
             <Route path="e-contracts" element={<SellerEContracts />} />
+            <Route path="e-contracts/new" element={<SellerEContractNew />} />
             <Route path="e-contracts/:id" element={<SellerEContractDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
