@@ -282,7 +282,7 @@ const SellerOrderDetail = () => {
               <CardTitle className="text-lg flex items-center gap-2">
                 <Package className="w-5 h-5 text-primary" />Thông tin sản phẩm / dữ liệu
               </CardTitle>
-              <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products`)}>
+              <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${order.product.code}`)}>
                 <Eye className="w-4 h-4 mr-2" />Xem chi tiết sản phẩm
               </Button>
             </CardHeader>
