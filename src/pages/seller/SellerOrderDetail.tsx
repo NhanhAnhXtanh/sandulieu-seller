@@ -4,12 +4,14 @@ import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
+  Plus, AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
+import { getContractIdForOrder } from "@/data/contractDrafts";
 
 type OrderStatus =
   | "awaiting_contract"
