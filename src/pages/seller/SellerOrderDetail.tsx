@@ -2,20 +2,13 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
-  CheckCircle2, Clock, XCircle, Eye, Download, Edit3, MessageSquare, ShieldCheck,
-  Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, KeyRound,
+  CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
+  Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 
 type OrderStatus =
@@ -50,7 +43,6 @@ const STATUS_META: Record<OrderStatus, { label: string; className: string }> = {
   cancelled:          { label: "Từ chối / Hủy",      className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
 };
 
-// Map status -> active step index (1-based concept). cancelled = -1.
 const STEP_INDEX: Record<OrderStatus, number> = {
   awaiting_contract: 0,
   negotiating: 1,
@@ -90,25 +82,10 @@ const mockOrder = {
     conditions: "Chỉ sử dụng nội bộ, không chia sẻ với bên thứ ba, không re-sale",
   },
   contract: {
+    id: "HD-20260402-002",
     code: "HD-20260402-002",
     status: "Đang thương thảo (v3)",
-    initialValue: 380_000_000,
-    negotiatedValue: 350_000_000,
-    finalValue: null as number | null,
-    terms: [
-      "Thời hạn khai thác: 12 tháng",
-      "Hình thức bàn giao: API trực tiếp + Sandbox",
-      "Cam kết SLA 99.5%",
-      "Bảo mật dữ liệu theo Nghị định 13/2023/NĐ-CP",
-    ],
-    file: "HopDong_HD-20260402-002_v3.pdf",
-    history: [
-      { date: "01/04/2026 09:24", actor: "Hệ thống", note: "Tạo đơn từ đăng ký khai thác DK-20260330-018" },
-      { date: "01/04/2026 14:10", actor: "Bên bán", note: "Lập hợp đồng phiên bản v1 — giá trị 380.000.000đ" },
-      { date: "02/04/2026 08:32", actor: "Bên mua", note: "Đề nghị giảm giá còn 340.000.000đ, kéo dài SLA" },
-      { date: "02/04/2026 16:45", actor: "Bên bán", note: "Phản hồi v2 — chốt giá 360.000.000đ" },
-      { date: "03/04/2026 10:12", actor: "Bên mua", note: "Đề xuất v3 — 350.000.000đ kèm điều khoản hỗ trợ kỹ thuật" },
-    ],
+    value: 350_000_000,
   },
   payment: {
     amount: 350_000_000,
@@ -129,7 +106,7 @@ const mockOrder = {
   },
   timeline: [
     { date: "01/04/2026 09:24", title: "Đăng ký khai thác được phê duyệt", done: true },
-    { date: "01/04/2026 14:10", title: "Bên bán lập hợp đồng điện tử (v1)", done: true },
+    { date: "01/04/2026 14:10", title: "Bên mua lập hợp đồng điện tử (v1)", done: true },
     { date: "02–03/04/2026",   title: "Hai bên thương thảo nội dung hợp đồng", done: true, current: true },
     { date: "—", title: "Ký hợp đồng điện tử bằng OTP", done: false },
     { date: "—", title: "Bên mua thực hiện thanh toán", done: false },
@@ -146,67 +123,21 @@ const SellerOrderDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [order, setOrder] = useState({ ...mockOrder, id: id || mockOrder.id });
-  const [otpOpen, setOtpOpen] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [editOpen, setEditOpen] = useState(false);
-  const [negotiateOpen, setNegotiateOpen] = useState(false);
-  const [negotiateMsg, setNegotiateMsg] = useState("");
 
   const meta = STATUS_META[order.status];
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
+  const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
 
   const advance = (next: OrderStatus, msg: string) => {
     setOrder(o => ({ ...o, status: next }));
     toast({ title: msg });
   };
 
+  // Chỉ giữ các CTA thuộc nghiệp vụ Đơn hàng (thanh toán, bàn giao, hoàn thành).
+  // KHÔNG đặt CTA hợp đồng (lập/gửi/thương thảo/ký) ở màn này.
   const renderActions = () => {
     switch (order.status) {
-      case "awaiting_contract":
-        return (
-          <>
-            <Button onClick={() => advance("negotiating", "Đã lập hợp đồng — chuyển sang thương thảo")}>
-              <FileText className="w-4 h-4 mr-2" />Lập hợp đồng
-            </Button>
-          </>
-        );
-      case "negotiating":
-        return (
-          <>
-            <Button variant="outline" onClick={() => setEditOpen(true)}>
-              <Edit3 className="w-4 h-4 mr-2" />Chỉnh sửa hợp đồng
-            </Button>
-            <Button variant="outline" onClick={() => setNegotiateOpen(true)}>
-              <MessageSquare className="w-4 h-4 mr-2" />Gửi thương thảo
-            </Button>
-            <Button onClick={() => advance("awaiting_signature", "Đã chốt nội dung — chờ ký hợp đồng")}>
-              <Handshake className="w-4 h-4 mr-2" />Chốt nội dung
-            </Button>
-          </>
-        );
-      case "awaiting_signature":
-        return (
-          <>
-            <Button variant="outline">
-              <Eye className="w-4 h-4 mr-2" />Xem bản hợp đồng
-            </Button>
-            <Button onClick={() => setOtpOpen(true)}>
-              <KeyRound className="w-4 h-4 mr-2" />Ký hợp đồng (OTP)
-            </Button>
-          </>
-        );
-      case "signed":
-        return (
-          <>
-            <Button variant="outline">
-              <FileSignature className="w-4 h-4 mr-2" />Xem hợp đồng đã ký
-            </Button>
-            <Button onClick={() => advance("awaiting_payment", "Đã gửi yêu cầu thanh toán tới bên mua")}>
-              <CreditCard className="w-4 h-4 mr-2" />Yêu cầu thanh toán
-            </Button>
-          </>
-        );
       case "awaiting_payment":
         return (
           <>
@@ -312,7 +243,6 @@ const SellerOrderDetail = () => {
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: main sections */}
         <div className="lg:col-span-2 space-y-6">
           {/* Thông tin chung */}
           <Card>
@@ -366,59 +296,45 @@ const SellerOrderDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Hợp đồng & thương thảo */}
+          {/* Thông tin hợp đồng liên kết (read-only, tóm tắt) */}
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2">
-                <FileSignature className="w-5 h-5 text-primary" />Hợp đồng & thương thảo
+                <FileSignature className="w-5 h-5 text-primary" />Thông tin hợp đồng liên kết
               </CardTitle>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
+              >
+                <ExternalLink className="w-4 h-4 mr-2" />Xem hợp đồng điện tử
+              </Button>
             </CardHeader>
-            <CardContent>
-              <Tabs defaultValue="info">
-                <TabsList>
-                  <TabsTrigger value="info">Thông tin hợp đồng</TabsTrigger>
-                  <TabsTrigger value="terms">Điều khoản đã thống nhất</TabsTrigger>
-                  <TabsTrigger value="history">Lịch sử thương thảo</TabsTrigger>
-                </TabsList>
-                <TabsContent value="info" className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-                  <InfoRow label="Số hợp đồng" value={order.contract.code} />
-                  <InfoRow label="Trạng thái hợp đồng" value={order.contract.status} />
-                  <InfoRow label="Giá trị đề xuất ban đầu" value={fmtVND(order.contract.initialValue)} />
-                  <InfoRow label="Giá trị thương thảo" value={fmtVND(order.contract.negotiatedValue)} />
-                  <InfoRow label="Giá chốt cuối cùng" value={
-                    <span className="font-semibold text-[hsl(var(--gold))]">
-                      {fmtVND(order.contract.finalValue ?? order.contract.negotiatedValue)}
-                    </span>
-                  } />
-                  <InfoRow label="File hợp đồng" value={
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span>{order.contract.file}</span>
-                      <Button variant="ghost" size="sm"><Download className="w-3.5 h-3.5" /></Button>
-                    </div>
-                  } />
-                </TabsContent>
-                <TabsContent value="terms" className="mt-4 space-y-2">
-                  {order.contract.terms.map((t, i) => (
-                    <div key={i} className="flex items-start gap-2 text-base">
-                      <CheckCircle2 className="w-4 h-4 mt-1 text-[hsl(var(--success))]" />
-                      <span>{t}</span>
-                    </div>
-                  ))}
-                </TabsContent>
-                <TabsContent value="history" className="mt-4">
-                  <div className="relative pl-5">
-                    <div className="absolute left-1.5 top-1 bottom-1 w-px bg-border" />
-                    {order.contract.history.map((h, i) => (
-                      <div key={i} className="relative pb-4 last:pb-0">
-                        <div className="absolute -left-3.5 top-1.5 w-2.5 h-2.5 rounded-full bg-primary" />
-                        <div className="text-sm text-muted-foreground">{h.date} · {h.actor}</div>
-                        <div className="text-base text-foreground">{h.note}</div>
-                      </div>
-                    ))}
-                  </div>
-                </TabsContent>
-              </Tabs>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
+                <InfoRow label="Số hợp đồng" value={
+                  <span className="font-medium text-foreground">{order.contract.code}</span>
+                } />
+                <InfoRow label="Trạng thái hợp đồng" value={
+                  <Badge variant="outline">{order.contract.status}</Badge>
+                } />
+                <InfoRow label="Giá trị hợp đồng" value={
+                  <span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>
+                } />
+              </div>
+              <div className="p-3 rounded-lg bg-muted/50 border text-sm text-muted-foreground flex items-start gap-2">
+                <Clock className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>
+                  Mọi thao tác lập, thương thảo và ký hợp đồng được thực hiện tại module{" "}
+                  <button
+                    className="text-primary underline underline-offset-2"
+                    onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
+                  >
+                    Hợp đồng điện tử
+                  </button>
+                  . Màn hình đơn hàng chỉ hiển thị thông tin tổng hợp.
+                </span>
+              </div>
             </CardContent>
           </Card>
 
@@ -436,12 +352,11 @@ const SellerOrderDetail = () => {
               <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
               <InfoRow label="Trạng thái thanh toán" value={
                 <Badge className={
-                  order.status === "paid" || order.status === "delivering" || order.status === "completed"
+                  paidLike
                     ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]"
                     : "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]"
                 }>
-                  {order.status === "paid" || order.status === "delivering" || order.status === "completed"
-                    ? "Đã thanh toán" : order.payment.status}
+                  {paidLike ? "Đã thanh toán" : order.payment.status}
                 </Badge>
               } />
               <InfoRow label="Ngày thanh toán" value={order.payment.paidAt} />
@@ -451,7 +366,7 @@ const SellerOrderDetail = () => {
                   <Receipt className="w-4 h-4 mr-1" />{order.payment.invoice}
                 </Button>
               } />
-              {(order.status === "paid" || order.status === "delivering" || order.status === "completed") && (
+              {paidLike && (
                 <div className="col-span-2 p-3 rounded-lg bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/30 text-sm flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[hsl(var(--success))]" />
                   Hệ thống đã ghi nhận doanh thu {fmtVND(order.payment.amount)} cho đơn này.
@@ -533,8 +448,15 @@ const SellerOrderDetail = () => {
               <CardTitle className="text-lg">Tổng kết</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-base">
-              <Row k="Giá trị đơn" v={<span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.negotiatedValue)}</span>} />
-              <Row k="Hợp đồng" v={order.contract.code} />
+              <Row k="Giá trị đơn" v={<span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>} />
+              <Row k="Hợp đồng" v={
+                <button
+                  className="text-primary hover:underline inline-flex items-center gap-1"
+                  onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
+                >
+                  {order.contract.code}<ExternalLink className="w-3 h-3" />
+                </button>
+              } />
               <Row k="Bên mua" v={order.buyer.name} />
               <Row k="Bên bán" v={order.seller.name} />
               <Separator />
@@ -543,60 +465,6 @@ const SellerOrderDetail = () => {
           </Card>
         </div>
       </div>
-
-      {/* OTP Sign Dialog */}
-      <Dialog open={otpOpen} onOpenChange={setOtpOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Ký hợp đồng điện tử bằng OTP</DialogTitle>
-            <DialogDescription>
-              Mã OTP đã được gửi tới số điện thoại đăng ký. Nhập mã 6 số để hoàn tất ký hợp đồng {order.contract.code}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Label>Mã OTP</Label>
-            <Input maxLength={6} value={otp} onChange={e => setOtp(e.target.value)} placeholder="••••••" className="text-center tracking-[0.5em] text-lg" />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOtpOpen(false)}>Hủy</Button>
-            <Button onClick={() => { setOtpOpen(false); setOtp(""); advance("awaiting_payment", "Ký hợp đồng thành công — chờ thanh toán"); }}>
-              <ShieldCheck className="w-4 h-4 mr-2" />Xác nhận ký
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Contract Dialog */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Chỉnh sửa hợp đồng</DialogTitle>
-            <DialogDescription>Cập nhật giá trị và điều khoản hợp đồng {order.contract.code}.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div><Label>Giá trị đề xuất (VND)</Label><Input type="number" defaultValue={order.contract.negotiatedValue} /></div>
-            <div><Label>Ghi chú điều khoản</Label><Textarea rows={4} placeholder="Mô tả thay đổi điều khoản…" /></div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>Hủy</Button>
-            <Button onClick={() => { setEditOpen(false); toast({ title: "Đã cập nhật bản hợp đồng mới" }); }}>Lưu phiên bản mới</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Negotiate Dialog */}
-      <Dialog open={negotiateOpen} onOpenChange={setNegotiateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Gửi thương thảo tới bên mua</DialogTitle>
-          </DialogHeader>
-          <Textarea rows={5} value={negotiateMsg} onChange={e => setNegotiateMsg(e.target.value)} placeholder="Nội dung trao đổi với bên mua…" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNegotiateOpen(false)}>Hủy</Button>
-            <Button onClick={() => { setNegotiateOpen(false); setNegotiateMsg(""); toast({ title: "Đã gửi nội dung thương thảo" }); }}>Gửi</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
