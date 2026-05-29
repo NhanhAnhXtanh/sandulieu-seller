@@ -466,6 +466,8 @@ export const eContracts: EContract[] = [
     }),
 
   mkBase("HĐĐT-2025-0099", "GD-230999",
+  // ===== Hết hiệu lực =====
+  mkBase("HĐĐT-2025-0099", "GD-230999",
     buyer("Ngân hàng Agribank", "0100686174", "Phạm Đức Ấn"),
     "Hết hiệu lực", {
       createdAt: "01/03/2025 09:00", effectiveFrom: "10/03/2025", effectiveTo: "10/03/2026",
@@ -474,11 +476,11 @@ export const eContracts: EContract[] = [
       handover: { delivered: true, deliveredAt: "03/03/2025 09:00", tokens: ["API key #ak_agr1"], buyerConfirmed: true, buyerConfirmedAt: "03/03/2025 10:00" },
       hash: "0x" + "1".repeat(40), timestamp: "01/03/2025 10:10:00",
     }),
+  // ===== Thanh lý =====
   mkBase("HĐĐT-2025-0150", "GD-230950",
     buyer("CTCP Bán lẻ Kỹ thuật số FPT (FRT)", "0303622848", "Hoàng Trung Kiên"),
-    "Hết hiệu lực", {
+    "Thanh lý", {
       createdAt: "10/02/2026 09:00", effectiveFrom: "15/02/2026", effectiveTo: "15/02/2027",
-      subStatus: "Đã thanh lý",
       signatures: [sigBuyer("Hoàng Trung Kiên", "10/02/2026 10:00"), sigSeller("10/02/2026 10:10")],
       payment: { paid: true, paidAt: "11/02/2026 09:00", method: "Chuyển khoản", txnRef: "FT26021101" },
       handover: { delivered: true, deliveredAt: "12/02/2026 09:00", tokens: ["API key #ak_frt1"], buyerConfirmed: true, buyerConfirmedAt: "12/02/2026 10:00" },
@@ -502,7 +504,7 @@ export const eContracts: EContract[] = [
         hash: "0x" + "4".repeat(40), timestamp: "25/04/2026 10:00:00",
       },
     }),
-  // ===== Đang luồng yêu cầu thanh lý hợp đồng trước hạn =====
+
   mkBase("HĐĐT-2026-0013", "GD-240512",
     buyer("CTCP Sữa Việt Nam (Vinamilk)", "0300588569", "Mai Kiều Liên"),
     "Có hiệu lực", {
