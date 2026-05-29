@@ -74,7 +74,8 @@ const SellerEContractDetail = () => {
     };
   }
   if (!c.files) {
-    c.files = c.status === "Có hiệu lực" || c.status === "Chờ thanh toán" || c.status === "Chờ bàn giao" || c.status === "Hết hiệu lực"
+    c.files = c.status !== "Gia hạn"
+
       ? [{
           name: `${c.id}_ban-ky.pdf`,
           size: 1_840_000,
