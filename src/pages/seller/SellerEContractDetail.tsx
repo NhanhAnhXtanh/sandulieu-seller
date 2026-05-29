@@ -218,14 +218,6 @@ const SellerEContractDetail = () => {
               <Badge className={statusColor[live.status]}>{live.status}</Badge>
               {live.subStatus && <Badge variant="outline">{live.subStatus}</Badge>}
             </div>
-            <div className="text-base font-medium">{c.product.name}</div>
-            <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
-              <Building2 className="w-4 h-4" /> {c.buyer.name}
-              <span>·</span>
-              <Link to={`/seller/orders/${linkedOrderId}`} className="text-info hover:underline inline-flex items-center gap-1">
-                <Link2 className="w-3 h-3" /> Đơn hàng {linkedOrderId}
-              </Link>
-            </div>
           </div>
           <div className="flex gap-2 flex-wrap justify-end">
             {!isClosed && (
@@ -233,29 +225,18 @@ const SellerEContractDetail = () => {
                 <Edit3 className="w-4 h-4 mr-2" /> Cập nhật thông tin
               </Button>
             )}
-            {!isClosed && (
-              <Button variant="outline" onClick={() => setUploadOpen(true)}>
-                <Upload className="w-4 h-4 mr-2" /> Tải lên hồ sơ
-              </Button>
-            )}
             {hasSignedFile && contract.status === "Gia hạn" && (
-
               <Button onClick={() => setEffectiveOpen(true)}>
                 <CheckCircle2 className="w-4 h-4 mr-2" /> Ghi nhận có hiệu lực
               </Button>
             )}
             {contract.status === "Có hiệu lực" && (
-              <>
-                <Button variant="outline" onClick={markExpired}>
-                  <XCircle className="w-4 h-4 mr-2" /> Đánh dấu hết hiệu lực
-                </Button>
-                <Button variant="destructive" onClick={() => setTerminateOpen(true)}>
-                  Chấm dứt hợp đồng
-                </Button>
-              </>
+              <Button variant="destructive" onClick={() => setTerminateOpen(true)}>
+                Chấm dứt hợp đồng
+              </Button>
             )}
           </div>
-        </CardHeader>
+
       </Card>
 
       {/* ===== Banner: ký ngoài hệ thống ===== */}
