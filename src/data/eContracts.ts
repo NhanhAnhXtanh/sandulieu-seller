@@ -71,15 +71,14 @@ export type Transaction = {
   frozenAt?: string;
 };
 
-// ====== TRẠNG THÁI HỢP ĐỒNG (theo flow mới) ======
+// ====== TRẠNG THÁI HỢP ĐỒNG ======
+// Hồ sơ hợp đồng lưu trữ trên hệ thống chỉ theo dõi 4 trạng thái nghiệp vụ.
 export type ContractStatus =
-  | "Nháp"
-  | "Đang thương thảo"
-  | "Chờ ký"
-  | "Chờ thanh toán"
-  | "Chờ bàn giao"
   | "Có hiệu lực"
-  | "Hết hiệu lực";
+  | "Hết hiệu lực"
+  | "Thanh lý"
+  | "Gia hạn";
+
 
 // Trạng thái phụ — tracking nghiệp vụ
 export type ContractSubStatus =
