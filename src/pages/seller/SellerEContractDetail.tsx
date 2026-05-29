@@ -18,8 +18,9 @@ import {
 } from "@/components/ui/table";
 import {
   ArrowLeft, FileSignature, Download, Upload, Edit3, CheckCircle2, XCircle,
-  FileText, Paperclip, Link2, ShieldCheck, AlertTriangle, History, Trash2, Building2
+  FileText, Paperclip, Link2, ShieldCheck, AlertTriangle, Trash2, Building2
 } from "lucide-react";
+
 import { toast } from "sonner";
 import {
   eContracts, computeLifecycle, formatVND, type ContractStatus
