@@ -236,8 +236,9 @@ const SellerEContractDetail = () => {
               </Button>
             )}
           </div>
-
+        </CardHeader>
       </Card>
+
 
       {/* ===== Banner: ký ngoài hệ thống ===== */}
       <Card className="bg-info/5 border-info/30">
