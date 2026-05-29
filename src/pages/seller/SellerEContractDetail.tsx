@@ -137,11 +137,12 @@ const SellerEContractDetail = () => {
       uploadedBy: c.seller.representative,
     }));
     c.files = [...(c.files || []), ...newFiles];
-    // Nếu là hợp đồng đã ký và đang Nháp → tự chuyển sang Chờ thanh toán
-    if (uploadKind === "Hợp đồng đã ký" && contract.status === "Nháp") {
-      contract.status = "Chờ thanh toán";
-      addAudit("system", "Đã tải hồ sơ hợp đồng đã ký — chuyển sang Chờ thanh toán");
+    // Nếu là hợp đồng đã ký và đang Gia hạn → tự chuyển sang Có hiệu lực
+    if (uploadKind === "Hợp đồng đã ký" && contract.status === "Gia hạn") {
+      contract.status = "Có hiệu lực";
+      addAudit("system", "Đã tải hồ sơ hợp đồng đã ký — chuyển sang Có hiệu lực");
     }
+
     addAudit(c.seller.representative, `Tải lên ${newFiles.length} tệp (${uploadKind})`);
     setPendingFiles([]);
     setUploadOpen(false);
