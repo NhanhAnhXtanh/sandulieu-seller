@@ -464,10 +464,9 @@ export const eContracts: EContract[] = [
       handover: { delivered: true, deliveredAt: "28/04/2026 09:00", tokens: ["API key #ak_n4p1", "Quota 5,000,000/tháng"], buyerConfirmed: false },
       hash: "0x" + "F".repeat(40), timestamp: "27/04/2026 10:10:00",
     }),
-
-  mkBase("HĐĐT-2025-0099", "GD-230999",
   // ===== Hết hiệu lực =====
   mkBase("HĐĐT-2025-0099", "GD-230999",
+
     buyer("Ngân hàng Agribank", "0100686174", "Phạm Đức Ấn"),
     "Hết hiệu lực", {
       createdAt: "01/03/2025 09:00", effectiveFrom: "10/03/2025", effectiveTo: "10/03/2026",
