@@ -561,13 +561,12 @@ const parseDate = (s: string) => {
 
 // Tự động tracking lifecycle hiệu lực hợp đồng
 export const computeLifecycle = (c: EContract): { status: ContractStatus; subStatus?: ContractSubStatus } => {
-  // Các giai đoạn pre-effective giữ nguyên
-  if (c.status !== "Có hiệu lực" && c.status !== "Hết hiệu lực") {
+  if (c.status === "Hết hiệu lực" || c.status === "Thanh lý" || c.status === "Gia hạn") {
     return { status: c.status, subStatus: c.subStatus };
   }
-  if (c.subStatus === "Đã chấm dứt" || c.subStatus === "Đã thanh lý") {
-    return { status: "Hết hiệu lực", subStatus: c.subStatus };
-  }
+  // status === "Có hiệu lực"
+  if (c.subStatus === "Đã chấm dứt") return { status: "Hết hiệu lực", subStatus: c.subStatus };
+  if (c.subStatus === "Đã thanh lý") return { status: "Thanh lý", subStatus: c.subStatus };
   if (c.effectiveType === "Không thời hạn") return { status: "Có hiệu lực", subStatus: c.subStatus };
   const now = new Date();
   const to = c.effectiveTo ? parseDate(c.effectiveTo) : null;
@@ -578,6 +577,7 @@ export const computeLifecycle = (c: EContract): { status: ContractStatus; subSta
   }
   return { status: "Có hiệu lực", subStatus: c.subStatus };
 };
+
 
 export const findTransaction = (id: string) => transactions.find(t => t.id === id);
 export const findContract = (id: string) => eContracts.find(c => c.id === id);
