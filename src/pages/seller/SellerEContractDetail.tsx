@@ -364,53 +364,8 @@ const SellerEContractDetail = () => {
             </div>
           </CardContent>
         </Card>
-
-        {/* ===== Thông tin sản phẩm ===== */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Thông tin sản phẩm</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Row
-              label="Tên sản phẩm"
-              value={<>{c.product.name} <Badge variant="outline" className="ml-1">{c.product.format}</Badge></>}
-            />
-            <Row label="Doanh thu" value={<span className="font-semibold text-primary">{formatVND(revenue)}</span>} />
-            <Row
-              label="Trạng thái đơn hàng"
-              value={
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge
-                    variant={orderPaymentStatus === "Đã thanh toán" ? "default" : "outline"}
-                    className={orderPaymentStatus === "Đã thanh toán" ? "bg-success text-success-foreground" : ""}
-                  >
-                    Thanh toán: {orderPaymentStatus}
-                  </Badge>
-                  <Badge
-                    variant={orderDeliveryStatus === "Đã bàn giao" ? "default" : "outline"}
-                    className={orderDeliveryStatus === "Đã bàn giao" ? "bg-success text-success-foreground" : ""}
-                  >
-                    Bàn giao: {orderDeliveryStatus}
-                  </Badge>
-                </div>
-              }
-            />
-            <Row
-              label="Đơn hàng liên kết"
-              value={
-                <Link to={`/seller/orders/${linkedOrderId}`} className="text-info hover:underline inline-flex items-center gap-1 font-mono">
-                  <Link2 className="w-3 h-3" /> {linkedOrderId}
-                </Link>
-              }
-            />
-            <div className="mt-4">
-              <Button asChild variant="outline">
-                <Link to={`/seller/orders/${linkedOrderId}`}>Xem chi tiết đơn hàng</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
+
 
 
       {/* ===== Dialog: Cập nhật thông tin ===== */}
