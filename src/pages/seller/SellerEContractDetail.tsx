@@ -26,14 +26,12 @@ import {
 } from "@/data/eContracts";
 
 const statusColor: Record<ContractStatus, string> = {
-  "Nháp": "bg-muted text-muted-foreground",
-  "Đang thương thảo": "bg-info text-info-foreground",
-  "Chờ ký": "bg-info text-info-foreground",
-  "Chờ thanh toán": "bg-warning text-warning-foreground",
-  "Chờ bàn giao": "bg-warning text-warning-foreground",
   "Có hiệu lực": "bg-success text-success-foreground",
   "Hết hiệu lực": "bg-muted text-muted-foreground",
+  "Thanh lý": "bg-destructive text-destructive-foreground",
+  "Gia hạn": "bg-warning text-warning-foreground",
 };
+
 
 type ContractFile = { name: string; size: number; kind: "Hợp đồng đã ký" | "Phụ lục" | "Biên bản" | "Tài liệu khác"; uploadedAt: string; uploadedBy: string };
 
