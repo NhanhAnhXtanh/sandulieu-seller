@@ -218,14 +218,6 @@ const SellerEContractDetail = () => {
               <Badge className={statusColor[live.status]}>{live.status}</Badge>
               {live.subStatus && <Badge variant="outline">{live.subStatus}</Badge>}
             </div>
-            <div className="text-base font-medium">{c.product.name}</div>
-            <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
-              <Building2 className="w-4 h-4" /> {c.buyer.name}
-              <span>·</span>
-              <Link to={`/seller/orders/${linkedOrderId}`} className="text-info hover:underline inline-flex items-center gap-1">
-                <Link2 className="w-3 h-3" /> Đơn hàng {linkedOrderId}
-              </Link>
-            </div>
           </div>
           <div className="flex gap-2 flex-wrap justify-end">
             {!isClosed && (
@@ -233,30 +225,20 @@ const SellerEContractDetail = () => {
                 <Edit3 className="w-4 h-4 mr-2" /> Cập nhật thông tin
               </Button>
             )}
-            {!isClosed && (
-              <Button variant="outline" onClick={() => setUploadOpen(true)}>
-                <Upload className="w-4 h-4 mr-2" /> Tải lên hồ sơ
-              </Button>
-            )}
             {hasSignedFile && contract.status === "Gia hạn" && (
-
               <Button onClick={() => setEffectiveOpen(true)}>
                 <CheckCircle2 className="w-4 h-4 mr-2" /> Ghi nhận có hiệu lực
               </Button>
             )}
             {contract.status === "Có hiệu lực" && (
-              <>
-                <Button variant="outline" onClick={markExpired}>
-                  <XCircle className="w-4 h-4 mr-2" /> Đánh dấu hết hiệu lực
-                </Button>
-                <Button variant="destructive" onClick={() => setTerminateOpen(true)}>
-                  Chấm dứt hợp đồng
-                </Button>
-              </>
+              <Button variant="destructive" onClick={() => setTerminateOpen(true)}>
+                Chấm dứt hợp đồng
+              </Button>
             )}
           </div>
         </CardHeader>
       </Card>
+
 
       {/* ===== Banner: ký ngoài hệ thống ===== */}
       <Card className="bg-info/5 border-info/30">
@@ -293,27 +275,17 @@ const SellerEContractDetail = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Bên mua / Bên bán */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-md border p-4">
-                <p className="text-sm font-semibold mb-2">Bên bán</p>
-                <div className="text-sm space-y-1">
-                  <p className="font-medium">{c.seller.name}</p>
-                  <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
-                  <p className="text-muted-foreground">{c.seller.address}</p>
-                  <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
-                </div>
-              </div>
-              <div className="rounded-md border p-4">
-                <p className="text-sm font-semibold mb-2">Bên mua</p>
-                <div className="text-sm space-y-1">
-                  <p className="font-medium">{c.buyer.name}</p>
-                  <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
-                  <p className="text-muted-foreground">{c.buyer.address}</p>
-                  <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
-                </div>
+            {/* Bên bán */}
+            <div className="rounded-md border p-4">
+              <p className="text-sm font-semibold mb-2">Bên bán</p>
+              <div className="text-sm space-y-1">
+                <p className="font-medium">{c.seller.name}</p>
+                <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
+                <p className="text-muted-foreground">{c.seller.address}</p>
+                <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
               </div>
             </div>
+
 
             <Separator />
 
@@ -392,53 +364,8 @@ const SellerEContractDetail = () => {
             </div>
           </CardContent>
         </Card>
-
-        {/* ===== Thông tin sản phẩm ===== */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Thông tin sản phẩm</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Row
-              label="Tên sản phẩm"
-              value={<>{c.product.name} <Badge variant="outline" className="ml-1">{c.product.format}</Badge></>}
-            />
-            <Row label="Doanh thu" value={<span className="font-semibold text-primary">{formatVND(revenue)}</span>} />
-            <Row
-              label="Trạng thái đơn hàng"
-              value={
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge
-                    variant={orderPaymentStatus === "Đã thanh toán" ? "default" : "outline"}
-                    className={orderPaymentStatus === "Đã thanh toán" ? "bg-success text-success-foreground" : ""}
-                  >
-                    Thanh toán: {orderPaymentStatus}
-                  </Badge>
-                  <Badge
-                    variant={orderDeliveryStatus === "Đã bàn giao" ? "default" : "outline"}
-                    className={orderDeliveryStatus === "Đã bàn giao" ? "bg-success text-success-foreground" : ""}
-                  >
-                    Bàn giao: {orderDeliveryStatus}
-                  </Badge>
-                </div>
-              }
-            />
-            <Row
-              label="Đơn hàng liên kết"
-              value={
-                <Link to={`/seller/orders/${linkedOrderId}`} className="text-info hover:underline inline-flex items-center gap-1 font-mono">
-                  <Link2 className="w-3 h-3" /> {linkedOrderId}
-                </Link>
-              }
-            />
-            <div className="mt-4">
-              <Button asChild variant="outline">
-                <Link to={`/seller/orders/${linkedOrderId}`}>Xem chi tiết đơn hàng</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
+
 
 
       {/* ===== Dialog: Cập nhật thông tin ===== */}
