@@ -237,7 +237,8 @@ const SellerEContractDetail = () => {
                 <Upload className="w-4 h-4 mr-2" /> Tải lên hồ sơ
               </Button>
             )}
-            {hasSignedFile && (contract.status === "Nháp" || contract.status === "Chờ thanh toán" || contract.status === "Chờ bàn giao") && (
+            {hasSignedFile && contract.status === "Gia hạn" && (
+
               <Button onClick={() => setEffectiveOpen(true)}>
                 <CheckCircle2 className="w-4 h-4 mr-2" /> Ghi nhận có hiệu lực
               </Button>
