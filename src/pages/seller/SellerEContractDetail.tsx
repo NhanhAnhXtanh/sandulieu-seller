@@ -192,6 +192,7 @@ const SellerEContractDetail = () => {
   };
 
   // Mock liên kết đơn hàng (1-1 với contract)
+  const linkedOrderId = `ORD-${c.id.replace("HĐĐT-", "").replace("-", "")}`;
   const orderPaymentStatus = c.status === "Có hiệu lực" || c.status === "Hết hiệu lực" || c.status === "Thanh lý" ? "Đã thanh toán" : "—";
   const orderDeliveryStatus = c.status === "Có hiệu lực" ? "Đã bàn giao" : c.status === "Gia hạn" ? "Đang xử lý gia hạn" : "—";
   const revenue = c.status === "Có hiệu lực" || c.status === "Hết hiệu lực" || c.status === "Thanh lý" ? c.pricing.total : 0;
@@ -199,7 +200,6 @@ const SellerEContractDetail = () => {
   const hasSignedFile = (c.files || []).some(f => f.kind === "Hợp đồng đã ký");
   const isClosed = c.status === "Hết hiệu lực" || c.status === "Thanh lý";
 
-  const isClosed = c.status === "Hết hiệu lực";
 
   return (
     <div className="space-y-6">
