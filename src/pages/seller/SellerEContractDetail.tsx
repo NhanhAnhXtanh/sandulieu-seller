@@ -283,231 +283,162 @@ const SellerEContractDetail = () => {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* ===== LEFT: Thông tin hồ sơ ===== */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="w-4 h-4 text-info" /> Thông tin hợp đồng
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Row label="Mã hồ sơ (sàn)" value={<span className="font-mono">{c.id}</span>} />
-              <Row label="Số hợp đồng (hai bên)" value={<span className="font-mono">{c.meta!.externalNo}</span>} />
-              <Row label="Ngày ký kết" value={c.meta!.signedAt} />
-              <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
-              <Row label="Nơi ký" value={c.meta!.signingPlace || "—"} />
-              <Separator className="my-2" />
-              <Row label="Loại hiệu lực" value={c.effectiveType} />
-              <Row label="Hiệu lực từ" value={c.effectiveFrom} />
-              <Row label="Hiệu lực đến" value={c.effectiveType === "Không thời hạn" ? "Không thời hạn" : c.effectiveTo || "—"} />
-              {c.meta!.note && (
+      <div className="space-y-6">
+        {/* ===== Thông tin hợp đồng ===== */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <FileText className="w-4 h-4 text-info" /> Thông tin hợp đồng
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Bên mua / Bên bán */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-md border p-4">
+                <p className="text-sm font-semibold mb-2">Bên bán</p>
+                <div className="text-sm space-y-1">
+                  <p className="font-medium">{c.seller.name}</p>
+                  <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
+                  <p className="text-muted-foreground">{c.seller.address}</p>
+                  <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
+                </div>
+              </div>
+              <div className="rounded-md border p-4">
+                <p className="text-sm font-semibold mb-2">Bên mua</p>
+                <div className="text-sm space-y-1">
+                  <p className="font-medium">{c.buyer.name}</p>
+                  <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
+                  <p className="text-muted-foreground">{c.buyer.address}</p>
+                  <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Metadata hợp đồng */}
+            <div>
+              <Row label="Số hợp đồng" value={<span className="font-mono">{c.meta!.externalNo}</span>} />
+              <Row label="Loại hợp đồng" value={c.effectiveType} />
+              {c.effectiveType === "Có thời hạn" && (
                 <>
-                  <Separator className="my-2" />
-                  <Row label="Ghi chú" value={<span className="whitespace-pre-wrap">{c.meta!.note}</span>} />
+                  <Row label="Hiệu lực từ" value={c.effectiveFrom} />
+                  <Row label="Hiệu lực đến" value={c.effectiveTo || "—"} />
                 </>
               )}
-            </CardContent>
-          </Card>
-
-          {/* Bên mua / Bên bán */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader><CardTitle className="text-base">Bên bán</CardTitle></CardHeader>
-              <CardContent className="text-sm space-y-1">
-                <p className="font-medium">{c.seller.name}</p>
-                <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
-                <p className="text-muted-foreground">{c.seller.address}</p>
-                <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-base">Bên mua</CardTitle></CardHeader>
-              <CardContent className="text-sm space-y-1">
-                <p className="font-medium">{c.buyer.name}</p>
-                <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
-                <p className="text-muted-foreground">{c.buyer.address}</p>
-                <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Sản phẩm + giá trị */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Sản phẩm dữ liệu & giá trị hợp đồng</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Row label="Sản phẩm" value={<>{c.product.name} <Badge variant="outline" className="ml-1">{c.product.format}</Badge></>} />
-              <Row label="Phiên bản" value={c.product.version} />
-              <Row label="Phương thức tính giá" value={c.pricing.type} />
-              <Row label="Đơn giá" value={`${formatVND(c.pricing.value)} / ${c.pricing.unit}`} />
-              <Row label="VAT" value={`${c.pricing.vat}%`} />
-              <Row label="Tổng giá trị" value={<span className="text-lg font-bold text-primary">{formatVND(c.pricing.total)}</span>} />
-            </CardContent>
-          </Card>
-
-          {/* Hồ sơ tài liệu */}
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Paperclip className="w-4 h-4 text-info" /> Hồ sơ tài liệu ({(c.files || []).length})
-              </CardTitle>
-              {!isClosed && (
-                <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
-                  <Upload className="w-4 h-4 mr-1" /> Thêm tệp
-                </Button>
+              {c.effectiveType === "Không thời hạn" && (
+                <Row label="Hiệu lực từ" value={c.effectiveFrom} />
               )}
-            </CardHeader>
-            <CardContent className="p-0">
+              <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
+              <Row label="Ngày ký kết" value={c.meta!.signedAt} />
+            </div>
+
+            <Separator />
+
+            {/* Tài liệu đính kèm */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold flex items-center gap-2">
+                  <Paperclip className="w-4 h-4 text-info" /> Tài liệu đính kèm ({(c.files || []).length})
+                </p>
+                {!isClosed && (
+                  <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
+                    <Upload className="w-4 h-4 mr-1" /> Thêm tệp
+                  </Button>
+                )}
+              </div>
               {(c.files || []).length === 0 ? (
-                <div className="p-10 text-center text-muted-foreground text-sm">
-                  Chưa có tài liệu. Hãy tải lên bản hợp đồng đã ký, phụ lục hoặc biên bản liên quan.
+                <div className="p-8 text-center text-muted-foreground text-sm border rounded-md">
+                  Chưa có tài liệu đính kèm.
                 </div>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tên tệp</TableHead>
-                      <TableHead>Loại</TableHead>
-                      <TableHead>Kích thước</TableHead>
-                      <TableHead>Ngày tải lên</TableHead>
-                      <TableHead>Người tải</TableHead>
-                      <TableHead className="text-right">Thao tác</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {(c.files || []).map((f, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="font-medium flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-muted-foreground" /> {f.name}
-                        </TableCell>
-                        <TableCell><Badge variant="outline">{f.kind}</Badge></TableCell>
-                        <TableCell className="text-sm">{formatBytes(f.size)}</TableCell>
-                        <TableCell className="text-sm">{f.uploadedAt}</TableCell>
-                        <TableCell className="text-sm">{f.uploadedBy}</TableCell>
-                        <TableCell className="text-right space-x-1">
-                          <Button size="icon" variant="ghost" onClick={() => toast.success(`Đang tải ${f.name}...`)}>
-                            <Download className="w-4 h-4" />
-                          </Button>
-                          {!isClosed && (
-                            <Button size="icon" variant="ghost" onClick={() => deleteFile(i)}>
-                              <Trash2 className="w-4 h-4 text-destructive" />
-                            </Button>
-                          )}
-                        </TableCell>
+                <div className="border rounded-md overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Tên tệp</TableHead>
+                        <TableHead>Loại</TableHead>
+                        <TableHead>Kích thước</TableHead>
+                        <TableHead>Ngày tải lên</TableHead>
+                        <TableHead className="text-right">Thao tác</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {(c.files || []).map((f, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="font-medium flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-muted-foreground" /> {f.name}
+                          </TableCell>
+                          <TableCell><Badge variant="outline">{f.kind}</Badge></TableCell>
+                          <TableCell className="text-sm">{formatBytes(f.size)}</TableCell>
+                          <TableCell className="text-sm">{f.uploadedAt}</TableCell>
+                          <TableCell className="text-right space-x-1">
+                            <Button size="icon" variant="ghost" onClick={() => toast.success(`Đang tải ${f.name}...`)}>
+                              <Download className="w-4 h-4" />
+                            </Button>
+                            {!isClosed && (
+                              <Button size="icon" variant="ghost" onClick={() => deleteFile(i)}>
+                                <Trash2 className="w-4 h-4 text-destructive" />
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Audit log */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <History className="w-4 h-4 text-info" /> Nhật ký thao tác
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Thời gian</TableHead>
-                    <TableHead>Người thực hiện</TableHead>
-                    <TableHead>Hành động</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {[...c.audit].reverse().map(a => (
-                    <TableRow key={a.id}>
-                      <TableCell className="text-sm whitespace-nowrap">{a.timestamp}</TableCell>
-                      <TableCell className="text-sm">{a.user}</TableCell>
-                      <TableCell className="text-sm">{a.action}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* ===== RIGHT: Liên kết đơn hàng + trạng thái ===== */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-info" /> Đơn hàng liên kết
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div>
-                <p className="text-xs text-muted-foreground">Mã đơn hàng</p>
-                <Link to={`/seller/orders/${linkedOrderId}`} className="font-mono font-semibold text-info hover:underline">
-                  {linkedOrderId}
+        {/* ===== Thông tin sản phẩm ===== */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Thông tin sản phẩm</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Row
+              label="Tên sản phẩm"
+              value={<>{c.product.name} <Badge variant="outline" className="ml-1">{c.product.format}</Badge></>}
+            />
+            <Row label="Doanh thu" value={<span className="font-semibold text-primary">{formatVND(revenue)}</span>} />
+            <Row
+              label="Trạng thái đơn hàng"
+              value={
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge
+                    variant={orderPaymentStatus === "Đã thanh toán" ? "default" : "outline"}
+                    className={orderPaymentStatus === "Đã thanh toán" ? "bg-success text-success-foreground" : ""}
+                  >
+                    Thanh toán: {orderPaymentStatus}
+                  </Badge>
+                  <Badge
+                    variant={orderDeliveryStatus === "Đã bàn giao" ? "default" : "outline"}
+                    className={orderDeliveryStatus === "Đã bàn giao" ? "bg-success text-success-foreground" : ""}
+                  >
+                    Bàn giao: {orderDeliveryStatus}
+                  </Badge>
+                </div>
+              }
+            />
+            <Row
+              label="Đơn hàng liên kết"
+              value={
+                <Link to={`/seller/orders/${linkedOrderId}`} className="text-info hover:underline inline-flex items-center gap-1 font-mono">
+                  <Link2 className="w-3 h-3" /> {linkedOrderId}
                 </Link>
-              </div>
-              <Separator />
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Trạng thái thanh toán</span>
-                  <Badge variant={orderPaymentStatus === "Đã thanh toán" ? "default" : "outline"} className={orderPaymentStatus === "Đã thanh toán" ? "bg-success text-success-foreground" : ""}>
-                    {orderPaymentStatus}
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Trạng thái bàn giao</span>
-                  <Badge variant={orderDeliveryStatus === "Đã bàn giao" ? "default" : "outline"} className={orderDeliveryStatus === "Đã bàn giao" ? "bg-success text-success-foreground" : ""}>
-                    {orderDeliveryStatus}
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Doanh thu ghi nhận</span>
-                  <span className="font-semibold text-primary">{formatVND(revenue)}</span>
-                </div>
-              </div>
-              <Button asChild variant="outline" className="w-full">
-                <Link to={`/seller/orders/${linkedOrderId}`}>Mở chi tiết đơn hàng</Link>
+              }
+            />
+            <div className="mt-4">
+              <Button asChild variant="outline">
+                <Link to={`/seller/orders/${linkedOrderId}`}>Xem chi tiết đơn hàng</Link>
               </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Tóm tắt trạng thái</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Trạng thái hợp đồng</span>
-                <Badge className={statusColor[live.status]}>{live.status}</Badge>
-              </div>
-              {live.subStatus && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Trạng thái phụ</span>
-                  <Badge variant="outline">{live.subStatus}</Badge>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Hồ sơ đã ký</span>
-                <span className={hasSignedFile ? "text-success font-medium" : "text-warning font-medium"}>
-                  {hasSignedFile ? "Có" : "Chưa có"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Tổng số tệp</span>
-                <span className="font-medium">{(c.files || []).length}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Ngày tạo hồ sơ</span>
-                <span>{c.createdAt}</span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
+
 
       {/* ===== Dialog: Cập nhật thông tin ===== */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
