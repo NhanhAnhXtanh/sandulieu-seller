@@ -26,14 +26,12 @@ import {
 } from "@/data/eContracts";
 
 const statusColor: Record<ContractStatus, string> = {
-  "Nháp": "bg-muted text-muted-foreground",
-  "Đang thương thảo": "bg-info text-info-foreground",
-  "Chờ ký": "bg-info text-info-foreground",
-  "Chờ thanh toán": "bg-warning text-warning-foreground",
-  "Chờ bàn giao": "bg-warning text-warning-foreground",
   "Có hiệu lực": "bg-success text-success-foreground",
   "Hết hiệu lực": "bg-muted text-muted-foreground",
+  "Thanh lý": "bg-destructive text-destructive-foreground",
+  "Gia hạn": "bg-warning text-warning-foreground",
 };
+
 
 type ContractFile = { name: string; size: number; kind: "Hợp đồng đã ký" | "Phụ lục" | "Biên bản" | "Tài liệu khác"; uploadedAt: string; uploadedBy: string };
 
@@ -76,7 +74,8 @@ const SellerEContractDetail = () => {
     };
   }
   if (!c.files) {
-    c.files = c.status === "Có hiệu lực" || c.status === "Chờ thanh toán" || c.status === "Chờ bàn giao" || c.status === "Hết hiệu lực"
+    c.files = c.status !== "Gia hạn"
+
       ? [{
           name: `${c.id}_ban-ky.pdf`,
           size: 1_840_000,
@@ -138,11 +137,12 @@ const SellerEContractDetail = () => {
       uploadedBy: c.seller.representative,
     }));
     c.files = [...(c.files || []), ...newFiles];
-    // Nếu là hợp đồng đã ký và đang Nháp → tự chuyển sang Chờ thanh toán
-    if (uploadKind === "Hợp đồng đã ký" && contract.status === "Nháp") {
-      contract.status = "Chờ thanh toán";
-      addAudit("system", "Đã tải hồ sơ hợp đồng đã ký — chuyển sang Chờ thanh toán");
+    // Nếu là hợp đồng đã ký và đang Gia hạn → tự chuyển sang Có hiệu lực
+    if (uploadKind === "Hợp đồng đã ký" && contract.status === "Gia hạn") {
+      contract.status = "Có hiệu lực";
+      addAudit("system", "Đã tải hồ sơ hợp đồng đã ký — chuyển sang Có hiệu lực");
     }
+
     addAudit(c.seller.representative, `Tải lên ${newFiles.length} tệp (${uploadKind})`);
     setPendingFiles([]);
     setUploadOpen(false);
@@ -193,14 +193,13 @@ const SellerEContractDetail = () => {
 
   // Mock liên kết đơn hàng (1-1 với contract)
   const linkedOrderId = `ORD-${c.id.replace("HĐĐT-", "").replace("-", "")}`;
-  const orderPaymentStatus = c.status === "Chờ thanh toán" ? "Chờ thanh toán" :
-    c.status === "Chờ bàn giao" || c.status === "Có hiệu lực" || (c.status === "Hết hiệu lực" && c.subStatus !== "Đã chấm dứt") ? "Đã thanh toán" : "—";
-  const orderDeliveryStatus = c.status === "Có hiệu lực" ? "Đã bàn giao" :
-    c.status === "Chờ bàn giao" ? "Đang bàn giao" : "—";
-  const revenue = c.status === "Có hiệu lực" || c.status === "Hết hiệu lực" ? c.pricing.total : 0;
+  const orderPaymentStatus = c.status === "Có hiệu lực" || c.status === "Hết hiệu lực" || c.status === "Thanh lý" ? "Đã thanh toán" : "—";
+  const orderDeliveryStatus = c.status === "Có hiệu lực" ? "Đã bàn giao" : c.status === "Gia hạn" ? "Đang xử lý gia hạn" : "—";
+  const revenue = c.status === "Có hiệu lực" || c.status === "Hết hiệu lực" || c.status === "Thanh lý" ? c.pricing.total : 0;
 
   const hasSignedFile = (c.files || []).some(f => f.kind === "Hợp đồng đã ký");
-  const isClosed = c.status === "Hết hiệu lực";
+  const isClosed = c.status === "Hết hiệu lực" || c.status === "Thanh lý";
+
 
   return (
     <div className="space-y-6">
@@ -238,7 +237,8 @@ const SellerEContractDetail = () => {
                 <Upload className="w-4 h-4 mr-2" /> Tải lên hồ sơ
               </Button>
             )}
-            {hasSignedFile && (contract.status === "Nháp" || contract.status === "Chờ thanh toán" || contract.status === "Chờ bàn giao") && (
+            {hasSignedFile && contract.status === "Gia hạn" && (
+
               <Button onClick={() => setEffectiveOpen(true)}>
                 <CheckCircle2 className="w-4 h-4 mr-2" /> Ghi nhận có hiệu lực
               </Button>

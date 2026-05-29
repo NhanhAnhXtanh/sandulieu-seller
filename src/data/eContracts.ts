@@ -71,15 +71,14 @@ export type Transaction = {
   frozenAt?: string;
 };
 
-// ====== TRẠNG THÁI HỢP ĐỒNG (theo flow mới) ======
+// ====== TRẠNG THÁI HỢP ĐỒNG ======
+// Hồ sơ hợp đồng lưu trữ trên hệ thống chỉ theo dõi 4 trạng thái nghiệp vụ.
 export type ContractStatus =
-  | "Nháp"
-  | "Đang thương thảo"
-  | "Chờ ký"
-  | "Chờ thanh toán"
-  | "Chờ bàn giao"
   | "Có hiệu lực"
-  | "Hết hiệu lực";
+  | "Hết hiệu lực"
+  | "Thanh lý"
+  | "Gia hạn";
+
 
 // Trạng thái phụ — tracking nghiệp vụ
 export type ContractSubStatus =
@@ -398,59 +397,59 @@ export const eContracts: EContract[] = [
       hash: "0x" + "B".repeat(40), timestamp: "10/04/2026 10:35:00",
     }),
   // ===== Nháp x2 =====
+  // ===== Có hiệu lực (chờ hồ sơ) — trước là "Nháp" =====
   mkBase("HĐĐT-2026-0003", "GD-240502",
     buyer("CTCP Chứng khoán SSI", "0301051721", "Nguyễn Hồng Nam - TGĐ"),
-    "Nháp", { createdAt: "05/05/2026 10:00", product: { ...productAPI, name: "Báo cáo tài chính niêm yết", format: "File", productId: "8" }, pricing: { ...pricingAPI, type: "Cố định", unit: "Trọn gói", value: 120_000_000, total: 132_000_000 } }),
+    "Có hiệu lực", { createdAt: "05/05/2026 10:00", product: { ...productAPI, name: "Báo cáo tài chính niêm yết", format: "File", productId: "8" }, pricing: { ...pricingAPI, type: "Cố định", unit: "Trọn gói", value: 120_000_000, total: 132_000_000 } }),
   mkBase("HĐĐT-2026-0004", "GD-240503",
     buyer("Tổng công ty Bảo hiểm BIDV (BIC)", "0100942235", "Phan Quang Tuấn"),
-    "Nháp", { createdAt: "06/05/2026 11:30" }),
-  // ===== Đang thương thảo x2 =====
+    "Có hiệu lực", { createdAt: "06/05/2026 11:30" }),
+  // ===== Gia hạn x2 =====
   mkBase("HĐĐT-2026-0005", "GD-240504",
     buyer("CTCP FPT", "0101248141", "Nguyễn Văn Khoa - TGĐ"),
-    "Đang thương thảo", {
-      createdAt: "04/05/2026 14:00", subStatus: "Buyer yêu cầu chỉnh sửa",
+    "Gia hạn", {
+      createdAt: "04/05/2026 14:00",
       negotiation: [
-        { id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Mời bên mua xem xét điều khoản.", createdAt: "04/05/2026 14:10" },
-        { id: "n2", by: "Bên mua", type: "Yêu cầu chỉnh sửa", sections: ["SLA", "Thanh toán"], comment: "Đề nghị nâng SLA lên 99.9% và gia hạn thanh toán 30 ngày.", createdAt: "05/05/2026 09:00" },
+        { id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Đề xuất gia hạn hợp đồng thêm 12 tháng.", createdAt: "04/05/2026 14:10" },
       ],
     }),
   mkBase("HĐĐT-2026-0006", "GD-240505",
     buyer("Ngân hàng TMCP Á Châu (ACB)", "0301452948", "Trần Hùng Huy"),
-    "Đang thương thảo", {
+    "Gia hạn", {
       createdAt: "06/05/2026 09:00",
-      negotiation: [{ id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Bên bán gửi hợp đồng để bên mua xem xét.", createdAt: "06/05/2026 09:10" }],
+      negotiation: [{ id: "n1", by: "Bên bán", type: "Gửi thương thảo", comment: "Đề xuất gia hạn hợp đồng.", createdAt: "06/05/2026 09:10" }],
     }),
-  // ===== Chờ ký x2 =====
+  // ===== Có hiệu lực thêm =====
   mkBase("HĐĐT-2026-0007", "GD-240506",
     buyer("CTCP VNG", "0303490464", "Lê Hồng Minh"),
-    "Chờ ký", { createdAt: "03/05/2026 15:00" }),
+    "Có hiệu lực", { createdAt: "03/05/2026 15:00" }),
   mkBase("HĐĐT-2026-0008", "GD-240507",
     buyer("Tập đoàn Vingroup", "0101245486", "Nguyễn Việt Quang"),
-    "Chờ ký", {
-      createdAt: "04/05/2026 10:00", subStatus: "Buyer đã ký",
+    "Có hiệu lực", {
+      createdAt: "04/05/2026 10:00",
       signatures: [sigBuyer("Nguyễn Việt Quang", "04/05/2026 11:20")],
     }),
-  // ===== Chờ thanh toán x2 =====
+  // ===== Có hiệu lực =====
   mkBase("HĐĐT-2026-0009", "GD-240508",
     buyer("Ngân hàng TPBank", "0102744865", "Đỗ Minh Phú"),
-    "Chờ thanh toán", {
+    "Có hiệu lực", {
       createdAt: "01/05/2026 10:00",
       signatures: [sigBuyer("Đỗ Minh Phú", "01/05/2026 11:00"), sigSeller("01/05/2026 11:15")],
       hash: "0x" + "C".repeat(40), timestamp: "01/05/2026 11:15:00",
     }),
   mkBase("HĐĐT-2026-0010", "GD-240509",
     buyer("CTCP Thế Giới Di Động", "0303217354", "Đoàn Văn Hiểu Em"),
-    "Chờ thanh toán", {
+    "Gia hạn", {
       createdAt: "02/05/2026 09:00",
       product: { ...productAPI, name: "Dữ liệu khách hàng B2C ngành bán lẻ", format: "File", productId: "9" },
       pricing: { ...pricingAPI, type: "Cố định", unit: "Trọn gói", value: 80_000_000, total: 88_000_000 },
       signatures: [sigBuyer("Đoàn Văn Hiểu Em", "02/05/2026 10:00"), sigSeller("02/05/2026 10:10")],
       hash: "0x" + "D".repeat(40), timestamp: "02/05/2026 10:10:00",
     }),
-  // ===== Chờ bàn giao x2 =====
+  // ===== Có hiệu lực (đã bàn giao) =====
   mkBase("HĐĐT-2026-0011", "GD-240510",
     buyer("Ngân hàng VPBank", "0100233583", "Nguyễn Đức Vinh"),
-    "Chờ bàn giao", {
+    "Có hiệu lực", {
       createdAt: "28/04/2026 10:00",
       signatures: [sigBuyer("Nguyễn Đức Vinh", "28/04/2026 11:00"), sigSeller("28/04/2026 11:10")],
       payment: { paid: true, paidAt: "29/04/2026 10:00", method: "Chuyển khoản", txnRef: "FT26042901" },
@@ -458,15 +457,16 @@ export const eContracts: EContract[] = [
     }),
   mkBase("HĐĐT-2026-0012", "GD-240511",
     buyer("CTCP Thanh toán Quốc gia (NAPAS)", "0101470749", "Nguyễn Quang Hưng"),
-    "Chờ bàn giao", {
-      createdAt: "27/04/2026 09:00", subStatus: "Chờ buyer xác nhận bàn giao",
+    "Gia hạn", {
+      createdAt: "27/04/2026 09:00",
       signatures: [sigBuyer("Nguyễn Quang Hưng", "27/04/2026 10:00"), sigSeller("27/04/2026 10:10")],
       payment: { paid: true, paidAt: "27/04/2026 14:00", method: "Chuyển khoản", txnRef: "FT26042740" },
       handover: { delivered: true, deliveredAt: "28/04/2026 09:00", tokens: ["API key #ak_n4p1", "Quota 5,000,000/tháng"], buyerConfirmed: false },
       hash: "0x" + "F".repeat(40), timestamp: "27/04/2026 10:10:00",
     }),
-  // ===== Hết hiệu lực x2 =====
+  // ===== Hết hiệu lực =====
   mkBase("HĐĐT-2025-0099", "GD-230999",
+
     buyer("Ngân hàng Agribank", "0100686174", "Phạm Đức Ấn"),
     "Hết hiệu lực", {
       createdAt: "01/03/2025 09:00", effectiveFrom: "10/03/2025", effectiveTo: "10/03/2026",
@@ -475,11 +475,11 @@ export const eContracts: EContract[] = [
       handover: { delivered: true, deliveredAt: "03/03/2025 09:00", tokens: ["API key #ak_agr1"], buyerConfirmed: true, buyerConfirmedAt: "03/03/2025 10:00" },
       hash: "0x" + "1".repeat(40), timestamp: "01/03/2025 10:10:00",
     }),
+  // ===== Thanh lý =====
   mkBase("HĐĐT-2025-0150", "GD-230950",
     buyer("CTCP Bán lẻ Kỹ thuật số FPT (FRT)", "0303622848", "Hoàng Trung Kiên"),
-    "Hết hiệu lực", {
+    "Thanh lý", {
       createdAt: "10/02/2026 09:00", effectiveFrom: "15/02/2026", effectiveTo: "15/02/2027",
-      subStatus: "Đã thanh lý",
       signatures: [sigBuyer("Hoàng Trung Kiên", "10/02/2026 10:00"), sigSeller("10/02/2026 10:10")],
       payment: { paid: true, paidAt: "11/02/2026 09:00", method: "Chuyển khoản", txnRef: "FT26021101" },
       handover: { delivered: true, deliveredAt: "12/02/2026 09:00", tokens: ["API key #ak_frt1"], buyerConfirmed: true, buyerConfirmedAt: "12/02/2026 10:00" },
@@ -503,7 +503,7 @@ export const eContracts: EContract[] = [
         hash: "0x" + "4".repeat(40), timestamp: "25/04/2026 10:00:00",
       },
     }),
-  // ===== Đang luồng yêu cầu thanh lý hợp đồng trước hạn =====
+
   mkBase("HĐĐT-2026-0013", "GD-240512",
     buyer("CTCP Sữa Việt Nam (Vinamilk)", "0300588569", "Mai Kiều Liên"),
     "Có hiệu lực", {
@@ -560,13 +560,12 @@ const parseDate = (s: string) => {
 
 // Tự động tracking lifecycle hiệu lực hợp đồng
 export const computeLifecycle = (c: EContract): { status: ContractStatus; subStatus?: ContractSubStatus } => {
-  // Các giai đoạn pre-effective giữ nguyên
-  if (c.status !== "Có hiệu lực" && c.status !== "Hết hiệu lực") {
+  if (c.status === "Hết hiệu lực" || c.status === "Thanh lý" || c.status === "Gia hạn") {
     return { status: c.status, subStatus: c.subStatus };
   }
-  if (c.subStatus === "Đã chấm dứt" || c.subStatus === "Đã thanh lý") {
-    return { status: "Hết hiệu lực", subStatus: c.subStatus };
-  }
+  // status === "Có hiệu lực"
+  if (c.subStatus === "Đã chấm dứt") return { status: "Hết hiệu lực", subStatus: c.subStatus };
+  if (c.subStatus === "Đã thanh lý") return { status: "Thanh lý", subStatus: c.subStatus };
   if (c.effectiveType === "Không thời hạn") return { status: "Có hiệu lực", subStatus: c.subStatus };
   const now = new Date();
   const to = c.effectiveTo ? parseDate(c.effectiveTo) : null;
@@ -577,6 +576,7 @@ export const computeLifecycle = (c: EContract): { status: ContractStatus; subSta
   }
   return { status: "Có hiệu lực", subStatus: c.subStatus };
 };
+
 
 export const findTransaction = (id: string) => transactions.find(t => t.id === id);
 export const findContract = (id: string) => eContracts.find(c => c.id === id);

@@ -61,7 +61,8 @@ const TransactionConfirm = () => {
       id: contractId,
       txnId: txn.id,
       createdAt: new Date().toLocaleString("vi-VN"),
-      status: "Nháp",
+      status: "Có hiệu lực",
+
       effectiveType: "Có thời hạn",
       effectiveFrom: new Date().toLocaleDateString("vi-VN"),
       effectiveTo: new Date(Date.now() + 365 * 86_400_000).toLocaleDateString("vi-VN"),
