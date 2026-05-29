@@ -20,14 +20,12 @@ import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/
 import { getOrdersWithoutContract } from "@/data/contractDrafts";
 
 const statusBadge: Record<ContractStatus, string> = {
-  "Nháp": "bg-muted text-muted-foreground",
-  "Đang thương thảo": "bg-info text-info-foreground",
-  "Chờ ký": "bg-info text-info-foreground",
-  "Chờ thanh toán": "bg-warning text-warning-foreground",
-  "Chờ bàn giao": "bg-warning text-warning-foreground",
   "Có hiệu lực": "bg-success text-success-foreground",
   "Hết hiệu lực": "bg-muted text-muted-foreground",
+  "Thanh lý": "bg-destructive text-destructive-foreground",
+  "Gia hạn": "bg-warning text-warning-foreground",
 };
+
 
 const SellerEContracts = () => {
   const navigate = useNavigate();
