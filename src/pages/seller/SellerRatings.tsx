@@ -243,6 +243,8 @@ const SellerRatings = () => {
   };
 
   const filtered = useMemo(() => ratings.filter(r => {
+    if (focus === "unanswered") return r.status === "pending";
+    if (focus === "critical") return r.rating <= 2;
     if (activeTab === "pending" && r.status !== "pending") return false;
     if (activeTab === "replied" && r.status !== "replied") return false;
     if (starFilter === "1-2") {
@@ -255,7 +257,7 @@ const SellerRatings = () => {
       if (!r.content.toLowerCase().includes(q) && !r.author.toLowerCase().includes(q) && !r.product.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodType, periodMonth, periodQuarter, periodYear]);
+  }), [ratings, focus, activeTab, starFilter, productPick, searchQuery, periodType, periodMonth, periodQuarter, periodYear]);
 
   const counts = {
     all: ratings.length,
