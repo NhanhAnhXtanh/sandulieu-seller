@@ -150,6 +150,18 @@ const SellerRatings = () => {
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
+  const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
+  const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
+
+  const sortedProductStats = useMemo(() => {
+    const arr = [...productStats];
+    if (productSort === "avg") arr.sort((a, b) => b.avg - a.avg);
+    else if (productSort === "count") arr.sort((a, b) => b.count - a.count);
+    else arr.sort((a, b) => (b.critical * 2 + b.noReply) - (a.critical * 2 + a.noReply) || a.avg - b.avg);
+    return arr.map((p, i) => ({ ...p, idx: i + 1 }));
+  }, [productSort]);
+
+  const trendData = trendByPeriod[trendPeriod];
 
   useEffect(() => {
     if (focus === "unanswered") setActiveTab("pending");
