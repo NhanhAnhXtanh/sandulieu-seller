@@ -694,7 +694,7 @@ const SellerSandboxList = () => {
 
                   <TooltipProvider>
                     {/* Thuộc tính disableHoverableContent giúp xử lý mượt hơn trên mobile */}
-                    <Tooltip delayDuration={1000} disableHoverableContent>
+                    <Tooltip delayDuration={100} disableHoverableContent>
                       <TooltipTrigger asChild>
                         {/* Sử dụng thẻ <button type="button"> là chuẩn nhất cho cả mobile. 
                           Khi người dùng điện thoại "Ấn" vào button này, Tooltip sẽ kích hoạt ngay lập tức.
@@ -707,7 +707,7 @@ const SellerSandboxList = () => {
                         </button>
                       </TooltipTrigger>
 
-                      <TooltipContent side="top">
+                      <TooltipContent side="top" align="start" sideOffset={8}>
                         <p>Phiên bản của sandbox mà bạn khởi tạo</p>
                       </TooltipContent>
                     </Tooltip>
