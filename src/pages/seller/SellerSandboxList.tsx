@@ -682,37 +682,9 @@ const SellerSandboxList = () => {
                 <Input
                   value={formDialog.version}
                   onChange={(e) => setFormDialog((prev) => ({ ...prev, version: e.target.value }))}
-                  placeholder="VD: v1.0"
+                  placeholder="Phiên bản của sandbox mà bạn khởi tạo VD: v1.0"
                 />
               </div>
-              <div className="space-y-2">
-                {" "}
-                {/* Thẻ bọc ngoài cùng giúp quản lý khoảng cách */}
-                {/* Hàng ngang chứa chữ nhãn và nút dấu hỏi chấm */}
-                <div className="flex items-center gap-1">
-                  <Label className="text-sm">Phiên bản</Label>
-
-                  <TooltipProvider>
-                    {/* Thuộc tính disableHoverableContent giúp xử lý mượt hơn trên mobile */}
-                    <Tooltip delayDuration={100} disableHoverableContent>
-                      <TooltipTrigger asChild>
-                        {/* Sử dụng thẻ <button type="button"> là chuẩn nhất cho cả mobile. 
-                          Khi người dùng điện thoại "Ấn" vào button này, Tooltip sẽ kích hoạt ngay lập tức.
-                        */}
-                        <button
-                          type="button"
-                          className="text-muted-foreground hover:text-foreground touch-manipulation"
-                        >
-                          <HelpCircle className="w-4 h-4" />
-                        </button>
-                      </TooltipTrigger>
-
-                      <TooltipContent side="top" align="start" sideOffset={8}>
-                        <p>Phiên bản của sandbox mà bạn khởi tạo</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
                 {/* Ô nhập liệu Input nằm hoàn toàn độc lập ở hàng bên dưới */}
                 <Input
                   value={formDialog.version}
