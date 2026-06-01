@@ -41,6 +41,7 @@ const customerTypes = ["Cá nhân", "Cơ quan nhà nước", "Doanh nghiệp"];
 
 const SellerCRM = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
