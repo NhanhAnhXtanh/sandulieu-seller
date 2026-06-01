@@ -239,19 +239,41 @@ const SellerEContractDetail = () => {
         </CardHeader>
         <CardContent className="pt-0">
           <Separator className="mb-4" />
-          <div>
-            <Row label="Loại hợp đồng" value={c.effectiveType} />
-            {c.effectiveType === "Có thời hạn" && (
-              <>
-                <Row label="Hiệu lực từ" value={c.effectiveFrom} />
-                <Row label="Hiệu lực đến" value={c.effectiveTo || "—"} />
-              </>
-            )}
-            {c.effectiveType === "Không thời hạn" && (
-              <Row label="Hiệu lực từ" value={c.effectiveFrom} />
-            )}
-            <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
-            <Row label="Ngày ký kết" value={c.meta!.signedAt} />
+          <div className="rounded-md border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x">
+            <div className="p-4 space-y-2">
+              <div>
+                <span className="text-sm text-muted-foreground block">Loại hợp đồng</span>
+                <span className="text-sm font-medium text-foreground">{c.effectiveType}</span>
+              </div>
+              {c.effectiveType === "Có thời hạn" && (
+                <>
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Hiệu lực từ</span>
+                    <span className="text-sm font-medium text-foreground">{c.effectiveFrom}</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Hiệu lực đến</span>
+                    <span className="text-sm font-medium text-foreground">{c.effectiveTo || "—"}</span>
+                  </div>
+                </>
+              )}
+              {c.effectiveType === "Không thời hạn" && (
+                <div>
+                  <span className="text-sm text-muted-foreground block">Hiệu lực từ</span>
+                  <span className="text-sm font-medium text-foreground">{c.effectiveFrom}</span>
+                </div>
+              )}
+            </div>
+            <div className="p-4 space-y-2">
+              <div>
+                <span className="text-sm text-muted-foreground block">Hình thức ký</span>
+                <span className="text-sm font-medium text-foreground">{c.meta!.signingMethod}</span>
+              </div>
+              <div>
+                <span className="text-sm text-muted-foreground block">Ngày ký kết</span>
+                <span className="text-sm font-medium text-foreground">{c.meta!.signedAt}</span>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
