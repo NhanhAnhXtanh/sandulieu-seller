@@ -232,14 +232,12 @@ const SellerRatings = () => {
 
   const refDate = new Date(2024, 4, 31);
   const inPeriod = (dateStr: string) => {
-    if (periodFilter === "all") return true;
     const [, m, y] = dateStr.split("/").map(Number);
-    if (periodFilter === "year") return y === refDate.getFullYear();
-    if (periodFilter === "month") return y === refDate.getFullYear() && m === refDate.getMonth() + 1;
-    if (periodFilter === "quarter") {
-      const q = Math.floor((m - 1) / 3);
-      const refQ = Math.floor(refDate.getMonth() / 3);
-      return y === refDate.getFullYear() && q === refQ;
+    if (periodType === "year") return y === periodYear;
+    if (periodType === "month") return y === periodYear && m === periodMonth;
+    if (periodType === "quarter") {
+      const q = Math.floor((m - 1) / 3) + 1;
+      return y === periodYear && q === periodQuarter;
     }
     return true;
   };
@@ -257,7 +255,7 @@ const SellerRatings = () => {
       if (!r.content.toLowerCase().includes(q) && !r.author.toLowerCase().includes(q) && !r.product.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodFilter]);
+  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodType, periodMonth, periodQuarter, periodYear]);
 
   const counts = {
     all: ratings.length,
