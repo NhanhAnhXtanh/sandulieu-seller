@@ -227,6 +227,20 @@ const SellerRatings = () => {
     }
   }, [focus]);
 
+  const refDate = new Date(2024, 4, 31);
+  const inPeriod = (dateStr: string) => {
+    if (periodFilter === "all") return true;
+    const [, m, y] = dateStr.split("/").map(Number);
+    if (periodFilter === "year") return y === refDate.getFullYear();
+    if (periodFilter === "month") return y === refDate.getFullYear() && m === refDate.getMonth() + 1;
+    if (periodFilter === "quarter") {
+      const q = Math.floor((m - 1) / 3);
+      const refQ = Math.floor(refDate.getMonth() / 3);
+      return y === refDate.getFullYear() && q === refQ;
+    }
+    return true;
+  };
+
   const filtered = useMemo(() => ratings.filter(r => {
     if (activeTab === "pending" && r.status !== "pending") return false;
     if (activeTab === "replied" && r.status !== "replied") return false;
@@ -234,12 +248,13 @@ const SellerRatings = () => {
       if (r.rating > 2) return false;
     } else if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
     if (productPick !== "all" && r.productCode !== productPick) return false;
+    if (!inPeriod(r.date)) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (!r.content.toLowerCase().includes(q) && !r.author.toLowerCase().includes(q) && !r.product.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [ratings, activeTab, starFilter, productPick, searchQuery]);
+  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodFilter]);
 
   const counts = {
     all: ratings.length,
