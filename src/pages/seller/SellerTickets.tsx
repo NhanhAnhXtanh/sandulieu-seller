@@ -1,24 +1,23 @@
-import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { format } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
-} from "@/components/ui/table";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { Search, List, LayoutGrid, Ticket as TicketIcon, CalendarIcon } from "lucide-react";
+import {
+  MessageSquare, Clock, AlertTriangle, CheckCircle2, Plus, Filter,
+  Box, ClipboardCheck, ShoppingCart, FileText, Tag, RefreshCcw, Headphones, AlertOctagon,
+  Paperclip, Smile, Image as ImageIcon, AtSign, ChevronDown, Building2, ShieldCheck,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export type TicketStatus = "Mới" | "Đang xử lý" | "Đóng" | "Chờ xác nhận GD" | "Tạo giao dịch" | "Từ chối" | "Hết hạn";
 export type TicketPriority = "Thấp" | "Trung bình" | "Cao" | "Khẩn cấp";
+
 export interface Ticket {
   id: string; product: string; productId: string;
   requester: string; requestDate: string; status: TicketStatus;
@@ -27,120 +26,172 @@ export interface Ticket {
   category: string;
 }
 
-export const ticketsSeed: Ticket[] = [
-  { id: "TK-001", product: "Báo cáo tín dụng doanh nghiệp", productId: "1", requester: "Nguyễn Văn Hùng (VietinBank)", requestDate: "05/05/2026", status: "Mới", updatedAt: "05/05/2026 09:30", assignee: "Chưa phân công", priority: "Cao", category: "Hỗ trợ kỹ thuật" },
-  { id: "TK-004", product: "Báo cáo tín dụng doanh nghiệp", productId: "1", requester: "Phạm Thanh Tâm (BIDV)", requestDate: "06/05/2026", status: "Mới", updatedAt: "06/05/2026 08:00", assignee: "Chưa phân công", priority: "Khẩn cấp", category: "Hỗ trợ kỹ thuật" },
-  { id: "TK-002", product: "Dữ liệu giao dịch chứng khoán", productId: "2", requester: "Trần Thị Lan (SSI)", requestDate: "04/05/2026", status: "Đang xử lý", updatedAt: "06/05/2026 14:10", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Lỗi dữ liệu" },
-  { id: "TK-005", product: "Dữ liệu tỷ giá hối đoái", productId: "4", requester: "Hoàng Mai Anh (Vietcombank)", requestDate: "01/05/2026", status: "Đang xử lý", updatedAt: "05/05/2026 11:20", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Tư vấn sử dụng" },
-  { id: "TK-006", product: "API xếp hạng tín nhiệm", productId: "3", requester: "Đặng Quốc Tuấn (MBBank)", requestDate: "03/05/2026", status: "Chờ xác nhận GD", updatedAt: "06/05/2026 10:00", assignee: "Phạm Văn B", priority: "Cao", category: "Hỗ trợ kỹ thuật" },
-  { id: "TK-007", product: "Dữ liệu tỷ giá hối đoái", productId: "4", requester: "Vũ Thị Hà (ACB)", requestDate: "02/05/2026", status: "Chờ xác nhận GD", updatedAt: "05/05/2026 16:30", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Tư vấn sử dụng" },
-  { id: "TK-008", product: "Báo cáo tín dụng doanh nghiệp", productId: "1", requester: "Bùi Minh Khoa (Sacombank)", requestDate: "28/04/2026", status: "Tạo giao dịch", updatedAt: "30/04/2026 09:00", assignee: "Phạm Văn B", priority: "Cao", category: "Hỗ trợ kỹ thuật" },
-  { id: "TK-009", product: "API xếp hạng tín nhiệm", productId: "3", requester: "Lê Văn Sơn (HDBank)", requestDate: "27/04/2026", status: "Tạo giao dịch", updatedAt: "29/04/2026 11:20", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Tư vấn sử dụng" },
-  { id: "TK-010", product: "Dữ liệu giao dịch chứng khoán", productId: "2", requester: "Trịnh Hoàng Long (TPBank)", requestDate: "20/04/2026", status: "Từ chối", updatedAt: "22/04/2026 10:00", assignee: "Trần Thị Mai", priority: "Thấp", category: "Yêu cầu tính năng" },
-  { id: "TK-011", product: "Dữ liệu tỷ giá hối đoái", productId: "4", requester: "Phan Mỹ Linh (VPBank)", requestDate: "18/04/2026", status: "Từ chối", updatedAt: "19/04/2026 14:00", assignee: "Phạm Văn B", priority: "Trung bình", category: "Lỗi dữ liệu" },
-  { id: "TK-012", product: "Báo cáo tín dụng doanh nghiệp", productId: "1", requester: "Ngô Anh Tú (SeABank)", requestDate: "10/04/2026", status: "Hết hạn", updatedAt: "20/04/2026 09:00", assignee: "Chưa phân công", priority: "Thấp", category: "Hỗ trợ kỹ thuật" },
-  { id: "TK-013", product: "API xếp hạng tín nhiệm", productId: "3", requester: "Hồ Thị Nga (OCB)", requestDate: "08/04/2026", status: "Hết hạn", updatedAt: "18/04/2026 09:00", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Tư vấn sử dụng" },
-  { id: "TK-003", product: "API xếp hạng tín nhiệm", productId: "3", requester: "Lê Minh Đức (Techcombank)", requestDate: "02/05/2026", status: "Đóng", updatedAt: "03/05/2026 16:45", assignee: "Phạm Văn B", priority: "Thấp", category: "Yêu cầu tính năng" },
-  { id: "TK-014", product: "Dữ liệu giao dịch chứng khoán", productId: "2", requester: "Đỗ Thanh Phong (Eximbank)", requestDate: "25/04/2026", status: "Đóng", updatedAt: "28/04/2026 15:00", assignee: "Trần Thị Mai", priority: "Trung bình", category: "Lỗi dữ liệu" },
+// Categories shown in the "Loại ticket" sidebar from the design
+export type TicketKind =
+  | "Sandbox" | "Đăng ký khai thác" | "Đơn hàng" | "Hợp đồng"
+  | "Báo giá" | "Gia hạn" | "Hỗ trợ kỹ thuật" | "Khiếu nại / Chất lượng";
+
+interface TicketRich extends Ticket {
+  kind: TicketKind;
+  title: string;
+  productCode?: string;
+  buyerOrg?: string;
+}
+
+export const ticketsSeed: TicketRich[] = [
+  { id: "TK-2024-0001", kind: "Sandbox", title: "Sandbox API doanh nghiệp bị timeout khi query lớn",
+    product: "API thông tin doanh nghiệp", productId: "1", productCode: "API-DN-001",
+    requester: "Nguyễn Văn B (Bộ Kế hoạch và Đầu tư)", buyerOrg: "Bộ Kế hoạch và Đầu tư",
+    requestDate: "28/05/2024", status: "Mới", updatedAt: "10:15 31/05/2024",
+    assignee: "Chưa phân công", priority: "Cao", category: "Sandbox" },
+  { id: "TK-2024-0002", kind: "Đăng ký khai thác", title: "Yêu cầu mở quyền truy cập API",
+    product: "API tín dụng doanh nghiệp", productId: "1", productCode: "API-TD-002",
+    requester: "Trần Thị Lan (SSI)", requestDate: "29/05/2024",
+    status: "Đang xử lý", updatedAt: "09:20 31/05/2024",
+    assignee: "Trần Thị Mai", priority: "Trung bình", category: "Đăng ký khai thác" },
+  { id: "TK-2024-0045", kind: "Đơn hàng", title: "Bổ sung chỉnh sửa điều khoản hợp đồng",
+    product: "Đơn hàng: DH-2024-0045", productId: "2", productCode: "DH-2024-0045",
+    requester: "Sở Tài nguyên & Môi trường", requestDate: "30/05/2024",
+    status: "Chờ xác nhận GD", updatedAt: "15:30 30/05/2024",
+    assignee: "Phạm Văn B", priority: "Cao", category: "Đơn hàng" },
+  { id: "TK-2024-0032", kind: "Hợp đồng", title: "Gia hạn dịch vụ khai thác API",
+    product: "Hợp đồng: HD-2024-0032", productId: "3", productCode: "HD-2024-0032",
+    requester: "Công ty TNHH ABC", requestDate: "30/05/2024",
+    status: "Đang xử lý", updatedAt: "11:05 30/05/2024",
+    assignee: "Trần Thị Mai", priority: "Trung bình", category: "Hợp đồng" },
+  { id: "TK-2024-0287", kind: "Báo giá", title: "Thương thảo giá gói dữ liệu đất đai",
+    product: "Báo giá: BAO-GIA-0287", productId: "4", productCode: "BAO-GIA-0287",
+    requester: "Sở Xây dựng Đà Nẵng", requestDate: "29/05/2024",
+    status: "Đóng", updatedAt: "10:40 29/05/2024",
+    assignee: "Phạm Văn B", priority: "Thấp", category: "Báo giá" },
+  { id: "TK-2024-DANGKYKD-002", kind: "Hỗ trợ kỹ thuật", title: "Lỗi kết nối API",
+    product: "Sản phẩm: API-DANGKYKD-002", productId: "5", productCode: "API-DANGKYKD-002",
+    requester: "Sở Kế hoạch và Đầu tư", requestDate: "28/05/2024",
+    status: "Hết hạn", updatedAt: "16:20 28/05/2024",
+    assignee: "Trần Thị Mai", priority: "Cao", category: "Hỗ trợ kỹ thuật" },
 ];
 
 const statusBadge: Record<TicketStatus, string> = {
   "Mới": "bg-info text-info-foreground",
   "Đang xử lý": "bg-warning text-warning-foreground",
-  "Đóng": "bg-muted text-muted-foreground",
-  "Chờ xác nhận GD": "bg-info text-info-foreground",
+  "Đóng": "bg-success text-success-foreground",
+  "Chờ xác nhận GD": "bg-warning text-warning-foreground",
   "Tạo giao dịch": "bg-success text-success-foreground",
   "Từ chối": "bg-destructive text-destructive-foreground",
   "Hết hạn": "bg-muted text-muted-foreground",
 };
 
-const priorityBadge: Record<TicketPriority, string> = {
-  "Thấp": "bg-muted text-muted-foreground",
-  "Trung bình": "bg-info text-info-foreground",
-  "Cao": "bg-warning text-warning-foreground",
-  "Khẩn cấp": "bg-destructive text-destructive-foreground",
+const priorityColor: Record<TicketPriority, string> = {
+  "Thấp": "text-muted-foreground",
+  "Trung bình": "text-info",
+  "Cao": "text-destructive font-semibold",
+  "Khẩn cấp": "text-destructive font-bold",
 };
 
-const parseDMY = (s: string): Date | null => {
-  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-  if (!m) return null;
-  return new Date(+m[3], +m[2] - 1, +m[1]);
+const kindIcon: Record<TicketKind, { icon: typeof Box; color: string; bg: string }> = {
+  "Sandbox":            { icon: Box,            color: "text-info",        bg: "bg-info/10" },
+  "Đăng ký khai thác":  { icon: ClipboardCheck, color: "text-success",     bg: "bg-success/10" },
+  "Đơn hàng":           { icon: ShoppingCart,   color: "text-gold",        bg: "bg-gold/10" },
+  "Hợp đồng":           { icon: FileText,       color: "text-info",        bg: "bg-info/10" },
+  "Báo giá":            { icon: Tag,            color: "text-destructive", bg: "bg-destructive/10" },
+  "Gia hạn":            { icon: RefreshCcw,     color: "text-info",        bg: "bg-info/10" },
+  "Hỗ trợ kỹ thuật":    { icon: Headphones,     color: "text-success",     bg: "bg-success/10" },
+  "Khiếu nại / Chất lượng": { icon: AlertOctagon, color: "text-destructive", bg: "bg-destructive/10" },
 };
 
-const DateField = ({ value, onChange, placeholder }: { value?: Date; onChange: (d?: Date) => void; placeholder: string }) => (
-  <Popover>
-    <PopoverTrigger asChild>
-      <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !value && "text-muted-foreground")}>
-        <CalendarIcon className="mr-2 h-4 w-4" />
-        {value ? format(value, "dd/MM/yyyy") : <span>{placeholder}</span>}
-      </Button>
-    </PopoverTrigger>
-    <PopoverContent className="w-auto p-0" align="start">
-      <Calendar mode="single" selected={value} onSelect={onChange} initialFocus className="p-3 pointer-events-auto" />
-    </PopoverContent>
-  </Popover>
-);
+const KIND_OPTIONS: TicketKind[] = [
+  "Sandbox", "Đăng ký khai thác", "Đơn hàng", "Hợp đồng",
+  "Báo giá", "Gia hạn", "Hỗ trợ kỹ thuật", "Khiếu nại / Chất lượng",
+];
 
 const SellerTickets = () => {
-  const [view, setView] = useState<"list" | "kanban">("list");
-  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+  const [kind, setKind] = useState<"all" | TicketKind>("all");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
-  const [assignee, setAssignee] = useState("all");
-  const [dateFrom, setDateFrom] = useState<Date | undefined>();
-  const [dateTo, setDateTo] = useState<Date | undefined>();
+  const [productFilter, setProductFilter] = useState("all");
+  const [timeRange, setTimeRange] = useState("30");
+  const [sort, setSort] = useState("Mới nhất");
+  const [selectedId, setSelectedId] = useState<string>(ticketsSeed[0].id);
 
-  const assignees = useMemo(() => Array.from(new Set(ticketsSeed.map(t => t.assignee))), []);
-
-  const filtered = ticketsSeed.filter(t => {
-    if (search) {
-      const q = search.toLowerCase();
-      if (!t.id.toLowerCase().includes(q) && !t.product.toLowerCase().includes(q) && !t.requester.toLowerCase().includes(q)) return false;
-    }
+  const filtered = useMemo(() => ticketsSeed.filter(t => {
+    if (kind !== "all" && t.kind !== kind) return false;
     if (status !== "all" && t.status !== status) return false;
     if (priority !== "all" && t.priority !== priority) return false;
-    if (assignee !== "all" && t.assignee !== assignee) return false;
-    const d = parseDMY(t.requestDate);
-    if (dateFrom && d && d < dateFrom) return false;
-    if (dateTo && d && d > dateTo) return false;
+    if (productFilter !== "all" && t.productCode !== productFilter) return false;
     return true;
-  });
+  }), [kind, status, priority, productFilter]);
 
-  const columns: TicketStatus[] = ["Mới", "Đang xử lý", "Chờ xác nhận GD", "Tạo giao dịch", "Từ chối", "Hết hạn", "Đóng"];
+  const selected = ticketsSeed.find(t => t.id === selectedId) ?? filtered[0] ?? ticketsSeed[0];
+
+  const stats = [
+    { title: "Ticket đang mở", value: ticketsSeed.filter(t => t.status === "Mới" || t.status === "Đang xử lý").length, delta: "↑ 2 so với tuần trước",
+      icon: MessageSquare, color: "text-info", bg: "bg-info/10" },
+    { title: "Chờ seller phản hồi", value: ticketsSeed.filter(t => t.status === "Mới").length, delta: "↑ 1 so với tuần trước",
+      icon: Clock, color: "text-gold", bg: "bg-gold/10" },
+    { title: "Quá hạn SLA", value: ticketsSeed.filter(t => t.status === "Hết hạn").length, delta: "↑ 1 so với tuần trước",
+      icon: AlertTriangle, color: "text-destructive", bg: "bg-destructive/10" },
+    { title: "Đã xử lý", value: 68, delta: "↑ 12 so với tuần trước",
+      icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
+  ];
+
+  const products = Array.from(new Set(ticketsSeed.map(t => t.productCode).filter(Boolean))) as string[];
+  const kindCount = (k: TicketKind) => ticketsSeed.filter(t => t.kind === k).length;
+
+  const SelectedIcon = kindIcon[selected.kind].icon;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2"><TicketIcon className="w-7 h-7 text-info" /> Quản lý ticket</h1>
-          <p className="text-base text-muted-foreground mt-1">Tổng {ticketsSeed.length} ticket · {ticketsSeed.filter(t => t.status === "Mới").length} mới</p>
+          <h1 className="text-3xl font-bold">Quản lý ticket</h1>
+          <p className="text-base text-muted-foreground mt-1">
+            Trao đổi và hỗ trợ giữa bên mua và bên bán liên quan đến sản phẩm, hợp đồng, thanh toán, hỗ trợ kỹ thuật...
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant={view === "list" ? "default" : "outline"} size="sm" className="gap-2" onClick={() => setView("list")}>
-            <List className="w-4 h-4" /> Danh sách
-          </Button>
-          <Button variant={view === "kanban" ? "default" : "outline"} size="sm" className="gap-2" onClick={() => setView("kanban")}>
-            <LayoutGrid className="w-4 h-4" /> Kanban
-          </Button>
-        </div>
+        <Button
+          className="gap-2 bg-success text-success-foreground hover:bg-success/90"
+          onClick={() => navigate("/seller/tickets/new")}
+        >
+          <Plus className="w-4 h-4" /> Tạo ticket mới
+        </Button>
       </div>
 
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map(s => (
+          <Card key={s.title}>
+            <CardContent className="p-5">
+              <div className="flex items-start gap-3">
+                <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", s.bg)}>
+                  <s.icon className={cn("w-5 h-5", s.color)} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm text-muted-foreground truncate">{s.title}</p>
+                  <p className="text-3xl font-bold mt-1">{s.value}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{s.delta}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Filter bar */}
       <Card>
-        <CardContent className="p-4 grid grid-cols-1 md:grid-cols-7 gap-3 items-end">
-          <div className="md:col-span-2">
-            <Label className="text-xs invisible">Tìm kiếm</Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Tìm theo mã, sản phẩm, người yêu cầu..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
-            </div>
-          </div>
+        <CardContent className="p-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3 items-end">
           <div>
-            <Label className="text-xs">Từ ngày</Label>
-            <DateField value={dateFrom} onChange={setDateFrom} placeholder="dd/mm/yyyy" />
-          </div>
-          <div>
-            <Label className="text-xs">Đến ngày</Label>
-            <DateField value={dateTo} onChange={setDateTo} placeholder="dd/mm/yyyy" />
+            <Label className="text-xs">Loại ticket</Label>
+            <Select value={kind} onValueChange={v => setKind(v as TicketKind | "all")}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả loại ({ticketsSeed.length})</SelectItem>
+                {KIND_OPTIONS.map(k => (
+                  <SelectItem key={k} value={k}>{k} ({kindCount(k)})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <Label className="text-xs">Trạng thái</Label>
@@ -148,105 +199,262 @@ const SellerTickets = () => {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
-                {columns.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                {(["Mới","Đang xử lý","Chờ xác nhận GD","Tạo giao dịch","Đóng","Từ chối","Hết hạn"] as TicketStatus[]).map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Độ ưu tiên</Label>
+            <Label className="text-xs">Ưu tiên</Label>
             <Select value={priority} onValueChange={setPriority}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
-                {(["Thấp","Trung bình","Cao","Khẩn cấp"] as TicketPriority[]).map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                {(["Thấp","Trung bình","Cao","Khẩn cấp"] as TicketPriority[]).map(p => (
+                  <SelectItem key={p} value={p}>{p}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Người xử lý</Label>
-            <Select value={assignee} onValueChange={setAssignee}>
+            <Label className="text-xs">SLA</Label>
+            <Select defaultValue="all">
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
-                {assignees.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+                <SelectItem value="ok">Trong hạn</SelectItem>
+                <SelectItem value="warn">Sắp hết hạn</SelectItem>
+                <SelectItem value="over">Quá hạn</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          <div>
+            <Label className="text-xs">Sản phẩm / Dịch vụ</Label>
+            <Select value={productFilter} onValueChange={setProductFilter}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả</SelectItem>
+                {products.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs">Thời gian</Label>
+            <Select value={timeRange} onValueChange={setTimeRange}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">7 ngày gần nhất</SelectItem>
+                <SelectItem value="30">30 ngày gần nhất</SelectItem>
+                <SelectItem value="90">90 ngày gần nhất</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button variant="outline" className="gap-2">
+            <Filter className="w-4 h-4" /> Bộ lọc
+          </Button>
         </CardContent>
       </Card>
 
-      {view === "list" ? (
-        <Card>
+      {/* Split layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: ticket list */}
+        <Card className="lg:col-span-5">
           <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã ticket</TableHead>
-                  <TableHead>Sản phẩm</TableHead>
-                  <TableHead>Người yêu cầu</TableHead>
-                  <TableHead>Ngày yêu cầu</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Độ ưu tiên</TableHead>
-                  <TableHead>Người xử lý</TableHead>
-                  <TableHead>Cập nhật</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(t => (
-                  <TableRow key={t.id} className="cursor-pointer hover:bg-muted/40" onClick={() => window.location.href = `/seller/tickets/${t.id}`}>
-                    <TableCell className="font-mono font-semibold text-info">{t.id}</TableCell>
-                    <TableCell>
-                      <Link to={`/seller/products/${t.productId}`} className="text-info hover:underline" onClick={e => e.stopPropagation()}>
-                        {t.product}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{t.requester}</TableCell>
-                    <TableCell>{t.requestDate}</TableCell>
-                    <TableCell><Badge className={statusBadge[t.status]}>{t.status}</Badge></TableCell>
-                    <TableCell><Badge className={priorityBadge[t.priority]}>{t.priority}</Badge></TableCell>
-                    <TableCell>{t.assignee}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{t.updatedAt}</TableCell>
-                  </TableRow>
-                ))}
-                {filtered.length === 0 && (
-                  <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có ticket phù hợp</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
+            <div className="flex items-center justify-between p-3 border-b">
+              <Select value={sort} onValueChange={setSort}>
+                <SelectTrigger className="w-36 h-8 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Mới nhất">Mới nhất</SelectItem>
+                  <SelectItem value="Cũ nhất">Cũ nhất</SelectItem>
+                  <SelectItem value="Ưu tiên cao">Ưu tiên cao</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-xs text-muted-foreground">{filtered.length} ticket</span>
+            </div>
+            <div className="divide-y">
+              {filtered.map(t => {
+                const meta = kindIcon[t.kind];
+                const Icon = meta.icon;
+                const active = t.id === selectedId;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setSelectedId(t.id)}
+                    className={cn(
+                      "w-full text-left p-4 hover:bg-muted/40 transition-colors flex gap-3",
+                      active && "bg-info/5 border-l-4 border-info"
+                    )}
+                  >
+                    <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", meta.bg)}>
+                      <Icon className={cn("w-5 h-5", meta.color)} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <Badge variant="outline" className="text-[10px] mb-1">{t.kind}</Badge>
+                          <p className="font-semibold text-sm line-clamp-2">{t.title}</p>
+                        </div>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">{t.updatedAt.split(" ")[0]}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1 truncate">{t.product}</p>
+                      <div className="flex items-center justify-between mt-2 gap-2">
+                        <Badge className={cn("text-[10px]", statusBadge[t.status])}>{t.status}</Badge>
+                        <span className={cn("text-xs", priorityColor[t.priority])}>{t.priority}</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+              {filtered.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-10">Không có ticket phù hợp</p>
+              )}
+            </div>
+            <div className="p-3 border-t text-center">
+              <Button variant="ghost" size="sm" className="text-info">Xem thêm ticket</Button>
+            </div>
           </CardContent>
         </Card>
-      ) : (
-        <div className="overflow-x-auto pb-2">
-          <div className="flex gap-3 min-w-max">
-            {columns.map(col => (
-              <Card key={col} className="w-64 shrink-0">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm flex items-center justify-between">
-                    <span><Badge className={statusBadge[col]}>{col}</Badge></span>
-                    <span className="text-xs text-muted-foreground">{filtered.filter(t => t.status === col).length}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {filtered.filter(t => t.status === col).map(t => (
-                    <Link key={t.id} to={`/seller/tickets/${t.id}`} className="block p-3 border rounded-lg hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-mono text-xs font-semibold text-info">{t.id}</span>
-                        <Badge className={`text-[10px] ${priorityBadge[t.priority]}`}>{t.priority}</Badge>
+
+        {/* Right: preview */}
+        <Card className="lg:col-span-7">
+          <CardContent className="p-0">
+            {/* preview header */}
+            <div className="p-5 border-b space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", kindIcon[selected.kind].bg)}>
+                    <SelectedIcon className={cn("w-5 h-5", kindIcon[selected.kind].color)} />
+                  </div>
+                  <div className="min-w-0">
+                    <Badge variant="outline" className="text-[10px] mb-1">{selected.kind}</Badge>
+                    <h2 className="text-lg font-bold">{selected.title}</h2>
+                  </div>
+                </div>
+                <Select defaultValue="action">
+                  <SelectTrigger className="w-32 h-9"><SelectValue placeholder="Thao tác" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="action" disabled>Thao tác</SelectItem>
+                    <SelectItem value="view" onClick={() => navigate(`/seller/tickets/${selected.id}`)}>Xem chi tiết</SelectItem>
+                    <SelectItem value="assign">Phân công</SelectItem>
+                    <SelectItem value="close">Đóng ticket</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <span className="text-muted-foreground">ID Ticket: <span className="font-mono text-foreground">{selected.id}</span></span>
+                <span className="text-muted-foreground">Ưu tiên: <Badge className={cn("ml-1 text-[10px]", priorityColor[selected.priority])}>{selected.priority}</Badge></span>
+                <span className="text-muted-foreground">SLA: <span className="text-foreground">24 giờ</span></span>
+                <span className="text-muted-foreground">Hết hạn: <span className="text-foreground">{selected.updatedAt}</span></span>
+              </div>
+
+              {/* Meta grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t text-sm">
+                <div>
+                  <p className="text-xs text-muted-foreground">Sản phẩm / Dịch vụ</p>
+                  <Link to={`/seller/products/${selected.productId}`} className="text-info hover:underline font-medium block truncate">
+                    {selected.product}
+                  </Link>
+                  {selected.productCode && <p className="text-xs text-muted-foreground">Mã: {selected.productCode}</p>}
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Đối tượng liên quan</p>
+                  <p className="font-medium truncate">{selected.kind === "Sandbox" ? "Sandbox: SBX-2024-001" : selected.productCode}</p>
+                  <p className="text-xs text-muted-foreground">Ngày tạo: {selected.requestDate}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Bên mua</p>
+                  <p className="font-medium truncate">{selected.buyerOrg ?? selected.requester}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Người xử lý</p>
+                  <p className="font-medium truncate">{selected.assignee}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <Tabs defaultValue="trao-doi" className="p-5">
+              <TabsList>
+                <TabsTrigger value="trao-doi">Trao đổi</TabsTrigger>
+                <TabsTrigger value="info">Thông tin ticket</TabsTrigger>
+                <TabsTrigger value="files">Tệp đính kèm</TabsTrigger>
+                <TabsTrigger value="history">Lịch sử xử lý</TabsTrigger>
+              </TabsList>
+              <TabsContent value="trao-doi" className="space-y-4 mt-4">
+                <div className="space-y-3">
+                  <div className="flex gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
+                      <Building2 className="w-4 h-4 text-info" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold">{selected.buyerOrg ?? selected.requester} <span className="text-muted-foreground font-normal">(Buyer)</span></p>
+                        <span className="text-xs text-muted-foreground">{selected.updatedAt}</span>
                       </div>
-                      <p className="text-sm font-medium line-clamp-2">{t.product}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t.requester}</p>
-                      <p className="text-xs text-muted-foreground mt-1">📅 {t.requestDate} · 👤 {t.assignee}</p>
-                    </Link>
-                  ))}
-                  {filtered.filter(t => t.status === col).length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-4">Không có ticket</p>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
+                      <div className="mt-1 p-3 rounded-lg bg-muted text-sm">
+                        Vui lòng hỗ trợ kiểm tra và phản hồi yêu cầu này sớm nhất. Trân trọng.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-4 h-4 text-success" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold">Seller <span className="text-muted-foreground font-normal">(Công ty Cổ phần Dữ liệu số)</span></p>
+                        <span className="text-xs text-muted-foreground">{selected.updatedAt}</span>
+                      </div>
+                      <div className="mt-1 p-3 rounded-lg bg-success/5 text-sm">
+                        Chúng tôi đã ghi nhận. Đội kỹ thuật đang kiểm tra hệ thống và sẽ phản hồi trong thời gian sớm nhất.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Reply box */}
+                <div className="border rounded-lg p-3 space-y-3">
+                  <div className="flex gap-4 border-b pb-2">
+                    <button className="text-sm font-semibold text-info border-b-2 border-info pb-1">Phản hồi</button>
+                    <button className="text-sm text-muted-foreground">Ghi chú nội bộ</button>
+                  </div>
+                  <Textarea placeholder="Nhập nội dung phản hồi..." rows={3} className="border-0 focus-visible:ring-0 p-0 resize-none" />
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Paperclip className="w-4 h-4 cursor-pointer hover:text-foreground" />
+                      <Smile className="w-4 h-4 cursor-pointer hover:text-foreground" />
+                      <ImageIcon className="w-4 h-4 cursor-pointer hover:text-foreground" />
+                      <AtSign className="w-4 h-4 cursor-pointer hover:text-foreground" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm">Yêu cầu thêm thông tin</Button>
+                      <Button
+                        size="sm"
+                        className="bg-success text-success-foreground hover:bg-success/90 gap-1"
+                        onClick={() => {
+                          toast.success("Đã gửi phản hồi");
+                          navigate(`/seller/tickets/${selected.id}`);
+                        }}
+                      >
+                        Gửi phản hồi <ChevronDown className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="info" className="mt-4">
+                <Button variant="link" className="px-0 text-info" onClick={() => navigate(`/seller/tickets/${selected.id}`)}>
+                  Mở trang chi tiết ticket →
+                </Button>
+              </TabsContent>
+              <TabsContent value="files" className="mt-4 text-sm text-muted-foreground">Chưa có tệp đính kèm.</TabsContent>
+              <TabsContent value="history" className="mt-4 text-sm text-muted-foreground">Lịch sử xử lý sẽ hiển thị tại đây.</TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
