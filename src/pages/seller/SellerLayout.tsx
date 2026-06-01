@@ -71,7 +71,7 @@ const sidebarGroups: SidebarGroup[] = [
       { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
       { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
-      { icon: Star, label: "Đánh giá & Bình luận", path: "/seller/ratings", badge: null },
+      { icon: Star, label: "Đánh giá chất lượng", path: "/seller/ratings", badge: null },
       { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: String(newTicketsCount) },
     ],
   },
