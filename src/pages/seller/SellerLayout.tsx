@@ -76,19 +76,23 @@ const sidebarGroups: SidebarGroup[] = [
     ],
   },
   {
+    label: "TÀI CHÍNH",
+    items: [
+      { icon: Wallet, label: "Ví & Thanh toán", path: "/seller/wallet", badge: null },
+      { icon: Receipt, label: "Hóa đơn", path: "/seller/invoices", badge: null },
+    ],
+  },
+  {
     label: "THÔNG TIN & HỖ TRỢ",
     items: [
       { icon: Newspaper, label: "Tin tức & Thông tin", path: "/seller/news", badge: null },
       { icon: HelpCircle, label: "Câu hỏi thường gặp", path: "/seller/faq", badge: null },
       { icon: MessageCircle, label: "Phản ánh & Kiến nghị", path: "/seller/feedback", badge: null },
-      
     ],
   },
   {
-    label: "TÀI CHÍNH & HỆ THỐNG",
+    label: "HỆ THỐNG",
     items: [
-      { icon: Wallet, label: "Ví & Thanh toán", path: "/seller/wallet", badge: null },
-      { icon: Receipt, label: "Hóa đơn", path: "/seller/invoices", badge: null },
       { icon: List, label: "Danh mục", path: "/seller/categories", badge: null },
       { icon: ShieldAlert, label: "Tra cứu vi phạm", path: "/seller/violations", badge: null },
       { icon: FileSearch, label: "Audit log", path: "/seller/audit", badge: null },
