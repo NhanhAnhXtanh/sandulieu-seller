@@ -190,6 +190,8 @@ const SellerRatings = () => {
     pending: ratings.filter(r => r.status === "pending").length,
     replied: ratings.filter(r => r.status === "replied").length,
   };
+  const unansweredCount = ratings.filter(r => r.status === "pending").length;
+  const criticalCount = ratings.filter(r => r.rating <= 2).length;
 
   const sendReply = () => {
     if (!selectedRating || !newReply.trim()) return;
