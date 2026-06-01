@@ -42,13 +42,26 @@ const customerTypes = ["Cá nhân", "Cơ quan nhà nước", "Doanh nghiệp"];
 const SellerCRM = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const customerParam = searchParams.get("customer");
+  const selectedCustomer = useMemo(
+    () => customers.find(c => c.id === customerParam) ?? null,
+    [customerParam]
+  );
+  const setSelectedCustomer = (c: typeof customers[0] | null) => {
+    if (c) {
+      searchParams.set("customer", c.id);
+    } else {
+      searchParams.delete("customer");
+    }
+    setSearchParams(searchParams, { replace: false });
+  };
   const [filterOpen, setFilterOpen] = useState(false);
 
-  // Reset detail view when navigating to this page via sidebar
-  useEffect(() => {
-    setSelectedCustomer(null);
-  }, [location.key]);
+  // Origin URL passed to detail pages so they can navigate back here with this customer selected
+  const originUrl = location.pathname + location.search;
+  const goToDetail = (url: string) =>
+    navigate(url, { state: { from: originUrl } });
   // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advTypes, setAdvTypes] = useState<string[]>([]);
