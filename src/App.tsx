@@ -58,6 +58,7 @@ import SellerFAQ from "./pages/seller/SellerFAQ.tsx";
 import SellerFeedback from "./pages/seller/SellerFeedback.tsx";
 import SellerTickets from "./pages/seller/SellerTickets.tsx";
 import SellerTicketDetail from "./pages/seller/SellerTicketDetail.tsx";
+import SellerTicketNew from "./pages/seller/SellerTicketNew.tsx";
 import SellerEContracts from "./pages/seller/SellerEContracts.tsx";
 import SellerEContractDetail from "./pages/seller/SellerEContractDetail.tsx";
 import SellerEContractNew from "./pages/seller/SellerEContractNew.tsx";
@@ -123,6 +124,7 @@ const App = () => (
             <Route path="ratings" element={<SellerRatings />} />
             <Route path="comments" element={<SellerRatings />} />
             <Route path="tickets" element={<SellerTickets />} />
+            <Route path="tickets/new" element={<SellerTicketNew />} />
             <Route path="tickets/:id" element={<SellerTicketDetail />} />
             <Route path="e-contracts" element={<SellerEContracts />} />
             <Route path="e-contracts/new" element={<SellerEContractNew />} />
