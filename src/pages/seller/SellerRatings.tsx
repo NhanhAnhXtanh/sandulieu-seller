@@ -191,25 +191,6 @@ const SellerRatings = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="gap-2 text-base">
-            <Calendar className="w-4 h-4" />
-            01/05/2024 - 31/05/2024
-          </Button>
-          <Select value={productFilter} onValueChange={setProductFilter}>
-            <SelectTrigger className="w-[180px] text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tất cả sản phẩm</SelectItem>
-              {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px] text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tất cả trạng thái</SelectItem>
-              <SelectItem value="pending">Chưa phản hồi</SelectItem>
-              <SelectItem value="replied">Đã phản hồi</SelectItem>
-            </SelectContent>
-          </Select>
           <Button className="gap-2 text-base"><Download className="w-4 h-4" /> Xuất báo cáo</Button>
         </div>
       </div>
