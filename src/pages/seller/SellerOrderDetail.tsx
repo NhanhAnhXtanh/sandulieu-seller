@@ -123,6 +123,9 @@ const fmtVND = (v: number | null) =>
 
 const SellerOrderDetail = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const originFrom = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const { id } = useParams();
   const [order, setOrder] = useState({ ...mockOrder, id: id || mockOrder.id });
 
