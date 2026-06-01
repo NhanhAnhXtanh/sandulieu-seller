@@ -12,7 +12,8 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Users, Search, Eye, TrendingUp, DollarSign,
-  ArrowUpRight, Mail, Phone, ShoppingCart, ChevronRight, Filter, X, Trash2
+  ArrowUpRight, Mail, Phone, ShoppingCart, ChevronRight, Filter, X, Trash2,
+  Building2, MapPin, IdCard, Briefcase, Globe, Calendar, FileSignature, Database, FileText
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -161,16 +162,44 @@ const SellerCRM = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center gap-2 text-base">
-                    <Mail className="w-4 h-4 text-muted-foreground" />
-                    <span>{selectedCustomer.email}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-base">
-                    <Phone className="w-4 h-4 text-muted-foreground" />
-                    <span>{selectedCustomer.phone}</span>
-                  </div>
-                </div>
+                {(() => {
+                  // Build profile fields by customer type
+                  const isIndividual = selectedCustomer.type === "Cá nhân";
+                  const isGov = selectedCustomer.type === "Cơ quan nhà nước";
+                  const profileFields: { icon: typeof Mail; label: string; value: string }[] = [
+                    { icon: IdCard, label: isIndividual ? "Số CCCD" : "Mã số thuế", value: isIndividual ? "0790xxxxxxxx" : `${Math.floor(1000000000 + Math.random()*8999999999)}`.slice(0,10) },
+                    { icon: Mail, label: "Email", value: selectedCustomer.email },
+                    { icon: Phone, label: "Số điện thoại", value: selectedCustomer.phone },
+                    { icon: MapPin, label: "Địa chỉ", value: isIndividual ? "12 Nguyễn Huệ, Q.1, TP.HCM" : isGov ? "Số 10 Tôn Thất Đạm, Q.1, TP.HCM" : "Tầng 15, Tòa nhà Bitexco, Q.1, TP.HCM" },
+                  ];
+                  if (isIndividual) {
+                    profileFields.push(
+                      { icon: Calendar, label: "Ngày sinh", value: "15/08/1988" },
+                      { icon: Users, label: "Giới tính", value: "Nam" },
+                    );
+                  } else {
+                    profileFields.push(
+                      { icon: Briefcase, label: "Người đại diện", value: isGov ? "Trần Văn Bình - Phó Giám đốc" : "Lê Minh Quân - Tổng Giám đốc" },
+                      { icon: Building2, label: isGov ? "Cơ quan chủ quản" : "Lĩnh vực hoạt động", value: isGov ? "UBND Thành phố" : "Công nghệ thông tin & Dữ liệu" },
+                    );
+                    if (!isGov) {
+                      profileFields.push({ icon: Globe, label: "Website", value: `www.${selectedCustomer.short.toLowerCase()}.vn` });
+                    }
+                  }
+                  return (
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+                      {profileFields.map((f, i) => (
+                        <div key={i} className="flex items-start gap-2 text-base">
+                          <f.icon className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-muted-foreground">{f.label}</p>
+                            <p className="text-base text-foreground truncate">{f.value}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
                 <div>
                   <h4 className="text-base font-semibold mb-2">Sản phẩm đã mua</h4>
                   <div className="flex flex-wrap gap-2">
@@ -214,6 +243,52 @@ const SellerCRM = () => {
               </Card>
             </div>
           </div>
+
+          {/* Customer Exploitation Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileText className="w-5 h-5" /> Danh sách đăng ký khai thác
+              </CardTitle>
+              <CardDescription>Các đăng ký khai thác dữ liệu của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đăng ký</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Mục đích</TableHead>
+                    <TableHead>Ngày gửi</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "REG-2048", product: selectedCustomer.products[0] || "Dataset", purpose: "Phân tích thị trường", date: "06/04/2026", status: "Đã duyệt" },
+                    { id: "REG-2031", product: selectedCustomer.products[1] || selectedCustomer.products[0] || "Dataset", purpose: "Nghiên cứu nội bộ", date: "20/03/2026", status: "Chờ duyệt" },
+                    { id: "REG-1998", product: selectedCustomer.products[0] || "Dataset", purpose: "Tích hợp sản phẩm", date: "02/03/2026", status: "Đã duyệt" },
+                  ].map(r => (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-mono text-sm">{r.id}</TableCell>
+                      <TableCell className="text-sm">{r.product}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{r.purpose}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{r.date}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          r.status === "Đã duyệt" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
+                        )}>{r.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
 
           {/* Customer Order List */}
           <Card>
@@ -262,6 +337,97 @@ const SellerCRM = () => {
                       </TableRow>
                     ));
                   })()}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {/* Customer Sandbox Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Database className="w-5 h-5" /> Danh sách đăng ký sandbox
+              </CardTitle>
+              <CardDescription>Các đăng ký sử dụng sandbox của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đăng ký</TableHead>
+                    <TableHead>Sandbox</TableHead>
+                    <TableHead>Thời hạn</TableHead>
+                    <TableHead>Ngày đăng ký</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "SBX-0312", name: "Sandbox Dữ liệu Tín dụng", duration: "30 ngày", date: "01/04/2026", status: "Đang hoạt động" },
+                    { id: "SBX-0287", name: "Sandbox API Giao dịch", duration: "60 ngày", date: "15/02/2026", status: "Hết hạn" },
+                  ].map(s => (
+                    <TableRow key={s.id}>
+                      <TableCell className="font-mono text-sm">{s.id}</TableCell>
+                      <TableCell className="text-sm">{s.name}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.duration}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.date}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          s.status === "Đang hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
+                        )}>{s.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {/* Customer Contracts */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileSignature className="w-5 h-5" /> Danh sách hợp đồng
+              </CardTitle>
+              <CardDescription>Các hợp đồng đã ký với {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã hợp đồng</TableHead>
+                    <TableHead>Loại hợp đồng</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                    <TableHead>Hiệu lực</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "HĐ-2026-0148", type: "Hợp đồng khung", value: "850.000.000 ₫", period: "01/2026 - 12/2026", status: "Còn hiệu lực" },
+                    { id: "HĐ-2025-0892", type: "Hợp đồng cung cấp dữ liệu", value: "320.000.000 ₫", period: "06/2025 - 06/2026", status: "Còn hiệu lực" },
+                    { id: "HĐ-2025-0451", type: "Hợp đồng API", value: "180.000.000 ₫", period: "01/2025 - 12/2025", status: "Hết hiệu lực" },
+                  ].map(h => (
+                    <TableRow key={h.id}>
+                      <TableCell className="font-mono text-sm">{h.id}</TableCell>
+                      <TableCell className="text-sm">{h.type}</TableCell>
+                      <TableCell className="font-semibold text-sm">{h.value}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{h.period}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          h.status === "Còn hiệu lực" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
+                        )}>{h.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </CardContent>
