@@ -207,8 +207,8 @@ const SellerEContractDetail = () => {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate("/seller/e-contracts")} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="w-4 h-4" /> Quay lại danh sách
+      <button onClick={handleBack} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="w-4 h-4" /> Quay lại
       </button>
 
       {/* ===== Header ===== */}
