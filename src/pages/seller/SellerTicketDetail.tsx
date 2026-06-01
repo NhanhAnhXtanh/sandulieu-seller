@@ -224,20 +224,6 @@ const SellerTicketDetail = () => {
         </Card>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader><CardTitle className="text-base flex items-center gap-2"><UserCheck className="w-4 h-4" /> Phân công</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              <div>
-                <Label className="text-xs">Người xử lý</Label>
-                <Select value={assignee} onValueChange={setAssignee} disabled={readonly}>
-                  <SelectTrigger><SelectValue placeholder="Chọn thành viên" /></SelectTrigger>
-                  <SelectContent>
-                    {orgMembers.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
 
           <Card>
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><TagIcon className="w-4 h-4" /> Tag & Phân loại</CardTitle></CardHeader>
