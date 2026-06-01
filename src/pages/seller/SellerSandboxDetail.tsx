@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -128,13 +128,16 @@ const orgQueryData: OrgQueryHistory[] = [
 const SellerSandboxDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const originFrom = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
   const [queryDetailDialog, setQueryDetailDialog] = useState<{ open: boolean; org: OrgQueryHistory | null }>({ open: false, org: null });
 
   if (!sandbox) {
     return (
       <div className="space-y-8">
-        <Button variant="ghost" className="gap-2" onClick={() => navigate("/seller/sandbox")}>
+        <Button variant="ghost" className="gap-2" onClick={handleBack}>
           <ArrowLeft className="w-4 h-4" /> Quay lại
         </Button>
         <p className="text-center text-muted-foreground py-12">Không tìm thấy phiên sandbox</p>
@@ -149,7 +152,7 @@ const SellerSandboxDetail = () => {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="text-white/70 hover:text-white hover:bg-white/10" onClick={() => navigate("/seller/sandbox")}>
+              <Button variant="ghost" size="icon" className="text-white/70 hover:text-white hover:bg-white/10" onClick={handleBack}>
                 <ArrowLeft className="w-4 h-4" />
               </Button>
               <span className="text-sm text-white/60">{sandbox.code}</span>

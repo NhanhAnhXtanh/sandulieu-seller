@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,9 @@ const formatBytes = (n: number) => {
 const SellerEContractDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const originFrom = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const contract = useMemo(() => eContracts.find(c => c.id === id) || eContracts[0], [id]);
   const [, force] = useState(0);
   const refresh = () => force(x => x + 1);
@@ -204,8 +207,8 @@ const SellerEContractDetail = () => {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate("/seller/e-contracts")} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="w-4 h-4" /> Quay lại danh sách
+      <button onClick={handleBack} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="w-4 h-4" /> Quay lại
       </button>
 
       {/* ===== Header ===== */}

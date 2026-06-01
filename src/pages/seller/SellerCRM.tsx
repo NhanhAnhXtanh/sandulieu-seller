@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,13 +42,26 @@ const customerTypes = ["Cá nhân", "Cơ quan nhà nước", "Doanh nghiệp"];
 const SellerCRM = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const customerParam = searchParams.get("customer");
+  const selectedCustomer = useMemo(
+    () => customers.find(c => c.id === customerParam) ?? null,
+    [customerParam]
+  );
+  const setSelectedCustomer = (c: typeof customers[0] | null) => {
+    if (c) {
+      searchParams.set("customer", c.id);
+    } else {
+      searchParams.delete("customer");
+    }
+    setSearchParams(searchParams, { replace: false });
+  };
   const [filterOpen, setFilterOpen] = useState(false);
 
-  // Reset detail view when navigating to this page via sidebar
-  useEffect(() => {
-    setSelectedCustomer(null);
-  }, [location.key]);
+  // Origin URL passed to detail pages so they can navigate back here with this customer selected
+  const originUrl = location.pathname + location.search;
+  const goToDetail = (url: string) =>
+    navigate(url, { state: { from: originUrl } });
   // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advTypes, setAdvTypes] = useState<string[]>([]);
@@ -260,7 +273,7 @@ const SellerCRM = () => {
                         )}>{r.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate('/seller/exploit-registrations')}><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.id)}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -305,7 +318,7 @@ const SellerCRM = () => {
                         )}>{s.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/sandbox/${s.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => goToDetail(`/seller/sandbox/${s.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -354,7 +367,7 @@ const SellerCRM = () => {
                           )}>{order.status}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/orders/${order.id}`)}>
+                          <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => goToDetail(`/seller/orders/${order.id}`)}>
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
@@ -403,7 +416,7 @@ const SellerCRM = () => {
                         )}>{h.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/e-contracts/${h.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => goToDetail(`/seller/e-contracts/${h.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}

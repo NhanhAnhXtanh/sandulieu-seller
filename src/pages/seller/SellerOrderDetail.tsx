@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
@@ -123,6 +123,9 @@ const fmtVND = (v: number | null) =>
 
 const SellerOrderDetail = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const originFrom = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const { id } = useParams();
   const [order, setOrder] = useState({ ...mockOrder, id: id || mockOrder.id });
 
@@ -176,7 +179,7 @@ const SellerOrderDetail = () => {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/seller/orders")}>
+          <Button variant="ghost" size="icon" onClick={handleBack}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
