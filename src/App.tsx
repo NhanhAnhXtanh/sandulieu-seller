@@ -94,6 +94,7 @@ const App = () => (
             <Route path="pricing" element={<SellerPricing />} />
             <Route path="sandbox" element={<SellerSandbox />}>
               <Route index element={<SellerSandboxList />} />
+              <Route path="new" element={<SellerSandboxNew />} />
               <Route path=":id" element={<SellerSandboxDetail />} />
               <Route path="registrations" element={<SellerSandboxRegistrations />} />
               <Route path="storage" element={<SellerSandboxStorage />} />
