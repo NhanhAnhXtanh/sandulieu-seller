@@ -11,6 +11,8 @@ import {
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
+import { PeriodFilter, defaultPeriod } from "@/components/PeriodFilter";
+
 
 const stats = [
   {
