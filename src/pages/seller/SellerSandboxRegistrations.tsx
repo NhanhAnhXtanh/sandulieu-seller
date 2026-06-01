@@ -1,343 +1,371 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
-} from "@/components/ui/table";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
-import {
-  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
-} from "@/components/ui/tooltip";
-import { Eye, Check, X, Search, Calendar } from "lucide-react";
+import { Eye, Check, X, Settings, ShieldCheck, Target, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 
-type RegStatus = "Chờ duyệt" | "Đã duyệt" | "Từ chối";
+type RegStatus = "Chờ duyệt" | "Từ chối";
+type OrgType = "Tổ chức" | "CQNN" | "Viện" | "Trường" | "Doanh nghiệp" | "Cá nhân";
+type KycStatus = "verified" | "pending" | "none";
 
 interface Registration {
   id: string;
-  organization: string;
-  sandboxName: string;
-  sandboxCode: string;
+  buyer: string;
+  buyerType: OrgType;
+  kyc: KycStatus;
+  txCount: number;
   productName: string;
   productCode: string;
-  fromDate: string;
-  toDate: string;
+  colsSelected: number;
+  colsTotal: number;
+  days: number;
+  datasets: string;
+  purpose: string;
   status: RegStatus;
-  createdAt: string;
-  createdBy: string;
-  approvedAt?: string;
-  rejectedAt?: string;
-  rejectedBy?: string;
+  requestedAgo: string;
+  rejectedAgo?: string;
   rejectReason?: string;
 }
 
-const regStatusStyles: Record<RegStatus, string> = {
-  "Chờ duyệt": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
-  "Đã duyệt": "bg-[hsl(152,60%,90%)] text-[hsl(152,60%,25%)] border-0",
-  "Từ chối": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
-};
-
 const initialRegistrations: Registration[] = [
   {
-    id: "REG-001", organization: "Ngân hàng TMCP Ngoại thương VN",
-    sandboxName: "Phân tích rủi ro tín dụng SME", sandboxCode: "SBX-S-001",
+    id: "REQ-SBX-001", buyer: "Ngân hàng TMCP Ngoại thương VN", buyerType: "Doanh nghiệp",
+    kyc: "verified", txCount: 12,
     productName: "Báo cáo tín dụng DN toàn diện", productCode: "SP-TC-001",
-    fromDate: "03/04/2026", toDate: "10/04/2026", status: "Chờ duyệt",
-    createdAt: "02/04/2026 10:30", createdBy: "nguyenvana@vcb.com.vn",
+    colsSelected: 18, colsTotal: 24, days: 7, datasets: "2 datasets",
+    purpose: "Đánh giá mô hình chấm điểm tín dụng SME trước khi tích hợp chính thức",
+    status: "Chờ duyệt", requestedAgo: "gửi 2 giờ trước",
   },
   {
-    id: "REG-002", organization: "Công ty CP Chứng khoán SSI",
-    sandboxName: "Load test API credit report", sandboxCode: "SBX-S-002",
+    id: "REQ-SBX-002", buyer: "Công ty CP Chứng khoán SSI", buyerType: "Doanh nghiệp",
+    kyc: "verified", txCount: 5,
     productName: "Chỉ số thị trường CK realtime", productCode: "SP-TC-002",
-    fromDate: "01/04/2026", toDate: "15/04/2026", status: "Chờ duyệt",
-    createdAt: "01/04/2026 09:15", createdBy: "tranthib@ssi.com.vn",
+    colsSelected: 10, colsTotal: 10, days: 14, datasets: "1 dataset",
+    purpose: "Load test API trước khi triển khai dashboard giao dịch nội bộ",
+    status: "Chờ duyệt", requestedAgo: "gửi 5 giờ trước",
   },
   {
-    id: "REG-003", organization: "Tập đoàn FPT",
-    sandboxName: "Validate breaking changes v2.4", sandboxCode: "SBX-S-003",
+    id: "REQ-SBX-003", buyer: "Viện Nghiên cứu Kinh tế Trung ương", buyerType: "Viện",
+    kyc: "pending", txCount: 0,
     productName: "Bộ DL lịch sử CK 2020-2025", productCode: "SP-TC-006",
-    fromDate: "28/03/2026", toDate: "05/04/2026", status: "Đã duyệt",
-    createdAt: "27/03/2026 14:00", createdBy: "levanc@fpt.com.vn",
-    approvedAt: "27/03/2026 16:30",
+    colsSelected: 8, colsTotal: 15, days: 30, datasets: "3 datasets",
+    purpose: "Nghiên cứu chu kỳ kinh tế phục vụ báo cáo thường niên 2026",
+    status: "Chờ duyệt", requestedAgo: "gửi 1 ngày trước",
   },
   {
-    id: "REG-004", organization: "Công ty TNHH Manulife VN",
-    sandboxName: "Test schema mới SP-TC-007", sandboxCode: "SBX-S-004",
+    id: "REQ-SBX-004", buyer: "Công ty TNHH Manulife VN", buyerType: "Doanh nghiệp",
+    kyc: "verified", txCount: 3,
     productName: "Dữ liệu tỷ giá 28 cặp", productCode: "SP-TC-003",
-    fromDate: "01/04/2026", toDate: "08/04/2026", status: "Từ chối",
-    createdAt: "31/03/2026 11:00", createdBy: "phamthid@manulife.com.vn",
-    rejectedAt: "31/03/2026 15:00", rejectedBy: "admin@company.vn",
+    colsSelected: 12, colsTotal: 28, days: 7, datasets: "1 dataset",
+    purpose: "Test schema mới phục vụ định giá hợp đồng bảo hiểm liên kết",
+    status: "Từ chối", rejectedAgo: "từ chối 3 ngày trước", requestedAgo: "gửi 4 ngày trước",
     rejectReason: "Sản phẩm yêu cầu chưa đủ điều kiện truy cập sandbox. Vui lòng liên hệ bộ phận hỗ trợ.",
   },
   {
-    id: "REG-005", organization: "Techcombank",
-    sandboxName: "Phân tích rủi ro tín dụng SME", sandboxCode: "SBX-S-001",
+    id: "REQ-SBX-005", buyer: "Sở Kế hoạch và Đầu tư Hà Nội", buyerType: "CQNN",
+    kyc: "verified", txCount: 1,
     productName: "Báo cáo tín dụng DN toàn diện", productCode: "SP-TC-001",
-    fromDate: "05/04/2026", toDate: "12/04/2026", status: "Đã duyệt",
-    createdAt: "04/04/2026 08:45", createdBy: "hoangvane@techcombank.com.vn",
-    approvedAt: "04/04/2026 10:00",
+    colsSelected: 24, colsTotal: 24, days: 14, datasets: "2 datasets",
+    purpose: "Phân tích sức khỏe tài chính DN đăng ký mới trên địa bàn",
+    status: "Từ chối", rejectedAgo: "từ chối 1 tuần trước", requestedAgo: "gửi 10 ngày trước",
+    rejectReason: "Phạm vi truy cập quá rộng, cần thu hẹp danh sách cột yêu cầu.",
   },
 ];
 
+const statusBadgeCls: Record<RegStatus, string> = {
+  "Chờ duyệt": "bg-[hsl(38,92%,90%)] text-[hsl(38,92%,30%)] border-0",
+  "Từ chối": "bg-[hsl(0,84%,93%)] text-[hsl(0,84%,40%)] border-0",
+};
+
+const initials = (s: string) =>
+  s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join("") || "?";
+
 const SellerSandboxRegistrations = () => {
+  const navigate = useNavigate();
   const [registrations, setRegistrations] = useState<Registration[]>(initialRegistrations);
-  const [tab, setTab] = useState("all");
-  const [search, setSearch] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [tab, setTab] = useState<"all" | "pending" | "rejected">("all");
 
   const [detailDialog, setDetailDialog] = useState<{ open: boolean; reg: Registration | null }>({ open: false, reg: null });
-  const [approveDialog, setApproveDialog] = useState<{ open: boolean; id: string; name: string }>({ open: false, id: "", name: "" });
-  const [rejectDialog, setRejectDialog] = useState<{ open: boolean; id: string; name: string; reason: string }>({ open: false, id: "", name: "", reason: "" });
+  const [approveDialog, setApproveDialog] = useState<{ open: boolean; reg: Registration | null }>({ open: false, reg: null });
+  const [rejectDialog, setRejectDialog] = useState<{ open: boolean; reg: Registration | null; reason: string }>({ open: false, reg: null, reason: "" });
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   const counts = useMemo(() => ({
     all: registrations.length,
     pending: registrations.filter(r => r.status === "Chờ duyệt").length,
-    approved: registrations.filter(r => r.status === "Đã duyệt").length,
+    approvedWeek: 8,
+    rejectedWeek: registrations.filter(r => r.status === "Từ chối").length + 1,
+    approvalRate: 76,
     rejected: registrations.filter(r => r.status === "Từ chối").length,
   }), [registrations]);
 
   const filtered = useMemo(() => {
-    let result = registrations;
-    if (tab === "pending") result = result.filter(r => r.status === "Chờ duyệt");
-    else if (tab === "approved") result = result.filter(r => r.status === "Đã duyệt");
-    else if (tab === "rejected") result = result.filter(r => r.status === "Từ chối");
-
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter(r =>
-        r.organization.toLowerCase().includes(q) ||
-        r.sandboxName.toLowerCase().includes(q) ||
-        r.sandboxCode.toLowerCase().includes(q) ||
-        r.productName.toLowerCase().includes(q) ||
-        r.productCode.toLowerCase().includes(q)
-      );
-    }
-    return result;
-  }, [registrations, tab, search]);
+    if (tab === "pending") return registrations.filter(r => r.status === "Chờ duyệt");
+    if (tab === "rejected") return registrations.filter(r => r.status === "Từ chối");
+    return registrations;
+  }, [registrations, tab]);
 
   const handleApprove = () => {
-    setRegistrations(prev => prev.map(r =>
-      r.id === approveDialog.id
-        ? { ...r, status: "Đã duyệt" as RegStatus, approvedAt: new Date().toLocaleDateString("vi-VN") + " " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }
-        : r
-    ));
-    setApproveDialog({ open: false, id: "", name: "" });
-    toast.success("Đã duyệt đăng ký sử dụng sandbox");
+    if (!approveDialog.reg) return;
+    const reg = approveDialog.reg;
+    const newSessionCode = `SBX-S-${String(100 + Math.floor(Math.random() * 900))}`;
+    setRegistrations(prev => prev.filter(r => r.id !== reg.id));
+    setApproveDialog({ open: false, reg: null });
+    toast.success(`Đã duyệt yêu cầu ${reg.id} · phiên ${newSessionCode} đã được tạo`);
+    setTimeout(() => navigate(`/seller/sandbox?highlight=${encodeURIComponent(newSessionCode)}`), 400);
   };
 
   const handleReject = () => {
+    if (!rejectDialog.reg) return;
     if (!rejectDialog.reason.trim()) {
       toast.error("Vui lòng nhập lý do từ chối");
       return;
     }
+    const reg = rejectDialog.reg;
     setRegistrations(prev => prev.map(r =>
-      r.id === rejectDialog.id
-        ? {
-            ...r, status: "Từ chối" as RegStatus,
-            rejectedAt: new Date().toLocaleDateString("vi-VN") + " " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
-            rejectedBy: "admin@company.vn",
-            rejectReason: rejectDialog.reason,
-          }
+      r.id === reg.id
+        ? { ...r, status: "Từ chối" as RegStatus, rejectedAgo: "vừa xong", rejectReason: rejectDialog.reason }
         : r
     ));
-    setRejectDialog({ open: false, id: "", name: "", reason: "" });
-    toast.success("Đã từ chối đăng ký sử dụng sandbox");
+    setRejectDialog({ open: false, reg: null, reason: "" });
+    toast.success(`Đã từ chối yêu cầu ${reg.id} · đã gửi thông báo cho Bên mua`);
   };
+
+  const kycLine = (r: Registration) => {
+    if (r.kyc === "verified") {
+      return {
+        color: "text-success",
+        text: r.txCount > 0
+          ? `KYC xác minh · đã giao dịch ${r.txCount} lần`
+          : "KYC xác minh · lần đầu giao dịch",
+      };
+    }
+    if (r.kyc === "pending") return { color: "text-warning", text: "KYC đang chờ xác minh" };
+    return { color: "text-muted-foreground", text: "Chưa xác minh KYC" };
+  };
+
+  const tabBtn = (val: typeof tab, label: string, n: number) => (
+    <button
+      key={val}
+      onClick={() => setTab(val)}
+      className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
+        tab === val
+          ? "bg-primary text-primary-foreground"
+          : "border border-border text-muted-foreground hover:bg-muted"
+      }`}
+    >
+      {label} ({n})
+    </button>
+  );
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Đăng ký sử dụng Sandbox</h1>
-        <p className="text-base text-muted-foreground mt-2">Quản lý các yêu cầu đăng ký sử dụng sandbox từ các đơn vị</p>
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Yêu cầu đăng ký sử dụng Sandbox</h1>
+          <p className="text-base text-muted-foreground mt-2">
+            Bên mua xin dùng thử dữ liệu của bạn trước khi mua chính thức
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => setPolicyOpen(true)} className="gap-2">
+          <Settings className="w-4 h-4" />
+          Chính sách mặc định
+        </Button>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="all">Tất cả ({counts.all})</TabsTrigger>
-          <TabsTrigger value="pending">Chờ duyệt ({counts.pending})</TabsTrigger>
-          <TabsTrigger value="approved">Đã duyệt ({counts.approved})</TabsTrigger>
-          <TabsTrigger value="rejected">Từ chối ({counts.rejected})</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Tìm theo đơn vị, tên/mã sandbox, tên/mã sản phẩm..."
-                className="pl-9"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
-              <Input type="date" className="w-40" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-              <span className="text-sm text-muted-foreground">đến</span>
-              <Input type="date" className="w-40" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-            </div>
+      {/* 4 KPI cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: "Chờ duyệt", value: counts.pending, color: "text-warning" },
+          { label: "Đã duyệt tuần này", value: counts.approvedWeek, color: "text-success" },
+          { label: "Từ chối tuần này", value: counts.rejectedWeek, color: "text-destructive" },
+          { label: "Tỉ lệ duyệt", value: `${counts.approvalRate}%`, color: "text-foreground" },
+        ].map(k => (
+          <div key={k.label} className="bg-secondary rounded-lg px-3 py-2.5">
+            <p className="text-xs text-muted-foreground">{k.label}</p>
+            <p className={`text-[22px] font-medium leading-tight mt-1 ${k.color}`}>{k.value}</p>
           </div>
-        </CardContent>
-      </Card>
+        ))}
+      </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ĐƠN VỊ ĐĂNG KÝ</TableHead>
-                <TableHead>SANDBOX</TableHead>
-                <TableHead>THỜI GIAN SỬ DỤNG</TableHead>
-                <TableHead>TRẠNG THÁI</TableHead>
-                <TableHead className="w-32">THAO TÁC</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map(reg => (
-                <TableRow key={reg.id}>
-                  <TableCell>
-                    <p className="font-medium">{reg.organization}</p>
-                  </TableCell>
-                  <TableCell>
-                    <p className="font-medium">{reg.sandboxName}</p>
-                    <p className="text-xs text-muted-foreground">{reg.sandboxCode}</p>
-                  </TableCell>
-                  <TableCell>
-                    <p className="text-sm">{reg.fromDate} - {reg.toDate}</p>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={regStatusStyles[reg.status]}>{reg.status}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDetailDialog({ open: true, reg })}>
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Xem chi tiết</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                      {reg.status === "Chờ duyệt" && (
-                        <>
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-success" onClick={() => setApproveDialog({ open: true, id: reg.id, name: reg.organization })}>
-                                  <Check className="w-4 h-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>Duyệt</TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setRejectDialog({ open: true, id: reg.id, name: reg.organization, reason: "" })}>
-                                  <X className="w-4 h-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>Từ chối</TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filtered.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                    Không tìm thấy đăng ký nào
-                  </TableCell>
-                </TableRow>
+      {/* Tabs */}
+      <div className="flex items-center gap-2">
+        {tabBtn("all", "Tất cả", counts.all)}
+        {tabBtn("pending", "Chờ duyệt", counts.pending)}
+        {tabBtn("rejected", "Từ chối", counts.rejected)}
+      </div>
+
+      {/* Card list */}
+      <div className="space-y-3">
+        {filtered.map(r => {
+          const kyc = kycLine(r);
+          return (
+            <div
+              key={r.id}
+              className="bg-card border border-border/50 rounded-lg px-4 py-3.5 space-y-3"
+            >
+              {/* Row 1 */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">{r.id}</span>
+                  <Badge className={statusBadgeCls[r.status]}>{r.status}</Badge>
+                </div>
+                <span className="text-xs text-muted-foreground/70">
+                  {r.status === "Từ chối" ? r.rejectedAgo : r.requestedAgo}
+                </span>
+              </div>
+
+              {/* Row 2: buyer */}
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-info/15 text-info flex items-center justify-center text-xs font-semibold shrink-0">
+                  {initials(r.buyer)}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium">{r.buyer}</span>
+                    <Badge variant="outline" className="text-[11px] font-normal py-0">{r.buyerType}</Badge>
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <ShieldCheck className={`w-3.5 h-3.5 ${kyc.color}`} />
+                    <span className="text-xs text-muted-foreground">{kyc.text}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: request line */}
+              <div className="text-[13px] text-muted-foreground">
+                Xin dùng thử{" "}
+                <span className="text-info font-medium">
+                  {r.productName} ({r.productCode})
+                </span>
+                {" · "}
+                <span>{r.colsSelected}/{r.colsTotal} cột</span>
+                {" · "}
+                <span>{r.days} ngày</span>
+                {" · "}
+                <span>{r.datasets}</span>
+              </div>
+
+              {/* Row 4 */}
+              {r.status === "Từ chối" ? (
+                <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-[13px]">
+                  Lý do từ chối: {r.rejectReason}
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <Target className="w-3.5 h-3.5" />
+                  <span>{r.purpose}</span>
+                </div>
               )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+
+              {/* Row 5: actions */}
+              <div className="flex items-center gap-2 pt-1">
+                {r.status === "Chờ duyệt" ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-[13px] gap-1.5"
+                      onClick={() => setDetailDialog({ open: true, reg: r })}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Xem hồ sơ
+                      <ArrowUpRight className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-[13px] gap-1.5 border-success/40 text-success hover:bg-success/10 hover:text-success"
+                      onClick={() => setApproveDialog({ open: true, reg: r })}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      Duyệt
+                      <ArrowUpRight className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-[13px] gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => setRejectDialog({ open: true, reg: r, reason: "" })}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Từ chối
+                      <ArrowUpRight className="w-3 h-3" />
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-[13px] gap-1.5"
+                    onClick={() => setDetailDialog({ open: true, reg: r })}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Xem chi tiết
+                  </Button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {filtered.length === 0 && (
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              Không có yêu cầu nào
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       {/* Detail Dialog */}
       <Dialog open={detailDialog.open} onOpenChange={(open) => setDetailDialog(prev => ({ ...prev, open }))}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Chi tiết đăng ký sử dụng sandbox</DialogTitle>
+            <DialogTitle>Chi tiết yêu cầu {detailDialog.reg?.id}</DialogTitle>
           </DialogHeader>
           {detailDialog.reg && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-3 text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">Bên mua</p>
+                <p className="font-medium">{detailDialog.reg.buyer} ({detailDialog.reg.buyerType})</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Sản phẩm</p>
+                <p className="font-medium">{detailDialog.reg.productName} ({detailDialog.reg.productCode})</p>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">Đơn vị đăng ký</p>
-                  <p className="text-sm font-medium">{detailDialog.reg.organization}</p>
+                  <p className="text-xs text-muted-foreground">Cột</p>
+                  <p>{detailDialog.reg.colsSelected}/{detailDialog.reg.colsTotal}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Trạng thái</p>
-                  <Badge className={regStatusStyles[detailDialog.reg.status]}>{detailDialog.reg.status}</Badge>
+                  <p className="text-xs text-muted-foreground">Thời hạn</p>
+                  <p>{detailDialog.reg.days} ngày</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Sandbox</p>
-                  <p className="text-sm font-medium">{detailDialog.reg.sandboxName}</p>
-                  <p className="text-xs text-muted-foreground">{detailDialog.reg.sandboxCode}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Sản phẩm</p>
-                  <p className="text-sm font-medium">{detailDialog.reg.productName}</p>
-                  <p className="text-xs text-muted-foreground">{detailDialog.reg.productCode}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Thời gian sử dụng</p>
-                  <p className="text-sm">{detailDialog.reg.fromDate} - {detailDialog.reg.toDate}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Ngày tạo đơn</p>
-                  <p className="text-sm">{detailDialog.reg.createdAt}</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-xs text-muted-foreground">Tài khoản tạo đơn</p>
-                  <p className="text-sm font-medium">{detailDialog.reg.createdBy}</p>
+                  <p className="text-xs text-muted-foreground">Datasets</p>
+                  <p>{detailDialog.reg.datasets}</p>
                 </div>
               </div>
-              {detailDialog.reg.approvedAt && (
-                <div className="p-3 bg-[hsl(152,60%,95%)] rounded-lg">
-                  <p className="text-xs text-muted-foreground">Thời gian duyệt</p>
-                  <p className="text-sm font-medium text-[hsl(152,60%,25%)]">{detailDialog.reg.approvedAt}</p>
-                </div>
-              )}
-              {detailDialog.reg.rejectedAt && (
-                <div className="p-3 bg-[hsl(0,84%,96%)] rounded-lg space-y-1">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Thời gian từ chối</p>
-                    <p className="text-sm font-medium text-[hsl(0,84%,40%)]">{detailDialog.reg.rejectedAt}</p>
-                  </div>
-                  {detailDialog.reg.rejectedBy && (
-                    <div>
-                      <p className="text-xs text-muted-foreground">Tài khoản từ chối</p>
-                      <p className="text-sm font-medium">{detailDialog.reg.rejectedBy}</p>
-                    </div>
-                  )}
-                  {detailDialog.reg.rejectReason && (
-                    <div>
-                      <p className="text-xs text-muted-foreground">Lý do từ chối</p>
-                      <p className="text-sm">{detailDialog.reg.rejectReason}</p>
-                    </div>
-                  )}
+              <div>
+                <p className="text-xs text-muted-foreground">Mục đích</p>
+                <p>{detailDialog.reg.purpose}</p>
+              </div>
+              {detailDialog.reg.rejectReason && (
+                <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2">
+                  Lý do từ chối: {detailDialog.reg.rejectReason}
                 </div>
               )}
             </div>
@@ -354,7 +382,8 @@ const SellerSandboxRegistrations = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Xác nhận duyệt</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn có chắc chắn muốn duyệt đăng ký từ "{approveDialog.name}"?
+              Duyệt yêu cầu <b>{approveDialog.reg?.id}</b> từ "{approveDialog.reg?.buyer}" theo đúng phạm vi đã xin
+              ({approveDialog.reg?.colsSelected}/{approveDialog.reg?.colsTotal} cột · {approveDialog.reg?.days} ngày)?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -370,9 +399,9 @@ const SellerSandboxRegistrations = () => {
       <Dialog open={rejectDialog.open} onOpenChange={(open) => setRejectDialog(prev => ({ ...prev, open }))}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Từ chối đăng ký</DialogTitle>
+            <DialogTitle>Từ chối yêu cầu {rejectDialog.reg?.id}</DialogTitle>
           </DialogHeader>
-          <div>
+          <div className="space-y-2">
             <Label className="text-sm">Lý do từ chối</Label>
             <Textarea
               value={rejectDialog.reason}
@@ -386,6 +415,21 @@ const SellerSandboxRegistrations = () => {
             <Button className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={handleReject}>
               Từ chối
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Policy stub */}
+      <Dialog open={policyOpen} onOpenChange={setPolicyOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Chính sách mặc định</DialogTitle>
+            <DialogDescription>
+              Cấu hình quy tắc tự động duyệt/từ chối yêu cầu sandbox sẽ được bổ sung trong bản cập nhật tới.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPolicyOpen(false)}>Đóng</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
