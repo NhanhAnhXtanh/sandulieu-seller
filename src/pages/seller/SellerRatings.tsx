@@ -55,7 +55,7 @@ const productList = [
   { code: "API-DKKD-003", name: "API dữ liệu đăng ký kinh doanh", icon: KeyRound, color: "text-indigo-600 bg-indigo-100" },
 ];
 
-const initialRatings: Rating[] = [
+const baseRatings: Rating[] = [
   {
     id: "DG-001", author: "Công ty TNHH ABC", authorMst: "0101234567",
     product: "API thông tin doanh nghiệp", productCode: "API-DN-001",
@@ -90,6 +90,61 @@ const initialRatings: Rating[] = [
     rating: 1, date: "28/05/2024", time: "14:05", status: "pending", priority: true, replies: [],
   },
 ];
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const generateExtraRatings = (): Rating[] => {
+  const list: Rating[] = [];
+  let n = 5;
+  for (let i = 0; i < 9; i++) {
+    const p = productList[i % productList.length];
+    const rating = i < 5 ? (i % 2 === 0 ? 1 : 2) : (3 + (i % 3));
+    list.push({
+      id: `DG-${String(n).padStart(3, "0")}`,
+      author: `Công ty TNHH KH${n}`, authorMst: `010${1000000 + n}`,
+      product: p.name, productCode: p.code,
+      productIcon: p.icon, productIconColor: p.color,
+      title: "Phản ánh chất lượng dịch vụ",
+      content: "Cần cải thiện chất lượng dữ liệu và tốc độ phản hồi.",
+      rating, date: `${pad2(10 + i)}/${pad2((i % 3) + 3)}/2024`, time: "09:30",
+      status: "pending", priority: rating <= 2, replies: [],
+    });
+    n++;
+  }
+  for (let i = 0; i < 10; i++) {
+    const p = productList[i % productList.length];
+    const rating = i % 2 === 0 ? 1 : 2;
+    list.push({
+      id: `DG-${String(n).padStart(3, "0")}`,
+      author: `Tổ chức ${n}`, authorMst: `030${2000000 + n}`,
+      product: p.name, productCode: p.code,
+      productIcon: p.icon, productIconColor: p.color,
+      title: "Đánh giá thấp về dịch vụ",
+      content: "Trải nghiệm chưa tốt, nhiều vấn đề cần khắc phục.",
+      rating, date: `${pad2(5 + i)}/${pad2((i % 3) + 1)}/2024`, time: "11:00",
+      status: "replied", priority: true,
+      replies: [{ id: i + 1, content: "Cảm ơn phản hồi, chúng tôi đã ghi nhận và sẽ cải thiện.", date: `${pad2(6 + i)}/${pad2((i % 3) + 1)}/2024` }],
+    });
+    n++;
+  }
+  for (let i = 0; i < 20; i++) {
+    const p = productList[i % productList.length];
+    list.push({
+      id: `DG-${String(n).padStart(3, "0")}`,
+      author: `Doanh nghiệp ${n}`, authorMst: `040${3000000 + n}`,
+      product: p.name, productCode: p.code,
+      productIcon: p.icon, productIconColor: p.color,
+      title: "Dữ liệu chất lượng tốt",
+      content: "Hài lòng với dịch vụ và hỗ trợ kỹ thuật chuyên nghiệp.",
+      rating: 4 + (i % 2), date: `${pad2((i % 28) + 1)}/${pad2((i % 5) + 1)}/2024`, time: "14:00",
+      status: "replied",
+      replies: [{ id: 100 + i, content: "Cảm ơn quý khách đã tin tưởng!", date: `${pad2(((i + 1) % 28) + 1)}/${pad2((i % 5) + 1)}/2024` }],
+    });
+    n++;
+  }
+  return list;
+};
+
+const initialRatings: Rating[] = [...baseRatings, ...generateExtraRatings()];
 
 const productStats = [
   { idx: 1, code: "API-DD-001", name: "API dữ liệu đất đai", icon: Database, iconColor: "text-purple-600 bg-purple-100", avg: 3.2, satisfaction: 54, count: 28, critical: 7, noReply: 6, bar: "bg-red-500" },
@@ -152,6 +207,7 @@ const SellerRatings = () => {
   const [productPick, setProductPick] = useState("all");
   const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
   const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
+  const [periodFilter, setPeriodFilter] = useState<"all" | "month" | "quarter" | "year">("all");
 
   const sortedProductStats = useMemo(() => {
     const arr = [...productStats];
@@ -171,6 +227,20 @@ const SellerRatings = () => {
     }
   }, [focus]);
 
+  const refDate = new Date(2024, 4, 31);
+  const inPeriod = (dateStr: string) => {
+    if (periodFilter === "all") return true;
+    const [, m, y] = dateStr.split("/").map(Number);
+    if (periodFilter === "year") return y === refDate.getFullYear();
+    if (periodFilter === "month") return y === refDate.getFullYear() && m === refDate.getMonth() + 1;
+    if (periodFilter === "quarter") {
+      const q = Math.floor((m - 1) / 3);
+      const refQ = Math.floor(refDate.getMonth() / 3);
+      return y === refDate.getFullYear() && q === refQ;
+    }
+    return true;
+  };
+
   const filtered = useMemo(() => ratings.filter(r => {
     if (activeTab === "pending" && r.status !== "pending") return false;
     if (activeTab === "replied" && r.status !== "replied") return false;
@@ -178,12 +248,13 @@ const SellerRatings = () => {
       if (r.rating > 2) return false;
     } else if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
     if (productPick !== "all" && r.productCode !== productPick) return false;
+    if (!inPeriod(r.date)) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (!r.content.toLowerCase().includes(q) && !r.author.toLowerCase().includes(q) && !r.product.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [ratings, activeTab, starFilter, productPick, searchQuery]);
+  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodFilter]);
 
   const counts = {
     all: ratings.length,
@@ -483,6 +554,15 @@ const SellerRatings = () => {
                 <SelectContent>
                   <SelectItem value="all">Sản phẩm dữ liệu</SelectItem>
                   {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={periodFilter} onValueChange={(v) => setPeriodFilter(v as typeof periodFilter)}>
+                <SelectTrigger className="w-[140px] text-base"><SelectValue placeholder="Thời gian" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả thời gian</SelectItem>
+                  <SelectItem value="month">Tháng này</SelectItem>
+                  <SelectItem value="quarter">Quý này</SelectItem>
+                  <SelectItem value="year">Năm nay</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
