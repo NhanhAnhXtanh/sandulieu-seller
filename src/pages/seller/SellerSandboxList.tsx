@@ -672,6 +672,43 @@ const SellerSandboxList = () => {
                   placeholder="VD: v1.0"
                 />
               </div>
+              <div className="space-y-2">
+                {" "}
+                {/* Thẻ bọc ngoài cùng giúp quản lý khoảng cách */}
+                {/* Hàng ngang chứa chữ nhãn và nút dấu hỏi chấm */}
+                <div className="flex items-center gap-1">
+                  <Label className="text-sm">Phiên bản</Label>
+
+                  <TooltipProvider>
+                    <Tooltip delayDuration={1000}>
+                      {" "}
+                      {/* Đợi 1 giây khi hover mới hiện */}
+                      <TooltipTrigger asChild>
+                        {/* Nút bấm chứa icon dấu hỏi nhỏ */}
+                        <button
+                          type="button"
+                          className="text-muted-foreground hover:text-foreground focus:outline-none"
+                        >
+                          <HelpCircle className="w-4 h-4" />
+                        </button>
+                      </TooltipTrigger>
+                      {/* Nội dung hiển thị của ô Hint */}
+                      <TooltipContent
+                        side="top"
+                        className="bg-popover text-popover-foreground p-2 rounded shadow-md text-xs"
+                      >
+                        <p>Phiên bản của sandbox mà bạn khởi tạo</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+                {/* Ô nhập liệu Input nằm hoàn toàn độc lập ở hàng bên dưới */}
+                <Input
+                  value={formDialog.version}
+                  onChange={(e) => setFormDialog((prev) => ({ ...prev, version: e.target.value }))}
+                  placeholder="VD: v1.0"
+                />
+              </div>
               <div>
                 <Label className="text-sm mb-2 block">Datasets *</Label>
                 <div className="relative mb-2">
