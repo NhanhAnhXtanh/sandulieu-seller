@@ -556,6 +556,15 @@ const SellerRatings = () => {
                   {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
+              <Select value={periodFilter} onValueChange={(v) => setPeriodFilter(v as typeof periodFilter)}>
+                <SelectTrigger className="w-[140px] text-base"><SelectValue placeholder="Thời gian" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả thời gian</SelectItem>
+                  <SelectItem value="month">Tháng này</SelectItem>
+                  <SelectItem value="quarter">Quý này</SelectItem>
+                  <SelectItem value="year">Năm nay</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
             </div>
           </div>
