@@ -275,6 +275,17 @@ const SellerEContractDetail = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Bên mua */}
+            <div className="rounded-md border p-4">
+              <p className="text-sm font-semibold mb-2">Bên mua</p>
+              <div className="text-sm space-y-1">
+                <p className="font-medium">{c.buyer.name}</p>
+                <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
+                <p className="text-muted-foreground">{c.buyer.address}</p>
+                <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
+              </div>
+            </div>
+
             {/* Bên bán */}
             <div className="rounded-md border p-4">
               <p className="text-sm font-semibold mb-2">Bên bán</p>
@@ -285,7 +296,6 @@ const SellerEContractDetail = () => {
                 <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
               </div>
             </div>
-
 
             <Separator />
 
