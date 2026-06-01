@@ -393,7 +393,7 @@ const SellerSandboxList = () => {
           </p>
         </div>
         <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" onClick={openCreateDialog}>
-          <Plus className="w-4 h-4" /> Tạo phiên sandbox
+          <Plus className="w-4 h-4" /> Tạo sandbox
         </Button>
       </div>
 
@@ -436,7 +436,7 @@ const SellerSandboxList = () => {
         })}
       </div>
 
-      {/* Sessions */}
+      {/* Danh sach Sandbox */}
       <div className="space-y-3">
         {sessions
           .filter((s) => statusFilter === "Tất cả" || s.status === statusFilter)
@@ -560,7 +560,7 @@ const SellerSandboxList = () => {
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((prev) => ({ ...prev, open }))}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{formDialog.mode === "create" ? "Tạo phiên sandbox" : "Chỉnh sửa phiên sandbox"}</DialogTitle>
+            <DialogTitle>{formDialog.mode === "create" ? "Tạo sandbox" : "Chỉnh sửa sandbox"}</DialogTitle>
           </DialogHeader>
 
           {/* Stepper */}
@@ -599,12 +599,12 @@ const SellerSandboxList = () => {
           {formDialog.step === 1 && (
             <div className="space-y-4">
               <div>
-                <Label className="text-sm">Mã phiên</Label>
+                <Label className="text-sm">Mã sandbox</Label>
                 <Input value={formDialog.code} disabled />
-                <p className="text-xs text-muted-foreground mt-1">Mã phiên do hệ thống tự sinh.</p>
+                <p className="text-xs text-muted-foreground mt-1">Mã sandbox do hệ thống tự sinh.</p>
               </div>
               <div>
-                <Label className="text-sm">Tên phiên sandbox *</Label>
+                <Label className="text-sm">Tên sandbox *</Label>
                 <Input
                   value={formDialog.name}
                   onChange={(e) => setFormDialog((prev) => ({ ...prev, name: e.target.value }))}
@@ -616,7 +616,7 @@ const SellerSandboxList = () => {
                 <Textarea
                   value={formDialog.description}
                   onChange={(e) => setFormDialog((prev) => ({ ...prev, description: e.target.value }))}
-                  placeholder="Mô tả mục đích phiên sandbox"
+                  placeholder="Mô tả mục đích sandbox phục vụ"
                   rows={3}
                 />
               </div>
