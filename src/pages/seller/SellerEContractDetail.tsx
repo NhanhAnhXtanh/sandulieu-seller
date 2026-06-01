@@ -237,7 +237,25 @@ const SellerEContractDetail = () => {
             )}
           </div>
         </CardHeader>
+        <CardContent className="pt-0">
+          <Separator className="mb-4" />
+          <div>
+            <Row label="Loại hợp đồng" value={c.effectiveType} />
+            {c.effectiveType === "Có thời hạn" && (
+              <>
+                <Row label="Hiệu lực từ" value={c.effectiveFrom} />
+                <Row label="Hiệu lực đến" value={c.effectiveTo || "—"} />
+              </>
+            )}
+            {c.effectiveType === "Không thời hạn" && (
+              <Row label="Hiệu lực từ" value={c.effectiveFrom} />
+            )}
+            <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
+            <Row label="Ngày ký kết" value={c.meta!.signedAt} />
+          </div>
+        </CardContent>
       </Card>
+
 
 
       {/* ===== Banner: ký ngoài hệ thống ===== */}
