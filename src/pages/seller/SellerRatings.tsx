@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,10 @@ const StarRow = ({ value, size = "sm" }: { value: number; size?: "sm" | "md" }) 
 };
 
 const SellerRatings = () => {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const focus = searchParams.get("focus"); // "unanswered" | "critical" | null
+  const tableRef = useRef<HTMLDivElement>(null);
   const [ratings, setRatings] = useState<Rating[]>(initialRatings);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRating, setSelectedRating] = useState<Rating | null>(null);
@@ -126,15 +131,23 @@ const SellerRatings = () => {
   const [editingText, setEditingText] = useState("");
   const [viewDetail, setViewDetail] = useState<Rating | null>(null);
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
-  const [productFilter, setProductFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
+
+  useEffect(() => {
+    if (focus === "unanswered") setActiveTab("pending");
+    if (focus === "critical") { setActiveTab("all"); setStarFilter("1-2"); }
+    if (focus) {
+      setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }, [focus]);
 
   const filtered = useMemo(() => ratings.filter(r => {
     if (activeTab === "pending" && r.status !== "pending") return false;
     if (activeTab === "replied" && r.status !== "replied") return false;
-    if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
+    if (starFilter === "1-2") {
+      if (r.rating > 2) return false;
+    } else if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
     if (productPick !== "all" && r.productCode !== productPick) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -178,25 +191,6 @@ const SellerRatings = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="gap-2 text-base">
-            <Calendar className="w-4 h-4" />
-            01/05/2024 - 31/05/2024
-          </Button>
-          <Select value={productFilter} onValueChange={setProductFilter}>
-            <SelectTrigger className="w-[180px] text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tất cả sản phẩm</SelectItem>
-              {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px] text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tất cả trạng thái</SelectItem>
-              <SelectItem value="pending">Chưa phản hồi</SelectItem>
-              <SelectItem value="replied">Đã phản hồi</SelectItem>
-            </SelectContent>
-          </Select>
           <Button className="gap-2 text-base"><Download className="w-4 h-4" /> Xuất báo cáo</Button>
         </div>
       </div>
@@ -246,7 +240,7 @@ const SellerRatings = () => {
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">Đánh giá chưa phản hồi <Info className="w-3.5 h-3.5" /></p>
                 <p className="text-3xl font-bold text-[hsl(var(--warning))] mt-3">14</p>
-                <button onClick={() => setActiveTab("pending")} className="text-sm text-[hsl(var(--warning))] mt-7 flex items-center gap-1 hover:underline">
+                <button onClick={() => setSearchParams({ focus: "unanswered" })} className="text-sm text-[hsl(var(--warning))] mt-7 flex items-center gap-1 hover:underline">
                   Xem chi tiết <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -262,7 +256,7 @@ const SellerRatings = () => {
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">Đánh giá cần xử lý (1-2 sao) <Info className="w-3.5 h-3.5" /></p>
                 <p className="text-3xl font-bold text-[hsl(var(--danger))] mt-3">5</p>
-                <button onClick={() => { setActiveTab("all"); setStarFilter("1"); }} className="text-sm text-[hsl(var(--danger))] mt-7 flex items-center gap-1 hover:underline">
+                <button onClick={() => setSearchParams({ focus: "critical" })} className="text-sm text-[hsl(var(--danger))] mt-7 flex items-center gap-1 hover:underline">
                   Xem chi tiết <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -395,8 +389,25 @@ const SellerRatings = () => {
       </div>
 
       {/* Recent reviews */}
-      <Card>
+      <Card ref={tableRef}>
         <CardContent className="p-5">
+          {focus && (
+            <div className="mb-4 flex items-center justify-between rounded-md border bg-muted/40 px-4 py-3">
+              <div>
+                <p className="text-base font-semibold text-foreground">
+                  {focus === "unanswered" ? `Đánh giá chưa phản hồi (${counts.pending})` : `Đánh giá cần xử lý 1-2 sao (${filtered.length})`}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {focus === "unanswered"
+                    ? "Đang hiển thị toàn bộ đánh giá chưa được phản hồi."
+                    : "Đang hiển thị toàn bộ đánh giá 1-2 sao cần xử lý."}
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => { setSearchParams({}); setActiveTab("all"); setStarFilter("all"); }}>
+                Quay lại tổng quan
+              </Button>
+            </div>
+          )}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
             <div className="flex items-center gap-4">
               <h3 className="text-base font-semibold text-foreground">
@@ -506,7 +517,7 @@ const SellerRatings = () => {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {r.status === "pending" ? (
-                          <Button variant="outline" size="sm" onClick={() => { setSelectedRating(r); setNewReply(""); setEditingReplyId(null); }}>
+                          <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${r.productCode}?tab=reviews#reviews`)}>
                             Phản hồi
                           </Button>
                         ) : (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,6 +85,14 @@ const SellerProductDetail = () => {
     code: "", name: "", note: "", keepOld: true,
     fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: ""
   });
+
+  useEffect(() => {
+    if (window.location.hash === "#reviews") {
+      setTimeout(() => {
+        document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  }, []);
 
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean; title: string; desc: string; needNote?: boolean; noteLabel?: string; action: (note?: string) => void;
@@ -530,7 +538,7 @@ const SellerProductDetail = () => {
       )}
 
       {/* Reviews with reply */}
-      <Card>
+      <Card id="reviews">
         <CardHeader>
           <CardTitle className="text-lg">Đánh giá sản phẩm</CardTitle>
           <p className="text-sm text-muted-foreground">{reviews.length} đánh giá · Trung bình 4,9/5</p>
