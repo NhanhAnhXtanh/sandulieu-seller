@@ -660,7 +660,7 @@ const SellerRatings = () => {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {r.status === "pending" ? (
-                          <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${r.productCode}?tab=reviews#reviews`)}>
+                          <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${r.productCode}?tab=reviews&from=ratings#reviews`)}>
                             Phản hồi
                           </Button>
                         ) : (
