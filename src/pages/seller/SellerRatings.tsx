@@ -202,12 +202,15 @@ const SellerRatings = () => {
   const [editingReplyId, setEditingReplyId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState("");
   const [viewDetail, setViewDetail] = useState<Rating | null>(null);
-  const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("pending");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
   const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
   const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
-  const [periodFilter, setPeriodFilter] = useState<"all" | "month" | "quarter" | "year">("all");
+  const [periodType, setPeriodType] = useState<"month" | "quarter" | "year">("month");
+  const [periodMonth, setPeriodMonth] = useState<number>(5);
+  const [periodQuarter, setPeriodQuarter] = useState<number>(2);
+  const [periodYear, setPeriodYear] = useState<number>(2024);
 
   const sortedProductStats = useMemo(() => {
     const arr = [...productStats];
@@ -229,14 +232,12 @@ const SellerRatings = () => {
 
   const refDate = new Date(2024, 4, 31);
   const inPeriod = (dateStr: string) => {
-    if (periodFilter === "all") return true;
     const [, m, y] = dateStr.split("/").map(Number);
-    if (periodFilter === "year") return y === refDate.getFullYear();
-    if (periodFilter === "month") return y === refDate.getFullYear() && m === refDate.getMonth() + 1;
-    if (periodFilter === "quarter") {
-      const q = Math.floor((m - 1) / 3);
-      const refQ = Math.floor(refDate.getMonth() / 3);
-      return y === refDate.getFullYear() && q === refQ;
+    if (periodType === "year") return y === periodYear;
+    if (periodType === "month") return y === periodYear && m === periodMonth;
+    if (periodType === "quarter") {
+      const q = Math.floor((m - 1) / 3) + 1;
+      return y === periodYear && q === periodQuarter;
     }
     return true;
   };
@@ -254,7 +255,7 @@ const SellerRatings = () => {
       if (!r.content.toLowerCase().includes(q) && !r.author.toLowerCase().includes(q) && !r.product.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodFilter]);
+  }), [ratings, activeTab, starFilter, productPick, searchQuery, periodType, periodMonth, periodQuarter, periodYear]);
 
   const counts = {
     all: ratings.length,
@@ -556,15 +557,42 @@ const SellerRatings = () => {
                   {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={periodFilter} onValueChange={(v) => setPeriodFilter(v as typeof periodFilter)}>
-                <SelectTrigger className="w-[140px] text-base"><SelectValue placeholder="Thời gian" /></SelectTrigger>
+              <Select value={periodType} onValueChange={(v) => setPeriodType(v as typeof periodType)}>
+                <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tất cả thời gian</SelectItem>
-                  <SelectItem value="month">Tháng này</SelectItem>
-                  <SelectItem value="quarter">Quý này</SelectItem>
-                  <SelectItem value="year">Năm nay</SelectItem>
+                  <SelectItem value="month">Theo tháng</SelectItem>
+                  <SelectItem value="quarter">Theo quý</SelectItem>
+                  <SelectItem value="year">Theo năm</SelectItem>
                 </SelectContent>
               </Select>
+              {periodType === "month" && (
+                <Select value={`${periodMonth}-${periodYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setPeriodMonth(m); setPeriodYear(y); }}>
+                  <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[2023, 2024, 2025].flatMap(y => Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                      <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{pad2(m)}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {periodType === "quarter" && (
+                <Select value={`${periodQuarter}-${periodYear}`} onValueChange={(v) => { const [q, y] = v.split("-").map(Number); setPeriodQuarter(q); setPeriodYear(y); }}>
+                  <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2023, 2024, 2025].flatMap(y => [1, 2, 3, 4].map(q => (
+                      <SelectItem key={`${q}-${y}`} value={`${q}-${y}`}>Q{q}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {periodType === "year" && (
+                <Select value={String(periodYear)} onValueChange={(v) => setPeriodYear(Number(v))}>
+                  <SelectTrigger className="w-[110px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2023, 2024, 2025].map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
             </div>
           </div>
