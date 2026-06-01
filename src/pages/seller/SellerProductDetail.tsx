@@ -223,9 +223,15 @@ const SellerProductDetail = () => {
   return (
     <div className="space-y-6">
       {!customerView && (
-        <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
-        </Link>
+        searchParams.get("from") === "ratings" ? (
+          <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Quay lại Đánh giá chất lượng
+          </button>
+        ) : (
+          <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
+          </Link>
+        )
       )}
 
       {customerView && (
