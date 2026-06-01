@@ -530,7 +530,7 @@ const SellerProductDetail = () => {
       )}
 
       {/* Reviews with reply */}
-      <Card>
+      <Card id="reviews">
         <CardHeader>
           <CardTitle className="text-lg">Đánh giá sản phẩm</CardTitle>
           <p className="text-sm text-muted-foreground">{reviews.length} đánh giá · Trung bình 4,9/5</p>
