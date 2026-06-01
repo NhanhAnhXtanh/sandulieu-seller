@@ -59,6 +59,13 @@ const sidebarGroups: SidebarGroup[] = [
   {
     label: "GIAO DỊCH & KHÁCH HÀNG",
     items: [
+      { icon: ClipboardCheck, label: "Đăng ký khai thác", path: "/seller/exploit-registrations", badge: null },
+      { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
+      { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
+      { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
+      { icon: Star, label: "Đánh giá chất lượng", path: "/seller/ratings", badge: null },
+      { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: String(newTicketsCount) },
+      { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
       {
         icon: Gavel, label: "Đấu giá", path: "/seller/auctions", badge: "2",
         children: [
@@ -66,13 +73,6 @@ const sidebarGroups: SidebarGroup[] = [
           { icon: ClipboardCheck, label: "Đăng ký SP đấu giá", path: "/seller/auctions/submissions" },
         ],
       },
-      { icon: ClipboardCheck, label: "Đăng ký khai thác", path: "/seller/exploit-registrations", badge: null },
-      { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
-      { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
-      { icon: MessageSquare, label: "Nhu cầu mua (RFQ)", path: "/seller/rfq", badge: null },
-      { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },
-      { icon: Star, label: "Đánh giá chất lượng", path: "/seller/ratings", badge: null },
-      { icon: Ticket, label: "Quản lý ticket", path: "/seller/tickets", badge: String(newTicketsCount) },
     ],
   },
   {
