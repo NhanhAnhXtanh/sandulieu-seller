@@ -275,31 +275,7 @@ const SellerEContractDetail = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Bên mua */}
-            <div className="rounded-md border p-4">
-              <p className="text-sm font-semibold mb-2">Bên mua</p>
-              <div className="text-sm space-y-1">
-                <p className="font-medium">{c.buyer.name}</p>
-                <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
-                <p className="text-muted-foreground">{c.buyer.address}</p>
-                <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
-              </div>
-            </div>
-
-            {/* Bên bán */}
-            <div className="rounded-md border p-4">
-              <p className="text-sm font-semibold mb-2">Bên bán</p>
-              <div className="text-sm space-y-1">
-                <p className="font-medium">{c.seller.name}</p>
-                <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
-                <p className="text-muted-foreground">{c.seller.address}</p>
-                <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
-              </div>
-            </div>
-
-            <Separator />
-
-            {/* Metadata hợp đồng */}
+            {/* Metadata hợp đồng - lên đầu */}
             <div>
               <Row label="Số hợp đồng" value={<span className="font-mono">{c.meta!.externalNo}</span>} />
               <Row label="Loại hợp đồng" value={c.effectiveType} />
@@ -314,6 +290,30 @@ const SellerEContractDetail = () => {
               )}
               <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
               <Row label="Ngày ký kết" value={c.meta!.signedAt} />
+            </div>
+
+            <Separator />
+
+            {/* Bên mua + Bên bán (cùng 1 ô chia đôi) */}
+            <div className="rounded-md border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x">
+              <div className="p-4">
+                <p className="text-sm font-semibold mb-2">Bên mua</p>
+                <div className="text-sm space-y-1">
+                  <p className="font-medium">{c.buyer.name}</p>
+                  <p className="text-muted-foreground">MST: {c.buyer.taxCode}</p>
+                  <p className="text-muted-foreground">{c.buyer.address}</p>
+                  <p className="text-muted-foreground">Đại diện: {c.buyer.representative}</p>
+                </div>
+              </div>
+              <div className="p-4">
+                <p className="text-sm font-semibold mb-2">Bên bán</p>
+                <div className="text-sm space-y-1">
+                  <p className="font-medium">{c.seller.name}</p>
+                  <p className="text-muted-foreground">MST: {c.seller.taxCode}</p>
+                  <p className="text-muted-foreground">{c.seller.address}</p>
+                  <p className="text-muted-foreground">Đại diện: {c.seller.representative}</p>
+                </div>
+              </div>
             </div>
 
             <Separator />
