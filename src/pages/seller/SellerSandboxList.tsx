@@ -392,7 +392,7 @@ const SellerSandboxList = () => {
             Môi trường isolated để test API, schema, rate limit trước khi publish sản phẩm tới production
           </p>
         </div>
-        <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" onClick={openCreateDialog}>
+        <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" onClick={() => navigate("/seller/sandbox/new")}>
           <Plus className="w-4 h-4" /> Tạo sandbox
         </Button>
       </div>
