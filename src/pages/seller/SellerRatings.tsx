@@ -99,13 +99,30 @@ const productStats = [
   { idx: 5, code: "API-DKKD-003", name: "API dữ liệu đăng ký kinh doanh", icon: KeyRound, iconColor: "text-indigo-600 bg-indigo-100", avg: 4.8, satisfaction: 93, count: 93, critical: 0, noReply: 0, bar: "bg-emerald-500" },
 ];
 
-const trendData = [
-  { month: "01/2024", avg: 4.2, satisfaction: 86 },
-  { month: "02/2024", avg: 4.5, satisfaction: 90 },
-  { month: "03/2024", avg: 4.3, satisfaction: 88 },
-  { month: "04/2024", avg: 4.7, satisfaction: 93 },
-  { month: "05/2024", avg: 4.6, satisfaction: 92 },
-];
+const trendByPeriod = {
+  month: [
+    { month: "01/2024", avg: 4.2, satisfaction: 86 },
+    { month: "02/2024", avg: 4.5, satisfaction: 90 },
+    { month: "03/2024", avg: 4.3, satisfaction: 88 },
+    { month: "04/2024", avg: 4.7, satisfaction: 93 },
+    { month: "05/2024", avg: 4.6, satisfaction: 92 },
+  ],
+  week: [
+    { month: "T18", avg: 4.4, satisfaction: 88 },
+    { month: "T19", avg: 4.5, satisfaction: 90 },
+    { month: "T20", avg: 4.3, satisfaction: 87 },
+    { month: "T21", avg: 4.7, satisfaction: 94 },
+    { month: "T22", avg: 4.6, satisfaction: 92 },
+    { month: "T23", avg: 4.8, satisfaction: 95 },
+  ],
+  quarter: [
+    { month: "Q2/2023", avg: 4.0, satisfaction: 80 },
+    { month: "Q3/2023", avg: 4.2, satisfaction: 84 },
+    { month: "Q4/2023", avg: 4.4, satisfaction: 88 },
+    { month: "Q1/2024", avg: 4.5, satisfaction: 90 },
+    { month: "Q2/2024", avg: 4.6, satisfaction: 92 },
+  ],
+} as const;
 
 const StarRow = ({ value, size = "sm" }: { value: number; size?: "sm" | "md" }) => {
   const sz = size === "md" ? "w-4 h-4" : "w-3.5 h-3.5";
@@ -133,6 +150,18 @@ const SellerRatings = () => {
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
+  const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
+  const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
+
+  const sortedProductStats = useMemo(() => {
+    const arr = [...productStats];
+    if (productSort === "avg") arr.sort((a, b) => b.avg - a.avg);
+    else if (productSort === "count") arr.sort((a, b) => b.count - a.count);
+    else arr.sort((a, b) => (b.critical * 2 + b.noReply) - (a.critical * 2 + a.noReply) || a.avg - b.avg);
+    return arr.map((p, i) => ({ ...p, idx: i + 1 }));
+  }, [productSort]);
+
+  const trendData = [...trendByPeriod[trendPeriod]];
 
   useEffect(() => {
     if (focus === "unanswered") setActiveTab("pending");
@@ -278,7 +307,7 @@ const SellerRatings = () => {
                   Đánh giá theo sản phẩm dữ liệu <Info className="w-3.5 h-3.5 text-muted-foreground" />
                 </h3>
               </div>
-              <Select defaultValue="priority">
+              <Select value={productSort} onValueChange={(v) => setProductSort(v as typeof productSort)}>
                 <SelectTrigger className="w-[140px] h-8 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="priority">Ưu tiên xử lý</SelectItem>
@@ -305,7 +334,7 @@ const SellerRatings = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {productStats.map(p => {
+                {sortedProductStats.map(p => {
                   const Icon = p.icon;
                   return (
                     <TableRow key={p.code} className="cursor-pointer">
@@ -361,7 +390,7 @@ const SellerRatings = () => {
               <h3 className="text-base font-semibold text-foreground flex items-center gap-1">
                 Xu hướng mức độ hài lòng <Info className="w-3.5 h-3.5 text-muted-foreground" />
               </h3>
-              <Select defaultValue="month">
+              <Select value={trendPeriod} onValueChange={(v) => setTrendPeriod(v as typeof trendPeriod)}>
                 <SelectTrigger className="w-[120px] h-8 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="month">Theo tháng</SelectItem>
@@ -408,6 +437,7 @@ const SellerRatings = () => {
               </Button>
             </div>
           )}
+          {!focus && (
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
             <div className="flex items-center gap-4">
               <h3 className="text-base font-semibold text-foreground">
@@ -456,6 +486,7 @@ const SellerRatings = () => {
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
             </div>
           </div>
+          )}
 
           <Table>
             <TableHeader>
