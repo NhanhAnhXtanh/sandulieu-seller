@@ -305,7 +305,7 @@ const SellerCRM = () => {
                         )}>{s.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/sandbox/${s.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
