@@ -161,7 +161,7 @@ const SellerRatings = () => {
     return arr.map((p, i) => ({ ...p, idx: i + 1 }));
   }, [productSort]);
 
-  const trendData = trendByPeriod[trendPeriod];
+  const trendData = [...trendByPeriod[trendPeriod]];
 
   useEffect(() => {
     if (focus === "unanswered") setActiveTab("pending");
