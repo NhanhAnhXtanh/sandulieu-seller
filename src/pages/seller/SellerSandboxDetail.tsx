@@ -152,7 +152,7 @@ const SellerSandboxDetail = () => {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="text-white/70 hover:text-white hover:bg-white/10" onClick={() => navigate("/seller/sandbox")}>
+              <Button variant="ghost" size="icon" className="text-white/70 hover:text-white hover:bg-white/10" onClick={handleBack}>
                 <ArrowLeft className="w-4 h-4" />
               </Button>
               <span className="text-sm text-white/60">{sandbox.code}</span>
