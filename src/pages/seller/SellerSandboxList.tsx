@@ -21,7 +21,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Zap, Code, Plus, Eye, Pencil, Trash2, Square, Search, Shield, CheckCircle, Send } from "lucide-react";
+import {
+  Zap,
+  Code,
+  Plus,
+  Eye,
+  Pencil,
+  Trash2,
+  Square,
+  Search,
+  Shield,
+  CheckCircle,
+  Send,
+  HelpCircle,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
