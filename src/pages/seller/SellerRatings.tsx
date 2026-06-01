@@ -517,7 +517,7 @@ const SellerRatings = () => {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {r.status === "pending" ? (
-                          <Button variant="outline" size="sm" onClick={() => { setSelectedRating(r); setNewReply(""); setEditingReplyId(null); }}>
+                          <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${r.productCode}?tab=reviews#reviews`)}>
                             Phản hồi
                           </Button>
                         ) : (
