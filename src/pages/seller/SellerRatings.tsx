@@ -557,15 +557,42 @@ const SellerRatings = () => {
                   {productList.map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={periodFilter} onValueChange={(v) => setPeriodFilter(v as typeof periodFilter)}>
-                <SelectTrigger className="w-[140px] text-base"><SelectValue placeholder="Thời gian" /></SelectTrigger>
+              <Select value={periodType} onValueChange={(v) => setPeriodType(v as typeof periodType)}>
+                <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tất cả thời gian</SelectItem>
-                  <SelectItem value="month">Tháng này</SelectItem>
-                  <SelectItem value="quarter">Quý này</SelectItem>
-                  <SelectItem value="year">Năm nay</SelectItem>
+                  <SelectItem value="month">Theo tháng</SelectItem>
+                  <SelectItem value="quarter">Theo quý</SelectItem>
+                  <SelectItem value="year">Theo năm</SelectItem>
                 </SelectContent>
               </Select>
+              {periodType === "month" && (
+                <Select value={`${periodMonth}-${periodYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setPeriodMonth(m); setPeriodYear(y); }}>
+                  <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[2023, 2024, 2025].flatMap(y => Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                      <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{pad2(m)}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {periodType === "quarter" && (
+                <Select value={`${periodQuarter}-${periodYear}`} onValueChange={(v) => { const [q, y] = v.split("-").map(Number); setPeriodQuarter(q); setPeriodYear(y); }}>
+                  <SelectTrigger className="w-[130px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2023, 2024, 2025].flatMap(y => [1, 2, 3, 4].map(q => (
+                      <SelectItem key={`${q}-${y}`} value={`${q}-${y}`}>Q{q}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {periodType === "year" && (
+                <Select value={String(periodYear)} onValueChange={(v) => setPeriodYear(Number(v))}>
+                  <SelectTrigger className="w-[110px] text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2023, 2024, 2025].map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
             </div>
           </div>
