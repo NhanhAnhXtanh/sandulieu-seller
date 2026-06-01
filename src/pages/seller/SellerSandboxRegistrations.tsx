@@ -382,7 +382,7 @@ const SellerSandboxRegistrations = () => {
             <AlertDialogTitle>Xác nhận duyệt</AlertDialogTitle>
             <AlertDialogDescription>
               Duyệt yêu cầu <b>{approveDialog.reg?.id}</b> từ "{approveDialog.reg?.buyer}" theo đúng phạm vi đã xin
-              ({approveDialog.reg?.colsSelected}/{approveDialog.reg?.colsTotal} cột · {approveDialog.reg?.days} ngày)?
+              ({approveDialog.reg?.days} ngày)?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
