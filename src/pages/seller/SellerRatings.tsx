@@ -207,6 +207,7 @@ const SellerRatings = () => {
   const [productPick, setProductPick] = useState("all");
   const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
   const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
+  const [periodFilter, setPeriodFilter] = useState<"all" | "month" | "quarter" | "year">("all");
 
   const sortedProductStats = useMemo(() => {
     const arr = [...productStats];
