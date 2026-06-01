@@ -162,16 +162,44 @@ const SellerCRM = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center gap-2 text-base">
-                    <Mail className="w-4 h-4 text-muted-foreground" />
-                    <span>{selectedCustomer.email}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-base">
-                    <Phone className="w-4 h-4 text-muted-foreground" />
-                    <span>{selectedCustomer.phone}</span>
-                  </div>
-                </div>
+                {(() => {
+                  // Build profile fields by customer type
+                  const isIndividual = selectedCustomer.type === "Cá nhân";
+                  const isGov = selectedCustomer.type === "Cơ quan nhà nước";
+                  const profileFields: { icon: typeof Mail; label: string; value: string }[] = [
+                    { icon: IdCard, label: isIndividual ? "Số CCCD" : "Mã số thuế", value: isIndividual ? "0790xxxxxxxx" : `${Math.floor(1000000000 + Math.random()*8999999999)}`.slice(0,10) },
+                    { icon: Mail, label: "Email", value: selectedCustomer.email },
+                    { icon: Phone, label: "Số điện thoại", value: selectedCustomer.phone },
+                    { icon: MapPin, label: "Địa chỉ", value: isIndividual ? "12 Nguyễn Huệ, Q.1, TP.HCM" : isGov ? "Số 10 Tôn Thất Đạm, Q.1, TP.HCM" : "Tầng 15, Tòa nhà Bitexco, Q.1, TP.HCM" },
+                  ];
+                  if (isIndividual) {
+                    profileFields.push(
+                      { icon: Calendar, label: "Ngày sinh", value: "15/08/1988" },
+                      { icon: Users, label: "Giới tính", value: "Nam" },
+                    );
+                  } else {
+                    profileFields.push(
+                      { icon: Briefcase, label: "Người đại diện", value: isGov ? "Trần Văn Bình - Phó Giám đốc" : "Lê Minh Quân - Tổng Giám đốc" },
+                      { icon: Building2, label: isGov ? "Cơ quan chủ quản" : "Lĩnh vực hoạt động", value: isGov ? "UBND Thành phố" : "Công nghệ thông tin & Dữ liệu" },
+                    );
+                    if (!isGov) {
+                      profileFields.push({ icon: Globe, label: "Website", value: `www.${selectedCustomer.short.toLowerCase()}.vn` });
+                    }
+                  }
+                  return (
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+                      {profileFields.map((f, i) => (
+                        <div key={i} className="flex items-start gap-2 text-base">
+                          <f.icon className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-muted-foreground">{f.label}</p>
+                            <p className="text-base text-foreground truncate">{f.value}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
                 <div>
                   <h4 className="text-base font-semibold mb-2">Sản phẩm đã mua</h4>
                   <div className="flex flex-wrap gap-2">
