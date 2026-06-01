@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -60,8 +60,26 @@ const SellerCRM = () => {
 
   // Origin URL passed to detail pages so they can navigate back here with this customer selected
   const originUrl = location.pathname + location.search;
-  const goToDetail = (url: string) =>
-    navigate(url, { state: { from: originUrl } });
+  useEffect(() => {
+    const rawContext = sessionStorage.getItem("seller-crm-origin-context");
+    if (!rawContext) return;
+
+    try {
+      const context = JSON.parse(rawContext) as { url?: string; scrollY?: number };
+      if (context.url === originUrl && typeof context.scrollY === "number") {
+        requestAnimationFrame(() => window.scrollTo({ top: context.scrollY, behavior: "auto" }));
+        sessionStorage.removeItem("seller-crm-origin-context");
+      }
+    } catch {
+      sessionStorage.removeItem("seller-crm-origin-context");
+    }
+  }, [originUrl]);
+
+  const goToDetail = (url: string) => {
+    const originContext = { url: originUrl, scrollY: window.scrollY };
+    sessionStorage.setItem("seller-crm-origin-context", JSON.stringify(originContext));
+    navigate(url, { state: { from: originUrl, restoreScrollY: originContext.scrollY } });
+  };
   // Advanced filter state
   const [advSearch, setAdvSearch] = useState("");
   const [advTypes, setAdvTypes] = useState<string[]>([]);
@@ -258,9 +276,9 @@ const SellerCRM = () => {
                 </TableHeader>
                 <TableBody>
                   {[
-                    { id: "REG-2048", product: selectedCustomer.products[0] || "Dataset", purpose: "Phân tích thị trường", date: "06/04/2026", status: "Đã duyệt" },
-                    { id: "REG-2031", product: selectedCustomer.products[1] || selectedCustomer.products[0] || "Dataset", purpose: "Nghiên cứu nội bộ", date: "20/03/2026", status: "Chờ duyệt" },
-                    { id: "REG-1998", product: selectedCustomer.products[0] || "Dataset", purpose: "Tích hợp sản phẩm", date: "02/03/2026", status: "Đã duyệt" },
+                    { id: "REG-2048", detailId: "REG-2048", product: selectedCustomer.products[0] || "Dataset", purpose: "Phân tích thị trường", date: "06/04/2026", status: "Đã duyệt" },
+                    { id: "REG-2031", detailId: "REG-2031", product: selectedCustomer.products[1] || selectedCustomer.products[0] || "Dataset", purpose: "Nghiên cứu nội bộ", date: "20/03/2026", status: "Chờ duyệt" },
+                    { id: "REG-1998", detailId: "REG-1998", product: selectedCustomer.products[0] || "Dataset", purpose: "Tích hợp sản phẩm", date: "02/03/2026", status: "Đã duyệt" },
                   ].map(r => (
                     <TableRow key={r.id}>
                       <TableCell className="font-mono text-sm">{r.id}</TableCell>
@@ -273,7 +291,9 @@ const SellerCRM = () => {
                         )}>{r.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.id)}`)}><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1" onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.detailId)}`)}>
+                          <Eye className="w-3.5 h-3.5" />Chi tiết đăng ký khai thác
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
