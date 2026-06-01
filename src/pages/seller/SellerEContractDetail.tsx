@@ -265,6 +265,8 @@ const SellerEContractDetail = () => {
             )}
           </div>
         </CardHeader>
+      </Card>
+
 
 
 
