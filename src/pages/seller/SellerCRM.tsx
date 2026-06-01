@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,7 @@ const customerTypes = ["Cá nhân", "Cơ quan nhà nước", "Doanh nghiệp"];
 
 const SellerCRM = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [selectedCustomer, setSelectedCustomer] = useState<typeof customers[0] | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -259,7 +260,7 @@ const SellerCRM = () => {
                         )}>{r.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate('/seller/exploit-registrations')}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -304,7 +305,7 @@ const SellerCRM = () => {
                         )}>{s.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/sandbox/${s.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -353,7 +354,7 @@ const SellerCRM = () => {
                           )}>{order.status}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="sm" className="h-7 px-2">
+                          <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/orders/${order.id}`)}>
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
@@ -402,7 +403,7 @@ const SellerCRM = () => {
                         )}>{h.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/e-contracts/${h.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
