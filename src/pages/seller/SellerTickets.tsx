@@ -246,9 +246,6 @@ const SellerTickets = () => {
             <PeriodFilter value={period} onChange={setPeriod} triggerClassName="h-10 text-sm" />
           </div>
 
-          <Button variant="outline" className="gap-2">
-            <Filter className="w-4 h-4" /> Bộ lọc
-          </Button>
         </CardContent>
       </Card>
 
@@ -333,7 +330,7 @@ const SellerTickets = () => {
                   <SelectContent>
                     <SelectItem value="action" disabled>Thao tác</SelectItem>
                     <SelectItem value="view" onClick={() => navigate(`/seller/tickets/${selected.id}`)}>Xem chi tiết</SelectItem>
-                    <SelectItem value="assign">Phân công</SelectItem>
+                    
                     <SelectItem value="close">Đóng ticket</SelectItem>
                   </SelectContent>
                 </Select>
