@@ -202,12 +202,15 @@ const SellerRatings = () => {
   const [editingReplyId, setEditingReplyId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState("");
   const [viewDetail, setViewDetail] = useState<Rating | null>(null);
-  const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("pending");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
   const [productSort, setProductSort] = useState<"priority" | "avg" | "count">("priority");
   const [trendPeriod, setTrendPeriod] = useState<"month" | "week" | "quarter">("month");
-  const [periodFilter, setPeriodFilter] = useState<"all" | "month" | "quarter" | "year">("all");
+  const [periodType, setPeriodType] = useState<"month" | "quarter" | "year">("month");
+  const [periodMonth, setPeriodMonth] = useState<number>(5);
+  const [periodQuarter, setPeriodQuarter] = useState<number>(2);
+  const [periodYear, setPeriodYear] = useState<number>(2024);
 
   const sortedProductStats = useMemo(() => {
     const arr = [...productStats];
