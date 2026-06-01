@@ -92,6 +92,7 @@ const taxItems = [
 const SellerRevenue = () => {
   const maxRevenue = Math.max(...productRevenue.map((p) => p.revenue));
   const maxChart = Math.max(...chartData);
+  const [period, setPeriod] = useState(defaultPeriod());
 
   return (
     <div className="space-y-8">
@@ -104,21 +105,13 @@ const SellerRevenue = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select defaultValue="year">
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="year">Năm 2026</SelectItem>
-              <SelectItem value="quarter">Quý 2/2026</SelectItem>
-              <SelectItem value="month">Tháng 4/2026</SelectItem>
-            </SelectContent>
-          </Select>
+          <PeriodFilter value={period} onChange={setPeriod} />
           <Button variant="outline" className="gap-2">
             <Download className="w-4 h-4" /> Xuất báo cáo
           </Button>
         </div>
       </div>
+
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
