@@ -237,7 +237,25 @@ const SellerEContractDetail = () => {
             )}
           </div>
         </CardHeader>
+        <CardContent className="pt-0">
+          <Separator className="mb-4" />
+          <div>
+            <Row label="Loại hợp đồng" value={c.effectiveType} />
+            {c.effectiveType === "Có thời hạn" && (
+              <>
+                <Row label="Hiệu lực từ" value={c.effectiveFrom} />
+                <Row label="Hiệu lực đến" value={c.effectiveTo || "—"} />
+              </>
+            )}
+            {c.effectiveType === "Không thời hạn" && (
+              <Row label="Hiệu lực từ" value={c.effectiveFrom} />
+            )}
+            <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
+            <Row label="Ngày ký kết" value={c.meta!.signedAt} />
+          </div>
+        </CardContent>
       </Card>
+
 
 
       {/* ===== Banner: ký ngoài hệ thống ===== */}
@@ -275,24 +293,7 @@ const SellerEContractDetail = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Metadata hợp đồng - lên đầu */}
-            <div>
-              <Row label="Số hợp đồng" value={<span className="font-mono">{c.meta!.externalNo}</span>} />
-              <Row label="Loại hợp đồng" value={c.effectiveType} />
-              {c.effectiveType === "Có thời hạn" && (
-                <>
-                  <Row label="Hiệu lực từ" value={c.effectiveFrom} />
-                  <Row label="Hiệu lực đến" value={c.effectiveTo || "—"} />
-                </>
-              )}
-              {c.effectiveType === "Không thời hạn" && (
-                <Row label="Hiệu lực từ" value={c.effectiveFrom} />
-              )}
-              <Row label="Hình thức ký" value={<Badge variant="outline">{c.meta!.signingMethod}</Badge>} />
-              <Row label="Ngày ký kết" value={c.meta!.signedAt} />
-            </div>
 
-            <Separator />
 
             {/* Bên mua + Bên bán (cùng 1 ô chia đôi) */}
             <div className="rounded-md border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x">
