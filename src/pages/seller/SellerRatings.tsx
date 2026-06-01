@@ -307,7 +307,7 @@ const SellerRatings = () => {
                   Đánh giá theo sản phẩm dữ liệu <Info className="w-3.5 h-3.5 text-muted-foreground" />
                 </h3>
               </div>
-              <Select defaultValue="priority">
+              <Select value={productSort} onValueChange={(v) => setProductSort(v as typeof productSort)}>
                 <SelectTrigger className="w-[140px] h-8 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="priority">Ưu tiên xử lý</SelectItem>
