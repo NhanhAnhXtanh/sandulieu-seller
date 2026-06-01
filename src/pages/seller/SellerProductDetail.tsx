@@ -86,6 +86,14 @@ const SellerProductDetail = () => {
     fileData: "", dictionary: "", baseUrl: "", schema: "", apiDoc: ""
   });
 
+  useEffect(() => {
+    if (window.location.hash === "#reviews") {
+      setTimeout(() => {
+        document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  }, []);
+
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean; title: string; desc: string; needNote?: boolean; noteLabel?: string; action: (note?: string) => void;
   }>({ open: false, title: "", desc: "", action: () => {} });
