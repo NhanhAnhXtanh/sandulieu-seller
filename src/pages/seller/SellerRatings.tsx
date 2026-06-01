@@ -389,8 +389,25 @@ const SellerRatings = () => {
       </div>
 
       {/* Recent reviews */}
-      <Card>
+      <Card ref={tableRef}>
         <CardContent className="p-5">
+          {focus && (
+            <div className="mb-4 flex items-center justify-between rounded-md border bg-muted/40 px-4 py-3">
+              <div>
+                <p className="text-base font-semibold text-foreground">
+                  {focus === "unanswered" ? `Đánh giá chưa phản hồi (${counts.pending})` : `Đánh giá cần xử lý 1-2 sao (${filtered.length})`}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {focus === "unanswered"
+                    ? "Đang hiển thị toàn bộ đánh giá chưa được phản hồi."
+                    : "Đang hiển thị toàn bộ đánh giá 1-2 sao cần xử lý."}
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => { setSearchParams({}); setActiveTab("all"); setStarFilter("all"); }}>
+                Quay lại tổng quan
+              </Button>
+            </div>
+          )}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
             <div className="flex items-center gap-4">
               <h3 className="text-base font-semibold text-foreground">
