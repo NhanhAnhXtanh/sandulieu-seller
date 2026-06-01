@@ -334,7 +334,7 @@ const SellerRatings = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {productStats.map(p => {
+                {sortedProductStats.map(p => {
                   const Icon = p.icon;
                   return (
                     <TableRow key={p.code} className="cursor-pointer">
