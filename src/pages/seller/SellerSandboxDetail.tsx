@@ -137,7 +137,7 @@ const SellerSandboxDetail = () => {
   if (!sandbox) {
     return (
       <div className="space-y-8">
-        <Button variant="ghost" className="gap-2" onClick={() => navigate("/seller/sandbox")}>
+        <Button variant="ghost" className="gap-2" onClick={handleBack}>
           <ArrowLeft className="w-4 h-4" /> Quay lại
         </Button>
         <p className="text-center text-muted-foreground py-12">Không tìm thấy phiên sandbox</p>
