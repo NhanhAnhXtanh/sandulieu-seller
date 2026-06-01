@@ -693,7 +693,7 @@ const SellerSandboxList = () => {
                   <Label className="text-sm">Phiên bản</Label>
 
                   <TooltipProvider>
-                    <Tooltip delayDuration={1000}>
+                    <Tooltip delayDuration={100}>
                       {" "}
                       {/* Đợi 1 giây khi hover mới hiện */}
                       <TooltipTrigger asChild>
