@@ -12,7 +12,8 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Users, Search, Eye, TrendingUp, DollarSign,
-  ArrowUpRight, Mail, Phone, ShoppingCart, ChevronRight, Filter, X, Trash2
+  ArrowUpRight, Mail, Phone, ShoppingCart, ChevronRight, Filter, X, Trash2,
+  Building2, MapPin, IdCard, Briefcase, Globe, Calendar, FileSignature, Database, FileText
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
