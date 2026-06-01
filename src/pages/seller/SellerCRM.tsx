@@ -403,7 +403,7 @@ const SellerCRM = () => {
                         )}>{h.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/e-contracts/${h.id}`)}><Eye className="w-3.5 h-3.5" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
