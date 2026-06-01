@@ -116,28 +116,6 @@ const SellerCRM = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        {crmStats.map(stat => (
-          <Card key={stat.label}>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <ArrowUpRight className="w-3 h-3 text-[hsl(var(--success))]" />
-                    <span className="text-sm text-[hsl(var(--success))]">{stat.change}</span>
-                  </div>
-                </div>
-                <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${stat.color}`}>
-                  <stat.icon className="w-6 h-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
       {selectedCustomer ? (
         <div className="space-y-4">
           <Button variant="ghost" size="sm" onClick={() => setSelectedCustomer(null)}>← Quay lại danh sách</Button>
@@ -290,6 +268,51 @@ const SellerCRM = () => {
             </CardContent>
           </Card>
 
+          {/* Customer Sandbox Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Database className="w-5 h-5" /> Danh sách đăng ký sandbox
+              </CardTitle>
+              <CardDescription>Các đăng ký sử dụng sandbox của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đăng ký</TableHead>
+                    <TableHead>Sandbox</TableHead>
+                    <TableHead>Thời hạn</TableHead>
+                    <TableHead>Ngày đăng ký</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "SBX-0312", name: "Sandbox Dữ liệu Tín dụng", duration: "30 ngày", date: "01/04/2026", status: "Đang hoạt động" },
+                    { id: "SBX-0287", name: "Sandbox API Giao dịch", duration: "60 ngày", date: "15/02/2026", status: "Hết hạn" },
+                  ].map(s => (
+                    <TableRow key={s.id}>
+                      <TableCell className="font-mono text-sm">{s.id}</TableCell>
+                      <TableCell className="text-sm">{s.name}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.duration}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.date}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          s.status === "Đang hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
+                        )}>{s.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
           {/* Customer Order List */}
           <Card>
             <CardHeader>
@@ -342,51 +365,6 @@ const SellerCRM = () => {
             </CardContent>
           </Card>
 
-          {/* Customer Sandbox Registrations */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Database className="w-5 h-5" /> Danh sách đăng ký sandbox
-              </CardTitle>
-              <CardDescription>Các đăng ký sử dụng sandbox của {selectedCustomer.name}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mã đăng ký</TableHead>
-                    <TableHead>Sandbox</TableHead>
-                    <TableHead>Thời hạn</TableHead>
-                    <TableHead>Ngày đăng ký</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {[
-                    { id: "SBX-0312", name: "Sandbox Dữ liệu Tín dụng", duration: "30 ngày", date: "01/04/2026", status: "Đang hoạt động" },
-                    { id: "SBX-0287", name: "Sandbox API Giao dịch", duration: "60 ngày", date: "15/02/2026", status: "Hết hạn" },
-                  ].map(s => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-mono text-sm">{s.id}</TableCell>
-                      <TableCell className="text-sm">{s.name}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{s.duration}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{s.date}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className={cn("text-xs",
-                          s.status === "Đang hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
-                        )}>{s.status}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
           {/* Customer Contracts */}
           <Card>
             <CardHeader>
@@ -434,80 +412,104 @@ const SellerCRM = () => {
           </Card>
         </div>
       ) : (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Danh sách khách hàng</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Search + Filter bar - matching SellerProducts format */}
-            <div className="flex items-center gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Tìm theo tên khách hàng, mã khách hàng, email..."
-                  className="pl-9 h-10 text-base"
-                />
-              </div>
-              <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
-                <Filter className="w-4 h-4" /> Lọc nâng cao
-                {filterCount > 0 && (
-                  <Badge className="bg-info text-info-foreground h-5 w-5 p-0 flex items-center justify-center text-[11px] rounded-full">
-                    {filterCount}
-                  </Badge>
-                )}
-              </Button>
-              {filterCount > 0 && (
-                <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={handleClearFilters}>
-                  <Trash2 className="w-4 h-4" /> Xóa bộ lọc
-                </Button>
-              )}
-            </div>
+        <>
+          <div className="grid grid-cols-3 gap-4">
+            {crmStats.map(stat => (
+              <Card key={stat.label}>
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">{stat.label}</p>
+                      <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
+                      <div className="flex items-center gap-1 mt-1">
+                        <ArrowUpRight className="w-3 h-3 text-[hsl(var(--success))]" />
+                        <span className="text-sm text-[hsl(var(--success))]">{stat.change}</span>
+                      </div>
+                    </div>
+                    <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${stat.color}`}>
+                      <stat.icon className="w-6 h-6" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-base">Khách hàng</TableHead>
-                  <TableHead className="text-base">Loại</TableHead>
-                  <TableHead className="text-base">Doanh thu</TableHead>
-                  <TableHead className="text-base">Đơn hàng</TableHead>
-                  <TableHead className="text-base">Đơn gần nhất</TableHead>
-                  <TableHead className="text-base">Hài lòng</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map(c => (
-                  <TableRow key={c.id} className="cursor-pointer" onClick={() => setSelectedCustomer(c)}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="w-8 h-8">
-                          <AvatarFallback className="bg-[hsl(var(--primary))] text-primary-foreground text-xs font-bold">{c.short}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="text-base font-medium text-foreground">{c.name}</p>
-                          <p className="text-sm text-muted-foreground">{c.email}</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell><Badge variant="outline" className="text-sm">{c.type}</Badge></TableCell>
-                    <TableCell className="font-semibold text-base text-foreground">{c.revenue}</TableCell>
-                    <TableCell className="text-base">{c.orders}</TableCell>
-                    <TableCell className="text-base text-muted-foreground">{c.lastOrder}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Progress value={c.satisfaction} className="h-1.5 w-16" />
-                        <span className="text-xs">{c.satisfaction}%</span>
-                      </div>
-                    </TableCell>
-                    <TableCell><ChevronRight className="w-4 h-4 text-muted-foreground" /></TableCell>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Danh sách khách hàng</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Search + Filter bar - matching SellerProducts format */}
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Tìm theo tên khách hàng, mã khách hàng, email..."
+                    className="pl-9 h-10 text-base"
+                  />
+                </div>
+                <Button variant="outline" className="gap-2 shrink-0" onClick={() => setFilterOpen(true)}>
+                  <Filter className="w-4 h-4" /> Lọc nâng cao
+                  {filterCount > 0 && (
+                    <Badge className="bg-info text-info-foreground h-5 w-5 p-0 flex items-center justify-center text-[11px] rounded-full">
+                      {filterCount}
+                    </Badge>
+                  )}
+                </Button>
+                {filterCount > 0 && (
+                  <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={handleClearFilters}>
+                    <Trash2 className="w-4 h-4" /> Xóa bộ lọc
+                  </Button>
+                )}
+              </div>
+
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-base">Khách hàng</TableHead>
+                    <TableHead className="text-base">Loại</TableHead>
+                    <TableHead className="text-base">Doanh thu</TableHead>
+                    <TableHead className="text-base">Đơn hàng</TableHead>
+                    <TableHead className="text-base">Đơn gần nhất</TableHead>
+                    <TableHead className="text-base">Hài lòng</TableHead>
+                    <TableHead></TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map(c => (
+                    <TableRow key={c.id} className="cursor-pointer" onClick={() => setSelectedCustomer(c)}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="w-8 h-8">
+                            <AvatarFallback className="bg-[hsl(var(--primary))] text-primary-foreground text-xs font-bold">{c.short}</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="text-base font-medium text-foreground">{c.name}</p>
+                            <p className="text-sm text-muted-foreground">{c.email}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell><Badge variant="outline" className="text-sm">{c.type}</Badge></TableCell>
+                      <TableCell className="font-semibold text-base text-foreground">{c.revenue}</TableCell>
+                      <TableCell className="text-base">{c.orders}</TableCell>
+                      <TableCell className="text-base text-muted-foreground">{c.lastOrder}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Progress value={c.satisfaction} className="h-1.5 w-16" />
+                          <span className="text-xs">{c.satisfaction}%</span>
+                        </div>
+                      </TableCell>
+                      <TableCell><ChevronRight className="w-4 h-4 text-muted-foreground" /></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </>
       )}
 
       {/* Advanced Filter Sheet */}
