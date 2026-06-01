@@ -685,13 +685,6 @@ const SellerSandboxList = () => {
                   placeholder="Phiên bản của sandbox mà bạn khởi tạo VD: v1.0"
                 />
               </div>
-                {/* Ô nhập liệu Input nằm hoàn toàn độc lập ở hàng bên dưới */}
-                <Input
-                  value={formDialog.version}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, version: e.target.value }))}
-                  placeholder="VD: v1.0"
-                />
-              </div>
 
               <div>
                 <Label className="text-sm mb-2 block">Datasets *</Label>
