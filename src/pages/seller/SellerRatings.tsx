@@ -390,7 +390,7 @@ const SellerRatings = () => {
               <h3 className="text-base font-semibold text-foreground flex items-center gap-1">
                 Xu hướng mức độ hài lòng <Info className="w-3.5 h-3.5 text-muted-foreground" />
               </h3>
-              <Select defaultValue="month">
+              <Select value={trendPeriod} onValueChange={(v) => setTrendPeriod(v as typeof trendPeriod)}>
                 <SelectTrigger className="w-[120px] h-8 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="month">Theo tháng</SelectItem>
