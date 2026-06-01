@@ -354,7 +354,7 @@ const SellerCRM = () => {
                           )}>{order.status}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="sm" className="h-7 px-2">
+                          <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => navigate(`/seller/orders/${order.id}`)}>
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
                         </TableCell>
