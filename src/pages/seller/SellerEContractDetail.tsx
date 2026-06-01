@@ -211,12 +211,40 @@ const SellerEContractDetail = () => {
       {/* ===== Header ===== */}
       <Card>
         <CardHeader className="flex-row items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-2">
+          <div className="space-y-3 flex-1 min-w-[280px]">
             <div className="flex items-center gap-2 flex-wrap">
               <FileSignature className="w-5 h-5 text-info" />
               <span className="font-mono font-semibold text-info text-lg">{c.id}</span>
               <Badge className={statusColor[live.status]}>{live.status}</Badge>
               {live.subStatus && <Badge variant="outline">{live.subStatus}</Badge>}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+              <div className="space-y-2">
+                <div>
+                  <span className="text-sm text-muted-foreground block">Loại hợp đồng</span>
+                  <span className="text-sm font-medium text-foreground">{c.effectiveType}</span>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground block">Hiệu lực từ</span>
+                  <span className="text-sm font-medium text-foreground">{c.effectiveFrom}</span>
+                </div>
+                {c.effectiveType === "Có thời hạn" && (
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Hiệu lực đến</span>
+                    <span className="text-sm font-medium text-foreground">{c.effectiveTo || "—"}</span>
+                  </div>
+                )}
+              </div>
+              <div className="space-y-2">
+                <div>
+                  <span className="text-sm text-muted-foreground block">Hình thức ký</span>
+                  <span className="text-sm font-medium text-foreground">{c.meta!.signingMethod}</span>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground block">Ngày ký</span>
+                  <span className="text-sm font-medium text-foreground">{c.meta!.signedAt}</span>
+                </div>
+              </div>
             </div>
           </div>
           <div className="flex gap-2 flex-wrap justify-end">
@@ -237,46 +265,9 @@ const SellerEContractDetail = () => {
             )}
           </div>
         </CardHeader>
-        <CardContent className="pt-0">
-          <Separator className="mb-4" />
-          <div className="rounded-md border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x">
-            <div className="p-4 space-y-2">
-              <div>
-                <span className="text-sm text-muted-foreground block">Loại hợp đồng</span>
-                <span className="text-sm font-medium text-foreground">{c.effectiveType}</span>
-              </div>
-              {c.effectiveType === "Có thời hạn" && (
-                <>
-                  <div>
-                    <span className="text-sm text-muted-foreground block">Hiệu lực từ</span>
-                    <span className="text-sm font-medium text-foreground">{c.effectiveFrom}</span>
-                  </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground block">Hiệu lực đến</span>
-                    <span className="text-sm font-medium text-foreground">{c.effectiveTo || "—"}</span>
-                  </div>
-                </>
-              )}
-              {c.effectiveType === "Không thời hạn" && (
-                <div>
-                  <span className="text-sm text-muted-foreground block">Hiệu lực từ</span>
-                  <span className="text-sm font-medium text-foreground">{c.effectiveFrom}</span>
-                </div>
-              )}
-            </div>
-            <div className="p-4 space-y-2">
-              <div>
-                <span className="text-sm text-muted-foreground block">Hình thức ký</span>
-                <span className="text-sm font-medium text-foreground">{c.meta!.signingMethod}</span>
-              </div>
-              <div>
-                <span className="text-sm text-muted-foreground block">Ngày ký kết</span>
-                <span className="text-sm font-medium text-foreground">{c.meta!.signedAt}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
       </Card>
+
+
 
 
 
