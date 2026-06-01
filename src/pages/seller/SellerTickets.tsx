@@ -112,7 +112,7 @@ const SellerTickets = () => {
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
   const [productFilter, setProductFilter] = useState("all");
-  const [timeRange, setTimeRange] = useState("30");
+  const [period, setPeriod] = useState(defaultPeriod());
   const [sort, setSort] = useState("Mới nhất");
   const [selectedId, setSelectedId] = useState<string>(ticketsSeed[0].id);
 
