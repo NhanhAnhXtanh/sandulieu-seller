@@ -244,6 +244,52 @@ const SellerCRM = () => {
             </div>
           </div>
 
+          {/* Customer Exploitation Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileText className="w-5 h-5" /> Danh sách đăng ký khai thác
+              </CardTitle>
+              <CardDescription>Các đăng ký khai thác dữ liệu của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đăng ký</TableHead>
+                    <TableHead>Sản phẩm</TableHead>
+                    <TableHead>Mục đích</TableHead>
+                    <TableHead>Ngày gửi</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "REG-2048", product: selectedCustomer.products[0] || "Dataset", purpose: "Phân tích thị trường", date: "06/04/2026", status: "Đã duyệt" },
+                    { id: "REG-2031", product: selectedCustomer.products[1] || selectedCustomer.products[0] || "Dataset", purpose: "Nghiên cứu nội bộ", date: "20/03/2026", status: "Chờ duyệt" },
+                    { id: "REG-1998", product: selectedCustomer.products[0] || "Dataset", purpose: "Tích hợp sản phẩm", date: "02/03/2026", status: "Đã duyệt" },
+                  ].map(r => (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-mono text-sm">{r.id}</TableCell>
+                      <TableCell className="text-sm">{r.product}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{r.purpose}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{r.date}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          r.status === "Đã duyệt" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"
+                        )}>{r.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
           {/* Customer Order List */}
           <Card>
             <CardHeader>
@@ -291,6 +337,97 @@ const SellerCRM = () => {
                       </TableRow>
                     ));
                   })()}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {/* Customer Sandbox Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Database className="w-5 h-5" /> Danh sách đăng ký sandbox
+              </CardTitle>
+              <CardDescription>Các đăng ký sử dụng sandbox của {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đăng ký</TableHead>
+                    <TableHead>Sandbox</TableHead>
+                    <TableHead>Thời hạn</TableHead>
+                    <TableHead>Ngày đăng ký</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "SBX-0312", name: "Sandbox Dữ liệu Tín dụng", duration: "30 ngày", date: "01/04/2026", status: "Đang hoạt động" },
+                    { id: "SBX-0287", name: "Sandbox API Giao dịch", duration: "60 ngày", date: "15/02/2026", status: "Hết hạn" },
+                  ].map(s => (
+                    <TableRow key={s.id}>
+                      <TableCell className="font-mono text-sm">{s.id}</TableCell>
+                      <TableCell className="text-sm">{s.name}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.duration}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{s.date}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          s.status === "Đang hoạt động" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
+                        )}>{s.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {/* Customer Contracts */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileSignature className="w-5 h-5" /> Danh sách hợp đồng
+              </CardTitle>
+              <CardDescription>Các hợp đồng đã ký với {selectedCustomer.name}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã hợp đồng</TableHead>
+                    <TableHead>Loại hợp đồng</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                    <TableHead>Hiệu lực</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[
+                    { id: "HĐ-2026-0148", type: "Hợp đồng khung", value: "850.000.000 ₫", period: "01/2026 - 12/2026", status: "Còn hiệu lực" },
+                    { id: "HĐ-2025-0892", type: "Hợp đồng cung cấp dữ liệu", value: "320.000.000 ₫", period: "06/2025 - 06/2026", status: "Còn hiệu lực" },
+                    { id: "HĐ-2025-0451", type: "Hợp đồng API", value: "180.000.000 ₫", period: "01/2025 - 12/2025", status: "Hết hiệu lực" },
+                  ].map(h => (
+                    <TableRow key={h.id}>
+                      <TableCell className="font-mono text-sm">{h.id}</TableCell>
+                      <TableCell className="text-sm">{h.type}</TableCell>
+                      <TableCell className="font-semibold text-sm">{h.value}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{h.period}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn("text-xs",
+                          h.status === "Còn hiệu lực" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-muted-foreground text-muted-foreground"
+                        )}>{h.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-7 px-2"><Eye className="w-3.5 h-3.5" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </CardContent>
