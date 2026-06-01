@@ -119,6 +119,10 @@ const StarRow = ({ value, size = "sm" }: { value: number; size?: "sm" | "md" }) 
 };
 
 const SellerRatings = () => {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const focus = searchParams.get("focus"); // "unanswered" | "critical" | null
+  const tableRef = useRef<HTMLDivElement>(null);
   const [ratings, setRatings] = useState<Rating[]>(initialRatings);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRating, setSelectedRating] = useState<Rating | null>(null);
@@ -127,10 +131,16 @@ const SellerRatings = () => {
   const [editingText, setEditingText] = useState("");
   const [viewDetail, setViewDetail] = useState<Rating | null>(null);
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "replied">("all");
-  const [productFilter, setProductFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [starFilter, setStarFilter] = useState("all");
   const [productPick, setProductPick] = useState("all");
+
+  useEffect(() => {
+    if (focus === "unanswered") setActiveTab("pending");
+    if (focus === "critical") { setActiveTab("all"); setStarFilter("1-2"); }
+    if (focus) {
+      setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }, [focus]);
 
   const filtered = useMemo(() => ratings.filter(r => {
     if (activeTab === "pending" && r.status !== "pending") return false;
