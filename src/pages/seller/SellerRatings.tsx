@@ -190,6 +190,8 @@ const SellerRatings = () => {
     pending: ratings.filter(r => r.status === "pending").length,
     replied: ratings.filter(r => r.status === "replied").length,
   };
+  const unansweredCount = ratings.filter(r => r.status === "pending").length;
+  const criticalCount = ratings.filter(r => r.rating <= 2).length;
 
   const sendReply = () => {
     if (!selectedRating || !newReply.trim()) return;
@@ -268,7 +270,7 @@ const SellerRatings = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">Đánh giá chưa phản hồi <Info className="w-3.5 h-3.5" /></p>
-                <p className="text-3xl font-bold text-[hsl(var(--warning))] mt-3">14</p>
+                <p className="text-3xl font-bold text-[hsl(var(--warning))] mt-3">{unansweredCount}</p>
                 <button onClick={() => setSearchParams({ focus: "unanswered" })} className="text-sm text-[hsl(var(--warning))] mt-7 flex items-center gap-1 hover:underline">
                   Xem chi tiết <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -284,7 +286,7 @@ const SellerRatings = () => {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">Đánh giá cần xử lý (1-2 sao) <Info className="w-3.5 h-3.5" /></p>
-                <p className="text-3xl font-bold text-[hsl(var(--danger))] mt-3">5</p>
+                <p className="text-3xl font-bold text-[hsl(var(--danger))] mt-3">{criticalCount}</p>
                 <button onClick={() => setSearchParams({ focus: "critical" })} className="text-sm text-[hsl(var(--danger))] mt-7 flex items-center gap-1 hover:underline">
                   Xem chi tiết <ArrowRight className="w-3.5 h-3.5" />
                 </button>
