@@ -693,25 +693,21 @@ const SellerSandboxList = () => {
                   <Label className="text-sm">Phiên bản</Label>
 
                   <TooltipProvider>
-                    <Tooltip delayDuration={100}>
-                      {" "}
-                      {/* Đợi 1 giây khi hover mới hiện */}
+                    {/* Thuộc tính disableHoverableContent giúp xử lý mượt hơn trên mobile */}
+                    <Tooltip delayDuration={1000} disableHoverableContent>
                       <TooltipTrigger asChild>
-                        {/* Nút bấm chứa icon dấu hỏi nhỏ */}
+                        {/* Sử dụng thẻ <button type="button"> là chuẩn nhất cho cả mobile. 
+                          Khi người dùng điện thoại "Ấn" vào button này, Tooltip sẽ kích hoạt ngay lập tức.
+                        */}
                         <button
                           type="button"
-                          className="text-muted-foreground hover:text-foreground focus:outline-none"
+                          className="text-muted-foreground hover:text-foreground touch-manipulation"
                         >
                           <HelpCircle className="w-4 h-4" />
                         </button>
                       </TooltipTrigger>
-                      {/* Nội dung hiển thị của ô Hint */}
-                      <TooltipContent
-                        side="top"
-                        align="start"
-                        sideOffset={8}
-                        className="bg-popover text-popover-foreground p-2 rounded shadow-md text-xs"
-                      >
+
+                      <TooltipContent side="top">
                         <p>Phiên bản của sandbox mà bạn khởi tạo</p>
                       </TooltipContent>
                     </Tooltip>
