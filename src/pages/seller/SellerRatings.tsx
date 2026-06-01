@@ -437,6 +437,7 @@ const SellerRatings = () => {
               </Button>
             </div>
           )}
+          {!focus && (
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
             <div className="flex items-center gap-4">
               <h3 className="text-base font-semibold text-foreground">
@@ -485,6 +486,7 @@ const SellerRatings = () => {
               <Button variant="outline" className="gap-2 text-base"><Filter className="w-4 h-4" /> Bộ lọc</Button>
             </div>
           </div>
+          )}
 
           <Table>
             <TableHeader>
