@@ -52,6 +52,9 @@ const formatBytes = (n: number) => {
 const SellerEContractDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const originFrom = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const contract = useMemo(() => eContracts.find(c => c.id === id) || eContracts[0], [id]);
   const [, force] = useState(0);
   const refresh = () => force(x => x + 1);
