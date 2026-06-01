@@ -14,6 +14,8 @@ import {
   Paperclip, Smile, Image as ImageIcon, AtSign, ChevronDown, Building2, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PeriodFilter, defaultPeriod } from "@/components/PeriodFilter";
+
 
 export type TicketStatus = "Mới" | "Đang xử lý" | "Đóng" | "Chờ xác nhận GD" | "Tạo giao dịch" | "Từ chối" | "Hết hạn";
 export type TicketPriority = "Thấp" | "Trung bình" | "Cao" | "Khẩn cấp";
