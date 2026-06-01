@@ -240,7 +240,7 @@ const SellerRatings = () => {
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">Đánh giá chưa phản hồi <Info className="w-3.5 h-3.5" /></p>
                 <p className="text-3xl font-bold text-[hsl(var(--warning))] mt-3">14</p>
-                <button onClick={() => setActiveTab("pending")} className="text-sm text-[hsl(var(--warning))] mt-7 flex items-center gap-1 hover:underline">
+                <button onClick={() => setSearchParams({ focus: "unanswered" })} className="text-sm text-[hsl(var(--warning))] mt-7 flex items-center gap-1 hover:underline">
                   Xem chi tiết <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
