@@ -708,6 +708,8 @@ const SellerSandboxList = () => {
                       {/* Nội dung hiển thị của ô Hint */}
                       <TooltipContent
                         side="top"
+                        align="start"
+                        sideOffset={8}
                         className="bg-popover text-popover-foreground p-2 rounded shadow-md text-xs"
                       >
                         <p>Phiên bản của sandbox mà bạn khởi tạo</p>
