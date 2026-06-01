@@ -145,7 +145,9 @@ const SellerRatings = () => {
   const filtered = useMemo(() => ratings.filter(r => {
     if (activeTab === "pending" && r.status !== "pending") return false;
     if (activeTab === "replied" && r.status !== "replied") return false;
-    if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
+    if (starFilter === "1-2") {
+      if (r.rating > 2) return false;
+    } else if (starFilter !== "all" && r.rating !== parseInt(starFilter)) return false;
     if (productPick !== "all" && r.productCode !== productPick) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
