@@ -14,6 +14,8 @@ import {
   Paperclip, Smile, Image as ImageIcon, AtSign, ChevronDown, Building2, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PeriodFilter, defaultPeriod } from "@/components/PeriodFilter";
+
 
 export type TicketStatus = "Mới" | "Đang xử lý" | "Đóng" | "Chờ xác nhận GD" | "Tạo giao dịch" | "Từ chối" | "Hết hạn";
 export type TicketPriority = "Thấp" | "Trung bình" | "Cao" | "Khẩn cấp";
@@ -110,7 +112,7 @@ const SellerTickets = () => {
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
   const [productFilter, setProductFilter] = useState("all");
-  const [timeRange, setTimeRange] = useState("30");
+  const [period, setPeriod] = useState(defaultPeriod());
   const [sort, setSort] = useState("Mới nhất");
   const [selectedId, setSelectedId] = useState<string>(ticketsSeed[0].id);
 
@@ -241,15 +243,9 @@ const SellerTickets = () => {
           </div>
           <div>
             <Label className="text-xs">Thời gian</Label>
-            <Select value={timeRange} onValueChange={setTimeRange}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">7 ngày gần nhất</SelectItem>
-                <SelectItem value="30">30 ngày gần nhất</SelectItem>
-                <SelectItem value="90">90 ngày gần nhất</SelectItem>
-              </SelectContent>
-            </Select>
+            <PeriodFilter value={period} onChange={setPeriod} triggerClassName="h-10 text-sm" />
           </div>
+
           <Button variant="outline" className="gap-2">
             <Filter className="w-4 h-4" /> Bộ lọc
           </Button>
