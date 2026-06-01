@@ -291,8 +291,14 @@ const SellerCRM = () => {
                         )}>{r.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1" onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.detailId)}`)}>
-                          <Eye className="w-3.5 h-3.5" />Chi tiết đăng ký khai thác
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2"
+                          aria-label="Xem chi tiết đăng ký khai thác"
+                          onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.detailId)}`)}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
                         </Button>
                       </TableCell>
                     </TableRow>
