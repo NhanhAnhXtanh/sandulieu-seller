@@ -251,9 +251,8 @@ const SellerSandboxRegistrations = () => {
                   {r.productName} ({r.productCode})
                 </span>
                 {" · "}
-                <span>{r.colsSelected}/{r.colsTotal} cột</span>
-                {" · "}
                 <span>{r.days} ngày</span>
+
                 {" · "}
                 <span>{r.datasets}</span>
               </div>
