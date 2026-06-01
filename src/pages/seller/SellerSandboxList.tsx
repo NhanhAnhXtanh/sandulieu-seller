@@ -620,20 +620,6 @@ const SellerSandboxList = () => {
                   rows={3}
                 />
               </div>
-              <div>
-                <Label className="text-sm">Loại sandbox *</Label>
-                <RadioGroup
-                  value={formDialog.sandboxType}
-                  onValueChange={(v) => setFormDialog((prev) => ({ ...prev, sandboxType: v as SandboxType }))}
-                  className="flex flex-wrap gap-6 pt-2"
-                >
-                  {(["API", "Dữ liệu", "Phân tích dữ liệu"] as SandboxType[]).map((t) => (
-                    <label key={t} className="flex items-center gap-2 cursor-pointer">
-                      <RadioGroupItem value={t} /> <span className="text-sm">{t}</span>
-                    </label>
-                  ))}
-                </RadioGroup>
-              </div>
             </div>
           )}
 
