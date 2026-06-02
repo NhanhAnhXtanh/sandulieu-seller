@@ -207,7 +207,7 @@ const SellerContracts = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(c => {
+                  {pg.paged.map(c => {
                     const cfg = statusConfig[c.status];
                     return (
                       <TableRow key={c.id}>
@@ -228,9 +228,11 @@ const SellerContracts = () => {
                   })}
                 </TableBody>
               </Table>
+              <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
             </CardContent>
           </Card>
         </TabsContent>
+
 
         <TabsContent value="templates" className="mt-4">
           <Card>
