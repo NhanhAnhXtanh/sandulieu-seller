@@ -18,6 +18,7 @@ import {
   FileText, AlertTriangle, XCircle, RotateCcw
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 interface Experiment {
   id: string;
