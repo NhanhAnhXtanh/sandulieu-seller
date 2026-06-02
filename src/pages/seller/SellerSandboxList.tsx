@@ -27,6 +27,7 @@ import {
   Play,
   AlertTriangle,
   CircleStop,
+  Square,
   Database,
   PieChart as PieChartIcon,
   Activity,
