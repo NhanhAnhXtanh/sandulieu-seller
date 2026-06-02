@@ -139,7 +139,7 @@ const SellerInvoiceDetail = () => {
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground uppercase">
-                <User className="w-4 h-4" /> Bên mua (Khách hàng)
+                <User className="w-4 h-4" /> Khách hàng
               </div>
               <div className="space-y-1.5 text-sm">
                 <p className="font-semibold text-foreground text-base">{invoice.buyer}</p>
