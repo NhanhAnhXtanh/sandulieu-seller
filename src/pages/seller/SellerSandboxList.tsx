@@ -32,12 +32,13 @@ import {
   Activity,
   Search,
   Eye,
-  FileText,
+  ClipboardList,
   Pencil,
   Plus,
   Info,
   Shield,
   CheckCircle,
+  XCircle,
 } from "lucide-react";
 import {
   PieChart,
