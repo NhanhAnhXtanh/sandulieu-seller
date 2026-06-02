@@ -127,9 +127,9 @@ const STATUS_PILL: Record<SandboxStatus, string> = {
 };
 
 const FORMAT_PILL: Record<DataFormat, string> = {
-  API: "bg-info/15 text-info border-info/30",
+  API: "bg-success/15 text-success border-success/30",
   File: "bg-gold/15 text-gold border-gold/40",
-  DB: "bg-primary/10 text-primary border-primary/30",
+  DB: "bg-info/15 text-info border-info/30",
 };
 
 const PIE_COLORS = ["hsl(var(--info))", "hsl(var(--gold))", "hsl(var(--primary))"];
