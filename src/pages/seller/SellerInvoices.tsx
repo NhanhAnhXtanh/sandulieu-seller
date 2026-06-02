@@ -215,7 +215,7 @@ const SellerInvoices = () => {
           </h1>
           <p className="text-base text-muted-foreground mt-2">Tạo, xuất và quản lý hóa đơn GTGT cho các giao dịch dịch vụ dữ liệu</p>
         </div>
-        <Button className="gap-2" onClick={() => { setShowCreate(true); setCreateStep("info"); }}>
+        <Button className="gap-2" onClick={() => { resetCreate(); setShowCreate(true); }}>
           <Plus className="w-4 h-4" /> Lập hóa đơn
         </Button>
       </div>
