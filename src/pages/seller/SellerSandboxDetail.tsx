@@ -468,21 +468,32 @@ const SellerSandboxDetail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* End sandbox dialog */}
-      <Dialog open={endDialog} onOpenChange={setEndDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Kết thúc sandbox</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Bạn có chắc muốn kết thúc sandbox <span className="font-semibold text-foreground">{sandbox.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy và không thể hoàn tác.
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEndDialog(false)}>Hủy</Button>
-            <Button className="bg-destructive hover:bg-destructive/90" onClick={() => setEndDialog(false)}>Kết thúc</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* End sandbox dialog - same as list page (yêu cầu gõ YES) */}
+      <AlertDialog open={endDialog} onOpenChange={(open) => { if (!open) setStopConfirmText(""); setEndDialog(open); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận dừng sandbox</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc muốn dừng sandbox <span className="font-semibold text-foreground">{sandbox.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy và không thể hoàn tác.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label className="text-sm">Để xác nhận, nhập <span className="font-semibold text-foreground">YES</span> vào ô bên dưới</Label>
+            <Input value={stopConfirmText} onChange={(e) => setStopConfirmText(e.target.value)} placeholder="Gõ YES để xác nhận" />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setStopConfirmText("")}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); setEndDialog(false); setStopConfirmText(""); }}
+              disabled={stopConfirmText.trim().toUpperCase() !== "YES"}
+              className="bg-warning text-warning-foreground hover:bg-warning/90 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              Dừng hoạt động
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       {/* Xem lại đơn đăng ký */}
       <Dialog open={regDialog} onOpenChange={setRegDialog}>
