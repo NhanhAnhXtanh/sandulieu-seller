@@ -79,7 +79,7 @@ const sidebarGroups: SidebarGroup[] = [
     label: "TÀI CHÍNH",
     items: [
       { icon: Wallet, label: "Ví & Thanh toán", path: "/seller/wallet", badge: null },
-      { icon: Receipt, label: "Hóa đơn", path: "/seller/invoices", badge: null },
+      { icon: Receipt, label: "Hóa đơn GTGT", path: "/seller/invoices", badge: null },
     ],
   },
   {
