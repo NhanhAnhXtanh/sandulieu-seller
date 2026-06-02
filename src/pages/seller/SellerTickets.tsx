@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -115,6 +115,10 @@ const SellerTickets = () => {
   const [period, setPeriod] = useState(defaultPeriod());
   const [sort, setSort] = useState("Mới nhất");
   const [selectedId, setSelectedId] = useState<string>(ticketsSeed[0].id);
+  const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
+  const [replyText, setReplyText] = useState("");
+  const [replyAttachments, setReplyAttachments] = useState<{ name: string }[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => ticketsSeed.filter(t => {
     if (kind !== "all" && t.kind !== kind) return false;
@@ -362,7 +366,7 @@ const SellerTickets = () => {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Người xử lý</p>
-                  <p className="font-medium truncate">{selected.assignee}</p>
+                  <p className="font-medium truncate">Trần Thị Mai</p>
                 </div>
               </div>
             </div>
@@ -410,28 +414,69 @@ const SellerTickets = () => {
                 {/* Reply box */}
                 <div className="border rounded-lg p-3 space-y-3">
                   <div className="flex gap-4 border-b pb-2">
-                    <button className="text-sm font-semibold text-info border-b-2 border-info pb-1">Phản hồi</button>
-                    <button className="text-sm text-muted-foreground">Ghi chú nội bộ</button>
+                    <button
+                      type="button"
+                      onClick={() => setReplyTab("reply")}
+                      className={cn("text-sm pb-1", replyTab === "reply" ? "font-semibold text-info border-b-2 border-info" : "text-muted-foreground")}
+                    >Phản hồi</button>
+                    <button
+                      type="button"
+                      onClick={() => setReplyTab("note")}
+                      className={cn("text-sm pb-1", replyTab === "note" ? "font-semibold text-gold border-b-2 border-gold" : "text-muted-foreground")}
+                    >Ghi chú nội bộ</button>
                   </div>
-                  <Textarea placeholder="Nhập nội dung phản hồi..." rows={3} className="border-0 focus-visible:ring-0 p-0 resize-none" />
+                  <Textarea
+                    value={replyText}
+                    onChange={e => setReplyText(e.target.value)}
+                    placeholder={replyTab === "note" ? "Nhập ghi chú nội bộ (chỉ bên bán nhìn thấy)..." : "Nhập nội dung phản hồi..."}
+                    rows={3}
+                    className="border-0 focus-visible:ring-0 p-0 resize-none"
+                  />
+                  {replyAttachments.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {replyAttachments.map((a, i) => (
+                        <Badge key={i} variant="outline" className="gap-1 font-normal text-xs">
+                          <Paperclip className="w-3 h-3" /> {a.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Paperclip className="w-4 h-4 cursor-pointer hover:text-foreground" />
-                      <Smile className="w-4 h-4 cursor-pointer hover:text-foreground" />
-                      <ImageIcon className="w-4 h-4 cursor-pointer hover:text-foreground" />
-                      <AtSign className="w-4 h-4 cursor-pointer hover:text-foreground" />
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <input
+                        ref={fileRef} type="file" multiple className="hidden"
+                        onChange={e => {
+                          if (!e.target.files) return;
+                          const files = Array.from(e.target.files).map(f => ({ name: f.name }));
+                          setReplyAttachments(prev => [...prev, ...files]);
+                          if (fileRef.current) fileRef.current.value = "";
+                        }}
+                      />
+                      <button type="button" title="Đính kèm tệp" onClick={() => fileRef.current?.click()}><Paperclip className="w-4 h-4 hover:text-foreground" /></button>
+                      <button type="button" title="Chèn icon" onClick={() => setReplyText(t => t + " 🙂")}><Smile className="w-4 h-4 hover:text-foreground" /></button>
+                      <button type="button" title="Đính kèm ảnh" onClick={() => fileRef.current?.click()}><ImageIcon className="w-4 h-4 hover:text-foreground" /></button>
+                      <button type="button" title="Gắn thẻ người dùng" onClick={() => setReplyText(t => t + " @")}><AtSign className="w-4 h-4 hover:text-foreground" /></button>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm">Yêu cầu thêm thông tin</Button>
+                      {replyTab === "reply" && (
+                        <Button
+                          variant="outline" size="sm"
+                          onClick={() => { toast.success("Đã gửi yêu cầu bổ sung thông tin"); setReplyText(""); setReplyAttachments([]); }}
+                        >
+                          Yêu cầu thêm thông tin
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        className="bg-success text-success-foreground hover:bg-success/90 gap-1"
+                        className={cn("gap-1", replyTab === "note" ? "" : "bg-success text-success-foreground hover:bg-success/90")}
                         onClick={() => {
-                          toast.success("Đã gửi phản hồi");
-                          navigate(`/seller/tickets/${selected.id}`);
+                          if (!replyText.trim() && replyAttachments.length === 0) { toast.error("Nội dung trống"); return; }
+                          toast.success(replyTab === "note" ? "Đã lưu ghi chú nội bộ" : "Đã gửi phản hồi");
+                          setReplyText(""); setReplyAttachments([]);
+                          if (replyTab === "reply") navigate(`/seller/tickets/${selected.id}`);
                         }}
                       >
-                        Gửi phản hồi <ChevronDown className="w-3 h-3" />
+                        {replyTab === "note" ? "Lưu ghi chú" : <>Gửi phản hồi <ChevronDown className="w-3 h-3" /></>}
                       </Button>
                     </div>
                   </div>

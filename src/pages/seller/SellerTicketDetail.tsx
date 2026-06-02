@@ -16,7 +16,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake, CalendarIcon, Building2, User } from "lucide-react";
+import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake, CalendarIcon, Building2, User, Smile, Image as ImageIcon, AtSign, HelpCircle } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -26,14 +27,15 @@ import { ticketsSeed, TicketStatus } from "./SellerTickets";
 import { toast } from "sonner";
 
 type Attachment = { name: string; size: number };
-type Msg = { id: number; author: string; org?: string; role: "Bên mua" | "Bên bán"; date: string; content: string; attachments?: Attachment[] };
+type Msg = { id: number; author: string; org?: string; role: "Bên mua" | "Bên bán"; date: string; content: string; attachments?: Attachment[]; internal?: boolean };
+
+// Tài khoản seller đang đăng nhập (mock)
+const CURRENT_SELLER = { name: "Trần Thị Mai", org: "Sàn Dữ liệu Việt" };
 
 const initialMsgs: Msg[] = [
   { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", role: "Bên mua", date: "05/05/2026 09:30", content: "Chào shop, mình gọi API /credit-score thấy trả về 500 với một số mã DN cụ thể (mã 0312345678). Nhờ shop hỗ trợ kiểm tra giúp." },
   { id: 2, author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán", date: "05/05/2026 10:15", content: "Cảm ơn anh đã phản hồi. Bên em đang kiểm tra và sẽ cập nhật trong vòng 24h ạ." },
 ];
-
-const orgMembers = ["Trần Thị Mai", "Phạm Văn B", "Nguyễn Thị Hồng", "Lê Quốc Việt"];
 
 const statusBadge: Record<TicketStatus, string> = {
   "Mới": "bg-info text-info-foreground",
@@ -57,10 +59,11 @@ const SellerTicketDetail = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [priority, setPriority] = useState(ticket.priority);
   const [category, setCategory] = useState(ticket.category);
-  const [assignee, setAssignee] = useState(ticket.assignee === "Chưa phân công" ? "" : ticket.assignee);
+  const [assignee] = useState(CURRENT_SELLER.name);
   const [tags, setTags] = useState<string[]>(["Quan trọng"]);
   const [newTag, setNewTag] = useState("");
   const [showTxn, setShowTxn] = useState(false);
+  const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
 
   const closed = status === "Đóng" || status === "Hết hạn" || status === "Từ chối";
   const readonly = closed;
@@ -80,15 +83,27 @@ const SellerTicketDetail = () => {
 
   const handleSend = () => {
     if (!reply.trim() && attachments.length === 0) return;
+    const isNote = replyTab === "note";
     setMsgs(prev => [...prev, {
-      id: Date.now(), author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán",
+      id: Date.now(), author: CURRENT_SELLER.name, org: CURRENT_SELLER.org, role: "Bên bán",
       date: new Date().toLocaleString("vi-VN"), content: reply.trim(),
       attachments: attachments.length ? attachments : undefined,
+      internal: isNote,
     }]);
     setReply("");
     setAttachments([]);
+    if (!isNote && status === "Mới") setStatus("Đang xử lý");
+    toast.success(isNote ? "Đã lưu ghi chú nội bộ" : "Đã gửi phản hồi");
+  };
+
+  const requestMoreInfo = () => {
+    setMsgs(prev => [...prev, {
+      id: Date.now(), author: CURRENT_SELLER.name, org: CURRENT_SELLER.org, role: "Bên bán",
+      date: new Date().toLocaleString("vi-VN"),
+      content: "Để hỗ trợ chính xác, bên em cần thêm thông tin: mã giao dịch, thời điểm phát sinh lỗi và ảnh chụp màn hình (nếu có). Mong anh/chị bổ sung giúp em ạ.",
+    }]);
     if (status === "Mới") setStatus("Đang xử lý");
-    toast.success("Đã gửi phản hồi");
+    toast.success("Đã gửi yêu cầu bổ sung thông tin");
   };
 
   const handleClose = () => {
@@ -176,12 +191,13 @@ const SellerTicketDetail = () => {
           <CardHeader><CardTitle className="text-lg">Trao đổi</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             {msgs.map(m => (
-              <div key={m.id} className={`p-3 rounded-lg border-l-4 ${m.role === "Bên bán" ? "border-info bg-info/5" : "border-muted bg-muted/30"}`}>
+              <div key={m.id} className={`p-3 rounded-lg border-l-4 ${m.internal ? "border-gold bg-gold/5" : m.role === "Bên bán" ? "border-info bg-info/5" : "border-muted bg-muted/30"}`}>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold flex items-center gap-2">
                     {m.author}
                     {m.org && <span className="text-xs font-normal text-muted-foreground"> · {m.org}</span>}
                     <span className="text-xs font-normal text-muted-foreground"> · {m.role}</span>
+                    {m.internal && <Badge variant="outline" className="text-[10px] border-gold text-gold">Ghi chú nội bộ</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground">{m.date}</p>
                 </div>
@@ -198,9 +214,20 @@ const SellerTicketDetail = () => {
               </div>
             ))}
             {!readonly && (
-              <div className="space-y-2 pt-3 border-t">
-                <Label>Phản hồi bên mua</Label>
-                <Textarea rows={3} value={reply} onChange={e => setReply(e.target.value)} placeholder="Nhập nội dung phản hồi..." />
+              <div className="border rounded-lg p-3 space-y-3">
+                <Tabs value={replyTab} onValueChange={(v) => setReplyTab(v as "reply" | "note")}>
+                  <TabsList>
+                    <TabsTrigger value="reply">Phản hồi</TabsTrigger>
+                    <TabsTrigger value="note">Ghi chú nội bộ</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                <Textarea
+                  rows={3}
+                  value={reply}
+                  onChange={e => setReply(e.target.value)}
+                  placeholder={replyTab === "note" ? "Nhập ghi chú nội bộ (chỉ bên bán nhìn thấy)..." : "Nhập nội dung phản hồi..."}
+                  className="border-0 focus-visible:ring-0 p-0 resize-none"
+                />
                 {attachments.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {attachments.map((a, i) => (
@@ -211,12 +238,24 @@ const SellerTicketDetail = () => {
                     ))}
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <input ref={fileRef} type="file" multiple className="hidden" onChange={e => { handleFiles(e.target.files); if (fileRef.current) fileRef.current.value = ""; }} />
-                  <Button variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}>
-                    <Paperclip className="w-4 h-4" /> Đính kèm
-                  </Button>
-                  <Button onClick={handleSend} className="gap-2"><Send className="w-4 h-4" /> Gửi phản hồi</Button>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 text-muted-foreground">
+                    <input ref={fileRef} type="file" multiple className="hidden" onChange={e => { handleFiles(e.target.files); if (fileRef.current) fileRef.current.value = ""; }} />
+                    <button type="button" onClick={() => fileRef.current?.click()} title="Đính kèm tệp"><Paperclip className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Chèn icon" onClick={() => setReply(r => r + " 🙂")}><Smile className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Đính kèm ảnh" onClick={() => fileRef.current?.click()}><ImageIcon className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Gắn thẻ người dùng" onClick={() => setReply(r => r + " @")}><AtSign className="w-4 h-4 hover:text-foreground" /></button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {replyTab === "reply" && (
+                      <Button variant="outline" size="sm" className="gap-1" onClick={requestMoreInfo}>
+                        <HelpCircle className="w-4 h-4" /> Yêu cầu thêm thông tin
+                      </Button>
+                    )}
+                    <Button size="sm" onClick={handleSend} className="gap-1">
+                      <Send className="w-4 h-4" /> {replyTab === "note" ? "Lưu ghi chú" : "Gửi phản hồi"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
@@ -224,6 +263,21 @@ const SellerTicketDetail = () => {
         </Card>
 
         <div className="space-y-4">
+          <Card>
+            <CardHeader><CardTitle className="text-base flex items-center gap-2"><UserCheck className="w-4 h-4" /> Người xử lý</CardTitle></CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center">
+                  <User className="w-5 h-5 text-info" />
+                </div>
+                <div>
+                  <p className="font-medium">{assignee}</p>
+                  <p className="text-xs text-muted-foreground">{CURRENT_SELLER.org} · Tài khoản đang đăng nhập</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
 
           <Card>
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><TagIcon className="w-4 h-4" /> Tag & Phân loại</CardTitle></CardHeader>
