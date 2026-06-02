@@ -274,7 +274,11 @@ const SellerAuctions = () => {
         {filtered.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">Không có phiên đấu giá nào</div>
         )}
+        {filtered.length > 0 && (
+          <Card><TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} className="border-t-0" /></Card>
+        )}
       </div>
+
 
       {/* Note about rules */}
       <div className="text-center text-sm text-muted-foreground">
