@@ -59,10 +59,11 @@ const SellerTicketDetail = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [priority, setPriority] = useState(ticket.priority);
   const [category, setCategory] = useState(ticket.category);
-  const [assignee, setAssignee] = useState(ticket.assignee === "Chưa phân công" ? "" : ticket.assignee);
+  const [assignee] = useState(CURRENT_SELLER.name);
   const [tags, setTags] = useState<string[]>(["Quan trọng"]);
   const [newTag, setNewTag] = useState("");
   const [showTxn, setShowTxn] = useState(false);
+  const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
 
   const closed = status === "Đóng" || status === "Hết hạn" || status === "Từ chối";
   const readonly = closed;
