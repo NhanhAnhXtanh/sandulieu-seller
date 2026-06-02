@@ -71,6 +71,7 @@ const SellerAuctions = () => {
 
   let filtered = filter === "all" ? auctions : auctions.filter(a => a.status === filter);
   if (onlyMine) filtered = filtered.filter(a => a.isOwner);
+  const pg = usePagination(filtered);
 
   const counts: Record<string, number> = {
     all: auctions.length,
