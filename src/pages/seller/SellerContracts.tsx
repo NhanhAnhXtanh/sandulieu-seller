@@ -139,6 +139,9 @@ const SellerContracts = () => {
     const matchStatus = statusFilter === "all" || c.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const pg = usePagination(filtered);
+  const tplPg = usePagination(contractTemplates);
+
 
   return (
     <div className="space-y-6">
