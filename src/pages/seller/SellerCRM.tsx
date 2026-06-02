@@ -258,9 +258,9 @@ const SellerCRM = () => {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="w-5 h-5" /> Danh sách đăng ký khai thác
+                <FileText className="w-5 h-5" /> Danh sách yêu cầu khai thác
               </CardTitle>
-              <CardDescription>Các đăng ký khai thác dữ liệu của {selectedCustomer.name}</CardDescription>
+              <CardDescription>Các yêu cầu khai thác dữ liệu của {selectedCustomer.name}</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -295,7 +295,7 @@ const SellerCRM = () => {
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2"
-                          aria-label="Xem chi tiết đăng ký khai thác"
+                          aria-label="Xem chi tiết yêu cầu khai thác"
                           onClick={() => goToDetail(`/seller/exploit-registrations?detail=${encodeURIComponent(r.detailId)}`)}
                         >
                           <Eye className="w-3.5 h-3.5" />
