@@ -329,7 +329,13 @@ const SellerSandboxRegistrations = () => {
             </CardContent>
           </Card>
         )}
+        {filtered.length > 0 && (
+          <Card>
+            <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} className="border-t-0" />
+          </Card>
+        )}
       </div>
+
 
       {/* Detail Dialog */}
       <Dialog open={detailDialog.open} onOpenChange={(open) => setDetailDialog(prev => ({ ...prev, open }))}>
