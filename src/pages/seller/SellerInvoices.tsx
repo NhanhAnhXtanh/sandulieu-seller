@@ -302,7 +302,7 @@ const SellerInvoices = () => {
         </Card>
       )}
 
-      <Card>
+      <Card ref={tableRef}>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
