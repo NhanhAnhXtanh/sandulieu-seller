@@ -308,7 +308,7 @@ const SellerInvoices = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="w-5 h-5" />
-              {fromOrder ? "Xuất hóa đơn từ đơn hàng" : "Tạo hóa đơn mới"}
+              {fromOrder ? "Xuất hóa đơn từ đơn hàng" : "Lập hóa đơn mới"}
             </DialogTitle>
           </DialogHeader>
 
