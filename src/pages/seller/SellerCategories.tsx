@@ -94,6 +94,8 @@ const SellerCategories = () => {
   const filteredTags = tags.filter(t =>
     t.name.toLowerCase().includes(tagSearch.toLowerCase())
   );
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged: pagedTags } = usePagination(filteredTags);
+
 
   return (
     <div className="space-y-6">
