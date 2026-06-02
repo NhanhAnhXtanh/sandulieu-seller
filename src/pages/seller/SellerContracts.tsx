@@ -250,7 +250,7 @@ const SellerContracts = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {contractTemplates.map(tpl => (
+                  {tplPg.paged.map(tpl => (
                     <TableRow key={tpl.id}>
                       <TableCell className="font-mono text-sm">{tpl.id}</TableCell>
                       <TableCell className="font-medium text-foreground">{tpl.name}</TableCell>
@@ -272,8 +272,10 @@ const SellerContracts = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={tplPg.page} pageSize={tplPg.pageSize} total={tplPg.total} totalPages={tplPg.totalPages} onPageChange={tplPg.setPage} onPageSizeChange={tplPg.setPageSize} />
             </CardContent>
           </Card>
+
         </TabsContent>
       </Tabs>
 
