@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from "@/components/ui/dialog";
@@ -239,6 +240,7 @@ const SellerValuation = () => {
     const matchStatus = statusFilter === "all" || r.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   return (
     <div className="space-y-6">
@@ -290,7 +292,7 @@ const SellerValuation = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {paged.map(r => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">{r.id}</TableCell>
                   <TableCell><div><p className="font-medium text-foreground text-sm">{r.datasetName}</p><p className="text-xs text-muted-foreground">{r.datasetCode}</p></div></TableCell>
@@ -310,6 +312,7 @@ const SellerValuation = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 

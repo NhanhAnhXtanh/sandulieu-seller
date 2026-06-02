@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
@@ -49,6 +50,7 @@ const SellerReviews = () => {
     const matchType = typeFilter === "all" || r.type === typeFilter;
     return matchSearch && matchType;
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const avgRating = reviews.filter(r => r.rating).reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.filter(r => r.rating).length;
 
@@ -103,7 +105,7 @@ const SellerReviews = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {paged.map(r => (
                 <TableRow key={r.id}>
                   <TableCell><Badge variant="outline" className="text-xs">{r.type}</Badge></TableCell>
                   <TableCell className="font-medium text-foreground text-sm">{r.author}</TableCell>
@@ -139,6 +141,7 @@ const SellerReviews = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 

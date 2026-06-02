@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
@@ -51,6 +52,7 @@ const CommentTable = ({ comments: initialComments }: { comments: Comment[] }) =>
     const q = searchQuery.toLowerCase();
     return r.content.toLowerCase().includes(q) || r.author.toLowerCase().includes(q) || r.target.toLowerCase().includes(q);
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const toggleVisibility = (id: string) => {
     setItems(prev => prev.map(r => r.id === id ? { ...r, status: r.status === "Hiển thị" ? "Ẩn" : "Hiển thị" } : r));
@@ -83,7 +85,7 @@ const CommentTable = ({ comments: initialComments }: { comments: Comment[] }) =>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {paged.map(r => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium text-foreground text-sm">{r.author}</TableCell>
                   <TableCell className="text-sm">{r.target}</TableCell>
@@ -109,6 +111,7 @@ const CommentTable = ({ comments: initialComments }: { comments: Comment[] }) =>
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 

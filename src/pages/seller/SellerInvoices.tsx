@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
@@ -169,6 +170,7 @@ const SellerInvoices = () => {
       return matchSearch && matchStatus && matchBuyer && matchType && matchPeriod;
     });
   }, [kpiMode, kpiSubset, searchQuery, statusFilter, buyerFilter, typeFilter, period]);
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const issued = invoices.filter(i => i.status === "Đã xuất").length;
   const pending = invoices.filter(i => i.status === "Chờ xuất").length;
@@ -322,7 +324,7 @@ const SellerInvoices = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(inv => (
+              {paged.map(inv => (
                 <TableRow key={inv.id}>
                   <TableCell className="font-mono text-sm">{inv.id}</TableCell>
                   <TableCell className="text-sm">{inv.orderId}</TableCell>
@@ -380,6 +382,7 @@ const SellerInvoices = () => {
               )}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 

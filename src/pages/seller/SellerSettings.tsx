@@ -19,6 +19,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -114,6 +115,7 @@ const BillingTab = () => {
     const q = searchQuery.toLowerCase();
     return p.bank.toLowerCase().includes(q) || p.accountName.toLowerCase().includes(q) || p.accountNumber.includes(q);
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const handleSave = () => {
     if (editItem) {
@@ -156,7 +158,7 @@ const BillingTab = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(p => (
+              {paged.map(p => (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium text-foreground">{p.bank}</TableCell>
                   <TableCell className="font-mono text-sm">{p.accountNumber}</TableCell>
@@ -173,6 +175,7 @@ const BillingTab = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </div>
 
         <Separator />
@@ -240,6 +243,7 @@ const InvoiceTab = () => {
     const q = searchQuery.toLowerCase();
     return p.name.toLowerCase().includes(q) || p.taxCode.includes(q) || p.email.toLowerCase().includes(q);
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const handleSave = () => {
     if (editItem) {
@@ -286,7 +290,7 @@ const InvoiceTab = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map(inv => (
+            {paged.map(inv => (
               <TableRow key={inv.id}>
                 <TableCell><Badge variant="outline" className="text-xs">{inv.type === "org" ? "Tổ chức" : "Cá nhân"}</Badge></TableCell>
                 <TableCell className="font-medium text-foreground">{inv.name}</TableCell>
@@ -304,6 +308,7 @@ const InvoiceTab = () => {
             ))}
           </TableBody>
         </Table>
+        <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
 
         <Separator />
         <div>
@@ -405,6 +410,7 @@ const SignatureTab = () => {
     const q = searchQuery.toLowerCase();
     return s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q) || s.serial.toLowerCase().includes(q);
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const handleSave = () => {
     if (editItem) {
@@ -452,7 +458,7 @@ const SignatureTab = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map(s => (
+            {paged.map(s => (
               <TableRow key={s.id}>
                 <TableCell><Badge variant="outline" className="text-xs">{s.type === "org" ? "Tổ chức" : "Cá nhân"}</Badge></TableCell>
                 <TableCell className="font-medium text-foreground">{s.name}</TableCell>
@@ -477,6 +483,7 @@ const SignatureTab = () => {
             ))}
           </TableBody>
         </Table>
+        <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
 
         <Separator />
         <div>

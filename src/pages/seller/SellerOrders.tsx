@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from "@/components/ui/dialog";
@@ -271,6 +272,7 @@ const SellerOrders = () => {
       }
     }
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const handleApprove = () => {
     if (approveTarget) {
@@ -454,7 +456,7 @@ const SellerOrders = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(order => {
+              {paged.map(order => {
                 const sc = statusConfig[order.status] || statusConfig["cancelled"];
                 return (
                   <TableRow key={order.id}>
@@ -498,6 +500,7 @@ const SellerOrders = () => {
               )}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 
