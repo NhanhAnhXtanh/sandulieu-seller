@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
@@ -16,11 +17,40 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
+import {
+  Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList
+} from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PeriodFilter, defaultPeriod, type PeriodValue } from "@/components/PeriodFilter";
-import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet, X } from "lucide-react";
+import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet, X, ScanLine, ChevronsUpDown, Loader2, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { invoices, statusConfig, type Invoice, type InvoiceStatus } from "@/data/invoices";
+import { invoices, sellerInfo, statusConfig, type Invoice, type InvoiceStatus } from "@/data/invoices";
+
+// Buyers in the seller's CRM (lookup by MST)
+type BuyerRecord = { taxCode: string; name: string; address: string; email: string; rep: string };
+const buyerDirectory: BuyerRecord[] = [
+  { taxCode: "0123456789", name: "CTCP Phân tích DL Việt", address: "123 Nguyễn Huệ, Q.1, TP.HCM", email: "ketoan@dlviet.vn", rep: "Nguyễn Văn An" },
+  { taxCode: "0301234567", name: "Ngân hàng ACB", address: "442 Nguyễn Thị Minh Khai, Q.3, TP.HCM", email: "invoice@acb.com.vn", rep: "Lê Thị Hồng" },
+  { taxCode: "0102345678", name: "FPT Data Services", address: "FPT Tower, Cầu Giấy, Hà Nội", email: "finance@fpt.com.vn", rep: "Phạm Minh Đức" },
+  { taxCode: "0100233583", name: "VPBank", address: "89 Láng Hạ, Đống Đa, Hà Nội", email: "invoice@vpbank.com.vn", rep: "Vũ Hoàng Nam" },
+  { taxCode: "0312345678", name: "Shopee Data Team", address: "Tòa nhà Etown, Q.Tân Bình, TP.HCM", email: "data@shopee.vn", rep: "Hoàng Văn Bình" },
+];
+
+// Paid orders awaiting invoice — selectable in step 2
+type PaidOrder = {
+  id: string; buyerTaxCode: string; type: Invoice["type"]; paidAt: string;
+  items: { name: string; unit: string; qty: number; unitPrice: number; suggestedVat: number }[];
+};
+const paidOrdersByBuyer: PaidOrder[] = [
+  { id: "ĐH-2026-021", buyerTaxCode: "0123456789", type: "Gói dữ liệu", paidAt: "12/05/2026", items: [{ name: "Dataset tín dụng SME Q2/2026", unit: "Gói", qty: 1, unitPrice: 52000000, suggestedVat: 8 }] },
+  { id: "ĐH-2026-024", buyerTaxCode: "0123456789", type: "Khai thác API", paidAt: "20/05/2026", items: [{ name: "API tra cứu lịch sử tín dụng (6 tháng)", unit: "Gói", qty: 1, unitPrice: 36000000, suggestedVat: 8 }] },
+  { id: "ĐH-2026-030", buyerTaxCode: "0301234567", type: "Phân tích dữ liệu", paidAt: "18/05/2026", items: [{ name: "Phân tích danh mục cho vay tiêu dùng", unit: "Dự án", qty: 1, unitPrice: 88000000, suggestedVat: 10 }] },
+  { id: "ĐH-2026-033", buyerTaxCode: "0102345678", type: "Gói dữ liệu", paidAt: "22/05/2026", items: [{ name: "Dataset bất động sản miền Bắc", unit: "Gói", qty: 1, unitPrice: 42000000, suggestedVat: 8 }] },
+  { id: "ĐH-2026-040", buyerTaxCode: "0100233583", type: "Khai thác API", paidAt: "25/05/2026", items: [{ name: "API thẩm định khách hàng vay (12 tháng)", unit: "Gói", qty: 1, unitPrice: 145000000, suggestedVat: 8 }] },
+  { id: "ĐH-2026-041", buyerTaxCode: "0312345678", type: "Gói dữ liệu", paidAt: "28/05/2026", items: [{ name: "Dataset hành vi mua sắm Q1/2026", unit: "Gói", qty: 1, unitPrice: 31000000, suggestedVat: 8 }] },
+];
+const formatVND = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 
 // KPI selection drives a strict subset (bypassing time filter)
 type KpiKey = "all" | "pending" | "issued" | "cancelled" | "totalValue";
