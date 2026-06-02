@@ -67,7 +67,7 @@ const SellerInvoices = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [buyerFilter, setBuyerFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [periodType, setPeriodType] = useState<PeriodType>("month");
+  const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
   const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [showCreate, setShowCreate] = useState(!!fromOrder);
