@@ -256,6 +256,10 @@ const SellerSandboxList = () => {
     return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q);
   });
 
+  const visibleSessions = sessions.filter((s) => statusFilter === "Tất cả" || s.status === statusFilter);
+  const sessionsPg = usePagination(visibleSessions);
+
+
   const exploitOptionsFor = (fmt: DataFormat): string[] => {
     if (fmt === "File") return ["Tải về", "Phân tích dữ liệu"];
     if (fmt === "DB") return ["Query", "Phân tích dữ liệu"];
