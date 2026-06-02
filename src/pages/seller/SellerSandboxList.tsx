@@ -100,18 +100,18 @@ const availableDatasets = [
 ];
 
 const initialSessions: SandboxSession[] = [
-  { code: "SBX-S-001", name: "Phân tích rủi ro tín dụng SME", status: "Đang hoạt động", format: "API", capacityGB: 80, usedPercent: 68, created: "03/04/2026", description: "Phân tích phân bố điểm tín dụng SME", datasets: ["DV-TCKT-001", "DV-DN-042"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-002", name: "Load test API credit report", status: "Đang hoạt động", format: "API", capacityGB: 60, usedPercent: 45, created: "02/04/2026", description: "Test hiệu năng API 10K user", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-003", name: "Validate schema CK v2.4", status: "Đã dừng", format: "DB", capacityGB: 40, usedPercent: 100, created: "01/04/2026", description: "So sánh schema v2.3 và v2.4", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-004", name: "Phân tích biến động tỷ giá", status: "Đang hoạt động", format: "DB", capacityGB: 50, usedPercent: 32, created: "04/04/2026", description: "Phân tích biến động 28 cặp tỷ giá", datasets: ["SP-TC-003"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-005", name: "Phân loại khách hàng VIP", status: "Đang hoạt động", format: "API", capacityGB: 70, usedPercent: 54, created: "05/04/2026", description: "Phân loại tập khách hàng tiềm năng", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-006", name: "Sandbox báo cáo CK realtime", status: "Sắp hết hạn", format: "API", capacityGB: 90, usedPercent: 88, created: "20/03/2026", description: "Báo cáo realtime CK", datasets: ["SP-TC-002"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-007", name: "Export dữ liệu DN theo ngành", status: "Đang hoạt động", format: "File", capacityGB: 30, usedPercent: 21, created: "06/04/2026", description: "Tải file dữ liệu DN", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-008", name: "Mô hình scoring tín dụng v3", status: "Đang hoạt động", format: "DB", capacityGB: 100, usedPercent: 76, created: "07/04/2026", description: "Huấn luyện mô hình scoring", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-009", name: "Thử nghiệm join CK + tỷ giá", status: "Sắp hết hạn", format: "DB", capacityGB: 60, usedPercent: 92, created: "18/03/2026", description: "Join 2 nguồn dữ liệu thị trường", datasets: ["SP-TC-002", "SP-TC-003"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-010", name: "Tải file lịch sử CK 5 năm", status: "Đã dừng", format: "File", capacityGB: 120, usedPercent: 100, created: "10/03/2026", description: "Tải bộ dữ liệu CK 2020-2025", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-011", name: "Phân tích tỷ giá theo phiên", status: "Chờ kiểm duyệt", format: "API", capacityGB: 50, usedPercent: null, created: "05/04/2026", description: "Thử nghiệm phân tích biến động tỷ giá", datasets: ["SP-TC-003"], securityChecklist: securityChecklistItems },
-  { code: "SBX-S-012", name: "Thử nghiệm join tín dụng DN", status: "Từ chối", format: "DB", capacityGB: 60, usedPercent: null, created: "05/04/2026", description: "Ghép dữ liệu tín dụng và DN", datasets: ["DV-TCKT-001", "DV-DN-042"], securityChecklist: securityChecklistItems.slice(0, 5), rejectReason: "Checklist bảo mật chưa đầy đủ" },
+  { code: "SBX00012", name: "Sandbox Dân cư", status: "Đang hoạt động", format: "API", capacityGB: 50, usedPercent: 45, created: "15/05/2026", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00011", name: "Sandbox Doanh nghiệp", status: "Đang hoạt động", format: "File", capacityGB: 100, usedPercent: 60, created: "10/05/2026", description: "Tải file dữ liệu doanh nghiệp toàn quốc", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00010", name: "Sandbox Đất đai", status: "Sắp hết hạn", format: "API", capacityGB: 200, usedPercent: 85, created: "05/05/2026", description: "Tra cứu thông tin thửa đất theo toạ độ", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
+  { code: "SBX00009", name: "Sandbox Hộ tịch", status: "Chờ kiểm duyệt", format: "DB", capacityGB: 20, usedPercent: null, created: "02/05/2026", description: "Truy vấn dữ liệu hộ tịch cho nghiệp vụ định danh", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00008", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", capacityGB: 80, usedPercent: null, created: "28/04/2026", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems.slice(0, 5), rejectReason: "Checklist bảo mật chưa đầy đủ" },
+  { code: "SBX00007", name: "Sandbox Giáo dục", status: "Đã dừng", format: "API", capacityGB: 30, usedPercent: 10, created: "18/04/2026", description: "Khai thác dữ liệu giáo dục công lập", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00006", name: "Sandbox Y tế", status: "Đang hoạt động", format: "API", capacityGB: 40, usedPercent: 50, created: "15/04/2026", description: "Phân tích chỉ số y tế cộng đồng", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00005", name: "Sandbox Giao thông", status: "Đang hoạt động", format: "File", capacityGB: 35, usedPercent: 30, created: "10/04/2026", description: "Tải file dữ liệu lưu lượng giao thông", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
+  { code: "SBX00004", name: "Sandbox Thuế", status: "Đang hoạt động", format: "API", capacityGB: 25, usedPercent: 35, created: "05/04/2026", description: "Tra cứu nghĩa vụ thuế doanh nghiệp", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
+  { code: "SBX00003", name: "Sandbox Hải quan", status: "Đang hoạt động", format: "File", capacityGB: 30, usedPercent: 42, created: "01/04/2026", description: "Bộ dữ liệu kim ngạch XNK theo tháng", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
+  { code: "SBX00002", name: "Sandbox Lao động", status: "Đang hoạt động", format: "API", capacityGB: 40, usedPercent: 58, created: "25/03/2026", description: "Khai thác dữ liệu thị trường lao động", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00001", name: "Sandbox Tư pháp", status: "Đang hoạt động", format: "DB", capacityGB: 30, usedPercent: 25, created: "20/03/2026", description: "Truy vấn dữ liệu lý lịch tư pháp", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
 ];
 
 const STATUS_DOT: Record<SandboxStatus, string> = {
@@ -140,18 +140,20 @@ const PIE_COLORS = ["hsl(var(--info))", "hsl(var(--gold))", "hsl(var(--primary))
 
 const lineData = {
   Tuần: [
-    { label: "T2", value: 120 }, { label: "T3", value: 152 }, { label: "T4", value: 138 },
-    { label: "T5", value: 174 }, { label: "T6", value: 190 }, { label: "T7", value: 96 }, { label: "CN", value: 64 },
+    { label: "T2", value: 120 }, { label: "T3", value: 185 }, { label: "T4", value: 240 },
+    { label: "T5", value: 210 }, { label: "T6", value: 320 }, { label: "T7", value: 280 }, { label: "CN", value: 295 },
   ],
   Tháng: [
-    { label: "Tuần 1", value: 820 }, { label: "Tuần 2", value: 940 },
-    { label: "Tuần 3", value: 1120 }, { label: "Tuần 4", value: 1280 },
+    { label: "Ngày 1", value: 280 }, { label: "Ngày 5", value: 340 },
+    { label: "Ngày 10", value: 420 }, { label: "Ngày 15", value: 460 },
+    { label: "Ngày 20", value: 540 }, { label: "Ngày 25", value: 620 },
+    { label: "Ngày 30", value: 720 },
   ],
   Năm: [
-    { label: "T1", value: 3200 }, { label: "T2", value: 2900 }, { label: "T3", value: 3450 },
-    { label: "T4", value: 3680 }, { label: "T5", value: 3520 }, { label: "T6", value: 3990 },
-    { label: "T7", value: 4120 }, { label: "T8", value: 4380 }, { label: "T9", value: 4520 },
-    { label: "T10", value: 4700 }, { label: "T11", value: 4880 }, { label: "T12", value: 5020 },
+    { label: "T1", value: 1200 }, { label: "T2", value: 1400 }, { label: "T3", value: 1800 },
+    { label: "T4", value: 2100 }, { label: "T5", value: 2400 }, { label: "T6", value: 2200 },
+    { label: "T7", value: 2800 }, { label: "T8", value: 3100 }, { label: "T9", value: 3400 },
+    { label: "T10", value: 3650 }, { label: "T11", value: 3900 }, { label: "T12", value: 4200 },
   ],
 };
 
@@ -251,11 +253,12 @@ const SellerSandboxList = () => {
     stopped: sessions.filter((s) => s.status === "Đã dừng").length,
   }), [sessions]);
 
+  // KPI hiển thị theo spec mockup (12/08/02/02). Bộ lọc bảng vẫn dùng counts thật.
   const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày" },
-    { key: "stopped", label: "Đã dừng", icon: StopCircle, value: counts.stopped, sub: "Ngừng hoạt động" },
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: 12, sub: "Bạn đã tạo" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: 8, sub: "Đang chạy" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: 2, sub: "Trong 7 ngày" },
+    { key: "stopped", label: "Đã dừng", icon: StopCircle, value: 2, sub: "Ngừng hoạt động" },
   ];
 
   // ---- Capacity banner ----
