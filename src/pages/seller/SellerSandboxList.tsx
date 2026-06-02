@@ -140,18 +140,20 @@ const PIE_COLORS = ["hsl(var(--info))", "hsl(var(--gold))", "hsl(var(--primary))
 
 const lineData = {
   Tuần: [
-    { label: "T2", value: 120 }, { label: "T3", value: 152 }, { label: "T4", value: 138 },
-    { label: "T5", value: 174 }, { label: "T6", value: 190 }, { label: "T7", value: 96 }, { label: "CN", value: 64 },
+    { label: "T2", value: 120 }, { label: "T3", value: 185 }, { label: "T4", value: 240 },
+    { label: "T5", value: 210 }, { label: "T6", value: 320 }, { label: "T7", value: 280 }, { label: "CN", value: 295 },
   ],
   Tháng: [
-    { label: "Tuần 1", value: 820 }, { label: "Tuần 2", value: 940 },
-    { label: "Tuần 3", value: 1120 }, { label: "Tuần 4", value: 1280 },
+    { label: "Ngày 1", value: 280 }, { label: "Ngày 5", value: 340 },
+    { label: "Ngày 10", value: 420 }, { label: "Ngày 15", value: 460 },
+    { label: "Ngày 20", value: 540 }, { label: "Ngày 25", value: 620 },
+    { label: "Ngày 30", value: 720 },
   ],
   Năm: [
-    { label: "T1", value: 3200 }, { label: "T2", value: 2900 }, { label: "T3", value: 3450 },
-    { label: "T4", value: 3680 }, { label: "T5", value: 3520 }, { label: "T6", value: 3990 },
-    { label: "T7", value: 4120 }, { label: "T8", value: 4380 }, { label: "T9", value: 4520 },
-    { label: "T10", value: 4700 }, { label: "T11", value: 4880 }, { label: "T12", value: 5020 },
+    { label: "T1", value: 1200 }, { label: "T2", value: 1400 }, { label: "T3", value: 1800 },
+    { label: "T4", value: 2100 }, { label: "T5", value: 2400 }, { label: "T6", value: 2200 },
+    { label: "T7", value: 2800 }, { label: "T8", value: 3100 }, { label: "T9", value: 3400 },
+    { label: "T10", value: 3650 }, { label: "T11", value: 3900 }, { label: "T12", value: 4200 },
   ],
 };
 
