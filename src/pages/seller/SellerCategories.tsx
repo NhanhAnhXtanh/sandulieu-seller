@@ -15,6 +15,7 @@ import {
 import {
   Tag, FolderTree, Plus, Pencil, Trash2, ChevronRight, ChevronDown, Search
 } from "lucide-react";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 // Tag data
 const initialTags = [
