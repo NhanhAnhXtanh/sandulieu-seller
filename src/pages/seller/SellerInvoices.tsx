@@ -21,7 +21,7 @@ import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, File
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-type InvoiceStatus = "Đã xuất" | "Chờ xuất" | "Nháp" | "Hủy";
+type InvoiceStatus = "Đã xuất" | "Chờ xuất" | "Nháp" | "Hủy" | "Điều chỉnh";
 
 interface Invoice {
   id: string;
@@ -34,10 +34,12 @@ interface Invoice {
   amount: string;
   tax: string;
   total: string;
+  totalNumber: number;
   date: string;
   status: InvoiceStatus;
   serial: string;
   note: string;
+  sent: boolean;
 }
 
 const statusConfig: Record<InvoiceStatus, string> = {
@@ -45,14 +47,16 @@ const statusConfig: Record<InvoiceStatus, string> = {
   "Chờ xuất": "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))]",
   "Nháp": "bg-muted text-muted-foreground",
   "Hủy": "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))]",
+  "Điều chỉnh": "bg-[hsl(var(--info))]/15 text-[hsl(var(--info))]",
 };
 
 const invoices: Invoice[] = [
-  { id: "HĐ-INV-001", orderId: "ĐH-2026-001", buyer: "CTCP Phân tích DL Việt", buyerTaxCode: "0123456789", buyerAddress: "123 Nguyễn Huệ, Q.1, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset tín dụng ngân hàng Q1/2026", unit: "Gói", qty: 1, price: "45.000.000 ₫", amount: "45.000.000 ₫" }], amount: "45.000.000 ₫", tax: "3.600.000 ₫", total: "48.600.000 ₫", date: "05/04/2026", status: "Đã xuất", serial: "AA/26E-0001234", note: "" },
-  { id: "HĐ-INV-002", orderId: "ĐH-2026-003", buyer: "Ngân hàng ACB", buyerTaxCode: "0301234567", buyerAddress: "442 Nguyễn Thị Minh Khai, Q.3, TP.HCM", type: "Khai thác API", items: [{ name: "API chỉ số thị trường CK realtime (12 tháng)", unit: "Gói", qty: 1, price: "120.000.000 ₫", amount: "120.000.000 ₫" }], amount: "120.000.000 ₫", tax: "9.600.000 ₫", total: "129.600.000 ₫", date: "04/04/2026", status: "Đã xuất", serial: "AA/26E-0001235", note: "" },
-  { id: "HĐ-INV-003", orderId: "ĐH-2026-005", buyer: "FPT Data Services", buyerTaxCode: "0102345678", buyerAddress: "FPT Tower, Cầu Giấy, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Dịch vụ phân tích dữ liệu BĐS TP.HCM", unit: "Dự án", qty: 1, price: "65.000.000 ₫", amount: "65.000.000 ₫" }], amount: "65.000.000 ₫", tax: "5.200.000 ₫", total: "70.200.000 ₫", date: "03/04/2026", status: "Chờ xuất", serial: "", note: "" },
-  { id: "HĐ-INV-004", orderId: "ĐG-2026-002", buyer: "Shopee Data Team", buyerTaxCode: "0312345678", buyerAddress: "Tòa nhà Etown, Q.Tân Bình, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset giao dịch TMĐT Q4/2025", unit: "Gói", qty: 1, price: "28.000.000 ₫", amount: "28.000.000 ₫" }], amount: "28.000.000 ₫", tax: "2.240.000 ₫", total: "30.240.000 ₫", date: "01/04/2026", status: "Đã xuất", serial: "AA/26E-0001236", note: "" },
-  { id: "HĐ-INV-005", orderId: "ĐH-2026-008", buyer: "Viettel Post", buyerTaxCode: "0104567890", buyerAddress: "Số 1 Giang Văn Minh, Ba Đình, Hà Nội", type: "Khai thác API", items: [{ name: "API dữ liệu logistics vận tải", unit: "Gói", qty: 1, price: "35.000.000 ₫", amount: "35.000.000 ₫" }], amount: "35.000.000 ₫", tax: "2.800.000 ₫", total: "37.800.000 ₫", date: "28/03/2026", status: "Hủy", serial: "", note: "Đơn hàng bị hủy" },
+  { id: "HĐ-INV-001", orderId: "ĐH-2026-001", buyer: "CTCP Phân tích DL Việt", buyerTaxCode: "0123456789", buyerAddress: "123 Nguyễn Huệ, Q.1, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset tín dụng ngân hàng Q1/2026", unit: "Gói", qty: 1, price: "45.000.000 ₫", amount: "45.000.000 ₫" }], amount: "45.000.000 ₫", tax: "3.600.000 ₫", total: "48.600.000 ₫", totalNumber: 48600000, date: "05/04/2026", status: "Đã xuất", serial: "AA/26E-0001234", note: "", sent: true },
+  { id: "HĐ-INV-002", orderId: "ĐH-2026-003", buyer: "Ngân hàng ACB", buyerTaxCode: "0301234567", buyerAddress: "442 Nguyễn Thị Minh Khai, Q.3, TP.HCM", type: "Khai thác API", items: [{ name: "API chỉ số thị trường CK realtime (12 tháng)", unit: "Gói", qty: 1, price: "120.000.000 ₫", amount: "120.000.000 ₫" }], amount: "120.000.000 ₫", tax: "9.600.000 ₫", total: "129.600.000 ₫", totalNumber: 129600000, date: "04/04/2026", status: "Đã xuất", serial: "AA/26E-0001235", note: "", sent: true },
+  { id: "HĐ-INV-003", orderId: "ĐH-2026-005", buyer: "FPT Data Services", buyerTaxCode: "0102345678", buyerAddress: "FPT Tower, Cầu Giấy, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Dịch vụ phân tích dữ liệu BĐS TP.HCM", unit: "Dự án", qty: 1, price: "65.000.000 ₫", amount: "65.000.000 ₫" }], amount: "65.000.000 ₫", tax: "5.200.000 ₫", total: "70.200.000 ₫", totalNumber: 70200000, date: "03/04/2026", status: "Chờ xuất", serial: "", note: "", sent: false },
+  { id: "HĐ-INV-004", orderId: "ĐG-2026-002", buyer: "Shopee Data Team", buyerTaxCode: "0312345678", buyerAddress: "Tòa nhà Etown, Q.Tân Bình, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset giao dịch TMĐT Q4/2025", unit: "Gói", qty: 1, price: "28.000.000 ₫", amount: "28.000.000 ₫" }], amount: "28.000.000 ₫", tax: "2.240.000 ₫", total: "30.240.000 ₫", totalNumber: 30240000, date: "01/04/2026", status: "Đã xuất", serial: "AA/26E-0001236", note: "", sent: false },
+  { id: "HĐ-INV-005", orderId: "ĐH-2026-008", buyer: "Viettel Post", buyerTaxCode: "0104567890", buyerAddress: "Số 1 Giang Văn Minh, Ba Đình, Hà Nội", type: "Khai thác API", items: [{ name: "API dữ liệu logistics vận tải", unit: "Gói", qty: 1, price: "35.000.000 ₫", amount: "35.000.000 ₫" }], amount: "35.000.000 ₫", tax: "2.800.000 ₫", total: "37.800.000 ₫", totalNumber: 37800000, date: "28/03/2026", status: "Hủy", serial: "", note: "Đơn hàng bị hủy", sent: false },
+  { id: "HĐ-INV-006", orderId: "ĐH-2026-010", buyer: "VPBank", buyerTaxCode: "0100233583", buyerAddress: "89 Láng Hạ, Đống Đa, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Báo cáo phân tích rủi ro tín dụng (điều chỉnh)", unit: "Dự án", qty: 1, price: "55.000.000 ₫", amount: "55.000.000 ₫" }], amount: "55.000.000 ₫", tax: "4.400.000 ₫", total: "59.400.000 ₫", totalNumber: 59400000, date: "26/03/2026", status: "Điều chỉnh", serial: "AA/26E-0001237", note: "Điều chỉnh giảm 5tr", sent: true },
 ];
 
 const SellerInvoices = () => {
