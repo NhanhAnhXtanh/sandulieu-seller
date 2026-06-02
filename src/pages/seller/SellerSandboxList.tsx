@@ -546,7 +546,7 @@ const SellerSandboxList = () => {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
-                                <Square className="w-4 h-4" fill="currentColor" />
+                                <Square className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
