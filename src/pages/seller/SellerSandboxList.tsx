@@ -646,60 +646,142 @@ const SellerSandboxList = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Xem đơn đăng ký - giống Bước 5 "Kiểm tra kết quả" của trang Tạo sandbox */}
+      {/* Xem đơn đăng ký - giống Bước 5 "Kiểm tra kết quả" của trang Tạo sandbox (5 bước) */}
       <Dialog open={regDialog.open} onOpenChange={(open) => setRegDialog((p) => ({ ...p, open }))}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Đơn đăng ký sandbox {regDialog.session?.code}</DialogTitle>
           </DialogHeader>
-          {regDialog.session && (
-            <div className="space-y-5">
-              {regDialog.session.status === "Từ chối" && regDialog.session.rejectReason && (
-                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 flex items-start gap-2">
-                  <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
-                  <div className="text-sm">
-                    <p className="font-semibold text-destructive">Lý do từ chối</p>
-                    <p className="text-foreground mt-0.5">{regDialog.session.rejectReason}</p>
+          {regDialog.session && (() => {
+            const s = regDialog.session;
+            const fmtLabel: Record<DataFormat, "File" | "Database" | "API"> = { File: "File", DB: "Database", API: "API" };
+            const dataFormat = fmtLabel[s.format];
+            const exploitMethod = dataFormat === "File" ? "Preview" : dataFormat === "Database" ? "Query" : "Call request";
+            const review = {
+              datasetFileName: "dang-ky-nguon-dataset.pdf",
+              licenseFileName: "giay-phep-dang-ky.pdf",
+              version: "v1.0",
+              fileAttachmentName: "du-lieu-dinh-kem.csv",
+              dbDemoLink: "postgres://demo.sandulieu.vn:5432/sandbox_demo",
+              apiType: "REST",
+              apiBaseUrl: "https://api.sandulieu.vn/sandbox/v1",
+              queryLimit: "1000",
+              dbConstraints: "Bắt buộc LIMIT ≤ 10000, chặn DROP/DELETE",
+              requestLimit: "10000",
+              rateNumber: "100",
+              rateUnit: "req/s",
+              storageNumber: String(s.capacityGB),
+              storageUnit: "GB",
+              concurrentSessions: "3",
+              totalSessions: "50",
+              trialDays: "30",
+              expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+              termsOfUse: "Tuân thủ Luật An toàn thông tin và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.",
+              dataSharingPolicy: "Dữ liệu chỉ phục vụ thử nghiệm nội bộ, không chia sẻ với bên thứ ba.",
+              usagePurpose: s.description,
+              exploitRestrictions: "Không sử dụng cho mục đích thương mại trong giai đoạn sandbox.",
+            };
+            const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
+              <tr className="border-b last:border-0">
+                <td className="py-2 pr-4 pl-3 text-sm text-muted-foreground w-1/3 align-top">{k}</td>
+                <td className="py-2 pr-3 text-sm text-foreground align-top">{v || <span className="text-muted-foreground italic">—</span>}</td>
+              </tr>
+            );
+            const FileLink = ({ name }: { name: string }) => (
+              <a href="#" className="inline-flex items-center gap-1 text-info hover:underline" onClick={(e) => { e.preventDefault(); toast.info(`Xem tệp: ${name}`); }}>
+                <FileTextIcon className="w-4 h-4" /> {name}
+              </a>
+            );
+            return (
+              <div className="space-y-6">
+                {s.status === "Từ chối" && s.rejectReason && (
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 flex items-start gap-2">
+                    <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                    <div className="text-sm">
+                      <p className="font-semibold text-destructive">Lý do từ chối</p>
+                      <p className="text-foreground mt-0.5">{s.rejectReason}</p>
+                    </div>
                   </div>
+                )}
+                <p className="text-sm text-muted-foreground">Nội dung đơn đăng ký sandbox đã gửi kiểm duyệt — tổng hợp từ 4 bước nhập liệu.</p>
+                <div>
+                  <h3 className="font-semibold mb-2 text-base">1. Thông tin chung</h3>
+                  <table className="w-full border rounded-lg overflow-hidden">
+                    <tbody>
+                      <Row k="Mã sandbox" v={s.code} />
+                      <Row k="Tên sandbox" v={s.name} />
+                      <Row k="Mô tả" v={s.description} />
+                      <Row k="Đăng ký nguồn Dataset" v={<FileLink name={review.datasetFileName} />} />
+                      <Row k="Giấy phép đăng ký" v={<FileLink name={review.licenseFileName} />} />
+                    </tbody>
+                  </table>
                 </div>
-              )}
-              <div>
-                <h3 className="font-semibold mb-2 text-sm">1. Thông tin chung</h3>
-                <table className="w-full border rounded-lg overflow-hidden">
-                  <tbody>
-                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground w-1/3">Mã sandbox</td><td className="py-2 px-3 text-sm">{regDialog.session.code}</td></tr>
-                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Tên sandbox</td><td className="py-2 px-3 text-sm">{regDialog.session.name}</td></tr>
-                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Mô tả</td><td className="py-2 px-3 text-sm">{regDialog.session.description}</td></tr>
-                    <tr><td className="py-2 px-3 text-sm text-muted-foreground">Ngày gửi</td><td className="py-2 px-3 text-sm">{regDialog.session.created}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-2 text-sm">2. Thông tin khai thác</h3>
-                <table className="w-full border rounded-lg overflow-hidden">
-                  <tbody>
-                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground w-1/3">Định dạng dữ liệu</td><td className="py-2 px-3 text-sm">{regDialog.session.format}</td></tr>
-                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Dung lượng đăng ký</td><td className="py-2 px-3 text-sm">{regDialog.session.capacityGB} GB</td></tr>
-                    <tr><td className="py-2 px-3 text-sm text-muted-foreground">Datasets</td><td className="py-2 px-3 text-sm">{regDialog.session.datasets.join(", ") || "—"}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-2 text-sm flex items-center gap-2"><Shield className="w-4 h-4" /> 3. Checklist bảo mật</h3>
-                <div className="border rounded-lg p-3 space-y-1.5">
-                  {securityChecklistItems.map((item) => {
-                    const checked = regDialog.session!.securityChecklist.includes(item);
-                    return (
-                      <div key={item} className="flex items-center gap-2 text-sm">
-                        {checked ? <CheckCircle className="w-4 h-4 text-success" /> : <XCircle className="w-4 h-4 text-muted-foreground" />}
-                        <span className={checked ? "text-foreground" : "text-muted-foreground"}>{item}</span>
-                      </div>
-                    );
-                  })}
+                <div>
+                  <h3 className="font-semibold mb-2 text-base">2. Thông tin khai thác</h3>
+                  <table className="w-full border rounded-lg overflow-hidden">
+                    <tbody>
+                      <Row k="Định dạng dữ liệu" v={dataFormat} />
+                      <Row k="Hình thức khai thác" v={exploitMethod} />
+                      <Row k="Phiên bản" v={review.version} />
+                      {dataFormat === "File" && <Row k="Dữ liệu đính kèm" v={<FileLink name={review.fileAttachmentName} />} />}
+                      {dataFormat === "Database" && <Row k="Database demo" v={<span className="break-all">{review.dbDemoLink}</span>} />}
+                      {dataFormat === "API" && (
+                        <>
+                          <Row k="Kiểu API" v={review.apiType} />
+                          <Row k="Base URL" v={review.apiBaseUrl} />
+                        </>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2 text-base">3. Chính sách khai thác</h3>
+                  <table className="w-full border rounded-lg overflow-hidden">
+                    <tbody>
+                      {dataFormat === "Database" && (
+                        <>
+                          <Row k="Giới hạn số lượng query" v={review.queryLimit} />
+                          <Row k="Ràng buộc an toàn" v={review.dbConstraints} />
+                        </>
+                      )}
+                      {dataFormat === "API" && (
+                        <>
+                          <Row k="Giới hạn số request" v={review.requestLimit} />
+                          <Row k="Giới hạn tốc độ" v={`${review.rateNumber} ${review.rateUnit}`} />
+                        </>
+                      )}
+                      <Row k="Dung lượng" v={`${review.storageNumber} ${review.storageUnit}`} />
+                      <Row k="Số phiên đồng thời" v={`${review.concurrentSessions} phiên`} />
+                      <Row k="Tổng số phiên" v={`${review.totalSessions} phiên`} />
+                      <Row k="Thời gian dùng thử" v={`${review.trialDays} ngày`} />
+                      <Row k="Chính sách hết hạn" v={review.expiryPolicy} />
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2 text-base">4. Điều khoản bảo mật</h3>
+                  <table className="w-full border rounded-lg overflow-hidden">
+                    <tbody>
+                      <Row k="Điều khoản sử dụng" v={review.termsOfUse} />
+                      <Row k="Chính sách chia sẻ dữ liệu" v={review.dataSharingPolicy} />
+                      <Row k="Mục đích sử dụng" v={review.usagePurpose} />
+                      <Row k="Hạn chế khai thác" v={review.exploitRestrictions} />
+                      <Row
+                        k="Checklist bảo mật"
+                        v={s.securityChecklist.length ? (
+                          <ul className="list-disc pl-5 space-y-0.5">
+                            {securityChecklistItems.filter((i) => s.securityChecklist.includes(i)).map((i) => (
+                              <li key={i}>{i}</li>
+                            ))}
+                          </ul>
+                        ) : ""}
+                      />
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
           <DialogFooter className="flex gap-2">
             <Button variant="outline" onClick={() => setRegDialog({ open: false, session: null })}>Đóng</Button>
             {regDialog.session?.status === "Từ chối" && (
@@ -717,6 +799,7 @@ const SellerSandboxList = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
 
       {/* Edit & Resubmit wizard (chỉ áp dụng cho sandbox "Từ chối") */}
