@@ -15,6 +15,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Upload, Download, DollarSign, Receipt, FileText, Search, Filter,
   Eye, CreditCard, QrCode, X, Wallet, ArrowDownToLine, ArrowUpFromLine
@@ -41,6 +42,8 @@ const SellerWallet = () => {
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [depositMethod, setDepositMethod] = useState("");
   const [selectedExpense, setSelectedExpense] = useState<typeof expenseList[0] | null>(null);
+  const incomePg = usePagination(incomeList);
+  const expensePg = usePagination(expenseList);
 
   return (
     <div className="space-y-6">
@@ -155,7 +158,7 @@ const SellerWallet = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {incomeList.map(item => (
+                  {incomePg.paged.map(item => (
                     <TableRow key={item.id}>
                       <TableCell className="font-mono text-sm">{item.id}</TableCell>
                       <TableCell>
@@ -172,6 +175,7 @@ const SellerWallet = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={incomePg.page} pageSize={incomePg.pageSize} total={incomeList.length} totalPages={incomePg.totalPages} onPageChange={incomePg.setPage} onPageSizeChange={incomePg.setPageSize} />
             </TabsContent>
 
             <TabsContent value="expense" className="space-y-4">
@@ -203,7 +207,7 @@ const SellerWallet = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {expenseList.map(item => (
+                  {expensePg.paged.map(item => (
                     <TableRow key={item.id} className="cursor-pointer" onClick={() => setSelectedExpense(item)}>
                       <TableCell className="font-mono text-sm">{item.id}</TableCell>
                       <TableCell className="text-sm">{item.bank}</TableCell>
@@ -224,6 +228,7 @@ const SellerWallet = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={expensePg.page} pageSize={expensePg.pageSize} total={expenseList.length} totalPages={expensePg.totalPages} onPageChange={expensePg.setPage} onPageSizeChange={expensePg.setPageSize} />
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -138,6 +139,7 @@ const SellerCRM = () => {
       }
     }
   }
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   return (
     <div className="space-y-8">
@@ -519,7 +521,7 @@ const SellerCRM = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(c => (
+                  {paged.map(c => (
                     <TableRow key={c.id} className="cursor-pointer" onClick={() => setSelectedCustomer(c)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -547,6 +549,7 @@ const SellerCRM = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
             </CardContent>
           </Card>
         </>
