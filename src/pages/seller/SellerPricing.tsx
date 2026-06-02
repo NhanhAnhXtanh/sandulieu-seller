@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from "@/components/ui/dialog";
@@ -186,6 +187,9 @@ const SellerPricing = () => {
 
   const retailProducts = allProducts.filter(p => p.productType === "retail");
 
+  const productsPg = usePagination(allProducts);
+  const packagesPg = usePagination(filteredPackages);
+
   return (
     <div className="space-y-8">
       <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
@@ -223,7 +227,7 @@ const SellerPricing = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {allProducts.map((p) => (
+              {productsPg.paged.map((p) => (
                 <TableRow key={p.code}>
                   <TableCell>
                     <div>
@@ -276,6 +280,7 @@ const SellerPricing = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={productsPg.page} pageSize={productsPg.pageSize} total={allProducts.length} totalPages={productsPg.totalPages} onPageChange={productsPg.setPage} onPageSizeChange={productsPg.setPageSize} />
         </CardContent>
       </Card>
 
@@ -318,7 +323,7 @@ const SellerPricing = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredPackages.map((pkg) => (
+              {packagesPg.paged.map((pkg) => (
                 <TableRow key={pkg.id}>
                   <TableCell>
                     <div>
@@ -379,6 +384,7 @@ const SellerPricing = () => {
               )}
             </TableBody>
           </Table>
+          <TablePagination page={packagesPg.page} pageSize={packagesPg.pageSize} total={filteredPackages.length} totalPages={packagesPg.totalPages} onPageChange={packagesPg.setPage} onPageSizeChange={packagesPg.setPageSize} />
         </CardContent>
       </Card>
 
