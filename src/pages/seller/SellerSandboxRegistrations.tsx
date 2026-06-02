@@ -116,6 +116,8 @@ const SellerSandboxRegistrations = () => {
     if (tab === "rejected") return registrations.filter(r => r.status === "Từ chối");
     return registrations;
   }, [registrations, tab]);
+  const pg = usePagination(filtered);
+
 
   const handleApprove = () => {
     if (!approveDialog.reg) return;
