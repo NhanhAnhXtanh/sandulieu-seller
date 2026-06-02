@@ -107,7 +107,7 @@ const initialSessions: SandboxSession[] = [
   { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", capacityGB: 100, usedPercent: 85, created: "10/05/2026", description: "Tải file dữ liệu doanh nghiệp toàn quốc", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
   { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", capacityGB: 200, usedPercent: null, created: "05/05/2026", description: "Tra cứu thông tin thửa đất theo toạ độ", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
   { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", capacityGB: 80, usedPercent: null, created: "28/04/2026", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems.slice(0, 5), rejectReason: "Checklist bảo mật chưa đầy đủ" },
-  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "API", capacityGB: 30, usedPercent: 10, created: "18/04/2026", description: "Khai thác dữ liệu giáo dục công lập", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", capacityGB: 30, usedPercent: 10, created: "18/04/2026", description: "Khai thác dữ liệu giáo dục công lập", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
 ];
 
 const STATUS_DOT: Record<SandboxStatus, string> = {
