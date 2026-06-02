@@ -33,6 +33,7 @@ import {
   Search,
   Eye,
   ClipboardList,
+  FileText as FileTextIcon,
   Pencil,
   Plus,
   Info,
