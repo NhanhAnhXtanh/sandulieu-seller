@@ -257,12 +257,11 @@ const SellerSandboxList = () => {
     stopped: sessions.filter((s) => s.status === "Đã dừng").length,
   }), [sessions]);
 
-  // KPI hiển thị theo spec mockup (12/08/02/02). Bộ lọc bảng vẫn dùng counts thật.
   const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: 12, sub: "Bạn đã tạo" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: 8, sub: "Đang chạy" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: 2, sub: "Trong 7 ngày" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: 2, sub: "Ngừng hoạt động" },
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động" },
   ];
 
   // ---- Capacity banner ----
