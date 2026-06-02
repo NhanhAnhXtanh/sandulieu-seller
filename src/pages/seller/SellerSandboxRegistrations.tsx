@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Eye, Check, X, Settings, ShieldCheck, Target, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type RegStatus = "Chờ duyệt" | "Từ chối";
 type OrgType = "Tổ chức" | "CQNN" | "Viện" | "Trường" | "Doanh nghiệp" | "Cá nhân";
