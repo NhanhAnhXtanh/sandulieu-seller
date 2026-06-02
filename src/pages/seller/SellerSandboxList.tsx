@@ -545,8 +545,8 @@ const SellerSandboxList = () => {
                         {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
-                                <CircleStop className="w-4 h-4" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
+                                <Square className="w-4 h-4" fill="currentColor" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
