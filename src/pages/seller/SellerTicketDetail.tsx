@@ -27,14 +27,15 @@ import { ticketsSeed, TicketStatus } from "./SellerTickets";
 import { toast } from "sonner";
 
 type Attachment = { name: string; size: number };
-type Msg = { id: number; author: string; org?: string; role: "Bên mua" | "Bên bán"; date: string; content: string; attachments?: Attachment[] };
+type Msg = { id: number; author: string; org?: string; role: "Bên mua" | "Bên bán"; date: string; content: string; attachments?: Attachment[]; internal?: boolean };
+
+// Tài khoản seller đang đăng nhập (mock)
+const CURRENT_SELLER = { name: "Trần Thị Mai", org: "Sàn Dữ liệu Việt" };
 
 const initialMsgs: Msg[] = [
   { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", role: "Bên mua", date: "05/05/2026 09:30", content: "Chào shop, mình gọi API /credit-score thấy trả về 500 với một số mã DN cụ thể (mã 0312345678). Nhờ shop hỗ trợ kiểm tra giúp." },
   { id: 2, author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán", date: "05/05/2026 10:15", content: "Cảm ơn anh đã phản hồi. Bên em đang kiểm tra và sẽ cập nhật trong vòng 24h ạ." },
 ];
-
-const orgMembers = ["Trần Thị Mai", "Phạm Văn B", "Nguyễn Thị Hồng", "Lê Quốc Việt"];
 
 const statusBadge: Record<TicketStatus, string> = {
   "Mới": "bg-info text-info-foreground",
