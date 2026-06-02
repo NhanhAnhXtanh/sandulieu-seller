@@ -201,6 +201,7 @@ const SellerSandboxDetail = () => {
   const [queryDetailDialog, setQueryDetailDialog] = useState<{ open: boolean; org: OrgQueryHistory | null }>({ open: false, org: null });
   const [regDialog, setRegDialog] = useState(false);
   const [endDialog, setEndDialog] = useState(false);
+  const [stopConfirmText, setStopConfirmText] = useState("");
   const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng">("Ngày");
 
   if (!sandbox) {
