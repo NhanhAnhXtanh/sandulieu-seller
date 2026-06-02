@@ -144,9 +144,12 @@ const exploitMethodFor = (fmt: DataFormat) =>
 
 const SellerSandboxNew = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editCode = searchParams.get("edit");
+  const isEdit = Boolean(editCode);
   const generatedCode = useMemo(
-    () => `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
-    [],
+    () => editCode ?? `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
+    [editCode],
   );
   const [form, setForm] = useState<FormState>(() => initialState(generatedCode));
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
