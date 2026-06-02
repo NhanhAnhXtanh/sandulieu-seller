@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -13,76 +22,64 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  Zap,
-  Code,
-  Plus,
-  Eye,
-  Pencil,
-  Trash2,
-  Square,
+  Layers,
+  Play,
+  AlertTriangle,
+  StopCircle,
+  Database,
+  PieChart as PieChartIcon,
+  Activity,
   Search,
+  Eye,
+  FileText,
+  Pencil,
+  Plus,
+  Info,
   Shield,
   CheckCircle,
-  Send,
-  HelpCircle,
 } from "lucide-react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RTooltip,
+} from "recharts";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { TablePagination, usePagination } from "@/components/TablePagination";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-type SandboxStatus = "Nháp" | "Chờ kiểm duyệt" | "Đang hoạt động" | "Từ chối" | "Đã kết thúc";
+type SandboxStatus = "Đang hoạt động" | "Sắp hết hạn" | "Chờ kiểm duyệt" | "Từ chối" | "Đã dừng";
+type DataFormat = "API" | "File" | "DB";
+type KpiKey = "total" | "active" | "expiring" | "stopped";
 
 interface SandboxSession {
   code: string;
-  status: SandboxStatus;
   name: string;
+  status: SandboxStatus;
+  format: DataFormat;
+  capacityGB: number;
+  usedPercent: number | null;
+  created: string; // dd/mm/yyyy
   description: string;
   datasets: string[];
-  budget: string;
-  queries: number;
-  created: string;
   securityChecklist: string[];
   rejectReason?: string;
 }
-
-const sandboxStatusStyles: Record<SandboxStatus, string> = {
-  Nháp: "bg-[hsl(210,80%,92%)] text-[hsl(210,80%,35%)]",
-  "Chờ kiểm duyệt": "bg-warning text-warning-foreground",
-  "Đang hoạt động": "bg-success text-success-foreground",
-  "Từ chối": "bg-destructive text-destructive-foreground",
-  "Đã kết thúc": "bg-muted text-muted-foreground",
-};
-
-const STATUS_TABS: Array<"Tất cả" | SandboxStatus> = [
-  "Tất cả",
-  "Nháp",
-  "Chờ kiểm duyệt",
-  "Đang hoạt động",
-  "Từ chối",
-  "Đã kết thúc",
-];
-
-const stats = [
-  { title: "Phiên đang hoạt động", value: 2, icon: Zap, color: "bg-gold" },
-  { title: "Queries test hôm nay", value: "2.656", icon: Code, color: "bg-info" },
-];
-
-const availableDatasets = [
-  { code: "DV-TCKT-001", name: "Báo cáo tín dụng DN toàn diện" },
-  { code: "DV-DN-042", name: "Dữ liệu doanh nghiệp toàn quốc" },
-  { code: "SP-TC-002", name: "Chỉ số thị trường CK realtime" },
-  { code: "SP-TC-003", name: "Dữ liệu tỷ giá 28 cặp" },
-  { code: "SP-TC-006", name: "Bộ DL lịch sử CK 2020-2025" },
-];
 
 const securityChecklistItems = [
   "Dữ liệu không rời nguồn",
@@ -94,99 +91,87 @@ const securityChecklistItems = [
   "Export kết quả cần approval",
 ];
 
-const initialSessions: SandboxSession[] = [
-  {
-    code: "SBX-S-001",
-    status: "Đang hoạt động",
-    name: "Phân tích rủi ro tín dụng SME",
-    description: "Phân tích phân bố điểm tín dụng SME theo ngành nghề",
-    datasets: ["DV-TCKT-001", "DV-DN-042"],
-    budget: "68%",
-    queries: 42,
-    created: "03/04/2026",
-    securityChecklist: securityChecklistItems,
-  },
-  {
-    code: "SBX-S-002",
-    status: "Đang hoạt động",
-    name: "Load test API credit report",
-    description: "Test hiệu năng API với 10K concurrent users",
-    datasets: ["DV-TCKT-001"],
-    budget: "45%",
-    queries: 2480,
-    created: "02/04/2026",
-    securityChecklist: securityChecklistItems,
-  },
-  {
-    code: "SBX-S-003",
-    status: "Đã kết thúc",
-    name: "Validate schema v2.4",
-    description: "So sánh schema v2.3 và v2.4",
-    datasets: ["SP-TC-006"],
-    budget: "100%",
-    queries: 128,
-    created: "01/04/2026",
-    securityChecklist: securityChecklistItems,
-  },
-  {
-    code: "SBX-S-004",
-    status: "Nháp",
-    name: "Test schema mới SP-TC-007",
-    description: "Kiểm tra schema sản phẩm mới trước khi publish",
-    datasets: ["SP-TC-002"],
-    budget: "0%",
-    queries: 0,
-    created: "04/04/2026",
-    securityChecklist: securityChecklistItems.slice(0, 4),
-  },
-  {
-    code: "SBX-S-005",
-    status: "Chờ kiểm duyệt",
-    name: "Phân tích tỷ giá theo phiên",
-    description: "Thử nghiệm phân tích biến động tỷ giá 28 cặp",
-    datasets: ["SP-TC-003"],
-    budget: "0%",
-    queries: 0,
-    created: "05/04/2026",
-    securityChecklist: securityChecklistItems,
-  },
-  {
-    code: "SBX-S-006",
-    status: "Từ chối",
-    name: "Thử nghiệm join dữ liệu tín dụng",
-    description: "Ghép dữ liệu tín dụng và danh sách DN",
-    datasets: ["DV-TCKT-001", "DV-DN-042"],
-    budget: "0%",
-    queries: 0,
-    created: "05/04/2026",
-    securityChecklist: securityChecklistItems.slice(0, 5),
-    rejectReason: "Checklist bảo mật chưa đầy đủ: thiếu chặn SELECT * và ghi NDAChain.",
-  },
+const availableDatasets = [
+  { code: "DV-TCKT-001", name: "Báo cáo tín dụng DN toàn diện" },
+  { code: "DV-DN-042", name: "Dữ liệu doanh nghiệp toàn quốc" },
+  { code: "SP-TC-002", name: "Chỉ số thị trường CK realtime" },
+  { code: "SP-TC-003", name: "Dữ liệu tỷ giá 28 cặp" },
+  { code: "SP-TC-006", name: "Bộ DL lịch sử CK 2020-2025" },
 ];
+
+const initialSessions: SandboxSession[] = [
+  { code: "SBX-S-001", name: "Phân tích rủi ro tín dụng SME", status: "Đang hoạt động", format: "API", capacityGB: 80, usedPercent: 68, created: "03/04/2026", description: "Phân tích phân bố điểm tín dụng SME", datasets: ["DV-TCKT-001", "DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-002", name: "Load test API credit report", status: "Đang hoạt động", format: "API", capacityGB: 60, usedPercent: 45, created: "02/04/2026", description: "Test hiệu năng API 10K user", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-003", name: "Validate schema CK v2.4", status: "Đã dừng", format: "DB", capacityGB: 40, usedPercent: 100, created: "01/04/2026", description: "So sánh schema v2.3 và v2.4", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-004", name: "Phân tích biến động tỷ giá", status: "Đang hoạt động", format: "DB", capacityGB: 50, usedPercent: 32, created: "04/04/2026", description: "Phân tích biến động 28 cặp tỷ giá", datasets: ["SP-TC-003"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-005", name: "Phân loại khách hàng VIP", status: "Đang hoạt động", format: "API", capacityGB: 70, usedPercent: 54, created: "05/04/2026", description: "Phân loại tập khách hàng tiềm năng", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-006", name: "Sandbox báo cáo CK realtime", status: "Sắp hết hạn", format: "API", capacityGB: 90, usedPercent: 88, created: "20/03/2026", description: "Báo cáo realtime CK", datasets: ["SP-TC-002"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-007", name: "Export dữ liệu DN theo ngành", status: "Đang hoạt động", format: "File", capacityGB: 30, usedPercent: 21, created: "06/04/2026", description: "Tải file dữ liệu DN", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-008", name: "Mô hình scoring tín dụng v3", status: "Đang hoạt động", format: "DB", capacityGB: 100, usedPercent: 76, created: "07/04/2026", description: "Huấn luyện mô hình scoring", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-009", name: "Thử nghiệm join CK + tỷ giá", status: "Sắp hết hạn", format: "DB", capacityGB: 60, usedPercent: 92, created: "18/03/2026", description: "Join 2 nguồn dữ liệu thị trường", datasets: ["SP-TC-002", "SP-TC-003"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-010", name: "Tải file lịch sử CK 5 năm", status: "Đã dừng", format: "File", capacityGB: 120, usedPercent: 100, created: "10/03/2026", description: "Tải bộ dữ liệu CK 2020-2025", datasets: ["SP-TC-006"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-011", name: "Phân tích tỷ giá theo phiên", status: "Chờ kiểm duyệt", format: "API", capacityGB: 50, usedPercent: null, created: "05/04/2026", description: "Thử nghiệm phân tích biến động tỷ giá", datasets: ["SP-TC-003"], securityChecklist: securityChecklistItems },
+  { code: "SBX-S-012", name: "Thử nghiệm join tín dụng DN", status: "Từ chối", format: "DB", capacityGB: 60, usedPercent: null, created: "05/04/2026", description: "Ghép dữ liệu tín dụng và DN", datasets: ["DV-TCKT-001", "DV-DN-042"], securityChecklist: securityChecklistItems.slice(0, 5), rejectReason: "Checklist bảo mật chưa đầy đủ" },
+];
+
+const STATUS_DOT: Record<SandboxStatus, string> = {
+  "Đang hoạt động": "bg-success",
+  "Sắp hết hạn": "bg-warning",
+  "Chờ kiểm duyệt": "bg-info",
+  "Từ chối": "bg-destructive",
+  "Đã dừng": "bg-muted-foreground",
+};
+
+const STATUS_PILL: Record<SandboxStatus, string> = {
+  "Đang hoạt động": "bg-success/15 text-success border-success/30",
+  "Sắp hết hạn": "bg-warning/15 text-warning border-warning/40",
+  "Chờ kiểm duyệt": "bg-info/15 text-info border-info/30",
+  "Từ chối": "bg-destructive/15 text-destructive border-destructive/30",
+  "Đã dừng": "bg-muted text-muted-foreground border-border",
+};
+
+const FORMAT_PILL: Record<DataFormat, string> = {
+  API: "bg-info/15 text-info border-info/30",
+  File: "bg-gold/15 text-gold border-gold/40",
+  DB: "bg-primary/10 text-primary border-primary/30",
+};
+
+const PIE_COLORS = ["hsl(var(--info))", "hsl(var(--gold))", "hsl(var(--primary))"];
+
+const lineData = {
+  Tuần: [
+    { label: "T2", value: 120 }, { label: "T3", value: 152 }, { label: "T4", value: 138 },
+    { label: "T5", value: 174 }, { label: "T6", value: 190 }, { label: "T7", value: 96 }, { label: "CN", value: 64 },
+  ],
+  Tháng: [
+    { label: "Tuần 1", value: 820 }, { label: "Tuần 2", value: 940 },
+    { label: "Tuần 3", value: 1120 }, { label: "Tuần 4", value: 1280 },
+  ],
+  Năm: [
+    { label: "T1", value: 3200 }, { label: "T2", value: 2900 }, { label: "T3", value: 3450 },
+    { label: "T4", value: 3680 }, { label: "T5", value: 3520 }, { label: "T6", value: 3990 },
+    { label: "T7", value: 4120 }, { label: "T8", value: 4380 }, { label: "T9", value: 4520 },
+    { label: "T10", value: 4700 }, { label: "T11", value: 4880 }, { label: "T12", value: 5020 },
+  ],
+};
 
 const SellerSandboxList = () => {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<SandboxSession[]>(initialSessions);
-  const [statusFilter, setStatusFilter] = useState<"Tất cả" | SandboxStatus>("Tất cả");
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; code: string; name: string }>({
-    open: false,
-    code: "",
-    name: "",
-  });
-  const [stopDialog, setStopDialog] = useState<{ open: boolean; code: string; name: string }>({
-    open: false,
-    code: "",
-    name: "",
-  });
+  const [activeKpi, setActiveKpi] = useState<KpiKey>("total");
+  const [search, setSearch] = useState("");
+  const [statusDropdown, setStatusDropdown] = useState<string>("Tất cả");
+  const [formatDropdown, setFormatDropdown] = useState<string>("Tất cả");
+  const [chartRange, setChartRange] = useState<"Tuần" | "Tháng" | "Năm">("Tháng");
+  const [stopDialog, setStopDialog] = useState<{ open: boolean; code: string; name: string }>({ open: false, code: "", name: "" });
 
+  // ----- Edit & resubmit wizard state (chỉ cho "Từ chối") -----
   type SandboxType = "API" | "Dữ liệu" | "Phân tích dữ liệu";
-  type DataFormat = "File" | "DB" | "API";
-
   interface FormState {
     open: boolean;
-    mode: "create" | "edit";
     step: 1 | 2 | 3 | 4;
     code: string;
+    editingCode: string | null;
     name: string;
     description: string;
     sandboxType: SandboxType;
@@ -207,188 +192,108 @@ const SellerSandboxList = () => {
     usagePurpose: string;
     exploitRestrictions: string;
     securityChecklist: string[];
-    editingCode: string | null;
   }
-
-  const generateNextCode = () => {
-    const nums = sessions.map((s) => parseInt(s.code.replace(/\D/g, ""), 10)).filter((n) => !isNaN(n));
-    const next = (nums.length ? Math.max(...nums) : 0) + 1;
-    return `SBX-S-${String(next).padStart(3, "0")}`;
-  };
-
-  const emptyForm = (): Omit<FormState, "open" | "mode" | "editingCode" | "code"> => ({
-    step: 1,
-    name: "",
-    description: "",
-    sandboxType: "Dữ liệu",
-    dataFormat: "API",
-    exploitMethod: "API Call",
-    version: "v1.0",
-    datasets: [],
-    requestLimit: "10000",
-    rateLimit: "100 req/s",
-    storageLimit: "5 GB",
-    concurrentSessions: "3",
-    userLimit: "5",
-    trialDuration: "30 ngày",
-    autoRenew: false,
-    expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
-    termsOfUse: "",
-    dataSharingPolicy: "",
-    usagePurpose: "",
-    exploitRestrictions: "",
+  const emptyForm = (): Omit<FormState, "open" | "editingCode" | "code"> => ({
+    step: 1, name: "", description: "", sandboxType: "Dữ liệu", dataFormat: "API",
+    exploitMethod: "API Call", version: "v1.0", datasets: [], requestLimit: "10000",
+    rateLimit: "100 req/s", storageLimit: "5 GB", concurrentSessions: "3", userLimit: "5",
+    trialDuration: "30 ngày", autoRenew: false, expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+    termsOfUse: "", dataSharingPolicy: "", usagePurpose: "", exploitRestrictions: "",
     securityChecklist: [...securityChecklistItems],
   });
-
-  const [formDialog, setFormDialog] = useState<FormState>({
-    open: false,
-    mode: "create",
-    code: "",
-    editingCode: null,
-    ...emptyForm(),
-  });
-
+  const [formDialog, setFormDialog] = useState<FormState>({ open: false, code: "", editingCode: null, ...emptyForm() });
   const [datasetSearch, setDatasetSearch] = useState("");
-
   const filteredDatasets = availableDatasets.filter((d) => {
     if (!datasetSearch.trim()) return true;
     const q = datasetSearch.toLowerCase();
     return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q);
   });
-
-  const visibleSessions = sessions.filter((s) => statusFilter === "Tất cả" || s.status === statusFilter);
-  const sessionsPg = usePagination(visibleSessions);
-
-
-  const exploitOptionsFor = (fmt: DataFormat): string[] => {
-    if (fmt === "File") return ["Tải về", "Phân tích dữ liệu"];
-    if (fmt === "DB") return ["Query", "Phân tích dữ liệu"];
-    return ["API Call", "Phân tích dữ liệu"];
-  };
-
-  const openCreateDialog = () => {
-    setFormDialog({
-      open: true,
-      mode: "create",
-      code: generateNextCode(),
-      editingCode: null,
-      ...emptyForm(),
-    });
-    setDatasetSearch("");
-  };
+  const exploitOptionsFor = (fmt: DataFormat) =>
+    fmt === "File" ? ["Tải về", "Phân tích dữ liệu"] : fmt === "DB" ? ["Query", "Phân tích dữ liệu"] : ["API Call", "Phân tích dữ liệu"];
 
   const openEditDialog = (s: SandboxSession) => {
     setFormDialog({
-      open: true,
-      mode: "edit",
-      code: s.code,
-      editingCode: s.code,
-      ...emptyForm(),
-      name: s.name,
-      description: s.description,
-      datasets: s.datasets,
-      securityChecklist: s.securityChecklist,
+      open: true, code: s.code, editingCode: s.code, ...emptyForm(),
+      name: s.name, description: s.description, datasets: s.datasets, securityChecklist: s.securityChecklist,
+      dataFormat: s.format, exploitMethod: exploitOptionsFor(s.format)[0],
     });
     setDatasetSearch("");
   };
-
-  const goStep = (delta: number) => {
-    setFormDialog((prev) => {
-      const next = Math.min(4, Math.max(1, prev.step + delta)) as 1 | 2 | 3 | 4;
-      return { ...prev, step: next };
-    });
-  };
-
-  const handleSave = (asDraft: boolean) => {
-    if (!formDialog.name.trim()) {
-      toast.error("Vui lòng nhập tên phiên sandbox");
-      setFormDialog((prev) => ({ ...prev, step: 1 }));
-      return;
-    }
-    if (formDialog.datasets.length === 0) {
-      toast.error("Vui lòng chọn ít nhất 1 dataset");
-      setFormDialog((prev) => ({ ...prev, step: 2 }));
-      return;
-    }
-
-    if (formDialog.mode === "create") {
-      const newSession: SandboxSession = {
-        code: formDialog.code,
-        status: asDraft ? "Nháp" : "Chờ kiểm duyệt",
-        name: formDialog.name,
-        description: formDialog.description,
-        datasets: formDialog.datasets,
-        budget: "0%",
-        queries: 0,
-        created: new Date().toLocaleDateString("vi-VN"),
-        securityChecklist: formDialog.securityChecklist,
-      };
-      setSessions((prev) => [...prev, newSession]);
-      toast.success(asDraft ? "Đã lưu nháp phiên sandbox" : "Đã gửi phiên sandbox để kiểm duyệt");
-    } else {
-      setSessions((prev) =>
-        prev.map((s) => {
-          if (s.code !== formDialog.editingCode) return s;
-          const shouldResubmit = !asDraft && (s.status === "Nháp" || s.status === "Từ chối");
-          return {
-            ...s,
-            name: formDialog.name,
-            description: formDialog.description,
-            datasets: formDialog.datasets,
-            securityChecklist: formDialog.securityChecklist,
-            status: shouldResubmit ? ("Chờ kiểm duyệt" as SandboxStatus) : s.status,
-            rejectReason: shouldResubmit ? undefined : s.rejectReason,
-          };
-        }),
-      );
-      const edited = sessions.find((s) => s.code === formDialog.editingCode);
-      const willResubmit = !asDraft && edited && (edited.status === "Nháp" || edited.status === "Từ chối");
-      toast.success(willResubmit ? "Đã gửi lại phiên sandbox để kiểm duyệt" : "Đã cập nhật phiên sandbox");
-    }
-    setFormDialog((prev) => ({ ...prev, open: false }));
-  };
-
-  const handleSubmitForReview = (code: string) => {
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.code === code ? { ...s, status: "Chờ kiểm duyệt" as SandboxStatus, rejectReason: undefined } : s,
-      ),
-    );
-    toast.success("Đã gửi phiên sandbox để kiểm duyệt");
+  const toggleDataset = (code: string) =>
+    setFormDialog((p) => ({ ...p, datasets: p.datasets.includes(code) ? p.datasets.filter((c) => c !== code) : [...p.datasets, code] }));
+  const toggleSecurityItem = (item: string) =>
+    setFormDialog((p) => ({ ...p, securityChecklist: p.securityChecklist.includes(item) ? p.securityChecklist.filter((i) => i !== item) : [...p.securityChecklist, item] }));
+  const goStep = (delta: number) =>
+    setFormDialog((p) => ({ ...p, step: Math.min(4, Math.max(1, p.step + delta)) as 1 | 2 | 3 | 4 }));
+  const handleResubmit = () => {
+    if (!formDialog.name.trim()) { toast.error("Vui lòng nhập tên sandbox"); setFormDialog((p) => ({ ...p, step: 1 })); return; }
+    if (formDialog.datasets.length === 0) { toast.error("Vui lòng chọn ít nhất 1 dataset"); setFormDialog((p) => ({ ...p, step: 2 })); return; }
+    setSessions((prev) => prev.map((s) => s.code !== formDialog.editingCode ? s : {
+      ...s, name: formDialog.name, description: formDialog.description, datasets: formDialog.datasets,
+      securityChecklist: formDialog.securityChecklist, format: formDialog.dataFormat,
+      status: "Chờ kiểm duyệt" as SandboxStatus, rejectReason: undefined,
+    }));
+    toast.success("Đã gửi lại yêu cầu kiểm duyệt");
+    setFormDialog((p) => ({ ...p, open: false }));
   };
 
   const handleStop = () => {
-    setSessions((prev) =>
-      prev.map((s) => (s.code === stopDialog.code ? { ...s, status: "Đã kết thúc" as SandboxStatus } : s)),
-    );
+    setSessions((prev) => prev.map((s) => s.code === stopDialog.code ? { ...s, status: "Đã dừng" as SandboxStatus } : s));
     setStopDialog({ open: false, code: "", name: "" });
-    toast.success("Đã kết thúc phiên sandbox");
+    toast.success("Đã dừng sandbox");
   };
 
-  const handleDelete = () => {
-    setSessions((prev) => prev.filter((s) => s.code !== deleteDialog.code));
-    setDeleteDialog({ open: false, code: "", name: "" });
-    toast.success("Đã xóa phiên sandbox");
-  };
+  // ---- KPI counts ----
+  const counts = useMemo(() => ({
+    total: sessions.length,
+    active: sessions.filter((s) => s.status === "Đang hoạt động").length,
+    expiring: sessions.filter((s) => s.status === "Sắp hết hạn").length,
+    stopped: sessions.filter((s) => s.status === "Đã dừng").length,
+  }), [sessions]);
 
-  const toggleDataset = (code: string) => {
-    setFormDialog((prev) => ({
-      ...prev,
-      datasets: prev.datasets.includes(code) ? prev.datasets.filter((c) => c !== code) : [...prev.datasets, code],
-    }));
-  };
+  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string }[] = [
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày" },
+    { key: "stopped", label: "Đã dừng", icon: StopCircle, value: counts.stopped, sub: "Ngừng hoạt động" },
+  ];
 
-  const toggleSecurityItem = (item: string) => {
-    setFormDialog((prev) => ({
-      ...prev,
-      securityChecklist: prev.securityChecklist.includes(item)
-        ? prev.securityChecklist.filter((i) => i !== item)
-        : [...prev.securityChecklist, item],
-    }));
-  };
+  // ---- Capacity banner ----
+  const usedGB = 680;
+  const totalGB = 1024;
+  const usedPct = Math.round((usedGB / totalGB) * 100);
+
+  // ---- Pie data ----
+  const formatCounts = useMemo(() => {
+    const c = { API: 0, File: 0, DB: 0 } as Record<DataFormat, number>;
+    sessions.forEach((s) => { c[s.format] += 1; });
+    return c;
+  }, [sessions]);
+  const pieData = [
+    { name: "API", value: formatCounts.API },
+    { name: "File", value: formatCounts.File },
+    { name: "Database", value: formatCounts.DB },
+  ];
+
+  // ---- Filtered table ----
+  const filteredSessions = useMemo(() => {
+    let list = sessions;
+    if (activeKpi === "active") list = list.filter((s) => s.status === "Đang hoạt động");
+    else if (activeKpi === "expiring") list = list.filter((s) => s.status === "Sắp hết hạn");
+    else if (activeKpi === "stopped") list = list.filter((s) => s.status === "Đã dừng");
+    if (statusDropdown !== "Tất cả") list = list.filter((s) => s.status === statusDropdown);
+    if (formatDropdown !== "Tất cả") list = list.filter((s) => s.format === formatDropdown);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter((s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q));
+    }
+    return list;
+  }, [sessions, activeKpi, statusDropdown, formatDropdown, search]);
+
+  const pg = usePagination(filteredSessions);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -402,227 +307,378 @@ const SellerSandboxList = () => {
         </Button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardContent className="p-5 flex items-start justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">{stat.title}</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{stat.value}</p>
-              </div>
-              <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center`}>
-                <stat.icon className="w-5 h-5 text-primary-foreground" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Status filter tabs */}
-      <div className="flex flex-wrap gap-2">
-        {STATUS_TABS.map((tab) => {
-          const count = tab === "Tất cả" ? sessions.length : sessions.filter((s) => s.status === tab).length;
-          const active = statusFilter === tab;
+      {/* Dashboard – Lớp 1: KPI cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpiCards.map((k) => {
+          const active = activeKpi === k.key;
+          const Icon = k.icon;
           return (
             <button
-              key={tab}
+              key={k.key}
               type="button"
-              onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                active
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-foreground border-border hover:bg-muted"
+              onClick={() => setActiveKpi(k.key)}
+              className={`relative text-left rounded-lg border bg-card p-5 transition-all hover:shadow-md ${
+                active ? "border-primary ring-1 ring-primary/30" : "border-border"
               }`}
             >
-              {tab} <span className="opacity-70">({count})</span>
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">{k.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-1">{String(k.value).padStart(2, "0")}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{k.sub}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+              </div>
+              {active && <div className="absolute left-3 right-3 bottom-0 h-1 rounded-t bg-primary" />}
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-3">
-        {sessionsPg.paged.map((session) => {
-          const canDelete =
-            session.status === "Đã kết thúc" || session.status === "Nháp" || session.status === "Từ chối";
-          const canStop = session.status === "Đang hoạt động";
-          const canEdit =
-            session.status === "Nháp" || session.status === "Từ chối" || session.status === "Đang hoạt động";
-          const canSubmit = session.status === "Nháp" || session.status === "Từ chối";
-          return (
-            <Card key={session.code}>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-sm text-muted-foreground">{session.code}</span>
-                    <Badge className={sandboxStatusStyles[session.status]}>{session.status}</Badge>
-                  </div>
-                  <p className="font-semibold text-foreground">{session.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Datasets: {session.datasets.join(", ")} · {session.queries} queries · Tạo {session.created}
-                  </p>
-                  {session.status === "Từ chối" && session.rejectReason && (
-                    <p className="text-sm text-destructive mt-1">Lý do từ chối: {session.rejectReason}</p>
-                  )}
+      {/* Dashboard – Lớp 2: Capacity banner */}
+      <Card>
+        <CardContent className="p-5 flex items-center gap-5">
+          <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Database className="w-6 h-6" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-base font-semibold text-foreground">Tổng dung lượng đang sử dụng</p>
+              <p className="text-sm text-muted-foreground">{usedGB} GB / 1 TB · {usedPct}%</p>
+            </div>
+            <div className="flex items-baseline gap-3 mt-1">
+              <p className="text-3xl font-bold text-foreground">{usedGB} GB</p>
+              <p className="text-sm text-muted-foreground">{counts.total} sandbox</p>
+            </div>
+            <Progress value={usedPct} className="mt-3 h-2" />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Dashboard – Lớp 3: 2 charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Pie */}
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <PieChartIcon className="w-4 h-4 text-primary" />
+              <p className="text-base font-semibold text-foreground">Phân bố khai thác</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="w-44 h-44 relative">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieData} dataKey="value" innerRadius={50} outerRadius={75} paddingAngle={2}>
+                      {pieData.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i]} />
+                      ))}
+                    </Pie>
+                    <RTooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <p className="text-2xl font-bold text-foreground">{counts.total}</p>
+                  <p className="text-xs text-muted-foreground">sandbox</p>
                 </div>
-                <div className="flex items-center gap-1">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${session.code}`)}>
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Xem chi tiết</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  {canEdit && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Chỉnh sửa</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-                  {canSubmit && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => handleSubmitForReview(session.code)}>
-                            <Send className="w-4 h-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>{session.status === "Từ chối" ? "Gửi kiểm duyệt lại" : "Gửi kiểm duyệt"}</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-                  {canStop && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => setStopDialog({ open: true, code: session.code, name: session.name })}>
-                            <Square className="w-4 h-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Kết thúc phiên</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-                  {canDelete && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, code: session.code, name: session.name })}>
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Xóa</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-        {visibleSessions.length > 0 && (
-          <Card>
-            <TablePagination page={sessionsPg.page} pageSize={sessionsPg.pageSize} total={sessionsPg.total} totalPages={sessionsPg.totalPages} onPageChange={sessionsPg.setPage} onPageSizeChange={sessionsPg.setPageSize} className="border-t-0" />
-          </Card>
-        )}
+              </div>
+              <ul className="flex-1 space-y-2">
+                {pieData.map((d, i) => (
+                  <li key={d.name} className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ background: PIE_COLORS[i] }} />
+                      {d.name}
+                    </span>
+                    <span className="font-semibold text-foreground">{d.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Line */}
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-primary" />
+                <p className="text-base font-semibold text-foreground">Lượt tương tác sandbox</p>
+              </div>
+              <div className="flex rounded-md border bg-muted/40 p-0.5">
+                {(["Tuần", "Tháng", "Năm"] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setChartRange(r)}
+                    className={`px-3 py-1 text-xs rounded transition-colors ${
+                      chartRange === r ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={lineData[chartRange]} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <RTooltip />
+                  <Line type="monotone" dataKey="value" stroke="hsl(var(--info))" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
+      {/* Filter bar */}
+      <Card>
+        <CardContent className="p-4 flex flex-col md:flex-row gap-3 md:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm theo tên sandbox…" className="pl-9" />
+          </div>
+          <Select value={statusDropdown} onValueChange={setStatusDropdown}>
+            <SelectTrigger className="w-full md:w-56"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Tất cả">Trạng thái: Tất cả</SelectItem>
+              {(["Đang hoạt động", "Sắp hết hạn", "Chờ kiểm duyệt", "Từ chối", "Đã dừng"] as SandboxStatus[]).map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={formatDropdown} onValueChange={setFormatDropdown}>
+            <SelectTrigger className="w-full md:w-56"><SelectValue placeholder="Loại khai thác" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Tất cả">Loại khai thác: Tất cả</SelectItem>
+              <SelectItem value="API">API</SelectItem>
+              <SelectItem value="File">File</SelectItem>
+              <SelectItem value="DB">DB</SelectItem>
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
 
+      {/* Table */}
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-14">STT</TableHead>
+                <TableHead>Mã sandbox</TableHead>
+                <TableHead>Tên sandbox</TableHead>
+                <TableHead>Hình thức</TableHead>
+                <TableHead>Dung lượng</TableHead>
+                <TableHead className="w-44">% đã dùng</TableHead>
+                <TableHead>Ngày tạo</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pg.paged.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center text-muted-foreground py-8">Không có sandbox phù hợp</TableCell>
+                </TableRow>
+              )}
+              {pg.paged.map((s, idx) => (
+                <TableRow key={s.code}>
+                  <TableCell>{(pg.page - 1) * pg.pageSize + idx + 1}</TableCell>
+                  <TableCell className="font-medium">{s.code}</TableCell>
+                  <TableCell>{s.name}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={FORMAT_PILL[s.format]}>{s.format}</Badge>
+                  </TableCell>
+                  <TableCell>{s.capacityGB} GB</TableCell>
+                  <TableCell>
+                    {s.usedPercent === null ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Progress value={s.usedPercent} className="h-1.5 flex-1" />
+                        <span className="text-sm tabular-nums w-10 text-right">{s.usedPercent}%</span>
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>{s.created}</TableCell>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />
+                      {s.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-end gap-1">
+                      <TooltipProvider>
+                        {(s.status === "Chờ kiểm duyệt" || s.status === "Từ chối") && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/registrations`)}>
+                                <FileText className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Xem đơn đăng ký</TooltipContent>
+                          </Tooltip>
+                        )}
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${s.code}`)}>
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{s.status === "Đã dừng" ? "Xem lại" : "Xem chi tiết"}</TooltipContent>
+                        </Tooltip>
+                        {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn") && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => setStopDialog({ open: true, code: s.code, name: s.name })}>
+                                <StopCircle className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Dừng hoạt động</TooltipContent>
+                          </Tooltip>
+                        )}
+                        {s.status === "Từ chối" && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => openEditDialog(s)}>
+                                <Pencil className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Chỉnh sửa & gửi lại</TooltipContent>
+                          </Tooltip>
+                        )}
+                      </TooltipProvider>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
+        </CardContent>
+      </Card>
 
-      {/* Create/Edit Dialog - 4 step wizard */}
-      <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((prev) => ({ ...prev, open }))}>
+      {/* Quy ước thao tác */}
+      <Card>
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Info className="w-4 h-4 text-info" />
+            <p className="text-base font-semibold text-foreground">Quy ước thao tác</p>
+          </div>
+          <p className="text-sm text-muted-foreground mb-3">Bảng tham chiếu các nút thao tác hiển thị theo từng trạng thái của sandbox.</p>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead>Thao tác khả dụng</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {[
+                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
+                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
+                { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }] },
+                { status: "Từ chối" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }, { icon: Pencil, label: "Chỉnh sửa & gửi lại" }] },
+                { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
+              ].map((row) => (
+                <TableRow key={row.status}>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[row.status]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[row.status]}`} />
+                      {row.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {row.actions.map(({ icon: Icon, label }) => (
+                        <span key={label} className="inline-flex items-center gap-1.5 text-sm">
+                          <span className="w-7 h-7 rounded border bg-muted/40 flex items-center justify-center">
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Stop dialog */}
+      <AlertDialog open={stopDialog.open} onOpenChange={(open) => setStopDialog((p) => ({ ...p, open }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận dừng sandbox</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc muốn dừng sandbox <span className="font-semibold text-foreground">{stopDialog.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={handleStop} className="bg-warning text-warning-foreground hover:bg-warning/90">Dừng hoạt động</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit & Resubmit wizard (chỉ áp dụng cho sandbox "Từ chối") */}
+      <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((p) => ({ ...p, open }))}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{formDialog.mode === "create" ? "Tạo sandbox" : "Chỉnh sửa sandbox"}</DialogTitle>
+            <DialogTitle>Chỉnh sửa & gửi lại sandbox</DialogTitle>
           </DialogHeader>
-
-          {/* Stepper */}
           <div className="flex items-center justify-between gap-2 py-2">
-            {[
-              { n: 1, label: "Thông tin chung" },
-              { n: 2, label: "Thông tin khai thác" },
-              { n: 3, label: "Chính sách khai thác" },
-              { n: 4, label: "Điều kiện & Bảo mật" },
-            ].map((s, idx) => (
+            {[{ n: 1, label: "Thông tin chung" }, { n: 2, label: "Thông tin khai thác" }, { n: 3, label: "Chính sách khai thác" }, { n: 4, label: "Điều kiện & Bảo mật" }].map((s, idx) => (
               <div key={s.n} className="flex items-center gap-2 flex-1">
                 <button
                   type="button"
-                  onClick={() => setFormDialog((prev) => ({ ...prev, step: s.n as 1 | 2 | 3 | 4 }))}
+                  onClick={() => setFormDialog((p) => ({ ...p, step: s.n as 1 | 2 | 3 | 4 }))}
                   className={`w-8 h-8 rounded-full text-sm font-semibold flex items-center justify-center shrink-0 ${
-                    formDialog.step === s.n
-                      ? "bg-primary text-primary-foreground"
-                      : formDialog.step > s.n
-                        ? "bg-success text-success-foreground"
-                        : "bg-muted text-muted-foreground"
+                    formDialog.step === s.n ? "bg-primary text-primary-foreground"
+                      : formDialog.step > s.n ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"
                   }`}
-                >
-                  {s.n}
-                </button>
-                <span
-                  className={`text-xs hidden md:block ${formDialog.step === s.n ? "font-semibold text-foreground" : "text-muted-foreground"}`}
-                >
-                  {s.label}
-                </span>
+                >{s.n}</button>
+                <span className={`text-xs hidden md:block ${formDialog.step === s.n ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
                 {idx < 3 && <div className="flex-1 h-px bg-border" />}
               </div>
             ))}
           </div>
 
-          {/* Step 1: Thông tin chung */}
           {formDialog.step === 1 && (
             <div className="space-y-4">
               <div>
                 <Label className="text-sm">Mã sandbox</Label>
                 <Input value={formDialog.code} disabled />
-                <p className="text-xs text-muted-foreground mt-1">Mã sandbox do hệ thống tự sinh.</p>
               </div>
               <div>
                 <Label className="text-sm">Tên sandbox *</Label>
-                <Input
-                  value={formDialog.name}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder="VD: Phân tích rủi ro tín dụng SME"
-                />
+                <Input value={formDialog.name} onChange={(e) => setFormDialog((p) => ({ ...p, name: e.target.value }))} />
               </div>
               <div>
                 <Label className="text-sm">Mô tả</Label>
-                <Textarea
-                  value={formDialog.description}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, description: e.target.value }))}
-                  placeholder="Mô tả mục đích sandbox phục vụ"
-                  rows={3}
-                />
+                <Textarea value={formDialog.description} onChange={(e) => setFormDialog((p) => ({ ...p, description: e.target.value }))} rows={3} />
               </div>
             </div>
           )}
 
-          {/* Step 2: Thông tin khai thác */}
           {formDialog.step === 2 && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm">Định dạng dữ liệu *</Label>
-                  <RadioGroup
-                    value={formDialog.dataFormat}
-                    onValueChange={(v) => {
-                      const fmt = v as DataFormat;
-                      setFormDialog((prev) => ({
-                        ...prev,
-                        dataFormat: fmt,
-                        exploitMethod: exploitOptionsFor(fmt)[0],
-                      }));
-                    }}
-                    className="flex flex-wrap gap-6 pt-2"
-                  >
+                  <RadioGroup value={formDialog.dataFormat} onValueChange={(v) => {
+                    const fmt = v as DataFormat;
+                    setFormDialog((p) => ({ ...p, dataFormat: fmt, exploitMethod: exploitOptionsFor(fmt)[0] }));
+                  }} className="flex flex-wrap gap-6 pt-2">
                     {(["File", "DB", "API"] as DataFormat[]).map((f) => (
                       <label key={f} className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value={f} /> <span className="text-sm">{f}</span>
@@ -632,11 +688,7 @@ const SellerSandboxList = () => {
                 </div>
                 <div>
                   <Label className="text-sm">Hình thức khai thác *</Label>
-                  <RadioGroup
-                    value={formDialog.exploitMethod}
-                    onValueChange={(v) => setFormDialog((prev) => ({ ...prev, exploitMethod: v }))}
-                    className="flex flex-wrap gap-6 pt-2"
-                  >
+                  <RadioGroup value={formDialog.exploitMethod} onValueChange={(v) => setFormDialog((p) => ({ ...p, exploitMethod: v }))} className="flex flex-wrap gap-6 pt-2">
                     {exploitOptionsFor(formDialog.dataFormat).map((opt) => (
                       <label key={opt} className="flex items-center gap-2 cursor-pointer">
                         <RadioGroupItem value={opt} /> <span className="text-sm">{opt}</span>
@@ -647,127 +699,50 @@ const SellerSandboxList = () => {
               </div>
               <div>
                 <Label className="text-sm">Phiên bản</Label>
-                <Input
-                  value={formDialog.version}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, version: e.target.value }))}
-                  placeholder="Phiên bản của sandbox mà bạn khởi tạo VD: v1.0"
-                />
+                <Input value={formDialog.version} onChange={(e) => setFormDialog((p) => ({ ...p, version: e.target.value }))} />
               </div>
-
               <div>
                 <Label className="text-sm mb-2 block">Datasets *</Label>
                 <div className="relative mb-2">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Tìm kiếm theo tên, mã dataset..."
-                    className="pl-9"
-                    value={datasetSearch}
-                    onChange={(e) => setDatasetSearch(e.target.value)}
-                  />
+                  <Input placeholder="Tìm kiếm dataset..." className="pl-9" value={datasetSearch} onChange={(e) => setDatasetSearch(e.target.value)} />
                 </div>
                 <div className="border rounded-lg p-3 space-y-1 max-h-48 overflow-y-auto">
                   {filteredDatasets.map((d) => (
-                    <label
-                      key={d.code}
-                      className="flex items-center gap-3 cursor-pointer py-1.5 px-1 rounded hover:bg-muted"
-                    >
-                      <Checkbox
-                        checked={formDialog.datasets.includes(d.code)}
-                        onCheckedChange={() => toggleDataset(d.code)}
-                      />
+                    <label key={d.code} className="flex items-center gap-3 cursor-pointer py-1.5 px-1 rounded hover:bg-muted">
+                      <Checkbox checked={formDialog.datasets.includes(d.code)} onCheckedChange={() => toggleDataset(d.code)} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium">{d.name}</p>
                         <p className="text-xs text-muted-foreground">{d.code}</p>
                       </div>
                     </label>
                   ))}
-                  {filteredDatasets.length === 0 && (
-                    <p className="text-sm text-muted-foreground text-center py-3">Không tìm thấy dataset</p>
-                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Step 3: Chính sách khai thác */}
           {formDialog.step === 3 && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm">Giới hạn request</Label>
-                  <Input
-                    value={formDialog.requestLimit}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, requestLimit: e.target.value }))}
-                    placeholder="VD: 10000 request/ngày"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm">Giới hạn tốc độ</Label>
-                  <Input
-                    value={formDialog.rateLimit}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, rateLimit: e.target.value }))}
-                    placeholder="VD: 100 req/s"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm">Dung lượng</Label>
-                  <Input
-                    value={formDialog.storageLimit}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, storageLimit: e.target.value }))}
-                    placeholder="VD: 5 GB"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm">Số phiên đồng thời</Label>
-                  <Input
-                    value={formDialog.concurrentSessions}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, concurrentSessions: e.target.value }))}
-                    placeholder="VD: 3"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm">Giới hạn người dùng</Label>
-                  <Input
-                    value={formDialog.userLimit}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, userLimit: e.target.value }))}
-                    placeholder="VD: 5 người"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm">Thời hạn dùng thử</Label>
-                  <Input
-                    value={formDialog.trialDuration}
-                    onChange={(e) => setFormDialog((prev) => ({ ...prev, trialDuration: e.target.value }))}
-                    placeholder="VD: 30 ngày"
-                  />
-                </div>
+                <div><Label className="text-sm">Giới hạn request</Label><Input value={formDialog.requestLimit} onChange={(e) => setFormDialog((p) => ({ ...p, requestLimit: e.target.value }))} /></div>
+                <div><Label className="text-sm">Giới hạn tốc độ</Label><Input value={formDialog.rateLimit} onChange={(e) => setFormDialog((p) => ({ ...p, rateLimit: e.target.value }))} /></div>
+                <div><Label className="text-sm">Dung lượng</Label><Input value={formDialog.storageLimit} onChange={(e) => setFormDialog((p) => ({ ...p, storageLimit: e.target.value }))} /></div>
+                <div><Label className="text-sm">Số phiên đồng thời</Label><Input value={formDialog.concurrentSessions} onChange={(e) => setFormDialog((p) => ({ ...p, concurrentSessions: e.target.value }))} /></div>
+                <div><Label className="text-sm">Giới hạn người dùng</Label><Input value={formDialog.userLimit} onChange={(e) => setFormDialog((p) => ({ ...p, userLimit: e.target.value }))} /></div>
+                <div><Label className="text-sm">Thời hạn dùng thử</Label><Input value={formDialog.trialDuration} onChange={(e) => setFormDialog((p) => ({ ...p, trialDuration: e.target.value }))} /></div>
               </div>
               <div className="flex items-center justify-between rounded-lg border p-3">
-                <div>
-                  <Label className="text-sm">Tự động gia hạn</Label>
-                  <p className="text-xs text-muted-foreground">Gia hạn phiên khi gần hết thời hạn dùng thử</p>
-                </div>
-                <Switch
-                  checked={formDialog.autoRenew}
-                  onCheckedChange={(c) => setFormDialog((prev) => ({ ...prev, autoRenew: c }))}
-                />
+                <div><Label className="text-sm">Tự động gia hạn</Label></div>
+                <Switch checked={formDialog.autoRenew} onCheckedChange={(c) => setFormDialog((p) => ({ ...p, autoRenew: c }))} />
               </div>
               <div>
                 <Label className="text-sm">Chính sách hết hạn</Label>
-                <Select
-                  value={formDialog.expiryPolicy}
-                  onValueChange={(v) => setFormDialog((prev) => ({ ...prev, expiryPolicy: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Chọn chính sách" />
-                  </SelectTrigger>
+                <Select value={formDialog.expiryPolicy} onValueChange={(v) => setFormDialog((p) => ({ ...p, expiryPolicy: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Khóa truy cập & lưu trữ kết quả 7 ngày">
-                      Khóa truy cập & lưu trữ kết quả 7 ngày
-                    </SelectItem>
-                    <SelectItem value="Khóa truy cập & xóa toàn bộ dữ liệu">
-                      Khóa truy cập & xóa toàn bộ dữ liệu
-                    </SelectItem>
+                    <SelectItem value="Khóa truy cập & lưu trữ kết quả 7 ngày">Khóa truy cập & lưu trữ kết quả 7 ngày</SelectItem>
+                    <SelectItem value="Khóa truy cập & xóa toàn bộ dữ liệu">Khóa truy cập & xóa toàn bộ dữ liệu</SelectItem>
                     <SelectItem value="Chuyển sang chế độ chỉ đọc">Chuyển sang chế độ chỉ đọc</SelectItem>
                   </SelectContent>
                 </Select>
@@ -775,63 +750,20 @@ const SellerSandboxList = () => {
             </div>
           )}
 
-          {/* Step 4: Điều kiện sử dụng & Bảo mật */}
           {formDialog.step === 4 && (
             <div className="space-y-4">
+              <div><Label className="text-sm">Điều khoản sử dụng</Label><Textarea value={formDialog.termsOfUse} onChange={(e) => setFormDialog((p) => ({ ...p, termsOfUse: e.target.value }))} rows={2} /></div>
+              <div><Label className="text-sm">Chính sách chia sẻ dữ liệu</Label><Textarea value={formDialog.dataSharingPolicy} onChange={(e) => setFormDialog((p) => ({ ...p, dataSharingPolicy: e.target.value }))} rows={2} /></div>
+              <div><Label className="text-sm">Mục đích sử dụng</Label><Textarea value={formDialog.usagePurpose} onChange={(e) => setFormDialog((p) => ({ ...p, usagePurpose: e.target.value }))} rows={2} /></div>
+              <div><Label className="text-sm">Hạn chế khai thác</Label><Textarea value={formDialog.exploitRestrictions} onChange={(e) => setFormDialog((p) => ({ ...p, exploitRestrictions: e.target.value }))} rows={2} /></div>
               <div>
-                <Label className="text-sm">Điều khoản sử dụng</Label>
-                <Textarea
-                  value={formDialog.termsOfUse}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, termsOfUse: e.target.value }))}
-                  rows={2}
-                  placeholder="Điều khoản người dùng phải tuân thủ khi sử dụng phiên sandbox"
-                />
-              </div>
-              <div>
-                <Label className="text-sm">Chính sách chia sẻ dữ liệu</Label>
-                <Textarea
-                  value={formDialog.dataSharingPolicy}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, dataSharingPolicy: e.target.value }))}
-                  rows={2}
-                  placeholder="Quy định về việc chia sẻ kết quả ra ngoài phiên sandbox"
-                />
-              </div>
-              <div>
-                <Label className="text-sm">Mục đích sử dụng</Label>
-                <Textarea
-                  value={formDialog.usagePurpose}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, usagePurpose: e.target.value }))}
-                  rows={2}
-                  placeholder="Mục đích khai thác dữ liệu trong phiên này"
-                />
-              </div>
-              <div>
-                <Label className="text-sm">Hạn chế khai thác</Label>
-                <Textarea
-                  value={formDialog.exploitRestrictions}
-                  onChange={(e) => setFormDialog((prev) => ({ ...prev, exploitRestrictions: e.target.value }))}
-                  rows={2}
-                  placeholder="Các hành vi/đối tượng dữ liệu bị hạn chế"
-                />
-              </div>
-              <div>
-                <Label className="text-sm mb-2 flex items-center gap-2">
-                  <Shield className="w-4 h-4" /> Checklist bảo mật
-                </Label>
+                <Label className="text-sm mb-2 flex items-center gap-2"><Shield className="w-4 h-4" /> Checklist bảo mật</Label>
                 <div className="border rounded-lg p-3 space-y-2">
                   {securityChecklistItems.map((item) => (
-                    <label
-                      key={item}
-                      className="flex items-center gap-3 cursor-pointer py-1 px-1 rounded hover:bg-muted"
-                    >
-                      <Checkbox
-                        checked={formDialog.securityChecklist.includes(item)}
-                        onCheckedChange={() => toggleSecurityItem(item)}
-                      />
+                    <label key={item} className="flex items-center gap-3 cursor-pointer py-1 px-1 rounded hover:bg-muted">
+                      <Checkbox checked={formDialog.securityChecklist.includes(item)} onCheckedChange={() => toggleSecurityItem(item)} />
                       <div className="flex items-center gap-2">
-                        <CheckCircle
-                          className={`w-3.5 h-3.5 shrink-0 ${formDialog.securityChecklist.includes(item) ? "text-success" : "text-muted-foreground"}`}
-                        />
+                        <CheckCircle className={`w-3.5 h-3.5 shrink-0 ${formDialog.securityChecklist.includes(item) ? "text-success" : "text-muted-foreground"}`} />
                         <span className="text-sm">{item}</span>
                       </div>
                     </label>
@@ -842,74 +774,16 @@ const SellerSandboxList = () => {
           )}
 
           <DialogFooter className="flex gap-2">
-            <Button variant="outline" onClick={() => setFormDialog((prev) => ({ ...prev, open: false }))}>
-              Hủy
-            </Button>
-            {formDialog.step > 1 && (
-              <Button variant="outline" onClick={() => goStep(-1)}>
-                Quay lại
-              </Button>
-            )}
+            <Button variant="outline" onClick={() => setFormDialog((p) => ({ ...p, open: false }))}>Hủy</Button>
+            {formDialog.step > 1 && <Button variant="outline" onClick={() => goStep(-1)}>Quay lại</Button>}
             {formDialog.step < 4 ? (
               <Button onClick={() => goStep(1)}>Tiếp theo</Button>
             ) : (
-              <>
-                <Button variant="secondary" onClick={() => handleSave(true)}>
-                  Lưu nháp
-                </Button>
-                <Button onClick={() => handleSave(false)}>
-                  {formDialog.mode === "create"
-                    ? "Gửi kiểm duyệt"
-                    : formDialog.editingCode &&
-                        sessions.find((s) => s.code === formDialog.editingCode)?.status === "Từ chối"
-                      ? "Gửi kiểm duyệt lại"
-                      : "Lưu & Gửi kiểm duyệt"}
-                </Button>
-              </>
+              <Button onClick={handleResubmit}>Gửi kiểm duyệt lại</Button>
             )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Stop Confirmation Dialog */}
-      <AlertDialog open={stopDialog.open} onOpenChange={(open) => setStopDialog((prev) => ({ ...prev, open }))}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Xác nhận kết thúc phiên</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bạn có chắc chắn muốn kết thúc phiên "{stopDialog.name}"? Sau khi kết thúc, phiên sandbox sẽ không thể
-              tiếp tục sử dụng.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction className="bg-warning text-warning-foreground hover:bg-warning/90" onClick={handleStop}>
-              Kết thúc phiên
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Delete Dialog */}
-      <AlertDialog open={deleteDialog.open} onOpenChange={(open) => setDeleteDialog((prev) => ({ ...prev, open }))}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Xác nhận xóa phiên sandbox</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bạn có chắc chắn muốn xóa phiên "{deleteDialog.name}"? Hành động này không thể hoàn tác.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handleDelete}
-            >
-              Xóa
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 };
