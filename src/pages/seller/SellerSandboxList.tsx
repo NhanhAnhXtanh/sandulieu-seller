@@ -244,10 +244,16 @@ const SellerSandboxList = () => {
   };
 
   const handleStop = () => {
+    if (stopConfirmText.trim().toUpperCase() !== "YES") {
+      toast.error("Vui lòng nhập đúng 'YES' để xác nhận dừng sandbox");
+      return;
+    }
     setSessions((prev) => prev.map((s) => s.code === stopDialog.code ? { ...s, status: "Đã dừng" as SandboxStatus } : s));
     setStopDialog({ open: false, code: "", name: "" });
+    setStopConfirmText("");
     toast.success("Đã dừng sandbox");
   };
+
 
   // ---- KPI counts ----
   const counts = useMemo(() => ({
