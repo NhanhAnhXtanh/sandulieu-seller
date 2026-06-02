@@ -259,10 +259,10 @@ const SellerSandboxList = () => {
   }), [sessions]);
 
   const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string; accent: string; iconBg: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo", accent: "border-primary/60 hover:border-primary", iconBg: "bg-primary/10 text-primary" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy", accent: "border-success/60 hover:border-success", iconBg: "bg-success/10 text-success" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày", accent: "border-warning/60 hover:border-warning", iconBg: "bg-warning/10 text-warning" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động", accent: "border-destructive/60 hover:border-destructive", iconBg: "bg-destructive/10 text-destructive" },
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo", accent: "border-primary", iconBg: "bg-primary/10 text-primary" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy", accent: "border-success", iconBg: "bg-success/10 text-success" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày", accent: "border-warning", iconBg: "bg-warning/10 text-warning" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động", accent: "border-destructive", iconBg: "bg-destructive/10 text-destructive" },
   ];
 
   // ---- Capacity banner ----
@@ -546,7 +546,7 @@ const SellerSandboxList = () => {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
-                                <Square className="w-4 h-4" fill="currentColor" />
+                                <Square className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
@@ -581,8 +581,8 @@ const SellerSandboxList = () => {
             </TableHeader>
             <TableBody>
               {[
-                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
-                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
+                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: Square, label: "Dừng hoạt động", color: "text-destructive" }] },
+                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: Square, label: "Dừng hoạt động", color: "text-destructive" }] },
                 { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký" }] },
                 { status: "Từ chối" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký (kèm Chỉnh sửa)" }] },
                 { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
@@ -596,10 +596,10 @@ const SellerSandboxList = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-3">
-                      {row.actions.map(({ icon: Icon, label }) => (
+                      {row.actions.map(({ icon: Icon, label, color }: any) => (
                         <span key={label} className="inline-flex items-center gap-1.5 text-sm">
                           <span className="w-7 h-7 rounded border bg-muted/40 flex items-center justify-center">
-                            <Icon className="w-3.5 h-3.5" />
+                            <Icon className={`w-3.5 h-3.5 ${color ?? ""}`} />
                           </span>
                           {label}
                         </span>
