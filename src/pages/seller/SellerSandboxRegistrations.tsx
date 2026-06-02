@@ -212,7 +212,7 @@ const SellerSandboxRegistrations = () => {
 
       {/* Card list */}
       <div className="space-y-3">
-        {filtered.map(r => {
+        {pg.paged.map(r => {
           const kyc = kycLine(r);
           return (
             <div
