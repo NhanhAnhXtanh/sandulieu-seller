@@ -172,7 +172,7 @@ const SellerInvoices = () => {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
-            <PeriodFilter type={periodType} value={period} onTypeChange={setPeriodType} onChange={setPeriod} />
+            <PeriodFilter value={period} onChange={setPeriod} />
           </div>
         </CardContent>
       </Card>
