@@ -61,7 +61,7 @@ const mockOrder = {
   id: "ORD-20260401-002",
   createdAt: "01/04/2026 09:24",
   status: "negotiating" as OrderStatus,
-  orderType: "Đặt mua qua đăng ký khai thác",
+  orderType: "Đặt mua qua yêu cầu khai thác",
   registrationCode: "DK-20260330-018",
   buyer: {
     name: "Ngân hàng TMCP Á Châu",
@@ -107,7 +107,7 @@ const mockOrder = {
     handoverDoc: "—",
   },
   timeline: [
-    { date: "01/04/2026 09:24", title: "Đăng ký khai thác được phê duyệt", done: true },
+    { date: "01/04/2026 09:24", title: "Yêu cầu khai thác được phê duyệt", done: true },
     { date: "01/04/2026 14:10", title: "Bên mua lập hợp đồng điện tử (v1)", done: true },
     { date: "02–03/04/2026",   title: "Hai bên thương thảo nội dung hợp đồng", done: true, current: true },
     { date: "—", title: "Ký hợp đồng điện tử bằng OTP", done: false },

@@ -59,7 +59,7 @@ const sidebarGroups: SidebarGroup[] = [
   {
     label: "GIAO DỊCH & KHÁCH HÀNG",
     items: [
-      { icon: ClipboardCheck, label: "Đăng ký khai thác", path: "/seller/exploit-registrations", badge: null },
+      { icon: ClipboardCheck, label: "Yêu cầu khai thác", path: "/seller/exploit-registrations", badge: null },
       { icon: FileText, label: "Đơn hàng nhận được", path: "/seller/orders", badge: null },
       { icon: ShieldCheck, label: "Hợp đồng điện tử", path: "/seller/e-contracts", badge: null },
       { icon: Users, label: "Khách hàng (CRM)", path: "/seller/crm", badge: "142" },

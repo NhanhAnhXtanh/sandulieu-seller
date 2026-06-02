@@ -30,7 +30,7 @@ export interface Ticket {
 
 // Categories shown in the "Loại ticket" sidebar from the design
 export type TicketKind =
-  | "Sandbox" | "Đăng ký khai thác" | "Đơn hàng" | "Hợp đồng"
+  | "Sandbox" | "Yêu cầu khai thác" | "Đơn hàng" | "Hợp đồng"
   | "Báo giá" | "Gia hạn" | "Hỗ trợ kỹ thuật" | "Khiếu nại / Chất lượng";
 
 interface TicketRich extends Ticket {
@@ -46,11 +46,11 @@ export const ticketsSeed: TicketRich[] = [
     requester: "Nguyễn Văn B (Bộ Kế hoạch và Đầu tư)", buyerOrg: "Bộ Kế hoạch và Đầu tư",
     requestDate: "28/05/2024", status: "Mới", updatedAt: "10:15 31/05/2024",
     assignee: "Chưa phân công", priority: "Cao", category: "Sandbox" },
-  { id: "TK-2024-0002", kind: "Đăng ký khai thác", title: "Yêu cầu mở quyền truy cập API",
+  { id: "TK-2024-0002", kind: "Yêu cầu khai thác", title: "Yêu cầu mở quyền truy cập API",
     product: "API tín dụng doanh nghiệp", productId: "1", productCode: "API-TD-002",
     requester: "Trần Thị Lan (SSI)", requestDate: "29/05/2024",
     status: "Đang xử lý", updatedAt: "09:20 31/05/2024",
-    assignee: "Trần Thị Mai", priority: "Trung bình", category: "Đăng ký khai thác" },
+    assignee: "Trần Thị Mai", priority: "Trung bình", category: "Yêu cầu khai thác" },
   { id: "TK-2024-0045", kind: "Đơn hàng", title: "Bổ sung chỉnh sửa điều khoản hợp đồng",
     product: "Đơn hàng: DH-2024-0045", productId: "2", productCode: "DH-2024-0045",
     requester: "Sở Tài nguyên & Môi trường", requestDate: "30/05/2024",
@@ -92,7 +92,7 @@ const priorityColor: Record<TicketPriority, string> = {
 
 const kindIcon: Record<TicketKind, { icon: typeof Box; color: string; bg: string }> = {
   "Sandbox":            { icon: Box,            color: "text-info",        bg: "bg-info/10" },
-  "Đăng ký khai thác":  { icon: ClipboardCheck, color: "text-success",     bg: "bg-success/10" },
+  "Yêu cầu khai thác":  { icon: ClipboardCheck, color: "text-success",     bg: "bg-success/10" },
   "Đơn hàng":           { icon: ShoppingCart,   color: "text-gold",        bg: "bg-gold/10" },
   "Hợp đồng":           { icon: FileText,       color: "text-info",        bg: "bg-info/10" },
   "Báo giá":            { icon: Tag,            color: "text-destructive", bg: "bg-destructive/10" },
@@ -102,7 +102,7 @@ const kindIcon: Record<TicketKind, { icon: typeof Box; color: string; bg: string
 };
 
 const KIND_OPTIONS: TicketKind[] = [
-  "Sandbox", "Đăng ký khai thác", "Đơn hàng", "Hợp đồng",
+  "Sandbox", "Yêu cầu khai thác", "Đơn hàng", "Hợp đồng",
   "Báo giá", "Gia hạn", "Hỗ trợ kỹ thuật", "Khiếu nại / Chất lượng",
 ];
 

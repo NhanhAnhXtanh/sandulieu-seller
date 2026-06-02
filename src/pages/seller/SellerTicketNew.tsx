@@ -31,7 +31,7 @@ const SellerTicketNew = () => {
               <Select>
                 <SelectTrigger><SelectValue placeholder="Chọn loại ticket" /></SelectTrigger>
                 <SelectContent>
-                  {["Sandbox","Đăng ký khai thác","Đơn hàng","Hợp đồng","Báo giá","Gia hạn","Hỗ trợ kỹ thuật","Khiếu nại / Chất lượng"].map(v => (
+                  {["Sandbox","Yêu cầu khai thác","Đơn hàng","Hợp đồng","Báo giá","Gia hạn","Hỗ trợ kỹ thuật","Khiếu nại / Chất lượng"].map(v => (
                     <SelectItem key={v} value={v}>{v}</SelectItem>
                   ))}
                 </SelectContent>
