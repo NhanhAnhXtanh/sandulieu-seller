@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,9 +144,12 @@ const exploitMethodFor = (fmt: DataFormat) =>
 
 const SellerSandboxNew = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editCode = searchParams.get("edit");
+  const isEdit = Boolean(editCode);
   const generatedCode = useMemo(
-    () => `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
-    [],
+    () => editCode ?? `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
+    [editCode],
   );
   const [form, setForm] = useState<FormState>(() => initialState(generatedCode));
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
@@ -266,7 +269,7 @@ const SellerSandboxNew = () => {
 
   const confirmReview = () => {
     setConfirmOpen(false);
-    toast.success("Đã gửi yêu cầu kiểm duyệt sandbox");
+    toast.success(isEdit ? "Đã gửi lại đơn đăng ký sandbox" : "Đã gửi yêu cầu kiểm duyệt sandbox");
     navigate("/seller/sandbox");
   };
 
@@ -313,9 +316,9 @@ const SellerSandboxNew = () => {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Tạo sandbox</h1>
+          <h1 className="text-3xl font-bold text-foreground">{isEdit ? "Sửa đơn đăng ký sandbox" : "Tạo sandbox"}</h1>
           <p className="text-base text-muted-foreground mt-1">
-            Khởi tạo phiên sandbox mới gồm 5 bước
+            {isEdit ? `Chỉnh sửa và gửi lại đơn đăng ký cho sandbox ${editCode}` : "Khởi tạo phiên sandbox mới gồm 5 bước"}
           </p>
         </div>
       </div>
@@ -821,7 +824,7 @@ const SellerSandboxNew = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={tryReview}
             >
-              Gửi kiểm duyệt
+              {isEdit ? "Gửi lại kiểm duyệt" : "Gửi kiểm duyệt"}
             </Button>
           </>
         )}

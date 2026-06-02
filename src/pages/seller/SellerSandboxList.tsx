@@ -789,9 +789,9 @@ const SellerSandboxList = () => {
               <Button
                 className="gap-2"
                 onClick={() => {
-                  const s = regDialog.session!;
+                  const code = regDialog.session!.code;
                   setRegDialog({ open: false, session: null });
-                  openEditDialog(s);
+                  navigate(`/seller/sandbox/new?edit=${code}`);
                 }}
               >
                 <Pencil className="w-4 h-4" /> Chỉnh sửa
