@@ -65,74 +65,133 @@ const SellerInvoices = () => {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [buyerFilter, setBuyerFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [periodType, setPeriodType] = useState<PeriodType>("month");
+  const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [showCreate, setShowCreate] = useState(!!fromOrder);
   const [createStep, setCreateStep] = useState<"info" | "items" | "preview">("info");
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const buyers = Array.from(new Set(invoices.map(i => i.buyer)));
 
   const filtered = invoices.filter(inv => {
-    const matchSearch = !searchQuery || inv.buyer.toLowerCase().includes(searchQuery.toLowerCase()) || inv.id.toLowerCase().includes(searchQuery.toLowerCase()) || inv.orderId.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q || inv.buyer.toLowerCase().includes(q) || inv.id.toLowerCase().includes(q) || inv.orderId.toLowerCase().includes(q) || inv.buyerTaxCode.toLowerCase().includes(q);
     const matchStatus = statusFilter === "all" || inv.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchBuyer = buyerFilter === "all" || inv.buyer === buyerFilter;
+    const matchType = typeFilter === "all" || inv.type === typeFilter;
+    return matchSearch && matchStatus && matchBuyer && matchType;
   });
 
-  const totalRevenue = invoices.filter(i => i.status === "Đã xuất").length;
+  const issued = invoices.filter(i => i.status === "Đã xuất").length;
+  const pending = invoices.filter(i => i.status === "Chờ xuất").length;
+  const cancelled = invoices.filter(i => i.status === "Hủy" || i.status === "Điều chỉnh").length;
+  const totalValue = invoices.filter(i => i.status === "Đã xuất" || i.status === "Điều chỉnh").reduce((s, i) => s + i.totalNumber, 0);
+
+  const scrollToList = (status: string) => {
+    setStatusFilter(status);
+    setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   const handleCreateClose = () => {
     setShowCreate(false);
     setCreateStep("info");
   };
 
+  const kpis = [
+    { label: "Tổng hóa đơn", value: invoices.length, color: "text-foreground", icon: FileText, filter: "all" },
+    { label: "Chờ xuất", value: pending, color: "text-[hsl(var(--warning))]", icon: Printer, filter: "Chờ xuất" },
+    { label: "Đã xuất", value: issued, color: "text-[hsl(var(--success))]", icon: CheckCircle, filter: "Đã xuất" },
+    { label: "Hủy/Điều chỉnh", value: cancelled, color: "text-[hsl(var(--destructive))]", icon: FileCode, filter: "Hủy" },
+    { label: "Tổng giá trị hóa đơn", value: totalValue.toLocaleString("vi-VN") + " ₫", color: "text-primary", icon: Wallet, filter: "all", isMoney: true },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
-            <FileText className="w-8 h-8" /> Quản lý hóa đơn
+            <FileText className="w-8 h-8" /> Quản lý hóa đơn GTGT
           </h1>
-          <p className="text-base text-muted-foreground mt-2">Tạo, xuất và quản lý hóa đơn cho các giao dịch dịch vụ dữ liệu</p>
+          <p className="text-base text-muted-foreground mt-2">Tạo, xuất và quản lý hóa đơn GTGT cho các giao dịch dịch vụ dữ liệu</p>
         </div>
         <Button className="gap-2" onClick={() => { setShowCreate(true); setCreateStep("info"); }}>
-          <Plus className="w-4 h-4" /> Tạo hóa đơn
+          <Plus className="w-4 h-4" /> Lập hóa đơn
         </Button>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
-        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Tổng hóa đơn</p><p className="text-2xl font-bold text-foreground mt-1">{invoices.length}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Đã xuất</p><p className="text-2xl font-bold text-[hsl(var(--success))] mt-1">{totalRevenue}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Chờ xuất</p><p className="text-2xl font-bold text-[hsl(var(--warning))] mt-1">{invoices.filter(i => i.status === "Chờ xuất").length}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Đã hủy</p><p className="text-2xl font-bold text-[hsl(var(--destructive))] mt-1">{invoices.filter(i => i.status === "Hủy").length}</p></CardContent></Card>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {kpis.map(k => (
+          <Card key={k.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => scrollToList(k.filter)}>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">{k.label}</p>
+                <k.icon className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <p className={cn("font-bold mt-2", k.isMoney ? "text-xl" : "text-2xl", k.color)}>{k.value}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input placeholder="Tìm hóa đơn..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
-        </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tất cả</SelectItem>
-            <SelectItem value="Đã xuất">Đã xuất</SelectItem>
-            <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
-            <SelectItem value="Nháp">Nháp</SelectItem>
-            <SelectItem value="Hủy">Hủy</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Card ref={listRef}>
+        <CardContent className="p-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="relative lg:col-span-2">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Mã ĐH, mã HĐ, MST, tên DN..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                <SelectItem value="Đã xuất">Đã xuất</SelectItem>
+                <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
+                <SelectItem value="Nháp">Nháp</SelectItem>
+                <SelectItem value="Hủy">Hủy</SelectItem>
+                <SelectItem value="Điều chỉnh">Điều chỉnh</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={buyerFilter} onValueChange={setBuyerFilter}>
+              <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả người mua</SelectItem>
+                {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger><SelectValue placeholder="Loại hóa đơn" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả loại</SelectItem>
+                <SelectItem value="Gói dữ liệu">Gói dữ liệu</SelectItem>
+                <SelectItem value="Khai thác API">Khai thác API</SelectItem>
+                <SelectItem value="Phân tích dữ liệu">Phân tích dữ liệu</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
+            <PeriodFilter type={periodType} value={period} onTypeChange={setPeriodType} onChange={setPeriod} />
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Số HĐ</TableHead>
+                <TableHead>Mã hóa đơn</TableHead>
                 <TableHead>Mã đơn hàng</TableHead>
-                <TableHead>Bên mua</TableHead>
-                <TableHead>Loại DV</TableHead>
-                <TableHead>Thành tiền</TableHead>
-                <TableHead>Ký hiệu</TableHead>
-                <TableHead>Ngày</TableHead>
+                <TableHead>Khách hàng</TableHead>
+                <TableHead>Sản phẩm/Dịch vụ</TableHead>
+                <TableHead className="text-right">Tổng thanh toán (sau thuế)</TableHead>
+                <TableHead>Ngày xuất</TableHead>
                 <TableHead>Trạng thái</TableHead>
+                <TableHead>File</TableHead>
+                <TableHead>Tình trạng gửi</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -141,21 +200,52 @@ const SellerInvoices = () => {
                 <TableRow key={inv.id}>
                   <TableCell className="font-mono text-sm">{inv.id}</TableCell>
                   <TableCell className="text-sm">{inv.orderId}</TableCell>
-                  <TableCell className="font-medium text-foreground text-sm">{inv.buyer}</TableCell>
-                  <TableCell><Badge variant="outline" className="text-xs">{inv.type}</Badge></TableCell>
-                  <TableCell className="text-sm font-medium">{inv.total}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground font-mono">{inv.serial || "—"}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{inv.date}</TableCell>
+                  <TableCell className="font-medium text-foreground text-sm">
+                    <div>{inv.buyer}</div>
+                    <div className="text-xs text-muted-foreground font-mono">MST: {inv.buyerTaxCode}</div>
+                  </TableCell>
+                  <TableCell className="text-sm max-w-[220px]">
+                    <Badge variant="outline" className="text-xs mb-1">{inv.type}</Badge>
+                    <div className="text-xs text-muted-foreground truncate">{inv.items[0]?.name}</div>
+                  </TableCell>
+                  <TableCell className="text-sm font-semibold text-right">{inv.total}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? inv.date : "—"}</TableCell>
                   <TableCell><Badge className={cn("text-xs", statusConfig[inv.status])}>{inv.status}</Badge></TableCell>
+                  <TableCell>
+                    {inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? (
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải PDF...")}>
+                          <Download className="w-3 h-3" /> PDF
+                        </Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải XML...")}>
+                          <FileCode className="w-3 h-3" /> XML
+                        </Button>
+                      </div>
+                    ) : <span className="text-xs text-muted-foreground">—</span>}
+                  </TableCell>
+                  <TableCell>
+                    {inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? (
+                      inv.sent ? (
+                        <Badge variant="outline" className="text-xs gap-1 border-[hsl(var(--success))]/30 text-[hsl(var(--success))]">
+                          <MailCheck className="w-3 h-3" /> Đã gửi
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-xs gap-1 border-[hsl(var(--warning))]/30 text-[hsl(var(--warning))]">
+                          <MailX className="w-3 h-3" /> Chưa gửi
+                        </Badge>
+                      )
+                    ) : <span className="text-xs text-muted-foreground">—</span>}
+                  </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(inv)}><Eye className="w-4 h-4" /></Button>
-                      {inv.status === "Đã xuất" && <Button variant="ghost" size="sm" onClick={() => toast.success("Đang tải hóa đơn...")}><Download className="w-4 h-4" /></Button>}
-                      {inv.status === "Chờ xuất" && <Button variant="ghost" size="sm" onClick={() => toast.success("Đã phát hành hóa đơn")}><Printer className="w-4 h-4" /></Button>}
-                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(inv)} className="gap-1">
+                      <Eye className="w-4 h-4" /> Xem
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
+              {filtered.length === 0 && (
+                <TableRow><TableCell colSpan={10} className="text-center text-sm text-muted-foreground py-8">Không tìm thấy hóa đơn phù hợp</TableCell></TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
