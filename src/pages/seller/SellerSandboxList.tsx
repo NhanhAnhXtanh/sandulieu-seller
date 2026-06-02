@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type SandboxStatus = "Nháp" | "Chờ kiểm duyệt" | "Đang hoạt động" | "Từ chối" | "Đã kết thúc";
 
@@ -255,6 +256,10 @@ const SellerSandboxList = () => {
     return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q);
   });
 
+  const visibleSessions = sessions.filter((s) => statusFilter === "Tất cả" || s.status === statusFilter);
+  const sessionsPg = usePagination(visibleSessions);
+
+
   const exploitOptionsFor = (fmt: DataFormat): string[] => {
     if (fmt === "File") return ["Tải về", "Phân tích dữ liệu"];
     if (fmt === "DB") return ["Query", "Phân tích dữ liệu"];
@@ -436,125 +441,102 @@ const SellerSandboxList = () => {
         })}
       </div>
 
-      {/* Danh sach Sandbox */}
       <div className="space-y-3">
-        {sessions
-          .filter((s) => statusFilter === "Tất cả" || s.status === statusFilter)
-          .map((session) => {
-            const canDelete =
-              session.status === "Đã kết thúc" || session.status === "Nháp" || session.status === "Từ chối";
-            const canStop = session.status === "Đang hoạt động";
-            const canEdit =
-              session.status === "Nháp" || session.status === "Từ chối" || session.status === "Đang hoạt động";
-            const canSubmit = session.status === "Nháp" || session.status === "Từ chối";
-            return (
-              <Card key={session.code}>
-                <CardContent className="p-5 flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-sm text-muted-foreground">{session.code}</span>
-                      <Badge className={sandboxStatusStyles[session.status]}>{session.status}</Badge>
-                    </div>
-                    <p className="font-semibold text-foreground">{session.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Datasets: {session.datasets.join(", ")} · {session.queries} queries · Tạo {session.created}
-                    </p>
-                    {session.status === "Từ chối" && session.rejectReason && (
-                      <p className="text-sm text-destructive mt-1">Lý do từ chối: {session.rejectReason}</p>
-                    )}
+        {sessionsPg.paged.map((session) => {
+          const canDelete =
+            session.status === "Đã kết thúc" || session.status === "Nháp" || session.status === "Từ chối";
+          const canStop = session.status === "Đang hoạt động";
+          const canEdit =
+            session.status === "Nháp" || session.status === "Từ chối" || session.status === "Đang hoạt động";
+          const canSubmit = session.status === "Nháp" || session.status === "Từ chối";
+          return (
+            <Card key={session.code}>
+              <CardContent className="p-5 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-sm text-muted-foreground">{session.code}</span>
+                    <Badge className={sandboxStatusStyles[session.status]}>{session.status}</Badge>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <p className="font-semibold text-foreground">{session.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Datasets: {session.datasets.join(", ")} · {session.queries} queries · Tạo {session.created}
+                  </p>
+                  {session.status === "Từ chối" && session.rejectReason && (
+                    <p className="text-sm text-destructive mt-1">Lý do từ chối: {session.rejectReason}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${session.code}`)}>
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Xem chi tiết</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  {canEdit && (
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => navigate(`/seller/sandbox/${session.code}`)}
-                          >
-                            <Eye className="w-4 h-4" />
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(session)}>
+                            <Pencil className="w-4 h-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>Xem chi tiết</TooltipContent>
+                        <TooltipContent>Chỉnh sửa</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
-                    {canEdit && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => openEditDialog(session)}
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Chỉnh sửa</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                    {canSubmit && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-info"
-                              onClick={() => handleSubmitForReview(session.code)}
-                            >
-                              <Send className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            {session.status === "Từ chối" ? "Gửi kiểm duyệt lại" : "Gửi kiểm duyệt"}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                    {canStop && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-warning"
-                              onClick={() => setStopDialog({ open: true, code: session.code, name: session.name })}
-                            >
-                              <Square className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Kết thúc phiên</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                    {canDelete && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive"
-                              onClick={() => setDeleteDialog({ open: true, code: session.code, name: session.name })}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Xóa</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                  )}
+                  {canSubmit && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => handleSubmitForReview(session.code)}>
+                            <Send className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{session.status === "Từ chối" ? "Gửi kiểm duyệt lại" : "Gửi kiểm duyệt"}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                  {canStop && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => setStopDialog({ open: true, code: session.code, name: session.name })}>
+                            <Square className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Kết thúc phiên</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                  {canDelete && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteDialog({ open: true, code: session.code, name: session.name })}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Xóa</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+        {visibleSessions.length > 0 && (
+          <Card>
+            <TablePagination page={sessionsPg.page} pageSize={sessionsPg.pageSize} total={sessionsPg.total} totalPages={sessionsPg.totalPages} onPageChange={sessionsPg.setPage} onPageSizeChange={sessionsPg.setPageSize} className="border-t-0" />
+          </Card>
+        )}
       </div>
+
+
 
       {/* Create/Edit Dialog - 4 step wizard */}
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((prev) => ({ ...prev, open }))}>

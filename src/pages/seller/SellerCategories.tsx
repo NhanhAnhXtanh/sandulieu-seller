@@ -15,6 +15,7 @@ import {
 import {
   Tag, FolderTree, Plus, Pencil, Trash2, ChevronRight, ChevronDown, Search
 } from "lucide-react";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 // Tag data
 const initialTags = [
@@ -93,6 +94,8 @@ const SellerCategories = () => {
   const filteredTags = tags.filter(t =>
     t.name.toLowerCase().includes(tagSearch.toLowerCase())
   );
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged: pagedTags } = usePagination(filteredTags);
+
 
   return (
     <div className="space-y-6">
@@ -136,7 +139,7 @@ const SellerCategories = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTags.map(tag => (
+                  {pagedTags.map(tag => (
                     <TableRow key={tag.id}>
                       <TableCell>
                         <Badge variant="outline" className="text-sm">{tag.name}</Badge>
@@ -157,8 +160,10 @@ const SellerCategories = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={page} pageSize={pageSize} total={total} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} className="px-0" />
             </CardContent>
           </Card>
+
         </TabsContent>
 
         {/* Categories Tab */}

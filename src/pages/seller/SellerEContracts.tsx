@@ -18,6 +18,7 @@ import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus, ArrowRigh
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
 import { getOrdersWithoutContract } from "@/data/contractDrafts";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const statusBadge: Record<ContractStatus, string> = {
   "Có hiệu lực": "bg-success text-success-foreground",
@@ -67,6 +68,8 @@ const SellerEContracts = () => {
     }
     return true;
   });
+  const pg = usePagination(filtered);
+
 
   const total = rows.length;
   const countByStatus = (s: ContractStatus) => rows.filter(c => c.status === s).length;
@@ -155,7 +158,7 @@ const SellerEContracts = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(c => (
+              {pg.paged.map(c => (
                 <TableRow key={c.id}>
                   <TableCell className="font-mono font-semibold text-info">{c.id}</TableCell>
                   <TableCell>{c.buyer.name}</TableCell>
@@ -182,8 +185,10 @@ const SellerEContracts = () => {
               )}
             </TableBody>
           </Table>
+          <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       <Card className="bg-muted/30">
         <CardHeader className="pb-2">

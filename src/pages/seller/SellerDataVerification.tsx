@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type VerificationStatus = "Nháp" | "Chờ duyệt" | "Đang xác thực" | "Đã xác thực" | "Từ chối" | "Đã thu hồi" | "Đã tiếp nhận" | "Từ chối tiếp nhận" | "Đã trả kết quả";
 
@@ -139,6 +140,8 @@ const SellerDataVerification = () => {
     const matchStatus = statusFilter === "all" || r.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const pg = usePagination(filtered);
+
 
   const canRecall = (s: VerificationStatus) => s === "Chờ duyệt";
   const canDelete = (s: VerificationStatus) => s === "Nháp" || s === "Đã thu hồi";
@@ -311,7 +314,7 @@ const SellerDataVerification = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {pg.paged.map(r => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">{r.id}</TableCell>
                   <TableCell><div><p className="font-medium text-foreground text-sm">{r.datasetName}</p><p className="text-xs text-muted-foreground">{r.datasetCode}</p></div></TableCell>
@@ -348,8 +351,10 @@ const SellerDataVerification = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedRequest} onOpenChange={open => !open && setSelectedRequest(null)}>

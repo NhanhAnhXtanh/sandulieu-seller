@@ -24,6 +24,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const rfqStats = [
   { label: "Nhu cầu mới (7 ngày)", value: "42", icon: Clock, color: "text-[hsl(var(--info))]" },
@@ -101,6 +102,9 @@ const SellerRFQ = () => {
   const [showQuoteHistory, setShowQuoteHistory] = useState(false);
   const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
   const [chatInput, setChatInput] = useState("");
+  const quoteHistoryPg = usePagination(quoteHistory);
+
+
 
   // Reset detail view when navigating to this page via sidebar
   useEffect(() => {
@@ -623,7 +627,7 @@ const SellerRFQ = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {quoteHistory.map(q => {
+              {quoteHistoryPg.paged.map(q => {
                 const deadlinePassed = isDeadlinePassed(q.rfqDeadline);
                 const validityPassed = isDeadlinePassed(q.validUntil);
                 return (
@@ -664,8 +668,10 @@ const SellerRFQ = () => {
               })}
             </TableBody>
           </Table>
+          <TablePagination page={quoteHistoryPg.page} pageSize={quoteHistoryPg.pageSize} total={quoteHistoryPg.total} totalPages={quoteHistoryPg.totalPages} onPageChange={quoteHistoryPg.setPage} onPageSizeChange={quoteHistoryPg.setPageSize} className="px-0" />
         </DialogContent>
       </Dialog>
+
 
       {/* Quote Detail Dialog with Chat */}
       <Dialog open={!!showQuoteDetail} onOpenChange={() => { setShowQuoteDetail(null); setChatInput(""); }}>

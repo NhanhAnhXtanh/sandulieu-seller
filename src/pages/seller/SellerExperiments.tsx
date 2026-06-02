@@ -18,6 +18,7 @@ import {
   FileText, AlertTriangle, XCircle, RotateCcw
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 interface Experiment {
   id: string;
@@ -78,6 +79,8 @@ const SellerExperiments = () => {
     const matchStatus = statusFilter === "all" || e.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged } = usePagination(filtered);
+
 
   return (
     <div className="space-y-6">
@@ -143,7 +146,7 @@ const SellerExperiments = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(exp => (
+              {paged.map(exp => (
                 <TableRow key={exp.id}>
                   <TableCell className="font-mono text-sm">{exp.id}</TableCell>
                   <TableCell className="font-medium max-w-[300px] truncate">{exp.name}</TableCell>
@@ -164,8 +167,10 @@ const SellerExperiments = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={total} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
+
 
       {/* Create Dialog */}
       <Dialog open={createDialog} onOpenChange={setCreateDialog}>

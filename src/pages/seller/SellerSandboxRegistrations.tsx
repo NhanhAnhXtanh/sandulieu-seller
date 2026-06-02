@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Eye, Check, X, Settings, ShieldCheck, Target, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type RegStatus = "Chờ duyệt" | "Từ chối";
 type OrgType = "Tổ chức" | "CQNN" | "Viện" | "Trường" | "Doanh nghiệp" | "Cá nhân";
@@ -115,6 +116,8 @@ const SellerSandboxRegistrations = () => {
     if (tab === "rejected") return registrations.filter(r => r.status === "Từ chối");
     return registrations;
   }, [registrations, tab]);
+  const pg = usePagination(filtered);
+
 
   const handleApprove = () => {
     if (!approveDialog.reg) return;
@@ -209,7 +212,7 @@ const SellerSandboxRegistrations = () => {
 
       {/* Card list */}
       <div className="space-y-3">
-        {filtered.map(r => {
+        {pg.paged.map(r => {
           const kyc = kycLine(r);
           return (
             <div
@@ -326,7 +329,13 @@ const SellerSandboxRegistrations = () => {
             </CardContent>
           </Card>
         )}
+        {filtered.length > 0 && (
+          <Card>
+            <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} className="border-t-0" />
+          </Card>
+        )}
       </div>
+
 
       {/* Detail Dialog */}
       <Dialog open={detailDialog.open} onOpenChange={(open) => setDetailDialog(prev => ({ ...prev, open }))}>

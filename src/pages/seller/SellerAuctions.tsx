@@ -17,6 +17,7 @@ import {
   ArrowUpRight, Activity, Zap, Edit, Trash2, Eye,
   History, BookOpen, HelpCircle, Shield, ArrowLeft, FileText
 } from "lucide-react";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const auctionStats = [
   { label: "Đang diễn ra", value: "3", icon: Zap, color: "text-[hsl(var(--success))]" },
@@ -70,6 +71,7 @@ const SellerAuctions = () => {
 
   let filtered = filter === "all" ? auctions : auctions.filter(a => a.status === filter);
   if (onlyMine) filtered = filtered.filter(a => a.isOwner);
+  const pg = usePagination(filtered);
 
   const counts: Record<string, number> = {
     all: auctions.length,
@@ -179,7 +181,7 @@ const SellerAuctions = () => {
 
       {/* Auction cards */}
       <div className="grid grid-cols-1 gap-4">
-        {filtered.map(a => {
+        {pg.paged.map(a => {
           const sl = statusLabel(a.status);
           return (
             <Card key={a.id} className={`hover:shadow-md transition-shadow ${a.status === "live" ? "border-[hsl(var(--success))]/30" : ""}`}>
@@ -272,7 +274,11 @@ const SellerAuctions = () => {
         {filtered.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">Không có phiên đấu giá nào</div>
         )}
+        {filtered.length > 0 && (
+          <Card><TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} className="border-t-0" /></Card>
+        )}
       </div>
+
 
       {/* Note about rules */}
       <div className="text-center text-sm text-muted-foreground">

@@ -18,6 +18,7 @@ import {
 import { Search, Eye, Plus, HardDrive, Send, Clock, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type StorageStatus = "Nháp" | "Chờ duyệt" | "Đã duyệt" | "Đang sử dụng" | "Từ chối" | "Hết hạn";
 
@@ -59,6 +60,7 @@ const SellerSandboxStorage = () => {
   const filtered = partitions.filter(p => {
     return !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.id.toLowerCase().includes(searchQuery.toLowerCase()) || p.sandboxCode.toLowerCase().includes(searchQuery.toLowerCase());
   });
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged } = usePagination(filtered);
 
   return (
     <div className="space-y-6">
@@ -99,7 +101,7 @@ const SellerSandboxStorage = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(p => (
+              {paged.map(p => (
                 <TableRow key={p.id}>
                   <TableCell className="font-mono text-sm">{p.id}</TableCell>
                   <TableCell className="font-medium text-foreground text-sm">{p.name}</TableCell>
@@ -120,8 +122,10 @@ const SellerSandboxStorage = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={total} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
+
 
       <Dialog open={!!selectedPartition} onOpenChange={open => !open && setSelectedPartition(null)}>
         <DialogContent className="sm:max-w-lg">

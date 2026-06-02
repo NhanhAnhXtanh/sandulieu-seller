@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type ContractStatus = "Nháp" | "Đang thương thảo" | "Chờ ký" | "Đã ký" | "Hết hạn" | "Hủy";
 
@@ -138,6 +139,9 @@ const SellerContracts = () => {
     const matchStatus = statusFilter === "all" || c.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const pg = usePagination(filtered);
+  const tplPg = usePagination(contractTemplates);
+
 
   return (
     <div className="space-y-6">
@@ -203,7 +207,7 @@ const SellerContracts = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(c => {
+                  {pg.paged.map(c => {
                     const cfg = statusConfig[c.status];
                     return (
                       <TableRow key={c.id}>
@@ -224,9 +228,11 @@ const SellerContracts = () => {
                   })}
                 </TableBody>
               </Table>
+              <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
             </CardContent>
           </Card>
         </TabsContent>
+
 
         <TabsContent value="templates" className="mt-4">
           <Card>
@@ -244,7 +250,7 @@ const SellerContracts = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {contractTemplates.map(tpl => (
+                  {tplPg.paged.map(tpl => (
                     <TableRow key={tpl.id}>
                       <TableCell className="font-mono text-sm">{tpl.id}</TableCell>
                       <TableCell className="font-medium text-foreground">{tpl.name}</TableCell>
@@ -266,8 +272,10 @@ const SellerContracts = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={tplPg.page} pageSize={tplPg.pageSize} total={tplPg.total} totalPages={tplPg.totalPages} onPageChange={tplPg.setPage} onPageSizeChange={tplPg.setPageSize} />
             </CardContent>
           </Card>
+
         </TabsContent>
       </Tabs>
 
