@@ -627,7 +627,7 @@ const SellerRFQ = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {quoteHistory.map(q => {
+              {quoteHistoryPg.paged.map(q => {
                 const deadlinePassed = isDeadlinePassed(q.rfqDeadline);
                 const validityPassed = isDeadlinePassed(q.validUntil);
                 return (
@@ -668,8 +668,10 @@ const SellerRFQ = () => {
               })}
             </TableBody>
           </Table>
+          <TablePagination page={quoteHistoryPg.page} pageSize={quoteHistoryPg.pageSize} total={quoteHistoryPg.total} totalPages={quoteHistoryPg.totalPages} onPageChange={quoteHistoryPg.setPage} onPageSizeChange={quoteHistoryPg.setPageSize} className="px-0" />
         </DialogContent>
       </Dialog>
+
 
       {/* Quote Detail Dialog with Chat */}
       <Dialog open={!!showQuoteDetail} onOpenChange={() => { setShowQuoteDetail(null); setChatInput(""); }}>
