@@ -16,7 +16,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import { PeriodFilter, defaultPeriod, type PeriodType, type PeriodValue } from "@/components/PeriodFilter";
+import { PeriodFilter, defaultPeriod, type PeriodValue } from "@/components/PeriodFilter";
 import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
