@@ -53,7 +53,7 @@ const paidOrdersByBuyer: PaidOrder[] = [
 const formatVND = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 
 // KPI selection drives a strict subset (bypassing time filter)
-type KpiKey = "all" | "pending" | "issued" | "cancelled" | "totalValue";
+type KpiKey = "all" | "total" | "pending" | "issued" | "cancelled" | "totalValue";
 
 const SellerInvoices = () => {
   const location = useLocation();
