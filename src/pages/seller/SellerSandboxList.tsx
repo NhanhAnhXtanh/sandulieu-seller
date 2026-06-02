@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type SandboxStatus = "Nháp" | "Chờ kiểm duyệt" | "Đang hoạt động" | "Từ chối" | "Đã kết thúc";
 
