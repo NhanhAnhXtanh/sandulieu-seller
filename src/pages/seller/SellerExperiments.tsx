@@ -79,6 +79,8 @@ const SellerExperiments = () => {
     const matchStatus = statusFilter === "all" || e.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged } = usePagination(filtered);
+
 
   return (
     <div className="space-y-6">
