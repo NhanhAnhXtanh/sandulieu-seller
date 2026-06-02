@@ -324,8 +324,8 @@ const SellerSandboxList = () => {
               key={k.key}
               type="button"
               onClick={() => setActiveKpi(k.key)}
-              className={`relative text-left rounded-lg border bg-card p-5 transition-all hover:shadow-md ${
-                active ? "border-primary ring-1 ring-primary/30" : "border-border"
+              className={`relative text-left rounded-lg border-2 bg-card p-5 transition-all hover:shadow-md ${k.accent} ${
+                active ? "ring-2 ring-offset-1 ring-current" : ""
               }`}
             >
               <div className="flex items-start justify-between">
@@ -334,11 +334,10 @@ const SellerSandboxList = () => {
                   <p className="text-3xl font-bold text-foreground mt-1">{String(k.value).padStart(2, "0")}</p>
                   <p className="text-sm text-muted-foreground mt-1">{k.sub}</p>
                 </div>
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${k.iconBg}`}>
                   <Icon className="w-5 h-5" />
                 </div>
               </div>
-              {active && <div className="absolute left-3 right-3 bottom-0 h-1 rounded-t bg-primary" />}
             </button>
           );
         })}
