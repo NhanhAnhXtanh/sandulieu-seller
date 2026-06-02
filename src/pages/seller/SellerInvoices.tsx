@@ -67,10 +67,69 @@ const SellerInvoices = () => {
   const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
   const [kpiMode, setKpiMode] = useState<KpiKey>("all");
   const [showCreate, setShowCreate] = useState(!!fromOrder);
-  const [createStep, setCreateStep] = useState<"info" | "items" | "preview">("info");
+  const [createStep, setCreateStep] = useState<"buyer" | "orders" | "preview">("buyer");
+
+  // Step 1 — buyer / MST
+  const [taxCode, setTaxCode] = useState<string>(fromOrder?.buyerTaxCode || "");
+  const [buyerInfo, setBuyerInfo] = useState<BuyerRecord | null>(null);
+  const [invoiceEmail, setInvoiceEmail] = useState<string>("");
+  const [taxPopoverOpen, setTaxPopoverOpen] = useState(false);
+  const [ocrLoading, setOcrLoading] = useState(false);
+
+  // Step 2 — orders & VAT
+  const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+  const [vatByOrder, setVatByOrder] = useState<Record<string, number>>({});
+
+  const pickBuyer = (b: BuyerRecord) => {
+    setTaxCode(b.taxCode);
+    setBuyerInfo(b);
+    setInvoiceEmail(b.email);
+    setSelectedOrderIds([]);
+    setVatByOrder({});
+    setTaxPopoverOpen(false);
+  };
+  const lookupTaxCode = (code: string) => {
+    setTaxCode(code);
+    const found = buyerDirectory.find(b => b.taxCode === code.trim());
+    if (found) { setBuyerInfo(found); setInvoiceEmail(found.email); }
+    else { setBuyerInfo(null); setInvoiceEmail(""); }
+    setSelectedOrderIds([]); setVatByOrder({});
+  };
+  const runOcr = () => {
+    setOcrLoading(true);
+    setTimeout(() => {
+      const demo = buyerDirectory[0];
+      pickBuyer(demo);
+      setOcrLoading(false);
+      toast.success(`OCR đã nhận diện MST ${demo.taxCode}`);
+    }, 900);
+  };
+
+  const buyerOrders = useMemo(
+    () => buyerInfo ? paidOrdersByBuyer.filter(o => o.buyerTaxCode === buyerInfo.taxCode) : [],
+    [buyerInfo]
+  );
+  const selectedOrders = useMemo(
+    () => buyerOrders.filter(o => selectedOrderIds.includes(o.id)),
+    [buyerOrders, selectedOrderIds]
+  );
+  const previewRows = useMemo(() => {
+    return selectedOrders.flatMap(o => {
+      const vat = vatByOrder[o.id] ?? o.items[0]?.suggestedVat ?? 8;
+      return o.items.map(it => {
+        const amount = it.qty * it.unitPrice;
+        return { orderId: o.id, name: it.name, unit: it.unit, qty: it.qty, unitPrice: it.unitPrice, vat, amount, taxAmount: Math.round(amount * vat / 100) };
+      });
+    });
+  }, [selectedOrders, vatByOrder]);
+  const previewSubtotal = previewRows.reduce((s, r) => s + r.amount, 0);
+  const previewTax = previewRows.reduce((s, r) => s + r.taxAmount, 0);
+  const previewTotal = previewSubtotal + previewTax;
+
   const listRef = useRef<HTMLDivElement>(null);
 
   const buyers = Array.from(new Set(invoices.map(i => i.buyer)));
+
 
   // Parse "DD/MM/YYYY"
   const parseDMY = (s: string) => {
