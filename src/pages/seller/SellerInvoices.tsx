@@ -128,7 +128,14 @@ const SellerInvoices = () => {
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {kpis.map(k => (
-          <Card key={k.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => scrollToList(k.filter)}>
+          <Card
+            key={k.label}
+            className={cn(
+              "cursor-pointer hover:shadow-md transition-shadow",
+              kpiMode === k.key && k.key !== "all" && "ring-2 ring-primary"
+            )}
+            onClick={() => openKpi(k.key)}
+          >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">{k.label}</p>
@@ -140,47 +147,62 @@ const SellerInvoices = () => {
         ))}
       </div>
 
-      <Card ref={listRef}>
-        <CardContent className="p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="relative lg:col-span-2">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Mã ĐH, mã HĐ, MST, tên DN..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+      {/* Filter card - only in overview mode */}
+      {kpiMode === "all" ? (
+        <Card ref={listRef}>
+          <CardContent className="p-4 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="relative lg:col-span-2">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input placeholder="Mã ĐH, mã HĐ, MST, tên DN..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                  <SelectItem value="Đã xuất">Đã xuất</SelectItem>
+                  <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
+                  <SelectItem value="Nháp">Nháp</SelectItem>
+                  <SelectItem value="Hủy">Hủy</SelectItem>
+                  <SelectItem value="Điều chỉnh">Điều chỉnh</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={buyerFilter} onValueChange={setBuyerFilter}>
+                <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả người mua</SelectItem>
+                  {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger><SelectValue placeholder="Loại hóa đơn" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả loại</SelectItem>
+                  <SelectItem value="Gói dữ liệu">Gói dữ liệu</SelectItem>
+                  <SelectItem value="Khai thác API">Khai thác API</SelectItem>
+                  <SelectItem value="Phân tích dữ liệu">Phân tích dữ liệu</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger><SelectValue placeholder="Trạng thái" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả trạng thái</SelectItem>
-                <SelectItem value="Đã xuất">Đã xuất</SelectItem>
-                <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
-                <SelectItem value="Nháp">Nháp</SelectItem>
-                <SelectItem value="Hủy">Hủy</SelectItem>
-                <SelectItem value="Điều chỉnh">Điều chỉnh</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={buyerFilter} onValueChange={setBuyerFilter}>
-              <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả người mua</SelectItem>
-                {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger><SelectValue placeholder="Loại hóa đơn" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả loại</SelectItem>
-                <SelectItem value="Gói dữ liệu">Gói dữ liệu</SelectItem>
-                <SelectItem value="Khai thác API">Khai thác API</SelectItem>
-                <SelectItem value="Phân tích dữ liệu">Phân tích dữ liệu</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
-            <PeriodFilter value={period} onChange={setPeriod} />
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
+              <PeriodFilter value={period} onChange={setPeriod} />
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card ref={listRef}>
+          <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Badge className="text-sm bg-primary/15 text-primary hover:bg-primary/20">Đang xem: {kpiLabel[kpiMode]}</Badge>
+              <span className="text-sm text-muted-foreground">({filtered.length} hóa đơn — không áp dụng bộ lọc thời gian)</span>
+            </div>
+            <Button variant="outline" size="sm" className="gap-2" onClick={backToOverview}>
+              <X className="w-4 h-4" /> Quay lại tổng quan
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="p-0">
@@ -194,9 +216,9 @@ const SellerInvoices = () => {
                 <TableHead className="text-right">Tổng thanh toán (sau thuế)</TableHead>
                 <TableHead>Ngày xuất</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>File</TableHead>
+                <TableHead className="w-[88px]">File</TableHead>
                 <TableHead>Tình trạng gửi</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="text-right w-[72px]">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -215,13 +237,13 @@ const SellerInvoices = () => {
                   <TableCell className="text-sm font-semibold text-right">{inv.total}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? inv.date : "—"}</TableCell>
                   <TableCell><Badge className={cn("text-xs", statusConfig[inv.status])}>{inv.status}</Badge></TableCell>
-                  <TableCell>
+                  <TableCell className="w-[88px]">
                     {inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? (
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải PDF...")}>
+                      <div className="flex flex-col gap-1">
+                        <Button variant="ghost" size="sm" className="h-6 px-2 gap-1 text-xs justify-start" onClick={() => toast.success("Đang tải PDF...")}>
                           <Download className="w-3 h-3" /> PDF
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải XML...")}>
+                        <Button variant="ghost" size="sm" className="h-6 px-2 gap-1 text-xs justify-start" onClick={() => toast.success("Đang tải XML...")}>
                           <FileCode className="w-3 h-3" /> XML
                         </Button>
                       </div>
@@ -241,8 +263,14 @@ const SellerInvoices = () => {
                     ) : <span className="text-xs text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(inv)} className="gap-1">
-                      <Eye className="w-4 h-4" /> Xem
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Xem chi tiết"
+                      aria-label="Xem chi tiết hóa đơn"
+                      onClick={() => navigate(`/seller/invoices/${inv.id}`)}
+                    >
+                      <Eye className="w-4 h-4" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -254,6 +282,8 @@ const SellerInvoices = () => {
           </Table>
         </CardContent>
       </Card>
+
+
 
       {/* Invoice Detail Dialog */}
       <Dialog open={!!selectedInvoice} onOpenChange={open => !open && setSelectedInvoice(null)}>
