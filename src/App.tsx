@@ -50,6 +50,7 @@ import SellerComments from "./pages/seller/SellerComments.tsx";
 import SellerDataVerification from "./pages/seller/SellerDataVerification.tsx";
 import SellerValuation from "./pages/seller/SellerValuation.tsx";
 import SellerInvoices from "./pages/seller/SellerInvoices.tsx";
+import SellerInvoiceDetail from "./pages/seller/SellerInvoiceDetail.tsx";
 import SellerSandboxStorage from "./pages/seller/SellerSandboxStorage.tsx";
 import SellerNews from "./pages/seller/SellerNews.tsx";
 import SellerNewsDetail from "./pages/seller/SellerNewsDetail.tsx";
@@ -131,6 +132,7 @@ const App = () => (
             <Route path="e-contracts/:id" element={<SellerEContractDetail />} />
             <Route path="wallet" element={<SellerWallet />} />
             <Route path="invoices" element={<SellerInvoices />} />
+            <Route path="invoices/:id" element={<SellerInvoiceDetail />} />
             <Route path="support" element={<SellerSupport />} />
             <Route path="audit" element={<SellerAuditLog />} />
             <Route path="violations" element={<SellerViolations />} />

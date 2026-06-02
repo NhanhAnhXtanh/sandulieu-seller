@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useRef, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,50 +17,17 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
 import { PeriodFilter, defaultPeriod, type PeriodValue } from "@/components/PeriodFilter";
-import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet } from "lucide-react";
+import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { invoices, statusConfig, type Invoice, type InvoiceStatus } from "@/data/invoices";
 
-type InvoiceStatus = "Đã xuất" | "Chờ xuất" | "Nháp" | "Hủy" | "Điều chỉnh";
-
-interface Invoice {
-  id: string;
-  orderId: string;
-  buyer: string;
-  buyerTaxCode: string;
-  buyerAddress: string;
-  type: "Gói dữ liệu" | "Khai thác API" | "Phân tích dữ liệu";
-  items: { name: string; unit: string; qty: number; price: string; amount: string }[];
-  amount: string;
-  tax: string;
-  total: string;
-  totalNumber: number;
-  date: string;
-  status: InvoiceStatus;
-  serial: string;
-  note: string;
-  sent: boolean;
-}
-
-const statusConfig: Record<InvoiceStatus, string> = {
-  "Đã xuất": "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]",
-  "Chờ xuất": "bg-[hsl(var(--warning))]/15 text-[hsl(var(--warning))]",
-  "Nháp": "bg-muted text-muted-foreground",
-  "Hủy": "bg-[hsl(var(--destructive))]/15 text-[hsl(var(--destructive))]",
-  "Điều chỉnh": "bg-[hsl(var(--info))]/15 text-[hsl(var(--info))]",
-};
-
-const invoices: Invoice[] = [
-  { id: "HĐ-INV-001", orderId: "ĐH-2026-001", buyer: "CTCP Phân tích DL Việt", buyerTaxCode: "0123456789", buyerAddress: "123 Nguyễn Huệ, Q.1, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset tín dụng ngân hàng Q1/2026", unit: "Gói", qty: 1, price: "45.000.000 ₫", amount: "45.000.000 ₫" }], amount: "45.000.000 ₫", tax: "3.600.000 ₫", total: "48.600.000 ₫", totalNumber: 48600000, date: "05/04/2026", status: "Đã xuất", serial: "AA/26E-0001234", note: "", sent: true },
-  { id: "HĐ-INV-002", orderId: "ĐH-2026-003", buyer: "Ngân hàng ACB", buyerTaxCode: "0301234567", buyerAddress: "442 Nguyễn Thị Minh Khai, Q.3, TP.HCM", type: "Khai thác API", items: [{ name: "API chỉ số thị trường CK realtime (12 tháng)", unit: "Gói", qty: 1, price: "120.000.000 ₫", amount: "120.000.000 ₫" }], amount: "120.000.000 ₫", tax: "9.600.000 ₫", total: "129.600.000 ₫", totalNumber: 129600000, date: "04/04/2026", status: "Đã xuất", serial: "AA/26E-0001235", note: "", sent: true },
-  { id: "HĐ-INV-003", orderId: "ĐH-2026-005", buyer: "FPT Data Services", buyerTaxCode: "0102345678", buyerAddress: "FPT Tower, Cầu Giấy, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Dịch vụ phân tích dữ liệu BĐS TP.HCM", unit: "Dự án", qty: 1, price: "65.000.000 ₫", amount: "65.000.000 ₫" }], amount: "65.000.000 ₫", tax: "5.200.000 ₫", total: "70.200.000 ₫", totalNumber: 70200000, date: "03/04/2026", status: "Chờ xuất", serial: "", note: "", sent: false },
-  { id: "HĐ-INV-004", orderId: "ĐG-2026-002", buyer: "Shopee Data Team", buyerTaxCode: "0312345678", buyerAddress: "Tòa nhà Etown, Q.Tân Bình, TP.HCM", type: "Gói dữ liệu", items: [{ name: "Dataset giao dịch TMĐT Q4/2025", unit: "Gói", qty: 1, price: "28.000.000 ₫", amount: "28.000.000 ₫" }], amount: "28.000.000 ₫", tax: "2.240.000 ₫", total: "30.240.000 ₫", totalNumber: 30240000, date: "01/04/2026", status: "Đã xuất", serial: "AA/26E-0001236", note: "", sent: false },
-  { id: "HĐ-INV-005", orderId: "ĐH-2026-008", buyer: "Viettel Post", buyerTaxCode: "0104567890", buyerAddress: "Số 1 Giang Văn Minh, Ba Đình, Hà Nội", type: "Khai thác API", items: [{ name: "API dữ liệu logistics vận tải", unit: "Gói", qty: 1, price: "35.000.000 ₫", amount: "35.000.000 ₫" }], amount: "35.000.000 ₫", tax: "2.800.000 ₫", total: "37.800.000 ₫", totalNumber: 37800000, date: "28/03/2026", status: "Hủy", serial: "", note: "Đơn hàng bị hủy", sent: false },
-  { id: "HĐ-INV-006", orderId: "ĐH-2026-010", buyer: "VPBank", buyerTaxCode: "0100233583", buyerAddress: "89 Láng Hạ, Đống Đa, Hà Nội", type: "Phân tích dữ liệu", items: [{ name: "Báo cáo phân tích rủi ro tín dụng (điều chỉnh)", unit: "Dự án", qty: 1, price: "55.000.000 ₫", amount: "55.000.000 ₫" }], amount: "55.000.000 ₫", tax: "4.400.000 ₫", total: "59.400.000 ₫", totalNumber: 59400000, date: "26/03/2026", status: "Điều chỉnh", serial: "AA/26E-0001237", note: "Điều chỉnh giảm 5tr", sent: true },
-];
+// KPI selection drives a strict subset (bypassing time filter)
+type KpiKey = "all" | "pending" | "issued" | "cancelled" | "totalValue";
 
 const SellerInvoices = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const fromOrder = location.state?.fromOrder;
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -68,44 +35,82 @@ const SellerInvoices = () => {
   const [buyerFilter, setBuyerFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
-  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [kpiMode, setKpiMode] = useState<KpiKey>("all");
   const [showCreate, setShowCreate] = useState(!!fromOrder);
   const [createStep, setCreateStep] = useState<"info" | "items" | "preview">("info");
   const listRef = useRef<HTMLDivElement>(null);
 
   const buyers = Array.from(new Set(invoices.map(i => i.buyer)));
 
-  const filtered = invoices.filter(inv => {
-    const q = searchQuery.toLowerCase();
-    const matchSearch = !q || inv.buyer.toLowerCase().includes(q) || inv.id.toLowerCase().includes(q) || inv.orderId.toLowerCase().includes(q) || inv.buyerTaxCode.toLowerCase().includes(q);
-    const matchStatus = statusFilter === "all" || inv.status === statusFilter;
-    const matchBuyer = buyerFilter === "all" || inv.buyer === buyerFilter;
-    const matchType = typeFilter === "all" || inv.type === typeFilter;
-    return matchSearch && matchStatus && matchBuyer && matchType;
-  });
+  // Parse "DD/MM/YYYY"
+  const parseDMY = (s: string) => {
+    const [d, m, y] = s.split("/").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const inPeriod = (d: Date) => {
+    if (period.type === "month") return d.getMonth() + 1 === period.month && d.getFullYear() === period.year;
+    if (period.type === "quarter") return Math.floor(d.getMonth() / 3) + 1 === period.quarter && d.getFullYear() === period.year;
+    return d.getFullYear() === period.year;
+  };
+
+  // KPI-mode subset (ignores period & search/status/etc.)
+  const kpiSubset = useMemo(() => {
+    switch (kpiMode) {
+      case "pending": return invoices.filter(i => i.status === "Chờ xuất");
+      case "issued": return invoices.filter(i => i.status === "Đã xuất");
+      case "cancelled": return invoices.filter(i => i.status === "Hủy" || i.status === "Điều chỉnh");
+      case "totalValue": return invoices.filter(i => i.status === "Đã xuất" || i.status === "Điều chỉnh");
+      default: return invoices;
+    }
+  }, [kpiMode]);
+
+  const filtered = useMemo(() => {
+    // KPI mode: strict subset, NO time/search/status filters applied
+    if (kpiMode !== "all") return kpiSubset;
+    // Overview: apply all filters including period
+    return invoices.filter(inv => {
+      const q = searchQuery.toLowerCase();
+      const matchSearch = !q || inv.buyer.toLowerCase().includes(q) || inv.id.toLowerCase().includes(q) || inv.orderId.toLowerCase().includes(q) || inv.buyerTaxCode.toLowerCase().includes(q);
+      const matchStatus = statusFilter === "all" || inv.status === statusFilter;
+      const matchBuyer = buyerFilter === "all" || inv.buyer === buyerFilter;
+      const matchType = typeFilter === "all" || inv.type === typeFilter;
+      const matchPeriod = inv.date ? inPeriod(parseDMY(inv.date)) : true;
+      return matchSearch && matchStatus && matchBuyer && matchType && matchPeriod;
+    });
+  }, [kpiMode, kpiSubset, searchQuery, statusFilter, buyerFilter, typeFilter, period]);
 
   const issued = invoices.filter(i => i.status === "Đã xuất").length;
   const pending = invoices.filter(i => i.status === "Chờ xuất").length;
   const cancelled = invoices.filter(i => i.status === "Hủy" || i.status === "Điều chỉnh").length;
   const totalValue = invoices.filter(i => i.status === "Đã xuất" || i.status === "Điều chỉnh").reduce((s, i) => s + i.totalNumber, 0);
 
-  const scrollToList = (status: string) => {
-    setStatusFilter(status);
+  const openKpi = (key: KpiKey) => {
+    setKpiMode(key);
     setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
+  const backToOverview = () => setKpiMode("all");
 
   const handleCreateClose = () => {
     setShowCreate(false);
     setCreateStep("info");
   };
 
-  const kpis = [
-    { label: "Tổng hóa đơn", value: invoices.length, color: "text-foreground", icon: FileText, filter: "all" },
-    { label: "Chờ xuất", value: pending, color: "text-[hsl(var(--warning))]", icon: Printer, filter: "Chờ xuất" },
-    { label: "Đã xuất", value: issued, color: "text-[hsl(var(--success))]", icon: CheckCircle, filter: "Đã xuất" },
-    { label: "Hủy/Điều chỉnh", value: cancelled, color: "text-[hsl(var(--destructive))]", icon: FileCode, filter: "Hủy" },
-    { label: "Tổng giá trị hóa đơn", value: totalValue.toLocaleString("vi-VN") + " ₫", color: "text-primary", icon: Wallet, filter: "all", isMoney: true },
+  const kpis: { key: KpiKey; label: string; value: string | number; color: string; icon: typeof FileText; isMoney?: boolean }[] = [
+    { key: "all", label: "Tổng hóa đơn", value: invoices.length, color: "text-foreground", icon: FileText },
+    { key: "pending", label: "Chờ xuất", value: pending, color: "text-[hsl(var(--warning))]", icon: Printer },
+    { key: "issued", label: "Đã xuất", value: issued, color: "text-[hsl(var(--success))]", icon: CheckCircle },
+    { key: "cancelled", label: "Hủy/Điều chỉnh", value: cancelled, color: "text-[hsl(var(--destructive))]", icon: FileCode },
+    { key: "totalValue", label: "Tổng giá trị hóa đơn", value: totalValue.toLocaleString("vi-VN") + " ₫", color: "text-primary", icon: Wallet, isMoney: true },
   ];
+
+  const kpiLabel: Record<KpiKey, string> = {
+    all: "Tất cả hóa đơn",
+    pending: "Hóa đơn chờ xuất",
+    issued: "Hóa đơn đã xuất",
+    cancelled: "Hóa đơn hủy / điều chỉnh",
+    totalValue: "Hóa đơn đóng góp tổng giá trị",
+  };
+
 
   return (
     <div className="space-y-6">
@@ -123,7 +128,14 @@ const SellerInvoices = () => {
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {kpis.map(k => (
-          <Card key={k.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => scrollToList(k.filter)}>
+          <Card
+            key={k.label}
+            className={cn(
+              "cursor-pointer hover:shadow-md transition-shadow",
+              kpiMode === k.key && k.key !== "all" && "ring-2 ring-primary"
+            )}
+            onClick={() => openKpi(k.key)}
+          >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">{k.label}</p>
@@ -135,47 +147,62 @@ const SellerInvoices = () => {
         ))}
       </div>
 
-      <Card ref={listRef}>
-        <CardContent className="p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="relative lg:col-span-2">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Mã ĐH, mã HĐ, MST, tên DN..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+      {/* Filter card - only in overview mode */}
+      {kpiMode === "all" ? (
+        <Card ref={listRef}>
+          <CardContent className="p-4 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="relative lg:col-span-2">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input placeholder="Mã ĐH, mã HĐ, MST, tên DN..." className="pl-9" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                  <SelectItem value="Đã xuất">Đã xuất</SelectItem>
+                  <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
+                  <SelectItem value="Nháp">Nháp</SelectItem>
+                  <SelectItem value="Hủy">Hủy</SelectItem>
+                  <SelectItem value="Điều chỉnh">Điều chỉnh</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={buyerFilter} onValueChange={setBuyerFilter}>
+                <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả người mua</SelectItem>
+                  {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger><SelectValue placeholder="Loại hóa đơn" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả loại</SelectItem>
+                  <SelectItem value="Gói dữ liệu">Gói dữ liệu</SelectItem>
+                  <SelectItem value="Khai thác API">Khai thác API</SelectItem>
+                  <SelectItem value="Phân tích dữ liệu">Phân tích dữ liệu</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger><SelectValue placeholder="Trạng thái" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả trạng thái</SelectItem>
-                <SelectItem value="Đã xuất">Đã xuất</SelectItem>
-                <SelectItem value="Chờ xuất">Chờ xuất</SelectItem>
-                <SelectItem value="Nháp">Nháp</SelectItem>
-                <SelectItem value="Hủy">Hủy</SelectItem>
-                <SelectItem value="Điều chỉnh">Điều chỉnh</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={buyerFilter} onValueChange={setBuyerFilter}>
-              <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả người mua</SelectItem>
-                {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger><SelectValue placeholder="Loại hóa đơn" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả loại</SelectItem>
-                <SelectItem value="Gói dữ liệu">Gói dữ liệu</SelectItem>
-                <SelectItem value="Khai thác API">Khai thác API</SelectItem>
-                <SelectItem value="Phân tích dữ liệu">Phân tích dữ liệu</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
-            <PeriodFilter value={period} onChange={setPeriod} />
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Thời gian xuất:</span>
+              <PeriodFilter value={period} onChange={setPeriod} />
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card ref={listRef}>
+          <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Badge className="text-sm bg-primary/15 text-primary hover:bg-primary/20">Đang xem: {kpiLabel[kpiMode]}</Badge>
+              <span className="text-sm text-muted-foreground">({filtered.length} hóa đơn — không áp dụng bộ lọc thời gian)</span>
+            </div>
+            <Button variant="outline" size="sm" className="gap-2" onClick={backToOverview}>
+              <X className="w-4 h-4" /> Quay lại tổng quan
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="p-0">
@@ -189,9 +216,9 @@ const SellerInvoices = () => {
                 <TableHead className="text-right">Tổng thanh toán (sau thuế)</TableHead>
                 <TableHead>Ngày xuất</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>File</TableHead>
+                <TableHead className="w-[88px]">File</TableHead>
                 <TableHead>Tình trạng gửi</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="text-right w-[72px]">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -210,13 +237,13 @@ const SellerInvoices = () => {
                   <TableCell className="text-sm font-semibold text-right">{inv.total}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? inv.date : "—"}</TableCell>
                   <TableCell><Badge className={cn("text-xs", statusConfig[inv.status])}>{inv.status}</Badge></TableCell>
-                  <TableCell>
+                  <TableCell className="w-[88px]">
                     {inv.status === "Đã xuất" || inv.status === "Điều chỉnh" ? (
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải PDF...")}>
+                      <div className="flex flex-col gap-1">
+                        <Button variant="ghost" size="sm" className="h-6 px-2 gap-1 text-xs justify-start" onClick={() => toast.success("Đang tải PDF...")}>
                           <Download className="w-3 h-3" /> PDF
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-xs" onClick={() => toast.success("Đang tải XML...")}>
+                        <Button variant="ghost" size="sm" className="h-6 px-2 gap-1 text-xs justify-start" onClick={() => toast.success("Đang tải XML...")}>
                           <FileCode className="w-3 h-3" /> XML
                         </Button>
                       </div>
@@ -236,8 +263,14 @@ const SellerInvoices = () => {
                     ) : <span className="text-xs text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(inv)} className="gap-1">
-                      <Eye className="w-4 h-4" /> Xem
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Xem chi tiết"
+                      aria-label="Xem chi tiết hóa đơn"
+                      onClick={() => navigate(`/seller/invoices/${inv.id}`)}
+                    >
+                      <Eye className="w-4 h-4" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -250,57 +283,10 @@ const SellerInvoices = () => {
         </CardContent>
       </Card>
 
-      {/* Invoice Detail Dialog */}
-      <Dialog open={!!selectedInvoice} onOpenChange={open => !open && setSelectedInvoice(null)}>
-        <DialogContent className="sm:max-w-lg">
-          {selectedInvoice && (
-            <>
-              <DialogHeader><DialogTitle>Chi tiết hóa đơn {selectedInvoice.id}</DialogTitle></DialogHeader>
-              <div className="space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-3">
-                  <div><p className="text-muted-foreground">Mã đơn hàng</p><p className="font-medium text-foreground">{selectedInvoice.orderId}</p></div>
-                  <div><p className="text-muted-foreground">Bên mua</p><p className="font-medium text-foreground">{selectedInvoice.buyer}</p></div>
-                  <div><p className="text-muted-foreground">Mã số thuế</p><p className="font-mono font-medium text-foreground">{selectedInvoice.buyerTaxCode}</p></div>
-                  <div><p className="text-muted-foreground">Trạng thái</p><Badge className={cn("text-xs", statusConfig[selectedInvoice.status])}>{selectedInvoice.status}</Badge></div>
-                  <div className="col-span-2"><p className="text-muted-foreground">Địa chỉ</p><p className="font-medium text-foreground">{selectedInvoice.buyerAddress}</p></div>
-                </div>
-                <Separator />
-                <div>
-                  <p className="font-semibold text-foreground mb-2">Chi tiết hàng hóa/dịch vụ</p>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-xs">Tên</TableHead>
-                        <TableHead className="text-xs">ĐVT</TableHead>
-                        <TableHead className="text-xs text-right">SL</TableHead>
-                        <TableHead className="text-xs text-right">Đơn giá</TableHead>
-                        <TableHead className="text-xs text-right">Thành tiền</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {selectedInvoice.items.map((item, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="text-xs">{item.name}</TableCell>
-                          <TableCell className="text-xs">{item.unit}</TableCell>
-                          <TableCell className="text-xs text-right">{item.qty}</TableCell>
-                          <TableCell className="text-xs text-right">{item.price}</TableCell>
-                          <TableCell className="text-xs text-right font-medium">{item.amount}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                <div className="p-3 rounded-lg bg-muted space-y-1">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Giá trước thuế</span><span className="font-medium text-foreground">{selectedInvoice.amount}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Thuế VAT (8%)</span><span className="font-medium text-foreground">{selectedInvoice.tax}</span></div>
-                  <div className="flex justify-between border-t pt-1 mt-1"><span className="font-semibold text-foreground">Tổng cộng</span><span className="font-bold text-foreground">{selectedInvoice.total}</span></div>
-                </div>
-                {selectedInvoice.serial && <div><p className="text-muted-foreground">Ký hiệu HĐ</p><p className="font-mono font-medium text-foreground">{selectedInvoice.serial}</p></div>}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+
+
+
+
 
       {/* Create Invoice Dialog - Multi-step */}
       <Dialog open={showCreate} onOpenChange={handleCreateClose}>
