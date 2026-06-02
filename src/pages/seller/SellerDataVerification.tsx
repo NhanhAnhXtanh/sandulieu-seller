@@ -140,6 +140,8 @@ const SellerDataVerification = () => {
     const matchStatus = statusFilter === "all" || r.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const pg = usePagination(filtered);
+
 
   const canRecall = (s: VerificationStatus) => s === "Chờ duyệt";
   const canDelete = (s: VerificationStatus) => s === "Nháp" || s === "Đã thu hồi";
