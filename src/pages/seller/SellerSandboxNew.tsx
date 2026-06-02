@@ -188,7 +188,7 @@ const SellerSandboxNew = () => {
     () => editCode ?? `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
     [editCode],
   );
-  const [form, setForm] = useState<FormState>(() => initialState(generatedCode));
+  const [form, setForm] = useState<FormState>(() => isEdit ? rejectedMockState(generatedCode) : initialState(generatedCode));
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
