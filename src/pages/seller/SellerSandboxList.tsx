@@ -723,7 +723,7 @@ const SellerSandboxList = () => {
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((p) => ({ ...p, open }))}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chỉnh sửa & gửi lại sandbox</DialogTitle>
+            <DialogTitle>Sửa đơn đăng ký sandbox</DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-between gap-2 py-2">
             {[{ n: 1, label: "Thông tin chung" }, { n: 2, label: "Thông tin khai thác" }, { n: 3, label: "Chính sách khai thác" }, { n: 4, label: "Điều kiện & Bảo mật" }].map((s, idx) => (
