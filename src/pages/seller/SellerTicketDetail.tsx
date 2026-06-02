@@ -191,12 +191,13 @@ const SellerTicketDetail = () => {
           <CardHeader><CardTitle className="text-lg">Trao đổi</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             {msgs.map(m => (
-              <div key={m.id} className={`p-3 rounded-lg border-l-4 ${m.role === "Bên bán" ? "border-info bg-info/5" : "border-muted bg-muted/30"}`}>
+              <div key={m.id} className={`p-3 rounded-lg border-l-4 ${m.internal ? "border-gold bg-gold/5" : m.role === "Bên bán" ? "border-info bg-info/5" : "border-muted bg-muted/30"}`}>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold flex items-center gap-2">
                     {m.author}
                     {m.org && <span className="text-xs font-normal text-muted-foreground"> · {m.org}</span>}
                     <span className="text-xs font-normal text-muted-foreground"> · {m.role}</span>
+                    {m.internal && <Badge variant="outline" className="text-[10px] border-gold text-gold">Ghi chú nội bộ</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground">{m.date}</p>
                 </div>
@@ -213,9 +214,20 @@ const SellerTicketDetail = () => {
               </div>
             ))}
             {!readonly && (
-              <div className="space-y-2 pt-3 border-t">
-                <Label>Phản hồi bên mua</Label>
-                <Textarea rows={3} value={reply} onChange={e => setReply(e.target.value)} placeholder="Nhập nội dung phản hồi..." />
+              <div className="border rounded-lg p-3 space-y-3">
+                <Tabs value={replyTab} onValueChange={(v) => setReplyTab(v as "reply" | "note")}>
+                  <TabsList>
+                    <TabsTrigger value="reply">Phản hồi</TabsTrigger>
+                    <TabsTrigger value="note">Ghi chú nội bộ</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                <Textarea
+                  rows={3}
+                  value={reply}
+                  onChange={e => setReply(e.target.value)}
+                  placeholder={replyTab === "note" ? "Nhập ghi chú nội bộ (chỉ bên bán nhìn thấy)..." : "Nhập nội dung phản hồi..."}
+                  className="border-0 focus-visible:ring-0 p-0 resize-none"
+                />
                 {attachments.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {attachments.map((a, i) => (
@@ -226,12 +238,24 @@ const SellerTicketDetail = () => {
                     ))}
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <input ref={fileRef} type="file" multiple className="hidden" onChange={e => { handleFiles(e.target.files); if (fileRef.current) fileRef.current.value = ""; }} />
-                  <Button variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}>
-                    <Paperclip className="w-4 h-4" /> Đính kèm
-                  </Button>
-                  <Button onClick={handleSend} className="gap-2"><Send className="w-4 h-4" /> Gửi phản hồi</Button>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 text-muted-foreground">
+                    <input ref={fileRef} type="file" multiple className="hidden" onChange={e => { handleFiles(e.target.files); if (fileRef.current) fileRef.current.value = ""; }} />
+                    <button type="button" onClick={() => fileRef.current?.click()} title="Đính kèm tệp"><Paperclip className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Chèn icon" onClick={() => setReply(r => r + " 🙂")}><Smile className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Đính kèm ảnh" onClick={() => fileRef.current?.click()}><ImageIcon className="w-4 h-4 hover:text-foreground" /></button>
+                    <button type="button" title="Gắn thẻ người dùng" onClick={() => setReply(r => r + " @")}><AtSign className="w-4 h-4 hover:text-foreground" /></button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {replyTab === "reply" && (
+                      <Button variant="outline" size="sm" className="gap-1" onClick={requestMoreInfo}>
+                        <HelpCircle className="w-4 h-4" /> Yêu cầu thêm thông tin
+                      </Button>
+                    )}
+                    <Button size="sm" onClick={handleSend} className="gap-1">
+                      <Send className="w-4 h-4" /> {replyTab === "note" ? "Lưu ghi chú" : "Gửi phản hồi"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
