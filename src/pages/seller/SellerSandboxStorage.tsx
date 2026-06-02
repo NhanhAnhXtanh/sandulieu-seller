@@ -18,6 +18,7 @@ import {
 import { Search, Eye, Plus, HardDrive, Send, Clock, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type StorageStatus = "Nháp" | "Chờ duyệt" | "Đã duyệt" | "Đang sử dụng" | "Từ chối" | "Hết hạn";
 
