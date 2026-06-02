@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type VerificationStatus = "Nháp" | "Chờ duyệt" | "Đang xác thực" | "Đã xác thực" | "Từ chối" | "Đã thu hồi" | "Đã tiếp nhận" | "Từ chối tiếp nhận" | "Đã trả kết quả";
 
