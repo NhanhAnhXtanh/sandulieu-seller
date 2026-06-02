@@ -127,6 +127,7 @@ const SellerInvoices = () => {
   const previewTotal = previewSubtotal + previewTax;
 
   const listRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const buyers = Array.from(new Set(invoices.map(i => i.buyer)));
 
