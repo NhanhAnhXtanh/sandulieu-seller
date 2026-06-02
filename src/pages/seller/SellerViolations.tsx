@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle
 } from "@/components/ui/dialog";
@@ -54,6 +55,7 @@ const SellerViolations = () => {
     const matchType = typeFilter === "all" || v.subjectType === typeFilter;
     return matchSearch && matchType;
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   return (
     <div className="space-y-6">
@@ -101,7 +103,7 @@ const SellerViolations = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(v => (
+              {paged.map(v => (
                 <TableRow key={v.id}>
                   <TableCell className="font-mono text-sm">{v.id}</TableCell>
                   <TableCell>
@@ -122,6 +124,7 @@ const SellerViolations = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 

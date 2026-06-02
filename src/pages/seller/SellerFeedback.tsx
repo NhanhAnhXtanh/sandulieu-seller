@@ -13,6 +13,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { usePagination, TablePagination } from "@/components/TablePagination";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
@@ -62,6 +63,7 @@ const SellerFeedback = () => {
     const matchStatus = statusFilter === "all" || f.status === statusFilter;
     return matchSearch && matchStatus;
   });
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const handleRecall = (item: FeedbackItem) => {
     setData(prev => prev.map(f => f.id === item.id ? { ...f, status: "Đã thu hồi" } : f));
@@ -183,7 +185,7 @@ const SellerFeedback = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(fb => (
+              {paged.map(fb => (
                 <TableRow key={fb.id}>
                   <TableCell className="font-mono text-sm">{fb.id}</TableCell>
                   <TableCell className="font-medium">{fb.title}</TableCell>
@@ -206,6 +208,7 @@ const SellerFeedback = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 
