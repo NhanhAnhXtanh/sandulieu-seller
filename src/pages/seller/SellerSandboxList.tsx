@@ -259,10 +259,10 @@ const SellerSandboxList = () => {
   }), [sessions]);
 
   const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string; accent: string; iconBg: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo", accent: "border-primary/60 hover:border-primary", iconBg: "bg-primary/10 text-primary" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy", accent: "border-success/60 hover:border-success", iconBg: "bg-success/10 text-success" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày", accent: "border-warning/60 hover:border-warning", iconBg: "bg-warning/10 text-warning" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động", accent: "border-destructive/60 hover:border-destructive", iconBg: "bg-destructive/10 text-destructive" },
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo", accent: "border-primary", iconBg: "bg-primary/10 text-primary" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy", accent: "border-success", iconBg: "bg-success/10 text-success" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày", accent: "border-warning", iconBg: "bg-warning/10 text-warning" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động", accent: "border-destructive", iconBg: "bg-destructive/10 text-destructive" },
   ];
 
   // ---- Capacity banner ----
