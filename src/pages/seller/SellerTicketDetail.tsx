@@ -263,6 +263,21 @@ const SellerTicketDetail = () => {
         </Card>
 
         <div className="space-y-4">
+          <Card>
+            <CardHeader><CardTitle className="text-base flex items-center gap-2"><UserCheck className="w-4 h-4" /> Người xử lý</CardTitle></CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center">
+                  <User className="w-5 h-5 text-info" />
+                </div>
+                <div>
+                  <p className="font-medium">{assignee}</p>
+                  <p className="text-xs text-muted-foreground">{CURRENT_SELLER.org} · Tài khoản đang đăng nhập</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
 
           <Card>
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><TagIcon className="w-4 h-4" /> Tag & Phân loại</CardTitle></CardHeader>
