@@ -262,9 +262,9 @@ const SellerInvoices = () => {
                 </SelectContent>
               </Select>
               <Select value={buyerFilter} onValueChange={setBuyerFilter}>
-                <SelectTrigger><SelectValue placeholder="Người mua" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Khách hàng" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tất cả người mua</SelectItem>
+                  <SelectItem value="all">Tất cả khách hàng</SelectItem>
                   {buyers.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -421,7 +421,7 @@ const SellerInvoices = () => {
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div>
                   <p className="text-base font-semibold text-foreground">Xác thực thông tin Mã số thuế</p>
-                  <p className="text-xs text-muted-foreground">Tra cứu MST đã cập nhật từ thông tin Buyer trên hệ thống hoặc nhập trực tiếp.</p>
+                  <p className="text-xs text-muted-foreground">Tra cứu MST đã cập nhật từ thông tin Khách hàng trên hệ thống hoặc nhập trực tiếp.</p>
                 </div>
                 <Button variant="outline" size="sm" className="gap-2" onClick={runOcr} disabled={ocrLoading}>
                   {ocrLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanLine className="w-4 h-4" />}
@@ -430,7 +430,7 @@ const SellerInvoices = () => {
               </div>
 
               <div>
-                <Label>Mã số thuế bên mua *</Label>
+                <Label>Mã số thuế khách hàng *</Label>
                 <div className="flex gap-2 mt-1">
                   <Popover open={taxPopoverOpen} onOpenChange={setTaxPopoverOpen}>
                     <PopoverTrigger asChild>
@@ -447,8 +447,8 @@ const SellerInvoices = () => {
                       <Command>
                         <CommandInput placeholder="Nhập MST hoặc tên doanh nghiệp..." onValueChange={(v) => { if (/^\d{6,}$/.test(v)) lookupTaxCode(v); }} />
                         <CommandList>
-                          <CommandEmpty>Không tìm thấy buyer phù hợp</CommandEmpty>
-                          <CommandGroup heading="Buyer đã cập nhật">
+                          <CommandEmpty>Không tìm thấy khách hàng phù hợp</CommandEmpty>
+                          <CommandGroup heading="Khách hàng đã cập nhật">
                             {buyerDirectory.map(b => (
                               <CommandItem key={b.taxCode} value={`${b.taxCode} ${b.name}`} onSelect={() => pickBuyer(b)}>
                                 <div className="flex flex-col">
@@ -469,11 +469,11 @@ const SellerInvoices = () => {
                 <div className="space-y-4 p-4 rounded-lg border bg-muted/30">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[hsl(var(--success))]" />
-                    <span className="text-sm font-medium text-foreground">Thông tin Buyer đã xác thực</span>
+                    <span className="text-sm font-medium text-foreground">Thông tin Khách hàng đã xác thực</span>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>Tên bên mua</Label>
+                      <Label>Tên khách hàng</Label>
                       <Input className="mt-1" value={buyerInfo.name} readOnly />
                     </div>
                     <div>
@@ -489,7 +489,7 @@ const SellerInvoices = () => {
                     <div>
                       <Label>Email nhận hóa đơn *</Label>
                       <Input className="mt-1" value={invoiceEmail} onChange={e => setInvoiceEmail(e.target.value)} placeholder="email@company.com" />
-                      <p className="text-xs text-muted-foreground mt-1">Gợi ý từ thông tin Buyer, có thể chỉnh sửa.</p>
+                      <p className="text-xs text-muted-foreground mt-1">Gợi ý từ thông tin Khách hàng, có thể chỉnh sửa.</p>
                     </div>
                     <div>
                       <Label>Hình thức thanh toán</Label>
@@ -506,7 +506,7 @@ const SellerInvoices = () => {
                 </div>
               ) : (
                 <div className="p-4 rounded-lg border border-dashed text-center text-sm text-muted-foreground">
-                  Chọn MST từ danh sách hoặc dùng OCR để hệ thống tự động điền thông tin bên mua.
+                  Chọn MST từ danh sách hoặc dùng OCR để hệ thống tự động điền thông tin khách hàng.
                 </div>
               )}
             </div>
@@ -516,13 +516,13 @@ const SellerInvoices = () => {
           {createStep === "orders" && buyerInfo && (
             <div className="space-y-4">
               <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm">
-                <p className="text-foreground">Buyer: <span className="font-medium">{buyerInfo.name}</span> • <span className="font-mono">MST {buyerInfo.taxCode}</span></p>
+                <p className="text-foreground">Khách hàng: <span className="font-medium">{buyerInfo.name}</span> • <span className="font-mono">MST {buyerInfo.taxCode}</span></p>
                 <p className="text-xs text-muted-foreground mt-1">Hiển thị các đơn hàng đã hoàn thành thanh toán và chưa xuất hóa đơn.</p>
               </div>
 
               {buyerOrders.length === 0 ? (
                 <div className="p-6 text-center text-sm text-muted-foreground border border-dashed rounded-lg">
-                  Buyer này chưa có đơn hàng nào chờ xuất hóa đơn.
+                  Khách hàng này chưa có đơn hàng nào chờ xuất hóa đơn.
                 </div>
               ) : (
                 <div className="border rounded-lg overflow-hidden">
@@ -610,7 +610,7 @@ const SellerInvoices = () => {
                     <p className="text-xs text-muted-foreground">TK: {sellerInfo.bank}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase">Bên mua</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase">Khách hàng</p>
                     <p className="font-medium text-foreground">{buyerInfo.name}</p>
                     <p className="text-xs text-muted-foreground">MST: <span className="font-mono">{buyerInfo.taxCode}</span></p>
                     <p className="text-xs text-muted-foreground">{buyerInfo.address}</p>
