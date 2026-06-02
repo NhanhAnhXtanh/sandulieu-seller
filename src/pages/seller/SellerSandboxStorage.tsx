@@ -60,6 +60,7 @@ const SellerSandboxStorage = () => {
   const filtered = partitions.filter(p => {
     return !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.id.toLowerCase().includes(searchQuery.toLowerCase()) || p.sandboxCode.toLowerCase().includes(searchQuery.toLowerCase());
   });
+  const { page, setPage, pageSize, setPageSize, total, totalPages, paged } = usePagination(filtered);
 
   return (
     <div className="space-y-6">
