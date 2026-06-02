@@ -17,6 +17,7 @@ import {
   ArrowUpRight, Activity, Zap, Edit, Trash2, Eye,
   History, BookOpen, HelpCircle, Shield, ArrowLeft, FileText
 } from "lucide-react";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const auctionStats = [
   { label: "Đang diễn ra", value: "3", icon: Zap, color: "text-[hsl(var(--success))]" },
