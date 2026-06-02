@@ -195,7 +195,7 @@ const SellerInvoices = () => {
   };
 
   const kpis: { key: KpiKey; label: string; value: string | number; color: string; icon: typeof FileText; isMoney?: boolean }[] = [
-    { key: "all", label: "Tổng hóa đơn", value: invoices.length, color: "text-foreground", icon: FileText },
+    { key: "total", label: "Tổng hóa đơn", value: invoices.length, color: "text-foreground", icon: FileText },
     { key: "pending", label: "Chờ xuất", value: pending, color: "text-[hsl(var(--warning))]", icon: Printer },
     { key: "issued", label: "Đã xuất", value: issued, color: "text-[hsl(var(--success))]", icon: CheckCircle },
     { key: "cancelled", label: "Hủy/Điều chỉnh", value: cancelled, color: "text-[hsl(var(--destructive))]", icon: FileCode },
@@ -204,6 +204,7 @@ const SellerInvoices = () => {
 
   const kpiLabel: Record<KpiKey, string> = {
     all: "Tất cả hóa đơn",
+    total: "Tất cả hóa đơn",
     pending: "Hóa đơn chờ xuất",
     issued: "Hóa đơn đã xuất",
     cancelled: "Hóa đơn hủy / điều chỉnh",
