@@ -27,6 +27,7 @@ import {
   Play,
   AlertTriangle,
   CircleStop,
+  Square,
   Database,
   PieChart as PieChartIcon,
   Activity,
@@ -106,7 +107,7 @@ const initialSessions: SandboxSession[] = [
   { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", capacityGB: 100, usedPercent: 85, created: "10/05/2026", description: "Tải file dữ liệu doanh nghiệp toàn quốc", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
   { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", capacityGB: 200, usedPercent: null, created: "05/05/2026", description: "Tra cứu thông tin thửa đất theo toạ độ", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems },
   { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", capacityGB: 80, usedPercent: null, created: "28/04/2026", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", datasets: ["DV-TCKT-001"], securityChecklist: securityChecklistItems.slice(0, 5), rejectReason: "Checklist bảo mật chưa đầy đủ" },
-  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "API", capacityGB: 30, usedPercent: 10, created: "18/04/2026", description: "Khai thác dữ liệu giáo dục công lập", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
+  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", capacityGB: 30, usedPercent: 10, created: "18/04/2026", description: "Khai thác dữ liệu giáo dục công lập", datasets: ["DV-DN-042"], securityChecklist: securityChecklistItems },
 ];
 
 const STATUS_DOT: Record<SandboxStatus, string> = {
@@ -126,9 +127,9 @@ const STATUS_PILL: Record<SandboxStatus, string> = {
 };
 
 const FORMAT_PILL: Record<DataFormat, string> = {
-  API: "bg-info/15 text-info border-info/30",
+  API: "bg-success/15 text-success border-success/30",
   File: "bg-gold/15 text-gold border-gold/40",
-  DB: "bg-primary/10 text-primary border-primary/30",
+  DB: "bg-info/15 text-info border-info/30",
 };
 
 const PIE_COLORS = ["hsl(var(--info))", "hsl(var(--gold))", "hsl(var(--primary))"];
@@ -257,11 +258,11 @@ const SellerSandboxList = () => {
     stopped: sessions.filter((s) => s.status === "Đã dừng").length,
   }), [sessions]);
 
-  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động" },
+  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; sub: string; accent: string; iconBg: string }[] = [
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, sub: "Bạn đã tạo", accent: "border-primary/60 hover:border-primary", iconBg: "bg-primary/10 text-primary" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, sub: "Đang chạy", accent: "border-success/60 hover:border-success", iconBg: "bg-success/10 text-success" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, sub: "Trong 7 ngày", accent: "border-warning/60 hover:border-warning", iconBg: "bg-warning/10 text-warning" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, sub: "Ngừng hoạt động", accent: "border-destructive/60 hover:border-destructive", iconBg: "bg-destructive/10 text-destructive" },
   ];
 
   // ---- Capacity banner ----
@@ -323,8 +324,8 @@ const SellerSandboxList = () => {
               key={k.key}
               type="button"
               onClick={() => setActiveKpi(k.key)}
-              className={`relative text-left rounded-lg border bg-card p-5 transition-all hover:shadow-md ${
-                active ? "border-primary ring-1 ring-primary/30" : "border-border"
+              className={`relative text-left rounded-lg border-2 bg-card p-5 transition-all hover:shadow-md ${k.accent} ${
+                active ? "ring-2 ring-offset-1 ring-current" : ""
               }`}
             >
               <div className="flex items-start justify-between">
@@ -333,11 +334,10 @@ const SellerSandboxList = () => {
                   <p className="text-3xl font-bold text-foreground mt-1">{String(k.value).padStart(2, "0")}</p>
                   <p className="text-sm text-muted-foreground mt-1">{k.sub}</p>
                 </div>
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${k.iconBg}`}>
                   <Icon className="w-5 h-5" />
                 </div>
               </div>
-              {active && <div className="absolute left-3 right-3 bottom-0 h-1 rounded-t bg-primary" />}
             </button>
           );
         })}
@@ -545,8 +545,8 @@ const SellerSandboxList = () => {
                         {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
-                                <CircleStop className="w-4 h-4" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
+                                <Square className="w-4 h-4" fill="currentColor" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
