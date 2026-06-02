@@ -581,8 +581,8 @@ const SellerSandboxList = () => {
             </TableHeader>
             <TableBody>
               {[
-                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
-                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
+                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: Square, label: "Dừng hoạt động", color: "text-destructive" }] },
+                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: Square, label: "Dừng hoạt động", color: "text-destructive" }] },
                 { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký" }] },
                 { status: "Từ chối" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký (kèm Chỉnh sửa)" }] },
                 { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
