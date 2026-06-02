@@ -269,7 +269,7 @@ const SellerSandboxNew = () => {
 
   const confirmReview = () => {
     setConfirmOpen(false);
-    toast.success("Đã gửi yêu cầu kiểm duyệt sandbox");
+    toast.success(isEdit ? "Đã gửi lại đơn đăng ký sandbox" : "Đã gửi yêu cầu kiểm duyệt sandbox");
     navigate("/seller/sandbox");
   };
 
