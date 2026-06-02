@@ -32,12 +32,13 @@ import {
   Activity,
   Search,
   Eye,
-  FileText,
+  ClipboardList,
   Pencil,
   Plus,
   Info,
   Shield,
   CheckCircle,
+  XCircle,
 } from "lucide-react";
 import {
   PieChart,
@@ -166,6 +167,9 @@ const SellerSandboxList = () => {
   const [formatDropdown, setFormatDropdown] = useState<string>("Tất cả");
   const [chartRange, setChartRange] = useState<"Tuần" | "Tháng" | "Năm">("Tháng");
   const [stopDialog, setStopDialog] = useState<{ open: boolean; code: string; name: string }>({ open: false, code: "", name: "" });
+  const [stopConfirmText, setStopConfirmText] = useState("");
+  const [regDialog, setRegDialog] = useState<{ open: boolean; session: SandboxSession | null }>({ open: false, session: null });
+
 
   // ----- Edit & resubmit wizard state (chỉ cho "Từ chối") -----
   type SandboxType = "API" | "Dữ liệu" | "Phân tích dữ liệu";
@@ -240,10 +244,16 @@ const SellerSandboxList = () => {
   };
 
   const handleStop = () => {
+    if (stopConfirmText.trim().toUpperCase() !== "YES") {
+      toast.error("Vui lòng nhập đúng 'YES' để xác nhận dừng sandbox");
+      return;
+    }
     setSessions((prev) => prev.map((s) => s.code === stopDialog.code ? { ...s, status: "Đã dừng" as SandboxStatus } : s));
     setStopDialog({ open: false, code: "", name: "" });
+    setStopConfirmText("");
     toast.success("Đã dừng sandbox");
   };
+
 
   // ---- KPI counts ----
   const counts = useMemo(() => ({
@@ -522,39 +532,31 @@ const SellerSandboxList = () => {
                         {(s.status === "Chờ kiểm duyệt" || s.status === "Từ chối") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/registrations`)}>
-                                <FileText className="w-4 h-4" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setRegDialog({ open: true, session: s })}>
+                                <ClipboardList className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Xem đơn đăng ký</TooltipContent>
                           </Tooltip>
                         )}
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${s.code}`)}>
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>{s.status === "Đã dừng" ? "Xem lại" : "Xem chi tiết"}</TooltipContent>
-                        </Tooltip>
+                        {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn" || s.status === "Đã dừng") && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${s.code}`)}>
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{s.status === "Đã dừng" ? "Xem lại" : "Xem chi tiết"}</TooltipContent>
+                          </Tooltip>
+                        )}
                         {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => setStopDialog({ open: true, code: s.code, name: s.name })}>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
                                 <StopCircle className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
-                          </Tooltip>
-                        )}
-                        {s.status === "Từ chối" && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => openEditDialog(s)}>
-                                <Pencil className="w-4 h-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Chỉnh sửa & gửi lại</TooltipContent>
                           </Tooltip>
                         )}
                       </TooltipProvider>
@@ -567,6 +569,7 @@ const SellerSandboxList = () => {
           <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       {/* Quy ước thao tác */}
       <Card>
@@ -587,8 +590,8 @@ const SellerSandboxList = () => {
               {[
                 { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
                 { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
-                { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }] },
-                { status: "Từ chối" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }, { icon: Pencil, label: "Chỉnh sửa & gửi lại" }] },
+                { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký" }] },
+                { status: "Từ chối" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký (kèm Chỉnh sửa)" }] },
                 { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
               ].map((row) => (
                 <TableRow key={row.status}>
@@ -617,27 +620,110 @@ const SellerSandboxList = () => {
         </CardContent>
       </Card>
 
-      {/* Stop dialog */}
-      <AlertDialog open={stopDialog.open} onOpenChange={(open) => setStopDialog((p) => ({ ...p, open }))}>
+      {/* Stop dialog - yêu cầu gõ YES */}
+      <AlertDialog open={stopDialog.open} onOpenChange={(open) => { if (!open) setStopConfirmText(""); setStopDialog((p) => ({ ...p, open })); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xác nhận dừng sandbox</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn có chắc muốn dừng sandbox <span className="font-semibold text-foreground">{stopDialog.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy.
+              Bạn có chắc muốn dừng sandbox <span className="font-semibold text-foreground">{stopDialog.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy và không thể hoàn tác.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label className="text-sm">Để xác nhận, nhập <span className="font-semibold text-foreground">YES</span> vào ô bên dưới</Label>
+            <Input value={stopConfirmText} onChange={(e) => setStopConfirmText(e.target.value)} placeholder="Gõ YES để xác nhận" />
+          </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={handleStop} className="bg-warning text-warning-foreground hover:bg-warning/90">Dừng hoạt động</AlertDialogAction>
+            <AlertDialogCancel onClick={() => setStopConfirmText("")}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleStop(); }}
+              disabled={stopConfirmText.trim().toUpperCase() !== "YES"}
+              className="bg-warning text-warning-foreground hover:bg-warning/90 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              Dừng hoạt động
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Xem đơn đăng ký - giống Bước 5 "Kiểm tra kết quả" của trang Tạo sandbox */}
+      <Dialog open={regDialog.open} onOpenChange={(open) => setRegDialog((p) => ({ ...p, open }))}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Đơn đăng ký sandbox {regDialog.session?.code}</DialogTitle>
+          </DialogHeader>
+          {regDialog.session && (
+            <div className="space-y-5">
+              {regDialog.session.status === "Từ chối" && regDialog.session.rejectReason && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 flex items-start gap-2">
+                  <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                  <div className="text-sm">
+                    <p className="font-semibold text-destructive">Lý do từ chối</p>
+                    <p className="text-foreground mt-0.5">{regDialog.session.rejectReason}</p>
+                  </div>
+                </div>
+              )}
+              <div>
+                <h3 className="font-semibold mb-2 text-sm">1. Thông tin chung</h3>
+                <table className="w-full border rounded-lg overflow-hidden">
+                  <tbody>
+                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground w-1/3">Mã sandbox</td><td className="py-2 px-3 text-sm">{regDialog.session.code}</td></tr>
+                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Tên sandbox</td><td className="py-2 px-3 text-sm">{regDialog.session.name}</td></tr>
+                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Mô tả</td><td className="py-2 px-3 text-sm">{regDialog.session.description}</td></tr>
+                    <tr><td className="py-2 px-3 text-sm text-muted-foreground">Ngày gửi</td><td className="py-2 px-3 text-sm">{regDialog.session.created}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2 text-sm">2. Thông tin khai thác</h3>
+                <table className="w-full border rounded-lg overflow-hidden">
+                  <tbody>
+                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground w-1/3">Định dạng dữ liệu</td><td className="py-2 px-3 text-sm">{regDialog.session.format}</td></tr>
+                    <tr className="border-b"><td className="py-2 px-3 text-sm text-muted-foreground">Dung lượng đăng ký</td><td className="py-2 px-3 text-sm">{regDialog.session.capacityGB} GB</td></tr>
+                    <tr><td className="py-2 px-3 text-sm text-muted-foreground">Datasets</td><td className="py-2 px-3 text-sm">{regDialog.session.datasets.join(", ") || "—"}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2 text-sm flex items-center gap-2"><Shield className="w-4 h-4" /> 3. Checklist bảo mật</h3>
+                <div className="border rounded-lg p-3 space-y-1.5">
+                  {securityChecklistItems.map((item) => {
+                    const checked = regDialog.session!.securityChecklist.includes(item);
+                    return (
+                      <div key={item} className="flex items-center gap-2 text-sm">
+                        {checked ? <CheckCircle className="w-4 h-4 text-success" /> : <XCircle className="w-4 h-4 text-muted-foreground" />}
+                        <span className={checked ? "text-foreground" : "text-muted-foreground"}>{item}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" onClick={() => setRegDialog({ open: false, session: null })}>Đóng</Button>
+            {regDialog.session?.status === "Từ chối" && (
+              <Button
+                className="gap-2"
+                onClick={() => {
+                  const s = regDialog.session!;
+                  setRegDialog({ open: false, session: null });
+                  openEditDialog(s);
+                }}
+              >
+                <Pencil className="w-4 h-4" /> Chỉnh sửa
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       {/* Edit & Resubmit wizard (chỉ áp dụng cho sandbox "Từ chối") */}
       <Dialog open={formDialog.open} onOpenChange={(open) => setFormDialog((p) => ({ ...p, open }))}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chỉnh sửa & gửi lại sandbox</DialogTitle>
+            <DialogTitle>Sửa đơn đăng ký sandbox</DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-between gap-2 py-2">
             {[{ n: 1, label: "Thông tin chung" }, { n: 2, label: "Thông tin khai thác" }, { n: 3, label: "Chính sách khai thác" }, { n: 4, label: "Điều kiện & Bảo mật" }].map((s, idx) => (
