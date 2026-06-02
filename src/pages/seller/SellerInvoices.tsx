@@ -285,57 +285,8 @@ const SellerInvoices = () => {
 
 
 
-      {/* Invoice Detail Dialog */}
-      <Dialog open={!!selectedInvoice} onOpenChange={open => !open && setSelectedInvoice(null)}>
-        <DialogContent className="sm:max-w-lg">
-          {selectedInvoice && (
-            <>
-              <DialogHeader><DialogTitle>Chi tiết hóa đơn {selectedInvoice.id}</DialogTitle></DialogHeader>
-              <div className="space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-3">
-                  <div><p className="text-muted-foreground">Mã đơn hàng</p><p className="font-medium text-foreground">{selectedInvoice.orderId}</p></div>
-                  <div><p className="text-muted-foreground">Bên mua</p><p className="font-medium text-foreground">{selectedInvoice.buyer}</p></div>
-                  <div><p className="text-muted-foreground">Mã số thuế</p><p className="font-mono font-medium text-foreground">{selectedInvoice.buyerTaxCode}</p></div>
-                  <div><p className="text-muted-foreground">Trạng thái</p><Badge className={cn("text-xs", statusConfig[selectedInvoice.status])}>{selectedInvoice.status}</Badge></div>
-                  <div className="col-span-2"><p className="text-muted-foreground">Địa chỉ</p><p className="font-medium text-foreground">{selectedInvoice.buyerAddress}</p></div>
-                </div>
-                <Separator />
-                <div>
-                  <p className="font-semibold text-foreground mb-2">Chi tiết hàng hóa/dịch vụ</p>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-xs">Tên</TableHead>
-                        <TableHead className="text-xs">ĐVT</TableHead>
-                        <TableHead className="text-xs text-right">SL</TableHead>
-                        <TableHead className="text-xs text-right">Đơn giá</TableHead>
-                        <TableHead className="text-xs text-right">Thành tiền</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {selectedInvoice.items.map((item, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="text-xs">{item.name}</TableCell>
-                          <TableCell className="text-xs">{item.unit}</TableCell>
-                          <TableCell className="text-xs text-right">{item.qty}</TableCell>
-                          <TableCell className="text-xs text-right">{item.price}</TableCell>
-                          <TableCell className="text-xs text-right font-medium">{item.amount}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                <div className="p-3 rounded-lg bg-muted space-y-1">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Giá trước thuế</span><span className="font-medium text-foreground">{selectedInvoice.amount}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Thuế VAT (8%)</span><span className="font-medium text-foreground">{selectedInvoice.tax}</span></div>
-                  <div className="flex justify-between border-t pt-1 mt-1"><span className="font-semibold text-foreground">Tổng cộng</span><span className="font-bold text-foreground">{selectedInvoice.total}</span></div>
-                </div>
-                {selectedInvoice.serial && <div><p className="text-muted-foreground">Ký hiệu HĐ</p><p className="font-mono font-medium text-foreground">{selectedInvoice.serial}</p></div>}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+
+
 
       {/* Create Invoice Dialog - Multi-step */}
       <Dialog open={showCreate} onOpenChange={handleCreateClose}>
