@@ -51,7 +51,6 @@ const sidebarGroups: SidebarGroup[] = [
         children: [
           { icon: List, label: "Danh sách", path: "/seller/sandbox" },
           { icon: ClipboardCheck, label: "Yêu cầu sử dụng", path: "/seller/sandbox/registrations" },
-          { icon: HardDrive, label: "Phạm vi dữ liệu", path: "/seller/sandbox/storage" },
         ],
       },
     ],

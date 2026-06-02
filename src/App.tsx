@@ -51,7 +51,7 @@ import SellerDataVerification from "./pages/seller/SellerDataVerification.tsx";
 import SellerValuation from "./pages/seller/SellerValuation.tsx";
 import SellerInvoices from "./pages/seller/SellerInvoices.tsx";
 import SellerInvoiceDetail from "./pages/seller/SellerInvoiceDetail.tsx";
-import SellerSandboxStorage from "./pages/seller/SellerSandboxStorage.tsx";
+
 import SellerNews from "./pages/seller/SellerNews.tsx";
 import SellerNewsDetail from "./pages/seller/SellerNewsDetail.tsx";
 import SellerTradeFormats from "./pages/seller/SellerTradeFormats.tsx";
@@ -99,7 +99,7 @@ const App = () => (
               <Route path="new" element={<SellerSandboxNew />} />
               <Route path=":id" element={<SellerSandboxDetail />} />
               <Route path="registrations" element={<SellerSandboxRegistrations />} />
-              <Route path="storage" element={<SellerSandboxStorage />} />
+              
             </Route>
             <Route path="data-verification" element={<SellerDataVerification />} />
             <Route path="valuation" element={<SellerValuation />} />
