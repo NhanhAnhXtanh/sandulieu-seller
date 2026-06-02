@@ -115,6 +115,10 @@ const SellerTickets = () => {
   const [period, setPeriod] = useState(defaultPeriod());
   const [sort, setSort] = useState("Mới nhất");
   const [selectedId, setSelectedId] = useState<string>(ticketsSeed[0].id);
+  const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
+  const [replyText, setReplyText] = useState("");
+  const [replyAttachments, setReplyAttachments] = useState<{ name: string }[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => ticketsSeed.filter(t => {
     if (kind !== "all" && t.kind !== kind) return false;
