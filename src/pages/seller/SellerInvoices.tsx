@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PeriodFilter, defaultPeriod, type PeriodValue } from "@/components/PeriodFilter";
-import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet, X, ScanLine, ChevronsUpDown, Loader2, Upload } from "lucide-react";
+import { Search, Eye, Download, FileText, Printer, Plus, CheckCircle, Send, FileCode, MailCheck, MailX, Wallet, X, ScanLine, ChevronsUpDown, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { invoices, sellerInfo, statusConfig, type Invoice, type InvoiceStatus } from "@/data/invoices";
