@@ -314,7 +314,7 @@ const SellerDataVerification = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => (
+              {pg.paged.map(r => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">{r.id}</TableCell>
                   <TableCell><div><p className="font-medium text-foreground text-sm">{r.datasetName}</p><p className="text-xs text-muted-foreground">{r.datasetCode}</p></div></TableCell>
@@ -351,8 +351,10 @@ const SellerDataVerification = () => {
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedRequest} onOpenChange={open => !open && setSelectedRequest(null)}>
