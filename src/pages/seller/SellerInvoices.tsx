@@ -505,9 +505,9 @@ const SellerInvoices = () => {
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-lg border border-dashed text-center text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Chọn MST từ danh sách hoặc dùng OCR để hệ thống tự động điền thông tin khách hàng.
-                </div>
+                </p>
               )}
             </div>
           )}
