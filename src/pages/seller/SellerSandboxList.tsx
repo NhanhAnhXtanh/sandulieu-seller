@@ -167,6 +167,9 @@ const SellerSandboxList = () => {
   const [formatDropdown, setFormatDropdown] = useState<string>("Tất cả");
   const [chartRange, setChartRange] = useState<"Tuần" | "Tháng" | "Năm">("Tháng");
   const [stopDialog, setStopDialog] = useState<{ open: boolean; code: string; name: string }>({ open: false, code: "", name: "" });
+  const [stopConfirmText, setStopConfirmText] = useState("");
+  const [regDialog, setRegDialog] = useState<{ open: boolean; session: SandboxSession | null }>({ open: false, session: null });
+
 
   // ----- Edit & resubmit wizard state (chỉ cho "Từ chối") -----
   type SandboxType = "API" | "Dữ liệu" | "Phân tích dữ liệu";
