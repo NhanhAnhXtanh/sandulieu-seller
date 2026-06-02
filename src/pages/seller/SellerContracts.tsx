@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 type ContractStatus = "Nháp" | "Đang thương thảo" | "Chờ ký" | "Đã ký" | "Hết hạn" | "Hủy";
 
