@@ -532,39 +532,31 @@ const SellerSandboxList = () => {
                         {(s.status === "Chờ kiểm duyệt" || s.status === "Từ chối") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/registrations`)}>
-                                <FileText className="w-4 h-4" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setRegDialog({ open: true, session: s })}>
+                                <ClipboardList className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Xem đơn đăng ký</TooltipContent>
                           </Tooltip>
                         )}
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${s.code}`)}>
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>{s.status === "Đã dừng" ? "Xem lại" : "Xem chi tiết"}</TooltipContent>
-                        </Tooltip>
+                        {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn" || s.status === "Đã dừng") && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/seller/sandbox/${s.code}`)}>
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{s.status === "Đã dừng" ? "Xem lại" : "Xem chi tiết"}</TooltipContent>
+                          </Tooltip>
+                        )}
                         {(s.status === "Đang hoạt động" || s.status === "Sắp hết hạn") && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => setStopDialog({ open: true, code: s.code, name: s.name })}>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
                                 <StopCircle className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
-                          </Tooltip>
-                        )}
-                        {s.status === "Từ chối" && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-info" onClick={() => openEditDialog(s)}>
-                                <Pencil className="w-4 h-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Chỉnh sửa & gửi lại</TooltipContent>
                           </Tooltip>
                         )}
                       </TooltipProvider>
@@ -577,6 +569,7 @@ const SellerSandboxList = () => {
           <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       {/* Quy ước thao tác */}
       <Card>
