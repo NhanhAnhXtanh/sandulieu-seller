@@ -316,9 +316,9 @@ const SellerSandboxNew = () => {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Tạo sandbox</h1>
+          <h1 className="text-3xl font-bold text-foreground">{isEdit ? "Sửa đơn đăng ký sandbox" : "Tạo sandbox"}</h1>
           <p className="text-base text-muted-foreground mt-1">
-            Khởi tạo phiên sandbox mới gồm 5 bước
+            {isEdit ? `Chỉnh sửa và gửi lại đơn đăng ký cho sandbox ${editCode}` : "Khởi tạo phiên sandbox mới gồm 5 bước"}
           </p>
         </div>
       </div>
