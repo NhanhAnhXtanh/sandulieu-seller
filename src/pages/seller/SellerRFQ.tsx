@@ -102,6 +102,9 @@ const SellerRFQ = () => {
   const [showQuoteHistory, setShowQuoteHistory] = useState(false);
   const [showQuoteDetail, setShowQuoteDetail] = useState<typeof quoteHistory[0] | null>(null);
   const [chatInput, setChatInput] = useState("");
+  const quoteHistoryPg = usePagination(quoteHistory);
+
+
 
   // Reset detail view when navigating to this page via sidebar
   useEffect(() => {
