@@ -158,7 +158,7 @@ const SellerEContracts = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(c => (
+              {pg.paged.map(c => (
                 <TableRow key={c.id}>
                   <TableCell className="font-mono font-semibold text-info">{c.id}</TableCell>
                   <TableCell>{c.buyer.name}</TableCell>
@@ -185,8 +185,10 @@ const SellerEContracts = () => {
               )}
             </TableBody>
           </Table>
+          <TablePagination page={pg.page} pageSize={pg.pageSize} total={pg.total} totalPages={pg.totalPages} onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize} />
         </CardContent>
       </Card>
+
 
       <Card className="bg-muted/30">
         <CardHeader className="pb-2">
