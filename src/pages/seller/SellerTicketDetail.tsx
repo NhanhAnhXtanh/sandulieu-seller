@@ -83,15 +83,27 @@ const SellerTicketDetail = () => {
 
   const handleSend = () => {
     if (!reply.trim() && attachments.length === 0) return;
+    const isNote = replyTab === "note";
     setMsgs(prev => [...prev, {
-      id: Date.now(), author: "Trần Thị Mai", org: "Sàn Dữ liệu Việt", role: "Bên bán",
+      id: Date.now(), author: CURRENT_SELLER.name, org: CURRENT_SELLER.org, role: "Bên bán",
       date: new Date().toLocaleString("vi-VN"), content: reply.trim(),
       attachments: attachments.length ? attachments : undefined,
+      internal: isNote,
     }]);
     setReply("");
     setAttachments([]);
+    if (!isNote && status === "Mới") setStatus("Đang xử lý");
+    toast.success(isNote ? "Đã lưu ghi chú nội bộ" : "Đã gửi phản hồi");
+  };
+
+  const requestMoreInfo = () => {
+    setMsgs(prev => [...prev, {
+      id: Date.now(), author: CURRENT_SELLER.name, org: CURRENT_SELLER.org, role: "Bên bán",
+      date: new Date().toLocaleString("vi-VN"),
+      content: "Để hỗ trợ chính xác, bên em cần thêm thông tin: mã giao dịch, thời điểm phát sinh lỗi và ảnh chụp màn hình (nếu có). Mong anh/chị bổ sung giúp em ạ.",
+    }]);
     if (status === "Mới") setStatus("Đang xử lý");
-    toast.success("Đã gửi phản hồi");
+    toast.success("Đã gửi yêu cầu bổ sung thông tin");
   };
 
   const handleClose = () => {
