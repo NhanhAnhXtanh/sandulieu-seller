@@ -9,7 +9,7 @@ import {
   Home, TrendingUp, Bell, Package, Plus, Tag, Box, Gavel, FileText,
   MessageSquare, Users, AlertTriangle, Wallet, FileSearch, Settings, Search,
   HelpCircle, LogOut, Shield, ChevronDown, List, ClipboardCheck,
-  FileSignature, ShieldAlert, Star, ShieldCheck, DollarSign, HardDrive, Receipt,
+  FileSignature, ShieldAlert, Star, ShieldCheck, DollarSign, Receipt,
   Newspaper, Globe, MessageCircle, Ticket
 } from "lucide-react";
 import {
