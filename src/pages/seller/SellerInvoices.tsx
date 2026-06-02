@@ -179,9 +179,14 @@ const SellerInvoices = () => {
   };
   const backToOverview = () => setKpiMode("all");
 
+  const resetCreate = () => {
+    setCreateStep("buyer");
+    setTaxCode(""); setBuyerInfo(null); setInvoiceEmail("");
+    setSelectedOrderIds([]); setVatByOrder({});
+  };
   const handleCreateClose = () => {
     setShowCreate(false);
-    setCreateStep("info");
+    resetCreate();
   };
 
   const kpis: { key: KpiKey; label: string; value: string | number; color: string; icon: typeof FileText; isMoney?: boolean }[] = [
