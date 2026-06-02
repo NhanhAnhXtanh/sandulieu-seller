@@ -18,6 +18,7 @@ import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus, ArrowRigh
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
 import { getOrdersWithoutContract } from "@/data/contractDrafts";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const statusBadge: Record<ContractStatus, string> = {
   "Có hiệu lực": "bg-success text-success-foreground",
