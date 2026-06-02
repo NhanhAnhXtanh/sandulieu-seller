@@ -139,7 +139,7 @@ const SellerCategories = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredTags.map(tag => (
+                  {pagedTags.map(tag => (
                     <TableRow key={tag.id}>
                       <TableCell>
                         <Badge variant="outline" className="text-sm">{tag.name}</Badge>
@@ -160,8 +160,10 @@ const SellerCategories = () => {
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={page} pageSize={pageSize} total={total} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} className="px-0" />
             </CardContent>
           </Card>
+
         </TabsContent>
 
         {/* Categories Tab */}
