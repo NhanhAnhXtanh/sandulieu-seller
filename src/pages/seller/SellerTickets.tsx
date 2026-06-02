@@ -366,7 +366,7 @@ const SellerTickets = () => {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Người xử lý</p>
-                  <p className="font-medium truncate">{selected.assignee}</p>
+                  <p className="font-medium truncate">Trần Thị Mai</p>
                 </div>
               </div>
             </div>
