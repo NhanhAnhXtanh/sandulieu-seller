@@ -237,14 +237,14 @@ const SellerSandboxDetail = () => {
                 {sandbox.status}
               </span>
             </div>
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex items-center gap-2">
               {(sandbox.status === "Đang hoạt động" || sandbox.status === "Sắp hết hạn") && (
                 <Button className="bg-destructive hover:bg-destructive/90 gap-2" onClick={() => setEndDialog(true)}>
-                  <CircleStop className="w-4 h-4" /> Kết thúc sandbox
+                  <CircleStop className="w-4 h-4" /> Kết thúc
                 </Button>
               )}
               <Button variant="secondary" className="gap-2" onClick={() => setRegDialog(true)}>
-                <ClipboardList className="w-4 h-4" /> Xem lại đơn đăng ký
+                <ClipboardList className="w-4 h-4" /> Đơn đăng ký
               </Button>
             </div>
           </div>
