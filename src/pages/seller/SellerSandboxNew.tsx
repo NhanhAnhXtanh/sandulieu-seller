@@ -824,7 +824,7 @@ const SellerSandboxNew = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={tryReview}
             >
-              Gửi kiểm duyệt
+              {isEdit ? "Gửi lại kiểm duyệt" : "Gửi kiểm duyệt"}
             </Button>
           </>
         )}
