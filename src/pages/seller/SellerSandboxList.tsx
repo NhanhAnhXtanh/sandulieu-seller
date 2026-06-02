@@ -590,8 +590,8 @@ const SellerSandboxList = () => {
               {[
                 { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
                 { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
-                { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }] },
-                { status: "Từ chối" as SandboxStatus, actions: [{ icon: FileText, label: "Xem đơn đăng ký" }, { icon: Eye, label: "Xem chi tiết" }, { icon: Pencil, label: "Chỉnh sửa & gửi lại" }] },
+                { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký" }] },
+                { status: "Từ chối" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký (kèm Chỉnh sửa)" }] },
                 { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
               ].map((row) => (
                 <TableRow key={row.status}>
