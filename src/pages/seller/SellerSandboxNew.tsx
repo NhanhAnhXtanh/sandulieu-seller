@@ -139,6 +139,43 @@ const initialState = (code: string): FormState => ({
   securityChecklist: [],
 });
 
+// Mockup dữ liệu cho đơn đăng ký sandbox bị từ chối (dùng khi mở trang ở chế độ Sửa đơn đăng ký)
+const rejectedMockState = (code: string): FormState => ({
+  code,
+  name: "Sandbox Bảo hiểm",
+  description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương phục vụ phân tích chính sách an sinh.",
+  datasetFile: { name: "dang-ky-nguon-dataset-baohiem.pdf", size: 524288 },
+  licenseFile: { name: "giay-phep-dang-ky-baohiem.pdf", size: 312456 },
+  dataFormat: "File",
+  version: "v1.0",
+  fileAttachment: { name: "du-lieu-baohiem-2024.csv", size: 8421376 },
+  dbDemoMode: "link",
+  dbDemoLink: "",
+  dbDemoFile: null,
+  apiType: "",
+  apiBaseUrl: "",
+  queryLimit: "",
+  dbConstraints: "",
+  requestLimit: "",
+  rateNumber: "",
+  rateUnit: "req/s",
+  storageNumber: "80",
+  storageUnit: "GB",
+  concurrentSessions: "3",
+  totalSessions: "50",
+  trialDays: "30",
+  expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+  termsOfUse: "Tuân thủ Luật An toàn thông tin và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.",
+  dataSharingPolicy: "Dữ liệu chỉ phục vụ thử nghiệm nội bộ, không chia sẻ với bên thứ ba.",
+  usagePurpose: "Phân tích chỉ số bao phủ bảo hiểm xã hội theo địa phương.",
+  exploitRestrictions: "Không sử dụng cho mục đích thương mại trong giai đoạn sandbox.",
+  // Checklist còn thiếu => lý do bị từ chối
+  securityChecklist: [
+    "File đã được scan virus/malware",
+    "Đã loại bỏ dữ liệu định danh cá nhân (PII)",
+  ],
+});
+
 const exploitMethodFor = (fmt: DataFormat) =>
   fmt === "File" ? "Preview" : fmt === "Database" ? "Query" : "Call request";
 
@@ -151,7 +188,7 @@ const SellerSandboxNew = () => {
     () => editCode ?? `SBX-S-${String(Math.floor(Math.random() * 900) + 100)}`,
     [editCode],
   );
-  const [form, setForm] = useState<FormState>(() => initialState(generatedCode));
+  const [form, setForm] = useState<FormState>(() => isEdit ? rejectedMockState(generatedCode) : initialState(generatedCode));
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);

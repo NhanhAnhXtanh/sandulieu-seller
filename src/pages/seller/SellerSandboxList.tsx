@@ -26,7 +26,7 @@ import {
   Layers,
   Play,
   AlertTriangle,
-  StopCircle,
+  CircleStop,
   Database,
   PieChart as PieChartIcon,
   Activity,
@@ -269,7 +269,7 @@ const SellerSandboxList = () => {
     { key: "total", label: "Tổng sandbox", icon: Layers, value: 12, sub: "Bạn đã tạo" },
     { key: "active", label: "Đang hoạt động", icon: Play, value: 8, sub: "Đang chạy" },
     { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: 2, sub: "Trong 7 ngày" },
-    { key: "stopped", label: "Đã dừng", icon: StopCircle, value: 2, sub: "Ngừng hoạt động" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: 2, sub: "Ngừng hoạt động" },
   ];
 
   // ---- Capacity banner ----
@@ -554,7 +554,7 @@ const SellerSandboxList = () => {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-warning" onClick={() => { setStopConfirmText(""); setStopDialog({ open: true, code: s.code, name: s.name }); }}>
-                                <StopCircle className="w-4 h-4" />
+                                <CircleStop className="w-4 h-4" />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Dừng hoạt động</TooltipContent>
@@ -589,8 +589,8 @@ const SellerSandboxList = () => {
             </TableHeader>
             <TableBody>
               {[
-                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
-                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: StopCircle, label: "Dừng hoạt động" }] },
+                { status: "Đang hoạt động" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
+                { status: "Sắp hết hạn" as SandboxStatus, actions: [{ icon: Eye, label: "Xem chi tiết" }, { icon: CircleStop, label: "Dừng hoạt động" }] },
                 { status: "Chờ kiểm duyệt" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký" }] },
                 { status: "Từ chối" as SandboxStatus, actions: [{ icon: ClipboardList, label: "Xem đơn đăng ký (kèm Chỉnh sửa)" }] },
                 { status: "Đã dừng" as SandboxStatus, actions: [{ icon: Eye, label: "Xem lại" }] },
