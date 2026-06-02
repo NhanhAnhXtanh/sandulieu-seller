@@ -68,6 +68,8 @@ const SellerEContracts = () => {
     }
     return true;
   });
+  const pg = usePagination(filtered);
+
 
   const total = rows.length;
   const countByStatus = (s: ContractStatus) => rows.filter(c => c.status === s).length;
