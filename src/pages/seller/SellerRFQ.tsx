@@ -24,6 +24,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
+import { TablePagination, usePagination } from "@/components/TablePagination";
 
 const rfqStats = [
   { label: "Nhu cầu mới (7 ngày)", value: "42", icon: Clock, color: "text-[hsl(var(--info))]" },
