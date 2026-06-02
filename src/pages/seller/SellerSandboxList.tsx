@@ -596,10 +596,10 @@ const SellerSandboxList = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-3">
-                      {row.actions.map(({ icon: Icon, label }) => (
+                      {row.actions.map(({ icon: Icon, label, color }: any) => (
                         <span key={label} className="inline-flex items-center gap-1.5 text-sm">
                           <span className="w-7 h-7 rounded border bg-muted/40 flex items-center justify-center">
-                            <Icon className="w-3.5 h-3.5" />
+                            <Icon className={`w-3.5 h-3.5 ${color ?? ""}`} />
                           </span>
                           {label}
                         </span>
