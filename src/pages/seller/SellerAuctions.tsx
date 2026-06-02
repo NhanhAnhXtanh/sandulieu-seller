@@ -181,7 +181,7 @@ const SellerAuctions = () => {
 
       {/* Auction cards */}
       <div className="grid grid-cols-1 gap-4">
-        {filtered.map(a => {
+        {pg.paged.map(a => {
           const sl = statusLabel(a.status);
           return (
             <Card key={a.id} className={`hover:shadow-md transition-shadow ${a.status === "live" ? "border-[hsl(var(--success))]/30" : ""}`}>
