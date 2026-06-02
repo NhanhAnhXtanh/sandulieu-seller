@@ -146,6 +146,7 @@ const SellerInvoices = () => {
   // KPI-mode subset (ignores period & search/status/etc.)
   const kpiSubset = useMemo(() => {
     switch (kpiMode) {
+      case "total": return invoices;
       case "pending": return invoices.filter(i => i.status === "Chờ xuất");
       case "issued": return invoices.filter(i => i.status === "Đã xuất");
       case "cancelled": return invoices.filter(i => i.status === "Hủy" || i.status === "Điều chỉnh");
