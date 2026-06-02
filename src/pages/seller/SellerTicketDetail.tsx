@@ -16,7 +16,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake, CalendarIcon, Building2, User } from "lucide-react";
+import { ArrowLeft, Send, CheckCircle2, Plus, X, Tag as TagIcon, UserCheck, Paperclip, FileText, Handshake, CalendarIcon, Building2, User, Smile, Image as ImageIcon, AtSign, HelpCircle } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
