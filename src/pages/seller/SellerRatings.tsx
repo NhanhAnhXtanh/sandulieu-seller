@@ -259,6 +259,7 @@ const SellerRatings = () => {
     }
     return true;
   }), [ratings, focus, activeTab, starFilter, productPick, searchQuery, periodType, periodMonth, periodQuarter, periodYear]);
+  const { page, setPage, pageSize, setPageSize, totalPages, paged } = usePagination(filtered);
 
   const counts = {
     all: ratings.length,
@@ -614,7 +615,7 @@ const SellerRatings = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(r => {
+              {paged.map(r => {
                 const Icon = r.productIcon;
                 return (
                   <TableRow key={r.id}>
@@ -679,18 +680,7 @@ const SellerRatings = () => {
               })}
             </TableBody>
           </Table>
-
-          <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
-            <p>Hiển thị 1-{filtered.length} trên {ratings.length} đánh giá</p>
-            <Select defaultValue="10">
-              <SelectTrigger className="w-[110px] h-8 text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10 / trang</SelectItem>
-                <SelectItem value="20">20 / trang</SelectItem>
-                <SelectItem value="50">50 / trang</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <TablePagination page={page} pageSize={pageSize} total={filtered.length} totalPages={totalPages} onPageChange={setPage} onPageSizeChange={setPageSize} />
         </CardContent>
       </Card>
 
