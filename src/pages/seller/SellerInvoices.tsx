@@ -127,6 +127,7 @@ const SellerInvoices = () => {
   const previewTotal = previewSubtotal + previewTax;
 
   const listRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const buyers = Array.from(new Set(invoices.map(i => i.buyer)));
 
@@ -175,7 +176,10 @@ const SellerInvoices = () => {
 
   const openKpi = (key: KpiKey) => {
     setKpiMode(key);
-    setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    setTimeout(() => {
+      const target = key === "all" ? tableRef.current : listRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   };
   const backToOverview = () => setKpiMode("all");
 
@@ -298,7 +302,7 @@ const SellerInvoices = () => {
         </Card>
       )}
 
-      <Card>
+      <Card ref={tableRef}>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
