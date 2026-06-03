@@ -461,13 +461,17 @@ const SellerOrderDetail = () => {
               } />
               <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
               <InfoRow label="Trạng thái thanh toán" value={
-                <Badge className={
-                  paidLike
-                    ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]"
-                    : "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]"
-                }>
-                  {paidLike ? "Đã thanh toán" : order.payment.status}
-                </Badge>
+                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
+              } />
+              <InfoRow label="Chính sách hoàn tiền" value={
+                order.product.refundPolicy.allowed ? (
+                  <span className="text-sm">
+                    <Badge variant="outline" className="border-blue-400/40 bg-blue-50 text-blue-600 mr-2">Cho phép</Badge>
+                    Trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán
+                  </span>
+                ) : (
+                  <Badge variant="outline" className="border-muted">Không áp dụng</Badge>
+                )
               } />
               <InfoRow label="Ngày thanh toán" value={order.payment.paidAt} />
               <InfoRow label="Mã giao dịch" value={order.payment.txCode} />
