@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,11 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
 import { usePagination, TablePagination } from "@/components/TablePagination";
+import { PeriodFilter, defaultPeriod, type PeriodValue } from "@/components/PeriodFilter";
 import { toast } from "@/hooks/use-toast";
 import {
   Upload, Download, Receipt, FileText, Search, Eye, CreditCard, QrCode,
-  Wallet, Clock, Loader2, Snowflake, FileSpreadsheet,
+  Wallet, Clock, Loader2, Snowflake, FileSpreadsheet, RotateCcw, XCircle,
 } from "lucide-react";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
@@ -40,60 +41,53 @@ const transactions = [
   { id: "GD24060010", order: "DH24060023", note: "Thanh toán đơn hàng - API Giáo dục", method: "Ví nội sàn", amount: 12000000, status: "Tạm giữ", date: "25/06/2024 10:05" },
   { id: "GD24060011", order: "DH24060024", note: "Thanh toán đơn hàng - Dữ liệu Du lịch", method: "Thanh toán qua cổng", amount: 31000000, status: "Chờ thanh toán", date: "25/06/2024 14:20" },
   { id: "GD24060012", order: "DH24060025", note: "Thanh toán đơn hàng - Combo Bán lẻ", method: "Chuyển khoản ngân hàng", amount: 64000000, status: "Đã thanh toán", date: "26/06/2024 09:45" },
+  { id: "GD24060013", order: "DH24060026", note: "Hoàn tiền theo SLA - API Hộ tịch", method: "Chuyển khoản ngân hàng", amount: 8000000,  status: "Hoàn tiền",   date: "26/06/2024 11:10" },
+  { id: "GD24060014", order: "DH24060027", note: "Hoàn tiền một phần theo tranh chấp - Dataset GTVT", method: "Ví nội sàn", amount: 5000000, status: "Hoàn tiền", date: "27/06/2024 09:00" },
+  { id: "GD24060015", order: "DH24060028", note: "Giao dịch quá hạn thanh toán - API Dân cư", method: "Thanh toán qua cổng", amount: 14000000, status: "Đã hủy", date: "27/06/2024 15:25" },
+  { id: "GD24060016", order: "DH24060029", note: "Buyer huỷ đơn hàng - Dữ liệu BĐS", method: "Chuyển khoản ngân hàng", amount: 9000000, status: "Đã hủy", date: "28/06/2024 10:40" },
 ];
 
 const formatVnd = (v: number) => `${v.toLocaleString("vi-VN")}đ`;
 const formatSignedVnd = (v: number) => `${v < 0 ? "-" : ""}${Math.abs(v).toLocaleString("vi-VN")}đ`;
 
-// Palettes (kept in sync with KPI tones)
-const statusPalette = ["hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--info))", "hsl(var(--primary))"];
+// Parse "DD/MM/YYYY HH:mm" or "DD/MM/YYYY"
+const parseTxDate = (s: string) => {
+  const [datePart] = s.split(" ");
+  const [d, m, y] = datePart.split("/").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+type StatusKey = "Đã thanh toán" | "Chờ thanh toán" | "Đang xử lý" | "Tạm giữ" | "Hoàn tiền" | "Đã hủy";
+type KpiKey = "available" | "pending" | "processing" | "hold" | "refund" | "cancelled";
+
+const kpiStatusMap: Record<KpiKey, StatusKey> = {
+  available: "Đã thanh toán",
+  pending:   "Chờ thanh toán",
+  processing:"Đang xử lý",
+  hold:      "Tạm giữ",
+  refund:    "Hoàn tiền",
+  cancelled: "Đã hủy",
+};
+
+// Status pill / chart colors
+const statusColor: Record<StatusKey, string> = {
+  "Đã thanh toán":  "hsl(var(--success))",
+  "Chờ thanh toán": "hsl(var(--warning))",
+  "Đang xử lý":     "hsl(var(--info))",
+  "Tạm giữ":        "hsl(var(--primary))",
+  "Hoàn tiền":      "hsl(217 91% 60%)",
+  "Đã hủy":         "hsl(var(--destructive))",
+};
 const methodPalette = ["hsl(var(--info))", "hsl(var(--success))", "hsl(var(--primary))", "hsl(var(--warning))"];
 
-// Derived aggregates from `transactions`
-const sumPositive = (status: string) =>
-  transactions.filter(t => t.status === status && t.amount > 0).reduce((s, t) => s + t.amount, 0);
-const countByStatus = (status: string) =>
-  transactions.filter(t => t.status === status).length;
-
-const paidIncome     = sumPositive("Đã thanh toán");
-const withdrawTotal  = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
-const availableValue = paidIncome - withdrawTotal;
-const pendingValue   = sumPositive("Chờ thanh toán");
-const processValue   = sumPositive("Đang xử lý");
-const holdValue      = sumPositive("Tạm giữ");
-const walletTotal    = availableValue + pendingValue + processValue + holdValue;
-const pct = (v: number) => walletTotal === 0 ? 0 : +((v / walletTotal) * 100).toFixed(1);
-
-type KpiKey = "available" | "pending" | "processing" | "hold";
-const kpis: { key: KpiKey; label: string; value: number; sub: string; icon: any; tone: string; ring: string }[] = [
-  { key: "available", label: "Số dư khả dụng", value: availableValue, sub: "Có thể rút",                                       icon: Wallet,    tone: "text-success", ring: "border-success/40 bg-success/5" },
-  { key: "pending",   label: "Chờ thanh toán", value: pendingValue,   sub: `${countByStatus("Chờ thanh toán")} đơn hàng`,      icon: Clock,     tone: "text-warning", ring: "border-warning/40 bg-warning/5" },
-  { key: "processing",label: "Đang xử lý",     value: processValue,   sub: `${countByStatus("Đang xử lý")} giao dịch`,         icon: Loader2,   tone: "text-info",    ring: "border-info/40 bg-info/5" },
-  { key: "hold",      label: "Tạm giữ",        value: holdValue,      sub: `${countByStatus("Tạm giữ")} giao dịch`,            icon: Snowflake, tone: "text-primary", ring: "border-primary/40 bg-primary/5" },
-];
-
-const statusDist = [
-  { name: "Số dư khả dụng", value: availableValue, pct: pct(availableValue) },
-  { name: "Chờ thanh toán", value: pendingValue,   pct: pct(pendingValue) },
-  { name: "Đang xử lý",     value: processValue,   pct: pct(processValue) },
-  { name: "Tạm giữ",        value: holdValue,      pct: pct(holdValue) },
-];
-
-const methodAgg = (m: string) =>
-  transactions.filter(t => t.method === m).reduce((s, t) => s + Math.abs(t.amount), 0);
-const methodTotal = transactions.reduce((s, t) => s + Math.abs(t.amount), 0);
-const mPct = (v: number) => methodTotal === 0 ? 0 : +((v / methodTotal) * 100).toFixed(1);
-const methodDist = (["Chuyển khoản ngân hàng", "Ví nội sàn", "Thanh toán qua cổng", "Khác"] as const).map(m => ({
-  name: m, value: methodAgg(m), pct: mPct(methodAgg(m)),
-}));
-
-// Status pill colors
 const statusPill = (s: string) => {
   switch (s) {
-    case "Đã thanh toán": return "border-success/40 bg-success/10 text-success";
+    case "Đã thanh toán":  return "border-success/40 bg-success/10 text-success";
     case "Chờ thanh toán": return "border-warning/40 bg-warning/10 text-warning";
     case "Đang xử lý":     return "border-info/40 bg-info/10 text-info";
     case "Tạm giữ":        return "border-primary/40 bg-primary/10 text-primary";
+    case "Hoàn tiền":      return "border-blue-400/40 bg-blue-50 text-blue-600";
+    case "Đã hủy":         return "border-destructive/40 bg-destructive/10 text-destructive";
     default:               return "";
   }
 };
@@ -108,6 +102,7 @@ const methodPill = (m: string) => {
 
 const SellerWallet = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const tableRef = useRef<HTMLDivElement | null>(null);
 
   const [showDeposit, setShowDeposit] = useState(false);
@@ -116,31 +111,89 @@ const SellerWallet = () => {
   const [depositMethod, setDepositMethod] = useState("");
   const [selectedTx, setSelectedTx] = useState<typeof transactions[0] | null>(null);
 
+  const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
 
+  // Period filter applies to dashboards (KPI, charts) + transaction history
+  const inPeriod = (d: Date) => {
+    if (period.type === "month")   return d.getMonth() + 1 === period.month && d.getFullYear() === period.year;
+    if (period.type === "quarter") return Math.floor(d.getMonth() / 3) + 1 === period.quarter && d.getFullYear() === period.year;
+    return d.getFullYear() === period.year;
+  };
+  // Demo data lives in 06/2024 — keep dashboards meaningful regardless of picker.
+  const periodScoped = useMemo(() => {
+    const scoped = transactions.filter(t => inPeriod(parseTxDate(t.date)));
+    return scoped.length ? scoped : transactions;
+  }, [period]);
+
+  // ---- Derived aggregates from period-scoped transactions ----
+  const sumPositive = (s: string) => periodScoped.filter(t => t.status === s && t.amount > 0).reduce((acc, t) => acc + t.amount, 0);
+  const countByStatus = (s: string) => periodScoped.filter(t => t.status === s).length;
+
+  const paidIncome     = sumPositive("Đã thanh toán");
+  const withdrawTotal  = periodScoped.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+  const availableValue = paidIncome - withdrawTotal;
+  const pendingValue   = sumPositive("Chờ thanh toán");
+  const processValue   = sumPositive("Đang xử lý");
+  const holdValue      = sumPositive("Tạm giữ");
+  const refundValue    = sumPositive("Hoàn tiền");
+  const cancelledValue = sumPositive("Đã hủy");
+  const walletTotal    = availableValue + pendingValue + processValue + holdValue + refundValue + cancelledValue;
+  const pct = (v: number) => walletTotal === 0 ? 0 : +((v / walletTotal) * 100).toFixed(1);
+
+  const kpis: { key: KpiKey; label: string; value: number; sub: string; icon: any; tone: string; ring: string }[] = [
+    { key: "available", label: "Số dư khả dụng",   value: availableValue,  sub: "Có thể rút",                                          icon: Wallet,    tone: "text-success",     ring: "border-success/40 bg-success/5" },
+    { key: "pending",   label: "Chờ thanh toán",   value: pendingValue,    sub: `${countByStatus("Chờ thanh toán")} đơn hàng`,         icon: Clock,     tone: "text-warning",     ring: "border-warning/40 bg-warning/5" },
+    { key: "processing",label: "Đang xử lý",       value: processValue,    sub: `${countByStatus("Đang xử lý")} giao dịch`,            icon: Loader2,   tone: "text-info",        ring: "border-info/40 bg-info/5" },
+    { key: "hold",      label: "Tạm giữ",          value: holdValue,       sub: `${countByStatus("Tạm giữ")} giao dịch`,               icon: Snowflake, tone: "text-primary",     ring: "border-primary/40 bg-primary/5" },
+    { key: "refund",    label: "Hoàn tiền",        value: refundValue,     sub: `${countByStatus("Hoàn tiền")} giao dịch`,             icon: RotateCcw, tone: "text-blue-600",    ring: "border-blue-400/40 bg-blue-50/60" },
+    { key: "cancelled", label: "Đã hủy",           value: cancelledValue,  sub: `${countByStatus("Đã hủy")} giao dịch`,                icon: XCircle,   tone: "text-destructive", ring: "border-destructive/40 bg-destructive/5" },
+  ];
+
+  const statusDist = [
+    { name: "Số dư khả dụng", value: availableValue, pct: pct(availableValue), color: statusColor["Đã thanh toán"] },
+    { name: "Chờ thanh toán", value: pendingValue,   pct: pct(pendingValue),   color: statusColor["Chờ thanh toán"] },
+    { name: "Đang xử lý",     value: processValue,   pct: pct(processValue),   color: statusColor["Đang xử lý"] },
+    { name: "Tạm giữ",        value: holdValue,      pct: pct(holdValue),      color: statusColor["Tạm giữ"] },
+    { name: "Hoàn tiền",      value: refundValue,    pct: pct(refundValue),    color: statusColor["Hoàn tiền"] },
+    { name: "Đã hủy",         value: cancelledValue, pct: pct(cancelledValue), color: statusColor["Đã hủy"] },
+  ];
+
+  const methodAgg = (m: string) => periodScoped.filter(t => t.method === m).reduce((s, t) => s + Math.abs(t.amount), 0);
+  const methodTotal = periodScoped.reduce((s, t) => s + Math.abs(t.amount), 0);
+  const mPct = (v: number) => methodTotal === 0 ? 0 : +((v / methodTotal) * 100).toFixed(1);
+  const methodDist = (["Chuyển khoản ngân hàng", "Ví nội sàn", "Thanh toán qua cổng", "Khác"] as const).map((m, i) => ({
+    name: m, value: methodAgg(m), pct: mPct(methodAgg(m)), color: methodPalette[i],
+  }));
+
+  // ---- Transaction history (period + filters) ----
   const filtered = useMemo(() => {
-    return transactions.filter(t => {
+    return periodScoped.filter(t => {
       if (search && !`${t.id} ${t.order} ${t.note}`.toLowerCase().includes(search.toLowerCase())) return false;
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (dateFilter) {
+        const [yy, mm, dd] = dateFilter.split("-").map(Number);
+        const d = parseTxDate(t.date);
+        if (d.getFullYear() !== yy || d.getMonth() + 1 !== mm || d.getDate() !== dd) return false;
+      }
       return true;
     });
-  }, [search, statusFilter, dateFilter]);
+  }, [periodScoped, search, statusFilter, dateFilter]);
 
   const pg = usePagination(filtered);
 
-  const kpiStatusMap: Record<KpiKey, string> = {
-    available: "Đã thanh toán",
-    pending: "Chờ thanh toán",
-    processing: "Đang xử lý",
-    hold: "Tạm giữ",
-  };
   const scrollToTable = (key?: KpiKey) => {
     setSearch(""); setDateFilter("");
     setStatusFilter(key ? kpiStatusMap[key] : "all");
     pg.setPage(1);
     setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  const openOrder = (orderId: string) => {
+    setSelectedTx(null);
+    navigate(`/seller/orders/${orderId}`, { state: { from: location.pathname + location.search } });
   };
 
   return (
@@ -153,7 +206,8 @@ const SellerWallet = () => {
             Quản lý số dư, nạp tiền, rút tiền và lịch sử thanh toán
           </p>
         </div>
-        <div className="flex gap-3 flex-wrap">
+        <div className="flex gap-3 flex-wrap items-center">
+          <PeriodFilter value={period} onChange={setPeriod} />
           <Button variant="outline" className="text-base h-10" onClick={() => {
             toast({ title: "Đang tạo file đối soát", description: "Hệ thống sẽ gửi link tải về email khi sẵn sàng." });
           }}>
@@ -171,7 +225,7 @@ const SellerWallet = () => {
       {/* KPI - Tổng quan ví */}
       <div>
         <h2 className="text-lg font-semibold mb-3">Tổng quan ví</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
           {kpis.map(k => {
             const Icon = k.icon;
             return (
@@ -180,14 +234,14 @@ const SellerWallet = () => {
                 onClick={() => scrollToTable(k.key)}
                 className={`text-left rounded-xl border ${k.ring} p-5 transition-all hover:shadow-md hover:-translate-y-0.5`}
               >
-                <div className="flex items-start gap-4">
-                  <div className={`w-12 h-12 rounded-full bg-background flex items-center justify-center shrink-0 ${k.tone}`}>
-                    <Icon className="w-6 h-6" />
+                <div className="flex items-start gap-3">
+                  <div className={`w-11 h-11 rounded-full bg-background flex items-center justify-center shrink-0 ${k.tone}`}>
+                    <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm text-muted-foreground">{k.label}</p>
-                    <p className="text-2xl font-bold mt-1 truncate">{formatVnd(k.value)}</p>
-                    <p className={`text-sm mt-1 ${k.tone}`}>{k.sub}</p>
+                    <p className="text-xl font-bold mt-1 truncate">{formatVnd(k.value)}</p>
+                    <p className={`text-xs mt-1 ${k.tone}`}>{k.sub}</p>
                   </div>
                 </div>
               </button>
@@ -199,27 +253,14 @@ const SellerWallet = () => {
       {/* Two donut charts */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <DonutCard
-          title="Phân bổ trạng thái tiền"
+          title="Phân bổ theo trạng thái tiền"
           total={walletTotal}
           data={statusDist}
-          palette={statusPalette}
         />
         <DonutCard
           title="Phân bổ theo loại hình thanh toán"
           total={methodTotal}
           data={methodDist}
-          palette={methodPalette}
-          rightHeader={
-            <Select defaultValue="month">
-              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="week">Tuần này</SelectItem>
-                <SelectItem value="month">Tháng này</SelectItem>
-                <SelectItem value="quarter">Quý này</SelectItem>
-                <SelectItem value="year">Năm nay</SelectItem>
-              </SelectContent>
-            </Select>
-          }
         />
       </div>
 
@@ -248,13 +289,15 @@ const SellerWallet = () => {
                 className="w-[180px] h-10"
               />
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); pg.setPage(1); }}>
-                <SelectTrigger className="w-[180px] h-10"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[200px] h-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả trạng thái</SelectItem>
                   <SelectItem value="Đã thanh toán">Đã thanh toán</SelectItem>
                   <SelectItem value="Chờ thanh toán">Chờ thanh toán</SelectItem>
                   <SelectItem value="Đang xử lý">Đang xử lý</SelectItem>
                   <SelectItem value="Tạm giữ">Tạm giữ</SelectItem>
+                  <SelectItem value="Hoàn tiền">Hoàn tiền</SelectItem>
+                  <SelectItem value="Đã hủy">Đã hủy</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="outline" className="h-10" onClick={() => {
@@ -285,7 +328,7 @@ const SellerWallet = () => {
                       {t.order.startsWith("DH") ? (
                         <button
                           className="text-info hover:underline font-medium"
-                          onClick={() => navigate(`/seller/orders`)}
+                          onClick={() => openOrder(t.order)}
                         >
                           {t.order}
                         </button>
@@ -493,7 +536,7 @@ const SellerWallet = () => {
           )}
           <DialogFooter>
             {selectedTx?.order?.startsWith("DH") && (
-              <Button variant="outline" onClick={() => { setSelectedTx(null); navigate("/seller/orders"); }}>
+              <Button variant="outline" onClick={() => openOrder(selectedTx.order)}>
                 <FileText className="w-4 h-4 mr-2" /> Xem đơn hàng
               </Button>
             )}
@@ -513,16 +556,14 @@ const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
 );
 
 const DonutCard = ({
-  title, total, data, palette, rightHeader,
+  title, total, data,
 }: {
   title: string; total: number;
-  data: { name: string; value: number; pct: number }[];
-  palette: string[]; rightHeader?: React.ReactNode;
+  data: { name: string; value: number; pct: number; color: string }[];
 }) => (
   <Card>
     <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
       <CardTitle className="text-lg">{title}</CardTitle>
-      {rightHeader}
     </CardHeader>
     <CardContent>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
@@ -531,9 +572,9 @@ const DonutCard = ({
             <PieChart>
               <Pie
                 data={data} dataKey="value" nameKey="name"
-                innerRadius={60} outerRadius={90} paddingAngle={2} stroke="none"
+                innerRadius={62} outerRadius={92} paddingAngle={2} stroke="none"
               >
-                {data.map((_, i) => <Cell key={i} fill={palette[i % palette.length]} />)}
+                {data.map((d, i) => <Cell key={i} fill={d.color} />)}
               </Pie>
               <Tooltip
                 formatter={(v: number) => formatVnd(v)}
@@ -542,14 +583,14 @@ const DonutCard = ({
             </PieChart>
           </ResponsiveContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-xs text-muted-foreground">Tổng cộng</p>
-            <p className="text-lg font-bold">{formatVnd(total)}</p>
+            <p className="text-[10px] text-muted-foreground leading-tight">Tổng cộng</p>
+            <p className="text-xs font-semibold leading-tight">{formatVnd(total)}</p>
           </div>
         </div>
         <div className="space-y-2.5">
-          {data.map((d, i) => (
+          {data.map((d) => (
             <div key={d.name} className="flex items-center gap-2 text-sm">
-              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: palette[i % palette.length] }} />
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
               <span className="flex-1 truncate">{d.name}</span>
               <span className="font-semibold">{d.pct}%</span>
               <span className="text-muted-foreground tabular-nums w-[110px] text-right">{formatVnd(d.value)}</span>
