@@ -148,7 +148,7 @@ const SellerOrderDetail = () => {
   const meta = STATUS_META[order.status];
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
-  const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
+  const paidLike = order.status === "delivering" || order.status === "completed";
   const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
