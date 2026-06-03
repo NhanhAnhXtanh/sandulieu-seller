@@ -119,17 +119,6 @@ const mockOrder = {
     txCode: "—",
     invoice: "—",
   },
-    status: "Đang thương thảo (v3)",
-    value: 350_000_000,
-  },
-  payment: {
-    amount: 350_000_000,
-    method: "Chuyển khoản qua cổng thanh toán Sàn",
-    status: "Chưa thanh toán",
-    paidAt: "—",
-    txCode: "—",
-    invoice: "—",
-  },
   delivery: {
     method: "API trực tiếp + Sandbox",
     files: ["dataset_bds_hcm_2025_metadata.json"],
