@@ -192,13 +192,13 @@ const SellerWallet = () => {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <DonutCard
           title="Phân bổ trạng thái tiền"
-          total={195000000}
+          total={walletTotal}
           data={statusDist}
           palette={statusPalette}
         />
         <DonutCard
           title="Phân bổ theo loại hình thanh toán"
-          total={195000000}
+          total={methodTotal}
           data={methodDist}
           palette={methodPalette}
           rightHeader={
