@@ -214,8 +214,8 @@ const SellerWallet = () => {
           }}>
             <FileSpreadsheet className="w-4 h-4 mr-2" /> Xem đối soát
           </Button>
-          <Button variant="outline" className="text-base h-10" onClick={() => setShowPaymentRequest(true)}>
-            <Receipt className="w-4 h-4 mr-2" /> Yêu cầu thanh toán
+          <Button variant="outline" className="text-base h-10" onClick={() => setShowDeposit(true)}>
+            <Upload className="w-4 h-4 mr-2" /> Nạp tiền
           </Button>
           <Button className="text-base h-10" onClick={() => setShowWithdraw(true)}>
             <Download className="w-4 h-4 mr-2" /> Rút tiền
