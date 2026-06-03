@@ -575,10 +575,68 @@ const SellerOrderDetail = () => {
               <Row k="Bên bán" v={order.seller.name} />
               <Separator />
               <Row k="Trạng thái" v={<Badge className={meta.className}>{meta.label}</Badge>} />
+              <Row k="Trạng thái tiền" v={<Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>} />
             </CardContent>
           </Card>
         </div>
       </div>
+
+      {/* Refund dialog */}
+      <Dialog open={refundOpen} onOpenChange={setRefundOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="w-5 h-5 text-blue-600" />Yêu cầu hoàn tiền đơn hàng
+            </DialogTitle>
+            <DialogDescription>
+              Áp dụng chính sách hoàn tiền của sản phẩm: trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 rounded-md bg-muted/50 text-sm">
+              <div className="font-medium text-foreground mb-1">Chính sách áp dụng</div>
+              <div className="text-muted-foreground">{order.product.refundPolicy.note}</div>
+            </div>
+            <div className="space-y-2">
+              <Label>Lý do hoàn tiền</Label>
+              <RadioGroup value={refundReason} onValueChange={setRefundReason}>
+                <div className="flex items-center gap-2"><RadioGroupItem value="sla_violation" id="r1" /><Label htmlFor="r1" className="font-normal">Dữ liệu không đạt SLA / sai cam kết</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="not_delivered" id="r2" /><Label htmlFor="r2" className="font-normal">Chưa bàn giao dữ liệu</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="buyer_request" id="r3" /><Label htmlFor="r3" className="font-normal">Bên mua yêu cầu hủy</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="other" id="r4" /><Label htmlFor="r4" className="font-normal">Khác</Label></div>
+              </RadioGroup>
+            </div>
+            <div className="space-y-2">
+              <Label>Hình thức hoàn tiền</Label>
+              <RadioGroup value={refundType} onValueChange={(v) => setRefundType(v as "full" | "partial")} className="flex gap-4">
+                <div className="flex items-center gap-2"><RadioGroupItem value="full" id="t1" /><Label htmlFor="t1" className="font-normal">Hoàn toàn bộ ({fmtVND(order.payment.amount)})</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="partial" id="t2" /><Label htmlFor="t2" className="font-normal">Hoàn một phần</Label></div>
+              </RadioGroup>
+            </div>
+            {refundType === "partial" && (
+              <div className="space-y-2">
+                <Label>Số tiền hoàn (đ)</Label>
+                <Input
+                  type="number"
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  max={order.payment.amount}
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Ghi chú</Label>
+              <Textarea value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Mô tả thêm về yêu cầu hoàn tiền..." />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundOpen(false)}>Hủy</Button>
+            <Button onClick={submitRefund} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <RotateCcw className="w-4 h-4 mr-2" />Gửi yêu cầu hoàn tiền
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
