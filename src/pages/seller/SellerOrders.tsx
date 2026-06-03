@@ -213,7 +213,8 @@ const ReviewSection = ({ review }: { review: OrderReview }) => {
 
 const SellerOrders = () => {
   const navigate = useNavigate();
-  const [orders, setOrders] = useState(initialOrders);
+  const [orders, setOrders] = useState<OrderRecord[]>(() => getOrders());
+  useEffect(() => subscribeOrders(() => setOrders(getOrders())), []);
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("date_desc");
@@ -221,7 +222,7 @@ const SellerOrders = () => {
   const [dateTo, setDateTo] = useState("");
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailOrder, setDetailOrder] = useState<typeof initialOrders[0] | null>(null);
+  const [detailOrder, setDetailOrder] = useState<OrderRecord | null>(null);
   const [approveOpen, setApproveOpen] = useState(false);
   const [approveTarget, setApproveTarget] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
