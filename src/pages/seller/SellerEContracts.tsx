@@ -78,9 +78,10 @@ const SellerEContracts = () => {
             Quản lý hồ sơ hợp đồng gắn với đơn hàng. Việc lập, thương thảo và ký kết do hai bên thực hiện ngoài hệ thống; sàn lưu trữ hồ sơ và theo dõi trạng thái phục vụ thanh toán, bàn giao và ghi nhận doanh thu.
           </p>
         </div>
-        <Button onClick={() => { setSelectedOrderId(null); setPickerSearch(""); setPickerOpen(true); }}>
+        <Button onClick={() => navigate("/seller/e-contracts/new")}>
           <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
         </Button>
+
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
