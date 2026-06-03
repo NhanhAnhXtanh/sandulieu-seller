@@ -4,7 +4,7 @@ import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
-  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle,
+  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle, Sparkles,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
