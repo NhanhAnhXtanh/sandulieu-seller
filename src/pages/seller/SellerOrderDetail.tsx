@@ -156,6 +156,22 @@ const SellerOrderDetail = () => {
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
 
+  // Auto-transition theo nghiệp vụ:
+  //  - Có hợp đồng được lập từ đơn → bump created sang awaiting_payment
+  //  - Khi trạng thái tiền chuyển sang "paid" → bump awaiting_payment sang delivering
+  //  - Khi trạng thái tiền chuyển sang "refund" → đặt đơn về "refunded"
+  //  - Khi trạng thái tiền là "cancelled" → đặt đơn về "cancelled"
+  useEffect(() => {
+    setOrder(o => {
+      let next: OrderStatus = o.status;
+      if (o.status === "created" && hasContract) next = "awaiting_payment";
+      if (o.status === "awaiting_payment" && o.payment.statusKey === "paid") next = "delivering";
+      if (o.payment.statusKey === "refund" && o.status !== "refunded") next = "refunded";
+      if (o.payment.statusKey === "cancelled" && o.status !== "cancelled") next = "cancelled";
+      return next === o.status ? o : { ...o, status: next };
+    });
+  }, [hasContract, order.payment.statusKey]);
+
   // Điều kiện hiển thị nút Hoàn tiền:
   // 1) Đã thanh toán (status tiền = paid)
   // 2) Chính sách sản phẩm cho phép hoàn tiền
