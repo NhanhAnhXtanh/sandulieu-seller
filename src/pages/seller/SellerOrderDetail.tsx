@@ -186,29 +186,32 @@ const SellerOrderDetail = () => {
     });
   };
 
-  // Chỉ giữ các CTA thuộc nghiệp vụ Đơn hàng (thanh toán, bàn giao, hoàn thành).
-  // KHÔNG đặt CTA hợp đồng (lập/gửi/thương thảo/ký) ở màn này.
+  // Theo nghiệp vụ mới: trạng thái Đơn hàng được cập nhật tự động khi:
+  //  - created → awaiting_payment: ngay khi 1 hợp đồng được lập từ đơn (xem module Hợp đồng điện tử)
+  //  - awaiting_payment → delivering: ngay khi đơn được thanh toán (Ví & Thanh toán)
+  //  - delivering → completed: chỉ chuyển bằng tay khi Bên bán xác nhận hoàn thành
+  // CTA mặc định ở đây chỉ còn 2 lệnh thủ công: nhắc thanh toán + xác nhận hoàn thành.
   const renderActions = () => {
     switch (order.status) {
+      case "created":
+        return (
+          <Button
+            variant="outline"
+            onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+          >
+            <FileSignature className="w-4 h-4 mr-2" />Lập hợp đồng để chờ thanh toán
+          </Button>
+        );
       case "awaiting_payment":
         return (
-          <>
-            <Button variant="outline"><Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán</Button>
-            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu", "paid")}>
-              <Wallet className="w-4 h-4 mr-2" />Xác nhận đã thanh toán
-            </Button>
-          </>
-        );
-      case "paid":
-        return (
-          <Button onClick={() => advance("delivering", "Bắt đầu bàn giao dữ liệu")}>
-            <Database className="w-4 h-4 mr-2" />Bàn giao dữ liệu
+          <Button variant="outline">
+            <Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán
           </Button>
         );
       case "delivering":
         return (
           <Button onClick={() => advance("completed", "Đơn hàng đã hoàn thành")}>
-            <CheckCircle2 className="w-4 h-4 mr-2" />Hoàn thành đơn hàng
+            <CheckCircle2 className="w-4 h-4 mr-2" />Xác nhận hoàn thành
           </Button>
         );
       default:
