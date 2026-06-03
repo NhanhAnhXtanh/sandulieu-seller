@@ -277,7 +277,7 @@ const SellerOrders = () => {
 
   const handleApprove = () => {
     if (approveTarget) {
-      setOrders(prev => prev.map(o => o.id === approveTarget ? { ...o, status: "processing" } : o));
+      updateOrderStatus(approveTarget, "awaiting_payment");
     }
     setApproveOpen(false);
     setApproveTarget(null);
@@ -285,32 +285,32 @@ const SellerOrders = () => {
 
   const handleReject = () => {
     if (rejectTarget) {
-      setOrders(prev => prev.map(o => o.id === rejectTarget ? { ...o, status: "rejected", note: rejectReason } : o));
+      updateOrderStatus(rejectTarget, "cancelled", rejectReason);
     }
     setRejectOpen(false);
     setRejectTarget(null);
     setRejectReason("");
   };
 
-  const handleStatusChange = (orderId: string, newStatus: string) => {
-    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+  const handleStatusChange = (orderId: string, newStatus: OrderLifecycleStatus) => {
+    updateOrderStatus(orderId, newStatus);
     if (detailOrder && detailOrder.id === orderId) {
       setDetailOrder({ ...detailOrder, status: newStatus });
     }
   };
 
-  const getStatusActions = (order: typeof initialOrders[0]) => {
+  const getStatusActions = (order: OrderRecord) => {
     switch (order.status) {
-      case "processing":
+      case "awaiting_payment":
         return (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="sm" className="text-[hsl(var(--warning))] h-8 px-2" onClick={() => handleStatusChange(order.id, "delivering")}>
+                <Button variant="ghost" size="sm" className="text-[hsl(var(--info))] h-8 px-2" onClick={() => handleStatusChange(order.id, "delivering")}>
                   <Truck className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Đang bàn giao</TooltipContent>
+              <TooltipContent>Ghi nhận thanh toán → Bàn giao</TooltipContent>
             </Tooltip>
           </TooltipProvider>
         );
@@ -323,7 +323,7 @@ const SellerOrders = () => {
                   <CheckCircle className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Hoàn thành</TooltipContent>
+              <TooltipContent>Xác nhận hoàn thành</TooltipContent>
             </Tooltip>
           </TooltipProvider>
         );
@@ -332,12 +332,12 @@ const SellerOrders = () => {
     }
   };
 
-  const getDetailStatusButton = (order: typeof initialOrders[0]) => {
+  const getDetailStatusButton = (order: OrderRecord) => {
     switch (order.status) {
-      case "processing":
+      case "awaiting_payment":
         return (
-          <Button className="bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" onClick={() => { handleStatusChange(order.id, "delivering"); setDetailOpen(false); }}>
-            <Truck className="w-4 h-4 mr-2" />Đang bàn giao
+          <Button className="bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" onClick={() => { handleStatusChange(order.id, "delivering"); setDetailOpen(false); }}>
+            <Truck className="w-4 h-4 mr-2" />Bàn giao
           </Button>
         );
       case "delivering":
