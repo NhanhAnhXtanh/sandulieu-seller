@@ -433,10 +433,12 @@ const SellerOrders = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả</SelectItem>
-                  <SelectItem value="processing">Đang xử lý</SelectItem>
+                  <SelectItem value="created">Tạo mới</SelectItem>
+                  <SelectItem value="awaiting_payment">Chờ thanh toán</SelectItem>
                   <SelectItem value="delivering">Đang bàn giao</SelectItem>
                   <SelectItem value="completed">Hoàn thành</SelectItem>
-                  <SelectItem value="cancelled">Hủy</SelectItem>
+                  <SelectItem value="cancelled">Đã hủy</SelectItem>
+                  <SelectItem value="refunded">Hoàn tiền</SelectItem>
                 </SelectContent>
               </Select>
             </div>
