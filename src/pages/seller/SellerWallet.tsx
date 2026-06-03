@@ -283,12 +283,6 @@ const SellerWallet = () => {
                   className="pl-9 h-10 text-base"
                 />
               </div>
-              <Input
-                type="date"
-                value={dateFilter}
-                onChange={e => { setDateFilter(e.target.value); pg.setPage(1); }}
-                className="w-[180px] h-10"
-              />
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); pg.setPage(1); }}>
                 <SelectTrigger className="w-[200px] h-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
