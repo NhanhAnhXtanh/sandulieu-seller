@@ -32,26 +32,8 @@ const SellerEContracts = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerSearch, setPickerSearch] = useState("");
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-  const eligibleOrders = useMemo(() => getOrdersWithoutContract(), [pickerOpen]);
-  const filteredEligible = eligibleOrders.filter(o => {
-    if (!pickerSearch) return true;
-    const q = pickerSearch.toLowerCase();
-    return (
-      o.id.toLowerCase().includes(q) ||
-      o.buyer.toLowerCase().includes(q) ||
-      o.product.toLowerCase().includes(q)
-    );
-  });
 
-  const handleConfirmPick = () => {
-    if (!selectedOrderId) return;
-    setPickerOpen(false);
-    navigate(`/seller/e-contracts/new?orderId=${selectedOrderId}`);
-  };
 
   const rows = useMemo(
     () => eContracts.map(c => {
