@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
-  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle,
+  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle, Sparkles,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,53 +31,42 @@ const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: 
 };
 
 type OrderStatus =
-  | "awaiting_contract"
-  | "negotiating"
-  | "awaiting_signature"
-  | "signed"
+  | "created"
   | "awaiting_payment"
-  | "paid"
   | "delivering"
   | "completed"
-  | "cancelled";
+  | "cancelled"
+  | "refunded";
 
 const STEPS: { key: OrderStatus; label: string; icon: any }[] = [
-  { key: "awaiting_contract", label: "Lập hợp đồng", icon: FileText },
-  { key: "negotiating", label: "Thương thảo", icon: Handshake },
-  { key: "awaiting_signature", label: "Ký hợp đồng", icon: FileSignature },
-  { key: "awaiting_payment", label: "Thanh toán", icon: CreditCard },
-  { key: "delivering", label: "Bàn giao dữ liệu", icon: Database },
-  { key: "completed", label: "Hoàn thành", icon: CheckCircle2 },
+  { key: "created",          label: "Tạo mới",        icon: Sparkles },
+  { key: "awaiting_payment", label: "Chờ thanh toán", icon: CreditCard },
+  { key: "delivering",       label: "Đang bàn giao",  icon: Database },
+  { key: "completed",        label: "Hoàn thành",     icon: CheckCircle2 },
 ];
 
 const STATUS_META: Record<OrderStatus, { label: string; className: string }> = {
-  awaiting_contract:  { label: "Chờ lập hợp đồng",   className: "bg-muted text-foreground" },
-  negotiating:        { label: "Đang thương thảo",   className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  awaiting_signature: { label: "Chờ ký hợp đồng",    className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
-  signed:             { label: "Đã ký hợp đồng",     className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  awaiting_payment:   { label: "Chờ thanh toán",     className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
-  paid:               { label: "Đã thanh toán",      className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
-  delivering:         { label: "Đang bàn giao",      className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  completed:          { label: "Hoàn thành",         className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
-  cancelled:          { label: "Từ chối / Hủy",      className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+  created:          { label: "Tạo mới",         className: "bg-muted text-foreground border" },
+  awaiting_payment: { label: "Chờ thanh toán",  className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
+  delivering:       { label: "Đang bàn giao",   className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
+  completed:        { label: "Hoàn thành",      className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
+  cancelled:        { label: "Đã hủy",          className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+  refunded:         { label: "Hoàn tiền",       className: "bg-blue-500 text-white" },
 };
 
 const STEP_INDEX: Record<OrderStatus, number> = {
-  awaiting_contract: 0,
-  negotiating: 1,
-  awaiting_signature: 2,
-  signed: 2,
-  awaiting_payment: 3,
-  paid: 3,
-  delivering: 4,
-  completed: 5,
+  created: 0,
+  awaiting_payment: 1,
+  delivering: 2,
+  completed: 3,
   cancelled: -1,
+  refunded: -1,
 };
 
 const mockOrder = {
   id: "ORD-20260401-002",
   createdAt: "01/04/2026 09:24",
-  status: "negotiating" as OrderStatus,
+  status: "awaiting_payment" as OrderStatus,
   orderType: "Đặt mua qua yêu cầu khai thác",
   registrationCode: "DK-20260330-018",
   buyer: {
@@ -159,13 +148,29 @@ const SellerOrderDetail = () => {
   const meta = STATUS_META[order.status];
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
-  const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
+  const paidLike = order.status === "delivering" || order.status === "completed";
   const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
   // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
+
+  // Auto-transition theo nghiệp vụ:
+  //  - Có hợp đồng được lập từ đơn → bump created sang awaiting_payment
+  //  - Khi trạng thái tiền chuyển sang "paid" → bump awaiting_payment sang delivering
+  //  - Khi trạng thái tiền chuyển sang "refund" → đặt đơn về "refunded"
+  //  - Khi trạng thái tiền là "cancelled" → đặt đơn về "cancelled"
+  useEffect(() => {
+    setOrder(o => {
+      let next: OrderStatus = o.status;
+      if (o.status === "created" && hasContract) next = "awaiting_payment";
+      if (o.status === "awaiting_payment" && o.payment.statusKey === "paid") next = "delivering";
+      if (o.payment.statusKey === "refund" && o.status !== "refunded") next = "refunded";
+      if (o.payment.statusKey === "cancelled" && o.status !== "cancelled") next = "cancelled";
+      return next === o.status ? o : { ...o, status: next };
+    });
+  }, [hasContract, order.payment.statusKey]);
 
   // Điều kiện hiển thị nút Hoàn tiền:
   // 1) Đã thanh toán (status tiền = paid)
@@ -197,29 +202,32 @@ const SellerOrderDetail = () => {
     });
   };
 
-  // Chỉ giữ các CTA thuộc nghiệp vụ Đơn hàng (thanh toán, bàn giao, hoàn thành).
-  // KHÔNG đặt CTA hợp đồng (lập/gửi/thương thảo/ký) ở màn này.
+  // Theo nghiệp vụ mới: trạng thái Đơn hàng được cập nhật tự động khi:
+  //  - created → awaiting_payment: ngay khi 1 hợp đồng được lập từ đơn (xem module Hợp đồng điện tử)
+  //  - awaiting_payment → delivering: ngay khi đơn được thanh toán (Ví & Thanh toán)
+  //  - delivering → completed: chỉ chuyển bằng tay khi Bên bán xác nhận hoàn thành
+  // CTA mặc định ở đây chỉ còn 2 lệnh thủ công: nhắc thanh toán + xác nhận hoàn thành.
   const renderActions = () => {
     switch (order.status) {
+      case "created":
+        return (
+          <Button
+            variant="outline"
+            onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+          >
+            <FileSignature className="w-4 h-4 mr-2" />Lập hợp đồng để chờ thanh toán
+          </Button>
+        );
       case "awaiting_payment":
         return (
-          <>
-            <Button variant="outline"><Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán</Button>
-            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu", "paid")}>
-              <Wallet className="w-4 h-4 mr-2" />Xác nhận đã thanh toán
-            </Button>
-          </>
-        );
-      case "paid":
-        return (
-          <Button onClick={() => advance("delivering", "Bắt đầu bàn giao dữ liệu")}>
-            <Database className="w-4 h-4 mr-2" />Bàn giao dữ liệu
+          <Button variant="outline">
+            <Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán
           </Button>
         );
       case "delivering":
         return (
           <Button onClick={() => advance("completed", "Đơn hàng đã hoàn thành")}>
-            <CheckCircle2 className="w-4 h-4 mr-2" />Hoàn thành đơn hàng
+            <CheckCircle2 className="w-4 h-4 mr-2" />Xác nhận hoàn thành
           </Button>
         );
       default:
