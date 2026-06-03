@@ -45,31 +45,47 @@ const transactions = [
 const formatVnd = (v: number) => `${v.toLocaleString("vi-VN")}đ`;
 const formatSignedVnd = (v: number) => `${v < 0 ? "-" : ""}${Math.abs(v).toLocaleString("vi-VN")}đ`;
 
-// KPI cards
+// Palettes (kept in sync with KPI tones)
+const statusPalette = ["hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--info))", "hsl(var(--primary))"];
+const methodPalette = ["hsl(var(--info))", "hsl(var(--success))", "hsl(var(--primary))", "hsl(var(--warning))"];
+
+// Derived aggregates from `transactions`
+const sumPositive = (status: string) =>
+  transactions.filter(t => t.status === status && t.amount > 0).reduce((s, t) => s + t.amount, 0);
+const countByStatus = (status: string) =>
+  transactions.filter(t => t.status === status).length;
+
+const paidIncome     = sumPositive("Đã thanh toán");
+const withdrawTotal  = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+const availableValue = paidIncome - withdrawTotal;
+const pendingValue   = sumPositive("Chờ thanh toán");
+const processValue   = sumPositive("Đang xử lý");
+const holdValue      = sumPositive("Tạm giữ");
+const walletTotal    = availableValue + pendingValue + processValue + holdValue;
+const pct = (v: number) => walletTotal === 0 ? 0 : +((v / walletTotal) * 100).toFixed(1);
+
 type KpiKey = "available" | "pending" | "processing" | "hold";
 const kpis: { key: KpiKey; label: string; value: number; sub: string; icon: any; tone: string; ring: string }[] = [
-  { key: "available", label: "Số dư khả dụng", value: 120000000, sub: "Có thể rút", icon: Wallet, tone: "text-success", ring: "border-success/40 bg-success/5" },
-  { key: "pending", label: "Chờ thanh toán", value: 45000000, sub: "12 đơn hàng", icon: Clock, tone: "text-warning", ring: "border-warning/40 bg-warning/5" },
-  { key: "processing", label: "Đang xử lý", value: 18000000, sub: "5 giao dịch", icon: Loader2, tone: "text-info", ring: "border-info/40 bg-info/5" },
-  { key: "hold", label: "Tạm giữ", value: 12000000, sub: "3 giao dịch", icon: Snowflake, tone: "text-primary", ring: "border-primary/40 bg-primary/5" },
+  { key: "available", label: "Số dư khả dụng", value: availableValue, sub: "Có thể rút",                                       icon: Wallet,    tone: "text-success", ring: "border-success/40 bg-success/5" },
+  { key: "pending",   label: "Chờ thanh toán", value: pendingValue,   sub: `${countByStatus("Chờ thanh toán")} đơn hàng`,      icon: Clock,     tone: "text-warning", ring: "border-warning/40 bg-warning/5" },
+  { key: "processing",label: "Đang xử lý",     value: processValue,   sub: `${countByStatus("Đang xử lý")} giao dịch`,         icon: Loader2,   tone: "text-info",    ring: "border-info/40 bg-info/5" },
+  { key: "hold",      label: "Tạm giữ",        value: holdValue,      sub: `${countByStatus("Tạm giữ")} giao dịch`,            icon: Snowflake, tone: "text-primary", ring: "border-primary/40 bg-primary/5" },
 ];
 
-// Charts data
-const statusPalette = ["hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--info))", "hsl(var(--primary))"];
 const statusDist = [
-  { name: "Số dư khả dụng", value: 120000000, pct: 61.5 },
-  { name: "Chờ thanh toán", value: 45000000, pct: 23.1 },
-  { name: "Đang xử lý", value: 18000000, pct: 9.2 },
-  { name: "Tạm giữ", value: 12000000, pct: 6.2 },
+  { name: "Số dư khả dụng", value: availableValue, pct: pct(availableValue) },
+  { name: "Chờ thanh toán", value: pendingValue,   pct: pct(pendingValue) },
+  { name: "Đang xử lý",     value: processValue,   pct: pct(processValue) },
+  { name: "Tạm giữ",        value: holdValue,      pct: pct(holdValue) },
 ];
 
-const methodPalette = ["hsl(var(--info))", "hsl(var(--success))", "hsl(var(--primary))", "hsl(var(--warning))"];
-const methodDist = [
-  { name: "Chuyển khoản ngân hàng", value: 141000000, pct: 72.3 },
-  { name: "Ví nội sàn", value: 30000000, pct: 15.4 },
-  { name: "Thanh toán qua cổng", value: 17000000, pct: 8.7 },
-  { name: "Khác", value: 7000000, pct: 3.6 },
-];
+const methodAgg = (m: string) =>
+  transactions.filter(t => t.method === m).reduce((s, t) => s + Math.abs(t.amount), 0);
+const methodTotal = transactions.reduce((s, t) => s + Math.abs(t.amount), 0);
+const mPct = (v: number) => methodTotal === 0 ? 0 : +((v / methodTotal) * 100).toFixed(1);
+const methodDist = (["Chuyển khoản ngân hàng", "Ví nội sàn", "Thanh toán qua cổng", "Khác"] as const).map(m => ({
+  name: m, value: methodAgg(m), pct: mPct(methodAgg(m)),
+}));
 
 // Status pill colors
 const statusPill = (s: string) => {
