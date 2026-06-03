@@ -469,42 +469,8 @@ const SellerWallet = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Payment Request Dialog */}
-      <Dialog open={showPaymentRequest} onOpenChange={setShowPaymentRequest}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-xl">Tạo yêu cầu thanh toán</DialogTitle>
-            <DialogDescription>Gửi yêu cầu thanh toán cho khách hàng đối với đơn hàng cụ thể.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-base">Mã đơn hàng</Label>
-              <Input placeholder="VD: DH24060015" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Số tiền (VNĐ)</Label>
-              <Input placeholder="Nhập số tiền" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Hạn thanh toán</Label>
-              <Input type="date" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Ghi chú</Label>
-              <Textarea placeholder="Nội dung yêu cầu thanh toán..." className="mt-1 text-base" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPaymentRequest(false)}>Hủy</Button>
-            <Button onClick={() => {
-              setShowPaymentRequest(false);
-              toast({ title: "Đã gửi yêu cầu thanh toán", description: "Khách hàng sẽ nhận được thông báo qua email." });
-            }}>
-              <Receipt className="w-4 h-4 mr-2" /> Gửi yêu cầu
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+
 
       {/* Transaction Detail Dialog */}
       <Dialog open={!!selectedTx} onOpenChange={() => setSelectedTx(null)}>
