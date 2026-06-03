@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from "@/components/ui/dialog";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -16,223 +17,293 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table";
 import { usePagination, TablePagination } from "@/components/TablePagination";
+import { toast } from "@/hooks/use-toast";
 import {
-  Upload, Download, DollarSign, Receipt, FileText, Search, Filter,
-  Eye, CreditCard, QrCode, X, Wallet, ArrowDownToLine, ArrowUpFromLine
+  Upload, Download, Receipt, FileText, Search, Eye, CreditCard, QrCode,
+  Wallet, Clock, Loader2, Snowflake, FileSpreadsheet,
 } from "lucide-react";
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
+} from "recharts";
 
-const incomeList = [
-  { id: "TT-2026-04-001", type: "Đơn hàng", ref: "ORD-12847", date: "05/04/2026 14:30", amount: "+48.000.000 ₫", status: "Hoàn tất", note: "Dataset Tín dụng Ngân hàng (sau thuế, phí)" },
-  { id: "TT-2026-04-002", type: "Đơn hàng", ref: "ORD-12824+2", date: "02/04/2026 10:15", amount: "+120.000.000 ₫", status: "Hoàn tất", note: "Combo Tài chính Q1 (sau thuế, phí)" },
-  { id: "TT-2026-04-003", type: "Nạp tiền", ref: "NAP-00412", date: "01/04/2026 09:00", amount: "+50.000.000 ₫", status: "Hoàn tất", note: "Nạp ví qua chuyển khoản" },
-  { id: "TT-2026-03-004", type: "Đơn hàng", ref: "ORD-12812+5", date: "28/03/2026 16:45", amount: "+185.000.000 ₫", status: "Hoàn tất", note: "Dữ liệu BĐS TP.HCM (sau thuế, phí)" },
-  { id: "TT-2026-03-005", type: "Đơn hàng", ref: "ORD-12798+3", date: "25/03/2026 11:20", amount: "+82.000.000 ₫", status: "Hoàn tất", note: "Dataset Y tế Ẩn danh (sau thuế, phí)" },
+// ---------- Mock data ----------
+const transactions = [
+  { id: "GD24060001", order: "DH24060015", note: "Thanh toán đơn hàng - Sandbox Doanh nghiệp", method: "Chuyển khoản ngân hàng", amount: 22000000, status: "Đã thanh toán", date: "20/06/2024 10:15" },
+  { id: "GD24060002", order: "DH24060016", note: "Thanh toán đơn hàng - API Dân cư", method: "Ví nội sàn", amount: 55000000, status: "Chờ thanh toán", date: "20/06/2024 11:20" },
+  { id: "GD24060003", order: "DH24060017", note: "Thanh toán đơn hàng - Dữ liệu Đất đai", method: "Chuyển khoản ngân hàng", amount: 15000000, status: "Đang xử lý", date: "21/06/2024 14:05" },
+  { id: "GD24060004", order: "RUT24060002", note: "Rút tiền về tài khoản ngân hàng", method: "Chuyển khoản ngân hàng", amount: -50000000, status: "Đã thanh toán", date: "22/06/2024 09:30" },
+  { id: "GD24060005", order: "DH24060018", note: "Thanh toán đơn hàng - API Hộ tịch", method: "Thanh toán qua cổng", amount: 22000000, status: "Chờ thanh toán", date: "22/06/2024 10:45" },
+  { id: "GD24060006", order: "DH24060019", note: "Thanh toán đơn hàng - Combo Tài chính", method: "Ví nội sàn", amount: 48000000, status: "Đã thanh toán", date: "23/06/2024 08:15" },
+  { id: "GD24060007", order: "DH24060020", note: "Thanh toán đơn hàng - Dữ liệu BĐS", method: "Chuyển khoản ngân hàng", amount: 36000000, status: "Tạm giữ", date: "23/06/2024 13:50" },
+  { id: "GD24060008", order: "DH24060021", note: "Thanh toán đơn hàng - API Y tế", method: "Khác", amount: 18000000, status: "Đang xử lý", date: "24/06/2024 09:10" },
+  { id: "GD24060009", order: "DH24060022", note: "Thanh toán đơn hàng - Dataset GTVT", method: "Chuyển khoản ngân hàng", amount: 28000000, status: "Đã thanh toán", date: "24/06/2024 15:30" },
+  { id: "GD24060010", order: "DH24060023", note: "Thanh toán đơn hàng - API Giáo dục", method: "Ví nội sàn", amount: 12000000, status: "Tạm giữ", date: "25/06/2024 10:05" },
+  { id: "GD24060011", order: "DH24060024", note: "Thanh toán đơn hàng - Dữ liệu Du lịch", method: "Thanh toán qua cổng", amount: 31000000, status: "Chờ thanh toán", date: "25/06/2024 14:20" },
+  { id: "GD24060012", order: "DH24060025", note: "Thanh toán đơn hàng - Combo Bán lẻ", method: "Chuyển khoản ngân hàng", amount: 64000000, status: "Đã thanh toán", date: "26/06/2024 09:45" },
 ];
 
-const expenseList = [
-  { id: "RT-2026-04-001", bank: "Vietcombank", accountNo: "••••3847", accountName: "CTCP Dữ liệu Tài chính Việt", date: "05/04/2026 15:00", dateCreated: "05/04/2026 14:50", amount: "-48.000.000 ₫", status: "Hoàn tất" },
-  { id: "RT-2026-04-002", bank: "Vietcombank", accountNo: "••••3847", accountName: "CTCP Dữ liệu Tài chính Việt", date: "02/04/2026 11:00", dateCreated: "02/04/2026 10:45", amount: "-120.000.000 ₫", status: "Hoàn tất" },
-  { id: "RT-2026-04-003", bank: "Techcombank", accountNo: "••••9821", accountName: "CTCP Dữ liệu Tài chính Việt", date: "01/04/2026 10:30", dateCreated: "01/04/2026 10:00", amount: "-185.000.000 ₫", status: "Hoàn tất" },
-  { id: "RT-2026-03-004", bank: "Vietcombank", accountNo: "••••3847", accountName: "CTCP Dữ liệu Tài chính Việt", date: "28/03/2026 17:30", dateCreated: "28/03/2026 17:00", amount: "-82.000.000 ₫", status: "Đang xử lý" },
-  { id: "RT-2026-03-005", bank: "Vietcombank", accountNo: "••••3847", accountName: "CTCP Dữ liệu Tài chính Việt", date: "25/03/2026 12:00", dateCreated: "25/03/2026 11:30", amount: "-245.000.000 ₫", status: "Hoàn tất" },
+const formatVnd = (v: number) => `${v.toLocaleString("vi-VN")}đ`;
+const formatSignedVnd = (v: number) => `${v < 0 ? "-" : ""}${Math.abs(v).toLocaleString("vi-VN")}đ`;
+
+// KPI cards
+type KpiKey = "available" | "pending" | "processing" | "hold";
+const kpis: { key: KpiKey; label: string; value: number; sub: string; icon: any; tone: string; ring: string }[] = [
+  { key: "available", label: "Số dư khả dụng", value: 120000000, sub: "Có thể rút", icon: Wallet, tone: "text-success", ring: "border-success/40 bg-success/5" },
+  { key: "pending", label: "Chờ thanh toán", value: 45000000, sub: "12 đơn hàng", icon: Clock, tone: "text-warning", ring: "border-warning/40 bg-warning/5" },
+  { key: "processing", label: "Đang xử lý", value: 18000000, sub: "5 giao dịch", icon: Loader2, tone: "text-info", ring: "border-info/40 bg-info/5" },
+  { key: "hold", label: "Tạm giữ", value: 12000000, sub: "3 giao dịch", icon: Snowflake, tone: "text-primary", ring: "border-primary/40 bg-primary/5" },
 ];
+
+// Charts data
+const statusPalette = ["hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--info))", "hsl(var(--primary))"];
+const statusDist = [
+  { name: "Số dư khả dụng", value: 120000000, pct: 61.5 },
+  { name: "Chờ thanh toán", value: 45000000, pct: 23.1 },
+  { name: "Đang xử lý", value: 18000000, pct: 9.2 },
+  { name: "Tạm giữ", value: 12000000, pct: 6.2 },
+];
+
+const methodPalette = ["hsl(var(--info))", "hsl(var(--success))", "hsl(var(--primary))", "hsl(var(--warning))"];
+const methodDist = [
+  { name: "Chuyển khoản ngân hàng", value: 141000000, pct: 72.3 },
+  { name: "Ví nội sàn", value: 30000000, pct: 15.4 },
+  { name: "Thanh toán qua cổng", value: 17000000, pct: 8.7 },
+  { name: "Khác", value: 7000000, pct: 3.6 },
+];
+
+// Status pill colors
+const statusPill = (s: string) => {
+  switch (s) {
+    case "Đã thanh toán": return "border-success/40 bg-success/10 text-success";
+    case "Chờ thanh toán": return "border-warning/40 bg-warning/10 text-warning";
+    case "Đang xử lý":     return "border-info/40 bg-info/10 text-info";
+    case "Tạm giữ":        return "border-primary/40 bg-primary/10 text-primary";
+    default:               return "";
+  }
+};
+const methodPill = (m: string) => {
+  switch (m) {
+    case "Chuyển khoản ngân hàng": return "border-info/40 bg-info/10 text-info";
+    case "Ví nội sàn":              return "border-success/40 bg-success/10 text-success";
+    case "Thanh toán qua cổng":     return "border-primary/40 bg-primary/10 text-primary";
+    default:                        return "border-warning/40 bg-warning/10 text-warning";
+  }
+};
 
 const SellerWallet = () => {
+  const navigate = useNavigate();
+  const tableRef = useRef<HTMLDivElement | null>(null);
+
   const [showDeposit, setShowDeposit] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
+  const [showPaymentRequest, setShowPaymentRequest] = useState(false);
   const [depositMethod, setDepositMethod] = useState("");
-  const [selectedExpense, setSelectedExpense] = useState<typeof expenseList[0] | null>(null);
-  const incomePg = usePagination(incomeList);
-  const expensePg = usePagination(expenseList);
+  const [selectedTx, setSelectedTx] = useState<typeof transactions[0] | null>(null);
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("");
+
+  const filtered = useMemo(() => {
+    return transactions.filter(t => {
+      if (search && !`${t.id} ${t.order} ${t.note}`.toLowerCase().includes(search.toLowerCase())) return false;
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      return true;
+    });
+  }, [search, statusFilter, dateFilter]);
+
+  const pg = usePagination(filtered);
+
+  const scrollToTable = () => {
+    setSearch(""); setStatusFilter("all"); setDateFilter("");
+    setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold">Ví & Thanh toán</h1>
           <p className="text-base text-muted-foreground mt-2">
             Quản lý số dư, nạp tiền, rút tiền và lịch sử thanh toán
           </p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" className="text-base h-10">
-            <FileText className="w-4 h-4 mr-2" /> Xuất sao kê
+        <div className="flex gap-3 flex-wrap">
+          <Button variant="outline" className="text-base h-10" onClick={() => {
+            toast({ title: "Đang tạo file đối soát", description: "Hệ thống sẽ gửi link tải về email khi sẵn sàng." });
+          }}>
+            <FileSpreadsheet className="w-4 h-4 mr-2" /> Xem đối soát
           </Button>
-          <Button variant="outline" className="text-base h-10" onClick={() => setShowWithdraw(true)}>
-            <Upload className="w-4 h-4 mr-2" /> Rút tiền
+          <Button variant="outline" className="text-base h-10" onClick={() => setShowPaymentRequest(true)}>
+            <Receipt className="w-4 h-4 mr-2" /> Yêu cầu thanh toán
           </Button>
-          <Button className="text-base h-10" onClick={() => setShowDeposit(true)}>
-            <Download className="w-4 h-4 mr-2" /> Nạp tiền
+          <Button className="text-base h-10" onClick={() => setShowWithdraw(true)}>
+            <Download className="w-4 h-4 mr-2" /> Rút tiền
           </Button>
         </div>
       </div>
 
-      {/* Hero balance banner */}
-      <div className="rounded-xl bg-navy-gradient text-primary-foreground p-8">
-        <div className="grid grid-cols-3 gap-8">
-          <div>
-            <p className="text-sm opacity-70">Số dư khả dụng</p>
-            <p className="text-4xl font-bold mt-1">284.500.000 ₫</p>
-            <p className="text-sm opacity-60 mt-1">Có thể rút ngay</p>
-          </div>
-          <div>
-            <p className="text-sm opacity-70">Đang chờ về ví</p>
-            <p className="text-4xl font-bold mt-1">148.200.000 ₫</p>
-            <p className="text-sm opacity-60 mt-1">T+3 sau bàn giao</p>
-          </div>
-          <div>
-            <p className="text-sm opacity-70">Tổng thu 2026</p>
-            <p className="text-4xl font-bold mt-1">9.842.000.000 ₫</p>
-            <p className="text-sm text-emerald-300 mt-1">↑ 28,4% YoY</p>
-          </div>
+      {/* KPI - Tổng quan ví */}
+      <div>
+        <h2 className="text-lg font-semibold mb-3">Tổng quan ví</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          {kpis.map(k => {
+            const Icon = k.icon;
+            return (
+              <button
+                key={k.key}
+                onClick={scrollToTable}
+                className={`text-left rounded-xl border ${k.ring} p-5 transition-all hover:shadow-md hover:-translate-y-0.5`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-full bg-background flex items-center justify-center shrink-0 ${k.tone}`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-muted-foreground">{k.label}</p>
+                    <p className="text-2xl font-bold mt-1 truncate">{formatVnd(k.value)}</p>
+                    <p className={`text-sm mt-1 ${k.tone}`}>{k.sub}</p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Secondary stats - removed Lãi tiền gửi */}
-      <div className="grid grid-cols-3 gap-4">
-        {[
-          { label: "Đã rút tháng này", value: "680.000.000 ₫", icon: Upload },
-          { label: "Phí nền tảng SDL", value: "49.210.000 ₫", icon: Receipt },
-          { label: "Thuế VAT giữ lại", value: "787.360.000 ₫", icon: DollarSign },
-        ].map((s) => (
-          <Card key={s.label}>
-            <CardContent className="p-6 flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">{s.label}</p>
-                <p className="text-2xl font-bold mt-1">{s.value}</p>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                <s.icon className="w-5 h-5 text-muted-foreground" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Two donut charts */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <DonutCard
+          title="Phân bổ trạng thái tiền"
+          total={195000000}
+          data={statusDist}
+          palette={statusPalette}
+        />
+        <DonutCard
+          title="Phân bổ theo loại hình thanh toán"
+          total={195000000}
+          data={methodDist}
+          palette={methodPalette}
+          rightHeader={
+            <Select defaultValue="month">
+              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="week">Tuần này</SelectItem>
+                <SelectItem value="month">Tháng này</SelectItem>
+                <SelectItem value="quarter">Quý này</SelectItem>
+                <SelectItem value="year">Năm nay</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+        />
       </div>
 
-      {/* Payment History with Thu/Chi tabs */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">Lịch sử thanh toán</CardTitle>
-          <CardDescription className="text-base">
-            Theo dõi các giao dịch thu chi qua ví
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="income" className="w-full">
-            <TabsList className="mb-4">
-              <TabsTrigger value="income" className="gap-2">
-                <ArrowDownToLine className="w-4 h-4" /> Thu
-              </TabsTrigger>
-              <TabsTrigger value="expense" className="gap-2">
-                <ArrowUpFromLine className="w-4 h-4" /> Chi
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="income" className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Tìm theo mã thanh toán, mã tham chiếu..." className="pl-9 h-10 text-base" />
-                </div>
-                <Select>
-                  <SelectTrigger className="w-[160px] h-10"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="done">Hoàn tất</SelectItem>
-                    <SelectItem value="pending">Đang xử lý</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input type="date" className="w-[160px] h-10" />
+      {/* Transaction table */}
+      <div ref={tableRef}>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Lịch sử giao dịch</CardTitle>
+            <CardDescription className="text-base">Tất cả giao dịch thu/chi qua ví</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="relative flex-1 min-w-[240px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={e => { setSearch(e.target.value); pg.setPage(1); }}
+                  placeholder="Tìm kiếm mã giao dịch, đơn hàng, nội dung..."
+                  className="pl-9 h-10 text-base"
+                />
               </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mã thanh toán</TableHead>
-                    <TableHead>Loại</TableHead>
-                    <TableHead>Tham chiếu</TableHead>
-                    <TableHead>Ngày</TableHead>
-                    <TableHead>Số tiền</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                    <TableHead>Ghi chú</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {incomePg.paged.map(item => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-mono text-sm">{item.id}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-xs">{item.type}</Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">{item.ref}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{item.date}</TableCell>
-                      <TableCell className="font-bold text-[hsl(var(--success))]">{item.amount}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-xs border-[hsl(var(--success))] text-[hsl(var(--success))]">{item.status}</Badge>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">{item.note}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <TablePagination page={incomePg.page} pageSize={incomePg.pageSize} total={incomeList.length} totalPages={incomePg.totalPages} onPageChange={incomePg.setPage} onPageSizeChange={incomePg.setPageSize} />
-            </TabsContent>
+              <Input
+                type="date"
+                value={dateFilter}
+                onChange={e => { setDateFilter(e.target.value); pg.setPage(1); }}
+                className="w-[180px] h-10"
+              />
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); pg.setPage(1); }}>
+                <SelectTrigger className="w-[180px] h-10"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                  <SelectItem value="Đã thanh toán">Đã thanh toán</SelectItem>
+                  <SelectItem value="Chờ thanh toán">Chờ thanh toán</SelectItem>
+                  <SelectItem value="Đang xử lý">Đang xử lý</SelectItem>
+                  <SelectItem value="Tạm giữ">Tạm giữ</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" className="h-10" onClick={() => {
+                toast({ title: "Đã xuất Excel", description: `Đã xuất ${filtered.length} giao dịch.` });
+              }}>
+                <Download className="w-4 h-4 mr-2" /> Xuất Excel
+              </Button>
+            </div>
 
-            <TabsContent value="expense" className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Tìm theo mã rút tiền..." className="pl-9 h-10 text-base" />
-                </div>
-                <Select>
-                  <SelectTrigger className="w-[160px] h-10"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="done">Hoàn tất</SelectItem>
-                    <SelectItem value="pending">Đang xử lý</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input type="date" className="w-[160px] h-10" />
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mã rút tiền</TableHead>
-                    <TableHead>Ngân hàng</TableHead>
-                    <TableHead>STK</TableHead>
-                    <TableHead>Ngày</TableHead>
-                    <TableHead>Số tiền</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                    <TableHead></TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mã giao dịch</TableHead>
+                  <TableHead>Đơn hàng</TableHead>
+                  <TableHead>Nội dung</TableHead>
+                  <TableHead>Loại hình thanh toán</TableHead>
+                  <TableHead>Số tiền</TableHead>
+                  <TableHead>Trạng thái tiền</TableHead>
+                  <TableHead>Ngày giao dịch</TableHead>
+                  <TableHead className="text-right">Thao tác</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pg.paged.map(t => (
+                  <TableRow key={t.id}>
+                    <TableCell className="font-mono text-sm">{t.id}</TableCell>
+                    <TableCell>
+                      {t.order.startsWith("DH") ? (
+                        <button
+                          className="text-info hover:underline font-medium"
+                          onClick={() => navigate(`/seller/orders`)}
+                        >
+                          {t.order}
+                        </button>
+                      ) : (
+                        <span className="font-mono text-sm">{t.order}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-sm max-w-[260px] truncate">{t.note}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={`text-xs ${methodPill(t.method)}`}>{t.method}</Badge>
+                    </TableCell>
+                    <TableCell className={`font-bold ${t.amount < 0 ? "text-destructive" : "text-success"}`}>
+                      {formatSignedVnd(t.amount)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={`text-xs ${statusPill(t.status)}`}>{t.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{t.date}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedTx(t)}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {expensePg.paged.map(item => (
-                    <TableRow key={item.id} className="cursor-pointer" onClick={() => setSelectedExpense(item)}>
-                      <TableCell className="font-mono text-sm">{item.id}</TableCell>
-                      <TableCell className="text-sm">{item.bank}</TableCell>
-                      <TableCell className="text-sm">{item.accountNo}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{item.date}</TableCell>
-                      <TableCell className="font-bold text-[hsl(var(--destructive))]">{item.amount}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className={`text-xs ${item.status === "Hoàn tất" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"}`}>
-                          {item.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="sm" className="h-7 px-2">
-                          <Eye className="w-3.5 h-3.5" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <TablePagination page={expensePg.page} pageSize={expensePg.pageSize} total={expenseList.length} totalPages={expensePg.totalPages} onPageChange={expensePg.setPage} onPageSizeChange={expensePg.setPageSize} />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+                ))}
+                {pg.paged.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                      Không có giao dịch nào phù hợp
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+            <TablePagination
+              page={pg.page} pageSize={pg.pageSize}
+              total={filtered.length} totalPages={pg.totalPages}
+              onPageChange={pg.setPage} onPageSizeChange={pg.setPageSize}
+            />
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Deposit Dialog */}
       <Dialog open={showDeposit} onOpenChange={setShowDeposit}>
@@ -255,60 +326,35 @@ const SellerWallet = () => {
                 </SelectContent>
               </Select>
             </div>
-
             {depositMethod === "credit_card" && (
               <div className="space-y-3 p-4 rounded-lg border bg-muted/50">
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
-                  <CreditCard className="w-4 h-4" /> Thông tin thẻ
-                </div>
-                <div>
-                  <Label className="text-sm">Số thẻ</Label>
-                  <Input placeholder="XXXX XXXX XXXX XXXX" className="mt-1 h-10" />
-                </div>
-                <div>
-                  <Label className="text-sm">Tên chủ thẻ</Label>
-                  <Input placeholder="NGUYEN VAN A" className="mt-1 h-10" />
-                </div>
+                <div className="flex items-center gap-2 text-sm font-medium"><CreditCard className="w-4 h-4" /> Thông tin thẻ</div>
+                <Input placeholder="XXXX XXXX XXXX XXXX" className="h-10" />
+                <Input placeholder="NGUYEN VAN A" className="h-10" />
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="text-sm">Ngày hết hạn</Label>
-                    <Input placeholder="MM/YY" className="mt-1 h-10" />
-                  </div>
-                  <div>
-                    <Label className="text-sm">CVV</Label>
-                    <Input placeholder="•••" className="mt-1 h-10" type="password" />
-                  </div>
+                  <Input placeholder="MM/YY" className="h-10" />
+                  <Input placeholder="CVV" className="h-10" type="password" />
                 </div>
               </div>
             )}
-
             {depositMethod === "bank_transfer" && (
-              <div className="space-y-3 p-4 rounded-lg border bg-muted/50">
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
-                  <QrCode className="w-4 h-4" /> Quét mã QR để chuyển khoản
+              <div className="p-4 rounded-lg border bg-muted/50 flex flex-col items-center gap-3">
+                <div className="w-40 h-40 bg-background border-2 border-dashed rounded-lg flex items-center justify-center">
+                  <QrCode className="w-16 h-16 text-muted-foreground" />
                 </div>
-                <div className="flex flex-col items-center gap-3">
-                  <div className="w-48 h-48 bg-background border-2 border-dashed rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <QrCode className="w-16 h-16 text-muted-foreground mx-auto" />
-                      <p className="text-xs text-muted-foreground mt-2">QR Code thanh toán</p>
-                    </div>
-                  </div>
-                  <div className="text-center text-sm text-muted-foreground space-y-1">
-                    <p>Ngân hàng: <strong className="text-foreground">Vietcombank</strong></p>
-                    <p>STK: <strong className="text-foreground">0316789012</strong></p>
-                    <p>Chủ TK: <strong className="text-foreground">CTCP Sàn Dữ liệu Quốc gia</strong></p>
-                  </div>
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Download className="w-4 h-4" /> Tải mã QR
-                  </Button>
+                <div className="text-center text-sm text-muted-foreground">
+                  <p>Vietcombank · <strong className="text-foreground">0316789012</strong></p>
+                  <p>CTCP Sàn Dữ liệu Quốc gia</p>
                 </div>
               </div>
             )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowDeposit(false); setDepositMethod(""); }}>Hủy</Button>
-            <Button onClick={() => { setShowDeposit(false); setDepositMethod(""); }}>
+            <Button onClick={() => {
+              setShowDeposit(false); setDepositMethod("");
+              toast({ title: "Đã gửi yêu cầu nạp tiền", description: "Số dư sẽ được cập nhật sau khi giao dịch hoàn tất." });
+            }}>
               <Download className="w-4 h-4 mr-2" /> Xác nhận nạp tiền
             </Button>
           </DialogFooter>
@@ -320,12 +366,12 @@ const SellerWallet = () => {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-xl">Rút tiền từ ví</DialogTitle>
+            <DialogDescription>Số dư khả dụng: <strong className="text-foreground">120.000.000đ</strong></DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
               <Label className="text-base">Số tiền cần rút (VNĐ)</Label>
               <Input placeholder="Nhập số tiền" className="mt-1 h-10 text-base" />
-              <p className="text-xs text-muted-foreground mt-1">Số dư khả dụng: 284.500.000 ₫</p>
             </div>
             <div>
               <Label className="text-base">Ngân hàng nhận</Label>
@@ -351,70 +397,144 @@ const SellerWallet = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowWithdraw(false)}>Hủy</Button>
-            <Button onClick={() => setShowWithdraw(false)}>
+            <Button onClick={() => {
+              setShowWithdraw(false);
+              toast({ title: "Đã gửi yêu cầu rút tiền", description: "Yêu cầu sẽ được xử lý trong vòng 1-2 ngày làm việc." });
+            }}>
               <Upload className="w-4 h-4 mr-2" /> Xác nhận rút tiền
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Expense Detail Dialog */}
-      <Dialog open={!!selectedExpense} onOpenChange={() => setSelectedExpense(null)}>
+      {/* Payment Request Dialog */}
+      <Dialog open={showPaymentRequest} onOpenChange={setShowPaymentRequest}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Tạo yêu cầu thanh toán</DialogTitle>
+            <DialogDescription>Gửi yêu cầu thanh toán cho khách hàng đối với đơn hàng cụ thể.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-base">Mã đơn hàng</Label>
+              <Input placeholder="VD: DH24060015" className="mt-1 h-10 text-base" />
+            </div>
+            <div>
+              <Label className="text-base">Số tiền (VNĐ)</Label>
+              <Input placeholder="Nhập số tiền" className="mt-1 h-10 text-base" />
+            </div>
+            <div>
+              <Label className="text-base">Hạn thanh toán</Label>
+              <Input type="date" className="mt-1 h-10 text-base" />
+            </div>
+            <div>
+              <Label className="text-base">Ghi chú</Label>
+              <Textarea placeholder="Nội dung yêu cầu thanh toán..." className="mt-1 text-base" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPaymentRequest(false)}>Hủy</Button>
+            <Button onClick={() => {
+              setShowPaymentRequest(false);
+              toast({ title: "Đã gửi yêu cầu thanh toán", description: "Khách hàng sẽ nhận được thông báo qua email." });
+            }}>
+              <Receipt className="w-4 h-4 mr-2" /> Gửi yêu cầu
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Transaction Detail Dialog */}
+      <Dialog open={!!selectedTx} onOpenChange={() => setSelectedTx(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Chi tiết rút tiền</DialogTitle>
+            <DialogTitle>Chi tiết giao dịch</DialogTitle>
           </DialogHeader>
-          {selectedExpense && (
-            <div className="space-y-3">
-              <div className="p-4 rounded-lg bg-muted space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Mã giao dịch</span>
-                  <span className="font-mono font-medium text-foreground">{selectedExpense.id}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Ngày tạo yêu cầu</span>
-                  <span className="text-foreground">{selectedExpense.dateCreated}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Ngày xử lý</span>
-                  <span className="text-foreground">{selectedExpense.date}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Số tài khoản</span>
-                  <span className="text-foreground">{selectedExpense.accountNo}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Chủ tài khoản</span>
-                  <span className="text-foreground">{selectedExpense.accountName}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Ngân hàng</span>
-                  <span className="text-foreground">{selectedExpense.bank}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Số tiền</span>
-                  <span className="font-bold text-[hsl(var(--destructive))]">{selectedExpense.amount}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Trạng thái</span>
-                  <Badge variant="outline" className={`text-xs ${selectedExpense.status === "Hoàn tất" ? "border-[hsl(var(--success))] text-[hsl(var(--success))]" : "border-[hsl(var(--warning))] text-[hsl(var(--warning))]"}`}>
-                    {selectedExpense.status}
-                  </Badge>
-                </div>
-              </div>
+          {selectedTx && (
+            <div className="p-4 rounded-lg bg-muted space-y-2">
+              <Row label="Mã giao dịch" value={<span className="font-mono">{selectedTx.id}</span>} />
+              <Separator />
+              <Row label="Đơn hàng" value={<span className="font-mono">{selectedTx.order}</span>} />
+              <Separator />
+              <Row label="Nội dung" value={selectedTx.note} />
+              <Separator />
+              <Row label="Loại hình" value={selectedTx.method} />
+              <Separator />
+              <Row label="Số tiền" value={<span className={`font-bold ${selectedTx.amount < 0 ? "text-destructive" : "text-success"}`}>{formatSignedVnd(selectedTx.amount)}</span>} />
+              <Separator />
+              <Row label="Trạng thái" value={<Badge variant="outline" className={`text-xs ${statusPill(selectedTx.status)}`}>{selectedTx.status}</Badge>} />
+              <Separator />
+              <Row label="Ngày giao dịch" value={selectedTx.date} />
             </div>
           )}
+          <DialogFooter>
+            {selectedTx?.order?.startsWith("DH") && (
+              <Button variant="outline" onClick={() => { setSelectedTx(null); navigate("/seller/orders"); }}>
+                <FileText className="w-4 h-4 mr-2" /> Xem đơn hàng
+              </Button>
+            )}
+            <Button onClick={() => setSelectedTx(null)}>Đóng</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
   );
 };
+
+const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
+  <div className="flex justify-between gap-3 text-sm">
+    <span className="text-muted-foreground shrink-0">{label}</span>
+    <span className="text-foreground text-right">{value}</span>
+  </div>
+);
+
+const DonutCard = ({
+  title, total, data, palette, rightHeader,
+}: {
+  title: string; total: number;
+  data: { name: string; value: number; pct: number }[];
+  palette: string[]; rightHeader?: React.ReactNode;
+}) => (
+  <Card>
+    <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+      <CardTitle className="text-lg">{title}</CardTitle>
+      {rightHeader}
+    </CardHeader>
+    <CardContent>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <div className="relative h-[220px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data} dataKey="value" nameKey="name"
+                innerRadius={60} outerRadius={90} paddingAngle={2} stroke="none"
+              >
+                {data.map((_, i) => <Cell key={i} fill={palette[i % palette.length]} />)}
+              </Pie>
+              <Tooltip
+                formatter={(v: number) => formatVnd(v)}
+                contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--card))" }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <p className="text-xs text-muted-foreground">Tổng cộng</p>
+            <p className="text-lg font-bold">{formatVnd(total)}</p>
+          </div>
+        </div>
+        <div className="space-y-2.5">
+          {data.map((d, i) => (
+            <div key={d.name} className="flex items-center gap-2 text-sm">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: palette[i % palette.length] }} />
+              <span className="flex-1 truncate">{d.name}</span>
+              <span className="font-semibold">{d.pct}%</span>
+              <span className="text-muted-foreground tabular-nums w-[110px] text-right">{formatVnd(d.value)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+);
 
 export default SellerWallet;
