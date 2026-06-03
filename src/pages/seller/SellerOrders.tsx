@@ -107,21 +107,13 @@ function calcSatisfaction(review: OrderReview): number {
   return Math.round((avg / 10) * 100);
 }
 
-const initialOrders = [
-  { id: "ORD-20260401-001", product: "Dataset tín dụng ngân hàng Q1/2026", productCode: "SP-TD-2026-001", buyer: "CTCP Phân tích Dữ liệu Việt", date: "01/04/2026", amount: "120 triệu", amountNum: 120000000, status: "completed", orderType: "Đặt mua", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "02/04/2026", note: "" },
-  { id: "ORD-20260401-002", product: "Dữ liệu BĐS TP.HCM 2025", productCode: "SP-BDS-2025-003", buyer: "Ngân hàng TMCP Á Châu", date: "01/04/2026", amount: "350 triệu", amountNum: 350000000, status: "processing", orderType: "Đặt mua", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "", note: "" },
-  { id: "ORD-20260402-003", product: "Dataset giao dịch TMĐT", productCode: "SP-TMDT-2026-008", buyer: "Shopee Data Team", date: "02/04/2026", amount: "85 triệu", amountNum: 85000000, status: "completed", orderType: "Đấu giá", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "03/04/2026", note: "" },
-  { id: "ORD-20260402-004", product: "Dữ liệu y tế ẩn danh", productCode: "SP-YT-2025-010", buyer: "VinBigdata", date: "02/04/2026", amount: "200 triệu", amountNum: 200000000, status: "delivering", orderType: "Đặt mua", paymentMethod: "Chuyển khoản", deliveryMethod: "Bàn giao trực tiếp", deliveryDate: "", note: "" },
-  { id: "ORD-20260403-005", product: "Dữ liệu logistics vận tải", productCode: "SP-LOG-2026-002", buyer: "Viettel Post", date: "03/04/2026", amount: "150 triệu", amountNum: 150000000, status: "cancelled", orderType: "Đặt mua", paymentMethod: "—", deliveryMethod: "—", deliveryDate: "", note: "Khách hàng yêu cầu hủy" },
-  { id: "ORD-20260404-007", product: "Dataset tài chính doanh nghiệp", productCode: "SP-TC-2025-008", buyer: "FPT Data Services", date: "04/04/2026", amount: "280 triệu", amountNum: 280000000, status: "completed", orderType: "Đấu giá", paymentMethod: "Chuyển khoản", deliveryMethod: "Link download", deliveryDate: "05/04/2026", note: "" },
-  { id: "ORD-20260405-008", product: "Dữ liệu khí tượng thủy văn", productCode: "SP-KT-2026-003", buyer: "Bộ TN&MT", date: "05/04/2026", amount: "65 triệu", amountNum: 65000000, status: "processing", orderType: "Đấu giá", paymentMethod: "Ví", deliveryMethod: "API trực tiếp", deliveryDate: "", note: "" },
-];
-
-const statusConfig: Record<string, { label: string; className: string; icon: any }> = {
-  processing: { label: "Đang xử lý", className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]", icon: Clock },
-  delivering: { label: "Đang bàn giao", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: Truck },
-  completed: { label: "Hoàn thành", className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
-  cancelled: { label: "Hủy", className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: XCircle },
+const statusConfig: Record<OrderLifecycleStatus, { label: string; className: string; icon: any }> = {
+  created:          { label: "Tạo mới",       className: "bg-muted text-foreground border", icon: Sparkles },
+  awaiting_payment: { label: "Chờ thanh toán", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]", icon: CreditCard },
+  delivering:       { label: "Đang bàn giao",  className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]", icon: Truck },
+  completed:        { label: "Hoàn thành",     className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]", icon: CheckCircle },
+  cancelled:        { label: "Đã hủy",         className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]", icon: XCircle },
+  refunded:         { label: "Hoàn tiền",      className: "bg-blue-500 text-white", icon: RotateCcw },
 };
 
 const ReviewSection = ({ review }: { review: OrderReview }) => {
