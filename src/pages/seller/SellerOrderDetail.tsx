@@ -4,14 +4,31 @@ import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
-  Plus, AlertCircle,
+  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { getContractIdForOrder } from "@/data/contractDrafts";
+
+type PaymentStatusKey = "pending" | "processing" | "hold" | "paid" | "refund" | "cancelled";
+const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: string }> = {
+  pending:    { label: "Chờ thanh toán", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
+  processing: { label: "Đang xử lý",     className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
+  hold:       { label: "Tạm giữ",        className: "bg-muted text-foreground border" },
+  paid:       { label: "Đã thanh toán",  className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
+  refund:     { label: "Hoàn tiền",      className: "bg-blue-500 text-white" },
+  cancelled:  { label: "Đã hủy",         className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+};
 
 type OrderStatus =
   | "awaiting_contract"
