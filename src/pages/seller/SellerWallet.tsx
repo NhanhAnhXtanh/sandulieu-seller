@@ -107,14 +107,14 @@ const SellerWallet = () => {
 
   const [showDeposit, setShowDeposit] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
-  const [showPaymentRequest, setShowPaymentRequest] = useState(false);
   const [depositMethod, setDepositMethod] = useState("");
   const [selectedTx, setSelectedTx] = useState<typeof transactions[0] | null>(null);
 
-  const [period, setPeriod] = useState<PeriodValue>(defaultPeriod());
+  // Demo data lives in 06/2024 — initialise the picker accordingly so the filter
+  // visibly drives all dashboards (KPI, charts) and the transaction history table.
+  const [period, setPeriod] = useState<PeriodValue>({ type: "month", month: 6, quarter: 2, year: 2024 });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [dateFilter, setDateFilter] = useState("");
 
   // Period filter applies to dashboards (KPI, charts) + transaction history
   const inPeriod = (d: Date) => {
@@ -122,25 +122,31 @@ const SellerWallet = () => {
     if (period.type === "quarter") return Math.floor(d.getMonth() / 3) + 1 === period.quarter && d.getFullYear() === period.year;
     return d.getFullYear() === period.year;
   };
-  // Demo data lives in 06/2024 — keep dashboards meaningful regardless of picker.
-  const periodScoped = useMemo(() => {
-    const scoped = transactions.filter(t => inPeriod(parseTxDate(t.date)));
-    return scoped.length ? scoped : transactions;
-  }, [period]);
+  const periodScoped = useMemo(
+    () => transactions.filter(t => inPeriod(parseTxDate(t.date))),
+    [period]
+  );
 
   // ---- Derived aggregates from period-scoped transactions ----
-  const sumPositive = (s: string) => periodScoped.filter(t => t.status === s && t.amount > 0).reduce((acc, t) => acc + t.amount, 0);
+  // Both donut charts must share the same total — just sliced differently
+  // (by money status vs by payment method). We base them on the absolute amount
+  // of every transaction in the scoped period.
+  const sumAbs = (predicate: (t: typeof transactions[0]) => boolean) =>
+    periodScoped.filter(predicate).reduce((s, t) => s + Math.abs(t.amount), 0);
   const countByStatus = (s: string) => periodScoped.filter(t => t.status === s).length;
 
-  const paidIncome     = sumPositive("Đã thanh toán");
+  const paidIncome     = periodScoped.filter(t => t.status === "Đã thanh toán" && t.amount > 0).reduce((s, t) => s + t.amount, 0);
   const withdrawTotal  = periodScoped.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
-  const availableValue = paidIncome - withdrawTotal;
-  const pendingValue   = sumPositive("Chờ thanh toán");
-  const processValue   = sumPositive("Đang xử lý");
-  const holdValue      = sumPositive("Tạm giữ");
-  const refundValue    = sumPositive("Hoàn tiền");
-  const cancelledValue = sumPositive("Đã hủy");
-  const walletTotal    = availableValue + pendingValue + processValue + holdValue + refundValue + cancelledValue;
+  const availableValue = Math.max(0, paidIncome - withdrawTotal);
+
+  const paidValue      = sumAbs(t => t.status === "Đã thanh toán");
+  const pendingValue   = sumAbs(t => t.status === "Chờ thanh toán");
+  const processValue   = sumAbs(t => t.status === "Đang xử lý");
+  const holdValue      = sumAbs(t => t.status === "Tạm giữ");
+  const refundValue    = sumAbs(t => t.status === "Hoàn tiền");
+  const cancelledValue = sumAbs(t => t.status === "Đã hủy");
+
+  const walletTotal = paidValue + pendingValue + processValue + holdValue + refundValue + cancelledValue;
   const pct = (v: number) => walletTotal === 0 ? 0 : +((v / walletTotal) * 100).toFixed(1);
 
   const kpis: { key: KpiKey; label: string; value: number; sub: string; icon: any; tone: string; ring: string }[] = [
@@ -153,7 +159,7 @@ const SellerWallet = () => {
   ];
 
   const statusDist = [
-    { name: "Số dư khả dụng", value: availableValue, pct: pct(availableValue), color: statusColor["Đã thanh toán"] },
+    { name: "Đã thanh toán",  value: paidValue,      pct: pct(paidValue),      color: statusColor["Đã thanh toán"] },
     { name: "Chờ thanh toán", value: pendingValue,   pct: pct(pendingValue),   color: statusColor["Chờ thanh toán"] },
     { name: "Đang xử lý",     value: processValue,   pct: pct(processValue),   color: statusColor["Đang xử lý"] },
     { name: "Tạm giữ",        value: holdValue,      pct: pct(holdValue),      color: statusColor["Tạm giữ"] },
@@ -161,8 +167,8 @@ const SellerWallet = () => {
     { name: "Đã hủy",         value: cancelledValue, pct: pct(cancelledValue), color: statusColor["Đã hủy"] },
   ];
 
-  const methodAgg = (m: string) => periodScoped.filter(t => t.method === m).reduce((s, t) => s + Math.abs(t.amount), 0);
-  const methodTotal = periodScoped.reduce((s, t) => s + Math.abs(t.amount), 0);
+  const methodAgg = (m: string) => sumAbs(t => t.method === m);
+  const methodTotal = walletTotal; // same rows, just grouped differently → totals match
   const mPct = (v: number) => methodTotal === 0 ? 0 : +((v / methodTotal) * 100).toFixed(1);
   const methodDist = (["Chuyển khoản ngân hàng", "Ví nội sàn", "Thanh toán qua cổng", "Khác"] as const).map((m, i) => ({
     name: m, value: methodAgg(m), pct: mPct(methodAgg(m)), color: methodPalette[i],
@@ -173,19 +179,14 @@ const SellerWallet = () => {
     return periodScoped.filter(t => {
       if (search && !`${t.id} ${t.order} ${t.note}`.toLowerCase().includes(search.toLowerCase())) return false;
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
-      if (dateFilter) {
-        const [yy, mm, dd] = dateFilter.split("-").map(Number);
-        const d = parseTxDate(t.date);
-        if (d.getFullYear() !== yy || d.getMonth() + 1 !== mm || d.getDate() !== dd) return false;
-      }
       return true;
     });
-  }, [periodScoped, search, statusFilter, dateFilter]);
+  }, [periodScoped, search, statusFilter]);
 
   const pg = usePagination(filtered);
 
   const scrollToTable = (key?: KpiKey) => {
-    setSearch(""); setDateFilter("");
+    setSearch("");
     setStatusFilter(key ? kpiStatusMap[key] : "all");
     pg.setPage(1);
     setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -213,8 +214,8 @@ const SellerWallet = () => {
           }}>
             <FileSpreadsheet className="w-4 h-4 mr-2" /> Xem đối soát
           </Button>
-          <Button variant="outline" className="text-base h-10" onClick={() => setShowPaymentRequest(true)}>
-            <Receipt className="w-4 h-4 mr-2" /> Yêu cầu thanh toán
+          <Button variant="outline" className="text-base h-10" onClick={() => setShowDeposit(true)}>
+            <Upload className="w-4 h-4 mr-2" /> Nạp tiền
           </Button>
           <Button className="text-base h-10" onClick={() => setShowWithdraw(true)}>
             <Download className="w-4 h-4 mr-2" /> Rút tiền
@@ -282,12 +283,6 @@ const SellerWallet = () => {
                   className="pl-9 h-10 text-base"
                 />
               </div>
-              <Input
-                type="date"
-                value={dateFilter}
-                onChange={e => { setDateFilter(e.target.value); pg.setPage(1); }}
-                className="w-[180px] h-10"
-              />
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); pg.setPage(1); }}>
                 <SelectTrigger className="w-[200px] h-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -474,42 +469,8 @@ const SellerWallet = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Payment Request Dialog */}
-      <Dialog open={showPaymentRequest} onOpenChange={setShowPaymentRequest}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-xl">Tạo yêu cầu thanh toán</DialogTitle>
-            <DialogDescription>Gửi yêu cầu thanh toán cho khách hàng đối với đơn hàng cụ thể.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-base">Mã đơn hàng</Label>
-              <Input placeholder="VD: DH24060015" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Số tiền (VNĐ)</Label>
-              <Input placeholder="Nhập số tiền" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Hạn thanh toán</Label>
-              <Input type="date" className="mt-1 h-10 text-base" />
-            </div>
-            <div>
-              <Label className="text-base">Ghi chú</Label>
-              <Textarea placeholder="Nội dung yêu cầu thanh toán..." className="mt-1 text-base" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPaymentRequest(false)}>Hủy</Button>
-            <Button onClick={() => {
-              setShowPaymentRequest(false);
-              toast({ title: "Đã gửi yêu cầu thanh toán", description: "Khách hàng sẽ nhận được thông báo qua email." });
-            }}>
-              <Receipt className="w-4 h-4 mr-2" /> Gửi yêu cầu
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+
 
       {/* Transaction Detail Dialog */}
       <Dialog open={!!selectedTx} onOpenChange={() => setSelectedTx(null)}>
