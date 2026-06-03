@@ -150,20 +150,51 @@ const SellerOrderDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const { id } = useParams();
   const [order, setOrder] = useState({ ...mockOrder, id: id || mockOrder.id });
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundReason, setRefundReason] = useState("sla_violation");
+  const [refundType, setRefundType] = useState<"full" | "partial">("full");
+  const [refundAmount, setRefundAmount] = useState<string>(String(mockOrder.payment.amount));
+  const [refundNote, setRefundNote] = useState("");
 
   const meta = STATUS_META[order.status];
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
   const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
+  const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
   // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
 
-  const advance = (next: OrderStatus, msg: string) => {
-    setOrder(o => ({ ...o, status: next }));
+  // Điều kiện hiển thị nút Hoàn tiền:
+  // 1) Đã thanh toán (status tiền = paid)
+  // 2) Chính sách sản phẩm cho phép hoàn tiền
+  // 3) Đơn chưa hoàn / chưa hủy
+  const canRefund =
+    order.product.refundPolicy.allowed &&
+    order.payment.statusKey === "paid" &&
+    order.status !== "cancelled";
+
+  const advance = (next: OrderStatus, msg: string, paymentKey?: PaymentStatusKey) => {
+    setOrder(o => ({
+      ...o,
+      status: next,
+      payment: paymentKey ? { ...o.payment, statusKey: paymentKey } : o.payment,
+    }));
     toast({ title: msg });
+  };
+
+  const submitRefund = () => {
+    setOrder(o => ({
+      ...o,
+      payment: { ...o.payment, statusKey: "refund" },
+    }));
+    setRefundOpen(false);
+    toast({
+      title: "Đã gửi yêu cầu hoàn tiền",
+      description: `Loại: ${refundType === "full" ? "Hoàn toàn bộ" : `Hoàn một phần ${Number(refundAmount).toLocaleString("vi-VN")} đ`}. Hệ thống sẽ xử lý theo SLA.`,
+    });
   };
 
   // Chỉ giữ các CTA thuộc nghiệp vụ Đơn hàng (thanh toán, bàn giao, hoàn thành).
@@ -174,7 +205,7 @@ const SellerOrderDetail = () => {
         return (
           <>
             <Button variant="outline"><Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán</Button>
-            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu")}>
+            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu", "paid")}>
               <Wallet className="w-4 h-4 mr-2" />Xác nhận đã thanh toán
             </Button>
           </>
