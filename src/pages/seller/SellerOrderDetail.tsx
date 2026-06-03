@@ -31,47 +31,36 @@ const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: 
 };
 
 type OrderStatus =
-  | "awaiting_contract"
-  | "negotiating"
-  | "awaiting_signature"
-  | "signed"
+  | "created"
   | "awaiting_payment"
-  | "paid"
   | "delivering"
   | "completed"
-  | "cancelled";
+  | "cancelled"
+  | "refunded";
 
 const STEPS: { key: OrderStatus; label: string; icon: any }[] = [
-  { key: "awaiting_contract", label: "Lập hợp đồng", icon: FileText },
-  { key: "negotiating", label: "Thương thảo", icon: Handshake },
-  { key: "awaiting_signature", label: "Ký hợp đồng", icon: FileSignature },
-  { key: "awaiting_payment", label: "Thanh toán", icon: CreditCard },
-  { key: "delivering", label: "Bàn giao dữ liệu", icon: Database },
-  { key: "completed", label: "Hoàn thành", icon: CheckCircle2 },
+  { key: "created",          label: "Tạo mới",        icon: Sparkles },
+  { key: "awaiting_payment", label: "Chờ thanh toán", icon: CreditCard },
+  { key: "delivering",       label: "Đang bàn giao",  icon: Database },
+  { key: "completed",        label: "Hoàn thành",     icon: CheckCircle2 },
 ];
 
 const STATUS_META: Record<OrderStatus, { label: string; className: string }> = {
-  awaiting_contract:  { label: "Chờ lập hợp đồng",   className: "bg-muted text-foreground" },
-  negotiating:        { label: "Đang thương thảo",   className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  awaiting_signature: { label: "Chờ ký hợp đồng",    className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
-  signed:             { label: "Đã ký hợp đồng",     className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  awaiting_payment:   { label: "Chờ thanh toán",     className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
-  paid:               { label: "Đã thanh toán",      className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
-  delivering:         { label: "Đang bàn giao",      className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
-  completed:          { label: "Hoàn thành",         className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
-  cancelled:          { label: "Từ chối / Hủy",      className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+  created:          { label: "Tạo mới",         className: "bg-muted text-foreground border" },
+  awaiting_payment: { label: "Chờ thanh toán",  className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
+  delivering:       { label: "Đang bàn giao",   className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
+  completed:        { label: "Hoàn thành",      className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
+  cancelled:        { label: "Đã hủy",          className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+  refunded:         { label: "Hoàn tiền",       className: "bg-blue-500 text-white" },
 };
 
 const STEP_INDEX: Record<OrderStatus, number> = {
-  awaiting_contract: 0,
-  negotiating: 1,
-  awaiting_signature: 2,
-  signed: 2,
-  awaiting_payment: 3,
-  paid: 3,
-  delivering: 4,
-  completed: 5,
+  created: 0,
+  awaiting_payment: 1,
+  delivering: 2,
+  completed: 3,
   cancelled: -1,
+  refunded: -1,
 };
 
 const mockOrder = {
