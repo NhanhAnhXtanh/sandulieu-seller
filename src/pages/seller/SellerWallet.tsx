@@ -130,8 +130,16 @@ const SellerWallet = () => {
 
   const pg = usePagination(filtered);
 
-  const scrollToTable = () => {
-    setSearch(""); setStatusFilter("all"); setDateFilter("");
+  const kpiStatusMap: Record<KpiKey, string> = {
+    available: "Đã thanh toán",
+    pending: "Chờ thanh toán",
+    processing: "Đang xử lý",
+    hold: "Tạm giữ",
+  };
+  const scrollToTable = (key?: KpiKey) => {
+    setSearch(""); setDateFilter("");
+    setStatusFilter(key ? kpiStatusMap[key] : "all");
+    pg.setPage(1);
     setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
@@ -169,7 +177,7 @@ const SellerWallet = () => {
             return (
               <button
                 key={k.key}
-                onClick={scrollToTable}
+                onClick={() => scrollToTable(k.key)}
                 className={`text-left rounded-xl border ${k.ring} p-5 transition-all hover:shadow-md hover:-translate-y-0.5`}
               >
                 <div className="flex items-start gap-4">
