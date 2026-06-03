@@ -4,14 +4,31 @@ import {
   ArrowLeft, FileText, FileSignature, Handshake, CreditCard, Wallet, Database,
   CheckCircle2, Clock, XCircle, Eye, Download, ShieldCheck,
   Building2, Calendar, Hash, Package, Link2, History, Copy, Receipt, ExternalLink,
-  Plus, AlertCircle,
+  Plus, AlertCircle, RotateCcw, Loader2, PauseCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { getContractIdForOrder } from "@/data/contractDrafts";
+
+type PaymentStatusKey = "pending" | "processing" | "hold" | "paid" | "refund" | "cancelled";
+const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: string }> = {
+  pending:    { label: "Chờ thanh toán", className: "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]" },
+  processing: { label: "Đang xử lý",     className: "bg-[hsl(var(--info))] text-[hsl(var(--info-foreground))]" },
+  hold:       { label: "Tạm giữ",        className: "bg-muted text-foreground border" },
+  paid:       { label: "Đã thanh toán",  className: "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]" },
+  refund:     { label: "Hoàn tiền",      className: "bg-blue-500 text-white" },
+  cancelled:  { label: "Đã hủy",         className: "bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))]" },
+};
 
 type OrderStatus =
   | "awaiting_contract"
@@ -82,6 +99,11 @@ const mockOrder = {
     package: "Gói doanh nghiệp — 12 tháng",
     duration: "12 tháng kể từ ngày bàn giao",
     conditions: "Chỉ sử dụng nội bộ, không chia sẻ với bên thứ ba, không re-sale",
+    refundPolicy: {
+      allowed: true,
+      withinDays: 7,
+      note: "Cho phép hoàn tiền trong vòng 7 ngày kể từ ngày thanh toán nếu chưa bàn giao dữ liệu hoặc dữ liệu không đúng cam kết SLA. Phí xử lý hoàn tiền 2% giá trị đơn.",
+    },
   },
   contract: {
     id: "HD-20260402-002",
@@ -92,7 +114,7 @@ const mockOrder = {
   payment: {
     amount: 350_000_000,
     method: "Chuyển khoản qua cổng thanh toán Sàn",
-    status: "Chưa thanh toán",
+    statusKey: "pending" as PaymentStatusKey,
     paidAt: "—",
     txCode: "—",
     invoice: "—",
@@ -128,20 +150,51 @@ const SellerOrderDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const { id } = useParams();
   const [order, setOrder] = useState({ ...mockOrder, id: id || mockOrder.id });
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundReason, setRefundReason] = useState("sla_violation");
+  const [refundType, setRefundType] = useState<"full" | "partial">("full");
+  const [refundAmount, setRefundAmount] = useState<string>(String(mockOrder.payment.amount));
+  const [refundNote, setRefundNote] = useState("");
 
   const meta = STATUS_META[order.status];
   const activeIdx = STEP_INDEX[order.status];
   const cancelled = order.status === "cancelled";
   const paidLike = order.status === "paid" || order.status === "delivering" || order.status === "completed";
+  const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
   // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
 
-  const advance = (next: OrderStatus, msg: string) => {
-    setOrder(o => ({ ...o, status: next }));
+  // Điều kiện hiển thị nút Hoàn tiền:
+  // 1) Đã thanh toán (status tiền = paid)
+  // 2) Chính sách sản phẩm cho phép hoàn tiền
+  // 3) Đơn chưa hoàn / chưa hủy
+  const canRefund =
+    order.product.refundPolicy.allowed &&
+    order.payment.statusKey === "paid" &&
+    order.status !== "cancelled";
+
+  const advance = (next: OrderStatus, msg: string, paymentKey?: PaymentStatusKey) => {
+    setOrder(o => ({
+      ...o,
+      status: next,
+      payment: paymentKey ? { ...o.payment, statusKey: paymentKey } : o.payment,
+    }));
     toast({ title: msg });
+  };
+
+  const submitRefund = () => {
+    setOrder(o => ({
+      ...o,
+      payment: { ...o.payment, statusKey: "refund" },
+    }));
+    setRefundOpen(false);
+    toast({
+      title: "Đã gửi yêu cầu hoàn tiền",
+      description: `Loại: ${refundType === "full" ? "Hoàn toàn bộ" : `Hoàn một phần ${Number(refundAmount).toLocaleString("vi-VN")} đ`}. Hệ thống sẽ xử lý theo SLA.`,
+    });
   };
 
   // Chỉ giữ các CTA thuộc nghiệp vụ Đơn hàng (thanh toán, bàn giao, hoàn thành).
@@ -152,7 +205,7 @@ const SellerOrderDetail = () => {
         return (
           <>
             <Button variant="outline"><Receipt className="w-4 h-4 mr-2" />Gửi nhắc thanh toán</Button>
-            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu")}>
+            <Button onClick={() => advance("paid", "Đã ghi nhận thanh toán và doanh thu", "paid")}>
               <Wallet className="w-4 h-4 mr-2" />Xác nhận đã thanh toán
             </Button>
           </>
@@ -186,6 +239,9 @@ const SellerOrderDetail = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold text-foreground">{order.id}</h1>
               <Badge className={meta.className}>{meta.label}</Badge>
+              <Badge className={paymentMeta.className} title="Trạng thái thanh toán (tương ứng trạng thái tiền trong Ví & Thanh toán)">
+                <CreditCard className="w-3 h-3 mr-1" />{paymentMeta.label}
+              </Badge>
             </div>
             <p className="text-base text-muted-foreground mt-1">
               Tạo lúc {order.createdAt} · {order.orderType} · Đăng ký gốc {order.registrationCode}
@@ -194,6 +250,15 @@ const SellerOrderDetail = () => {
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <Button variant="outline"><Download className="w-4 h-4 mr-2" />Xuất đơn hàng</Button>
+          {canRefund && (
+            <Button
+              variant="outline"
+              className="border-blue-400 text-blue-600 hover:bg-blue-50"
+              onClick={() => setRefundOpen(true)}
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />Hoàn tiền
+            </Button>
+          )}
           {!cancelled && renderActions()}
         </div>
       </div>
@@ -396,13 +461,17 @@ const SellerOrderDetail = () => {
               } />
               <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
               <InfoRow label="Trạng thái thanh toán" value={
-                <Badge className={
-                  paidLike
-                    ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))]"
-                    : "bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]"
-                }>
-                  {paidLike ? "Đã thanh toán" : order.payment.status}
-                </Badge>
+                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
+              } />
+              <InfoRow label="Chính sách hoàn tiền" value={
+                order.product.refundPolicy.allowed ? (
+                  <span className="text-sm">
+                    <Badge variant="outline" className="border-blue-400/40 bg-blue-50 text-blue-600 mr-2">Cho phép</Badge>
+                    Trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán
+                  </span>
+                ) : (
+                  <Badge variant="outline" className="border-muted">Không áp dụng</Badge>
+                )
               } />
               <InfoRow label="Ngày thanh toán" value={order.payment.paidAt} />
               <InfoRow label="Mã giao dịch" value={order.payment.txCode} />
@@ -506,10 +575,68 @@ const SellerOrderDetail = () => {
               <Row k="Bên bán" v={order.seller.name} />
               <Separator />
               <Row k="Trạng thái" v={<Badge className={meta.className}>{meta.label}</Badge>} />
+              <Row k="Trạng thái tiền" v={<Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>} />
             </CardContent>
           </Card>
         </div>
       </div>
+
+      {/* Refund dialog */}
+      <Dialog open={refundOpen} onOpenChange={setRefundOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="w-5 h-5 text-blue-600" />Yêu cầu hoàn tiền đơn hàng
+            </DialogTitle>
+            <DialogDescription>
+              Áp dụng chính sách hoàn tiền của sản phẩm: trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 rounded-md bg-muted/50 text-sm">
+              <div className="font-medium text-foreground mb-1">Chính sách áp dụng</div>
+              <div className="text-muted-foreground">{order.product.refundPolicy.note}</div>
+            </div>
+            <div className="space-y-2">
+              <Label>Lý do hoàn tiền</Label>
+              <RadioGroup value={refundReason} onValueChange={setRefundReason}>
+                <div className="flex items-center gap-2"><RadioGroupItem value="sla_violation" id="r1" /><Label htmlFor="r1" className="font-normal">Dữ liệu không đạt SLA / sai cam kết</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="not_delivered" id="r2" /><Label htmlFor="r2" className="font-normal">Chưa bàn giao dữ liệu</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="buyer_request" id="r3" /><Label htmlFor="r3" className="font-normal">Bên mua yêu cầu hủy</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="other" id="r4" /><Label htmlFor="r4" className="font-normal">Khác</Label></div>
+              </RadioGroup>
+            </div>
+            <div className="space-y-2">
+              <Label>Hình thức hoàn tiền</Label>
+              <RadioGroup value={refundType} onValueChange={(v) => setRefundType(v as "full" | "partial")} className="flex gap-4">
+                <div className="flex items-center gap-2"><RadioGroupItem value="full" id="t1" /><Label htmlFor="t1" className="font-normal">Hoàn toàn bộ ({fmtVND(order.payment.amount)})</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="partial" id="t2" /><Label htmlFor="t2" className="font-normal">Hoàn một phần</Label></div>
+              </RadioGroup>
+            </div>
+            {refundType === "partial" && (
+              <div className="space-y-2">
+                <Label>Số tiền hoàn (đ)</Label>
+                <Input
+                  type="number"
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  max={order.payment.amount}
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Ghi chú</Label>
+              <Textarea value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Mô tả thêm về yêu cầu hoàn tiền..." />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundOpen(false)}>Hủy</Button>
+            <Button onClick={submitRefund} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <RotateCcw className="w-4 h-4 mr-2" />Gửi yêu cầu hoàn tiền
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
