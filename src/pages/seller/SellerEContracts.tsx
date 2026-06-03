@@ -11,14 +11,11 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
-} from "@/components/ui/dialog";
-import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus, ArrowRight, Inbox } from "lucide-react";
+import { FileSignature, Search, Eye, AlertTriangle, ShieldCheck, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { eContracts, computeLifecycle, formatVND, type ContractStatus } from "@/data/eContracts";
-import { getOrdersWithoutContract } from "@/data/contractDrafts";
 import { TablePagination, usePagination } from "@/components/TablePagination";
+
 
 const statusBadge: Record<ContractStatus, string> = {
   "Có hiệu lực": "bg-success text-success-foreground",
