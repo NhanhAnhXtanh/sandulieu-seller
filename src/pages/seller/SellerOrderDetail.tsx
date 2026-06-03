@@ -66,7 +66,7 @@ const STEP_INDEX: Record<OrderStatus, number> = {
 const mockOrder = {
   id: "ORD-20260401-002",
   createdAt: "01/04/2026 09:24",
-  status: "negotiating" as OrderStatus,
+  status: "awaiting_payment" as OrderStatus,
   orderType: "Đặt mua qua yêu cầu khai thác",
   registrationCode: "DK-20260330-018",
   buyer: {
