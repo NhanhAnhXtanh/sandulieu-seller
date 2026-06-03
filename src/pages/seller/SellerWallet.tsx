@@ -179,19 +179,14 @@ const SellerWallet = () => {
     return periodScoped.filter(t => {
       if (search && !`${t.id} ${t.order} ${t.note}`.toLowerCase().includes(search.toLowerCase())) return false;
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
-      if (dateFilter) {
-        const [yy, mm, dd] = dateFilter.split("-").map(Number);
-        const d = parseTxDate(t.date);
-        if (d.getFullYear() !== yy || d.getMonth() + 1 !== mm || d.getDate() !== dd) return false;
-      }
       return true;
     });
-  }, [periodScoped, search, statusFilter, dateFilter]);
+  }, [periodScoped, search, statusFilter]);
 
   const pg = usePagination(filtered);
 
   const scrollToTable = (key?: KpiKey) => {
-    setSearch(""); setDateFilter("");
+    setSearch("");
     setStatusFilter(key ? kpiStatusMap[key] : "all");
     pg.setPage(1);
     setTimeout(() => tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
