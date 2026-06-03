@@ -382,7 +382,7 @@ const SellerWallet = () => {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-xl">Rút tiền từ ví</DialogTitle>
-            <DialogDescription>Số dư khả dụng: <strong className="text-foreground">120.000.000đ</strong></DialogDescription>
+            <DialogDescription>Số dư khả dụng: <strong className="text-foreground">{formatVnd(availableValue)}</strong></DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
