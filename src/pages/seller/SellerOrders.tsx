@@ -573,7 +573,7 @@ const SellerOrders = () => {
                     <Badge variant="outline" className={detailOrder.orderType === "Đấu giá" ? "border-[hsl(var(--gold))] text-[hsl(var(--gold))]" : ""}>{detailOrder.orderType}</Badge>
                   </div>
                   <Separator />
-                  <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => { setDetailOpen(false); navigate(`/seller/products/${detailOrder.productCode}`); }}>
+                  <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => { setDetailOpen(false); navigate(`/seller/products/${detailOrder.productCode}?from=order&orderId=${detailOrder.id}`); }}>
                     <Eye className="w-4 h-4 mr-2" />Xem chi tiết sản phẩm
                   </Button>
                 </div>
