@@ -80,7 +80,8 @@ const SellerSandboxList = () => {
   // per-column filter & sort
   const [fCode, setFCode] = useState("");
   const [fName, setFName] = useState("");
-  const [fCreated, setFCreated] = useState("");
+  const [fDateFrom, setFDateFrom] = useState(""); // yyyy-mm-dd
+  const [fDateTo, setFDateTo] = useState("");
   const [fFormat, setFFormat] = useState<string>("all");
   const [fStatus, setFStatus] = useState<string>("all");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
