@@ -321,7 +321,7 @@ const SellerSandboxList = () => {
             <TableBody>
               {pg.paged.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">Không có sandbox phù hợp</TableCell>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có sandbox phù hợp</TableCell>
                 </TableRow>
               )}
               {pg.paged.map((s, idx) => (
@@ -335,6 +335,17 @@ const SellerSandboxList = () => {
                       <span className={`w-1.5 h-1.5 rounded-full ${FORMAT_DOT[s.format]}`} />
                       {s.format}
                     </span>
+                  </TableCell>
+                  <TableCell>
+                    {s.reviewCount > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-sm">
+                        <Star className="w-3.5 h-3.5 text-warning fill-warning" />
+                        <span className="font-semibold">{s.rating.toFixed(1)}</span>
+                        <span className="text-xs text-muted-foreground">({s.reviewCount})</span>
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Chưa có</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
