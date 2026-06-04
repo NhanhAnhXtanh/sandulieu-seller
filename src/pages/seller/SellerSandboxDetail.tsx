@@ -329,7 +329,14 @@ const SellerSandboxDetail = () => {
               </Button>
             )}
           </div>
-          <h1 className="text-2xl font-bold">{sandbox.name}</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-bold">{sandbox.name}</h1>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/10 rounded-md">
+              <Star className="w-4 h-4 text-warning fill-warning" />
+              <span className="font-semibold text-white">{avgStars.toFixed(1)}</span>
+              <span className="text-xs text-white/60">/5 · {reviews.length} đánh giá</span>
+            </div>
+          </div>
           <div className="mt-3 p-4 bg-white/10 rounded-lg">
             <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
             <p className="text-sm text-white/90">{sandbox.description}</p>
