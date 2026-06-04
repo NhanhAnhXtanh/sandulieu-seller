@@ -148,7 +148,7 @@ const SellerSandboxList = () => {
       });
     }
     return list;
-  }, [sessions, activeKpi, fCode, fName, fCreated, fFormat, fStatus, sortKey, sortDir]);
+  }, [sessions, activeKpi, fCode, fName, fDateFrom, fDateTo, fFormat, fStatus, sortKey, sortDir]);
 
   const pg = usePagination(filteredSessions);
 
