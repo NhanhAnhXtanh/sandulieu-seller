@@ -51,6 +51,13 @@ const SellerEContractNew = () => {
   const [termType, setTermType] = useState<ContractTerm>("fixed");
   const [effectiveFrom, setEffectiveFrom] = useState<string>("");
   const [effectiveTo, setEffectiveTo] = useState<string>("");
+  const [attachments, setAttachments] = useState<File[]>([]);
+
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) setAttachments(prev => [...prev, ...Array.from(e.target.files!)]);
+    e.target.value = "";
+  };
+  const removeFile = (idx: number) => setAttachments(prev => prev.filter((_, i) => i !== idx));
 
   // Nếu đơn vào từ URL đã có hợp đồng → chuyển hướng sang HĐ đó.
   useEffect(() => {
