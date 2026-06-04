@@ -243,11 +243,14 @@ export const createContractForOrder = (
         redistribution: "Không phân phối lại cho bên thứ ba.",
         purpose: "Phục vụ hoạt động nghiệp vụ nội bộ của bên mua.",
       },
-      signatures: [],
+      signatures: [
+        { party: "Bên mua", signer: order.buyerDetail.representative || "Đại diện bên mua", signedAt: createdAt, ip: "203.113.152.10", device: "Ký ngoài hệ thống", otpRef: "EXT-SIGN" },
+        { party: "Bên bán", signer: SELLER_PARTY.representative, signedAt: createdAt, ip: "118.69.42.18", device: "Ký ngoài hệ thống", otpRef: "EXT-SIGN" },
+      ],
       negotiation: [],
       amendments: [],
       audit: [
-        { id: "x1", user: "system", action: `Tạo hợp đồng từ đơn ${orderId} - Có hiệu lực ngay`, timestamp: createdAt, ip: "-", device: "-" },
+        { id: "x1", user: "system", action: `Tạo hợp đồng từ đơn ${orderId} - Đã ký (ký ngoài hệ thống)`, timestamp: createdAt, ip: "-", device: "-" },
       ],
     };
     eContracts.unshift(contract);
