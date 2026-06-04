@@ -6,6 +6,7 @@ import {
   eContracts, type EContract, type Party, type ProductSnapshot,
   type PricingSnapshot,
 } from "@/data/eContracts";
+import { findOrderById } from "@/data/orderStore";
 
 export type EligibleOrder = {
   id: string;
