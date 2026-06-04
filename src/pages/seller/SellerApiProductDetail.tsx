@@ -63,6 +63,7 @@ const reviews = [
 
 const SellerApiProductDetail = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { id } = useParams();
   const [status, setStatus] = useState<ProductStatus>("Đang bán");
   const [customerView, setCustomerView] = useState(false);
