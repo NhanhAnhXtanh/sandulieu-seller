@@ -223,7 +223,11 @@ const SellerProductDetail = () => {
   return (
     <div className="space-y-6">
       {!customerView && (
-        searchParams.get("from") === "ratings" ? (
+        searchParams.get("from") === "order" ? (
+          <button onClick={() => navigate(`/seller/orders/${searchParams.get("orderId")}`)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Quay lại Chi tiết đơn hàng
+          </button>
+        ) : searchParams.get("from") === "ratings" ? (
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" /> Quay lại Đánh giá chất lượng
           </button>
