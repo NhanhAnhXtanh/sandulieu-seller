@@ -111,10 +111,15 @@ const SellerEContractNew = () => {
       return;
     }
 
-    const contractId = createContractForOrder(selectedOrder.id);
+    const contractId = createContractForOrder(selectedOrder.id, {
+      termType,
+      effectiveFrom: termType === "fixed" ? effectiveFrom : undefined,
+      effectiveTo: termType === "fixed" ? effectiveTo : undefined,
+      attachments: attachments.map(f => ({ name: f.name, size: f.size, type: f.type })),
+    });
     toast({
-      title: "Đã lập hợp đồng (Nháp)",
-      description: `Hợp đồng ${contractId} đã được tạo từ đơn ${selectedOrder.id}.`,
+      title: "Đã lập hợp đồng (Có hiệu lực)",
+      description: `Hợp đồng ${contractId} (${termType === "fixed" ? "Có thời hạn" : "Không thời hạn"}) đã được tạo từ đơn ${selectedOrder.id}.`,
     });
     navigate(
       `/seller/e-contracts/${contractId}?from=order&orderId=${selectedOrder.id}`,
