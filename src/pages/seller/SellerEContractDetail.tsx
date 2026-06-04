@@ -357,7 +357,6 @@ const SellerEContractDetail = () => {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Tên tệp</TableHead>
-                        <TableHead>Loại</TableHead>
                         <TableHead>Kích thước</TableHead>
                         <TableHead>Ngày tải lên</TableHead>
                         <TableHead className="text-right">Thao tác</TableHead>
@@ -369,7 +368,6 @@ const SellerEContractDetail = () => {
                           <TableCell className="font-medium flex items-center gap-2">
                             <FileText className="w-4 h-4 text-muted-foreground" /> {f.name}
                           </TableCell>
-                          <TableCell><Badge variant="outline">{f.kind}</Badge></TableCell>
                           <TableCell className="text-sm">{formatBytes(f.size)}</TableCell>
                           <TableCell className="text-sm">{f.uploadedAt}</TableCell>
                           <TableCell className="text-right space-x-1">

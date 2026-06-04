@@ -6,6 +6,7 @@ import {
   eContracts, type EContract, type Party, type ProductSnapshot,
   type PricingSnapshot,
 } from "@/data/eContracts";
+import { findOrderById } from "@/data/orderStore";
 
 export type EligibleOrder = {
   id: string;
@@ -163,7 +164,29 @@ export const createContractForOrder = (
   draftMap.set(orderId, newId);
 
   // Đẩy bản ghi EContract thực tế vào store để trang chi tiết hiển thị đúng.
-  const order = approvedOrders.find(o => o.id === orderId);
+  let order = approvedOrders.find(o => o.id === orderId);
+  if (!order) {
+    const o = findOrderById(orderId);
+    if (o) {
+      order = {
+        id: o.id,
+        buyer: o.buyer,
+        product: o.product,
+        productCode: o.productCode,
+        value: o.amountNum,
+        approvedAt: o.date,
+        registrationCode: o.registrationCode || "—",
+        buyerDetail: {
+          type: "Tổ chức",
+          taxCode: "—",
+          address: "—",
+          representative: "—",
+          email: "—",
+          phone: "—",
+        },
+      };
+    }
+  }
   if (order) {
     const buyer: Party = {
       type: order.buyerDetail.type,
@@ -220,11 +243,14 @@ export const createContractForOrder = (
         redistribution: "Không phân phối lại cho bên thứ ba.",
         purpose: "Phục vụ hoạt động nghiệp vụ nội bộ của bên mua.",
       },
-      signatures: [],
+      signatures: [
+        { party: "Bên mua", signer: order.buyerDetail.representative || "Đại diện bên mua", signedAt: createdAt, ip: "203.113.152.10", device: "Ký ngoài hệ thống", otpRef: "EXT-SIGN" },
+        { party: "Bên bán", signer: SELLER_PARTY.representative, signedAt: createdAt, ip: "118.69.42.18", device: "Ký ngoài hệ thống", otpRef: "EXT-SIGN" },
+      ],
       negotiation: [],
       amendments: [],
       audit: [
-        { id: "x1", user: "system", action: `Tạo hợp đồng từ đơn ${orderId} - Có hiệu lực ngay`, timestamp: createdAt, ip: "-", device: "-" },
+        { id: "x1", user: "system", action: `Tạo hợp đồng từ đơn ${orderId} - Đã ký (ký ngoài hệ thống)`, timestamp: createdAt, ip: "-", device: "-" },
       ],
     };
     eContracts.unshift(contract);
