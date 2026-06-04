@@ -66,7 +66,9 @@ const SellerEContractNew = () => {
     const list = getOrdersWithoutContract();
     // Nếu vào từ chi tiết đơn hàng, đảm bảo đơn đó luôn có trong danh sách (kể cả khi đã có HĐ → sẽ redirect).
     if (orderIdParam && !list.some(o => o.id === orderIdParam)) {
-      const found = approvedOrders.find(o => o.id === orderIdParam);
+      const found =
+        approvedOrders.find(o => o.id === orderIdParam) ||
+        buildEligibleFromStore(orderIdParam);
       if (found) return [found, ...list];
     }
     return list;
@@ -98,7 +100,9 @@ const SellerEContractNew = () => {
   }, [orderIdParam, navigate]);
 
   const selectedOrder: EligibleOrder | undefined = useMemo(
-    () => approvedOrders.find(o => o.id === orderId),
+    () =>
+      approvedOrders.find(o => o.id === orderId) ||
+      (orderId ? buildEligibleFromStore(orderId) : undefined),
     [orderId]
   );
 
