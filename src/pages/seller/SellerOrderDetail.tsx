@@ -561,26 +561,44 @@ const SellerOrderDetail = () => {
             <CardContent>
               <div className="relative pl-5">
                 <div className="absolute left-1.5 top-2 bottom-2 w-px bg-border" />
-                {order.timeline.map((t, i) => (
-                  <div key={i} className="relative pb-5 last:pb-0">
-                    <div className={
-                      "absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 " +
-                      (t.done && !t.current
-                        ? "bg-[hsl(var(--success))] border-[hsl(var(--success))]"
-                        : t.current
-                        ? "bg-primary border-primary"
-                        : "bg-background border-border")
-                    } />
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />{t.date}
+                {(() => {
+                  const isPaid = order.payment.statusKey === "paid" || paidLike;
+                  const isCompleted = order.status === "completed";
+                  const steps = [
+                    { date: order.timeline[0]?.date || "—", title: "Yêu cầu khai thác được phê duyệt", done: true, current: false },
+                    { date: hasContract ? (order.timeline[1]?.date || "—") : "—", title: "Lập hợp đồng điện tử", done: hasContract, current: hasContract && !isPaid && !isCompleted },
+                    { date: isPaid ? (order.payment.paidAt !== "—" ? order.payment.paidAt : "—") : "—", title: "Bên mua thanh toán", done: isPaid, current: isPaid && !isCompleted && order.status !== "delivering" ? false : (isPaid && order.status === "delivering" ? false : false) },
+                    { date: order.status === "delivering" || isCompleted ? (order.delivery.deliveredAt !== "—" ? order.delivery.deliveredAt : "—") : "—", title: "Bàn giao dữ liệu / cấp quyền khai thác", done: order.status === "delivering" || isCompleted, current: order.status === "delivering" && !isCompleted },
+                    { date: isCompleted ? (order.delivery.deliveredAt !== "—" ? order.delivery.deliveredAt : "—") : "—", title: "Hoàn thành đơn hàng", done: isCompleted, current: isCompleted },
+                  ];
+                  // Mark current as the last done step if no explicit current
+                  const hasCurrent = steps.some(s => s.current);
+                  if (!hasCurrent) {
+                    for (let i = steps.length - 1; i >= 0; i--) {
+                      if (steps[i].done) { steps[i].current = true; break; }
+                    }
+                  }
+                  return steps.map((t, i) => (
+                    <div key={i} className="relative pb-5 last:pb-0">
+                      <div className={
+                        "absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 " +
+                        (t.done && !t.current
+                          ? "bg-[hsl(var(--success))] border-[hsl(var(--success))]"
+                          : t.current
+                          ? "bg-primary border-primary"
+                          : "bg-background border-border")
+                      } />
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />{t.date}
+                      </div>
+                      <div className={
+                        "text-base " + (t.current ? "font-semibold text-foreground" : t.done ? "text-foreground" : "text-muted-foreground")
+                      }>
+                        {t.title}
+                      </div>
                     </div>
-                    <div className={
-                      "text-base " + (t.current ? "font-semibold text-foreground" : t.done ? "text-foreground" : "text-muted-foreground")
-                    }>
-                      {t.title}
-                    </div>
-                  </div>
-                ))}
+                  ));
+                })()}
               </div>
             </CardContent>
           </Card>
