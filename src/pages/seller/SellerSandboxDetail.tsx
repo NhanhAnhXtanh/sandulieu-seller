@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -14,14 +13,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  ArrowLeft, Clock, Eye, BarChart3, Users, FileUp, File, Download,
-  ClipboardList, CircleStop, FileText as FileTextIcon,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  ArrowLeft, Clock, Eye, BarChart3, Users, ClipboardList, CircleStop,
+  FileText as FileTextIcon,
 } from "lucide-react";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid,
+  BarChart, Bar, ComposedChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend,
 } from "recharts";
 
@@ -51,117 +53,150 @@ interface SandboxDetail {
 }
 
 const sandboxData: Record<string, SandboxDetail> = {
-  SBX00001: {
-    code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư",
-    description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học",
-    format: "API", datasets: ["DV-DN-042"],
-    startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h",
-    usedGB: 22.5, totalGB: 50, queries: 4280,
-  },
-  SBX00002: {
-    code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp",
-    description: "Tải file dữ liệu doanh nghiệp toàn quốc",
-    format: "File", datasets: ["DV-DN-042"],
-    startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h",
-    usedGB: 85, totalGB: 100, queries: 1520,
-  },
-  SBX00003: {
-    code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai",
-    description: "Tra cứu thông tin thửa đất theo toạ độ",
-    format: "API", datasets: ["DV-TCKT-001"],
-    startTime: "—", activeTime: "—",
-    usedGB: 0, totalGB: 200, queries: 0,
-  },
-  SBX00004: {
-    code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm",
-    description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương",
-    format: "File", datasets: ["DV-TCKT-001"],
-    startTime: "—", activeTime: "—",
-    usedGB: 0, totalGB: 80, queries: 0,
-  },
-  SBX00005: {
-    code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục",
-    description: "Khai thác dữ liệu giáo dục công lập",
-    format: "API", datasets: ["DV-DN-042"],
-    startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h",
-    usedGB: 3, totalGB: 30, queries: 860,
-  },
+  SBX00001: { code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", format: "API", datasets: ["DV-DN-042"], startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h", usedGB: 22.5, totalGB: 50, queries: 4280 },
+  SBX00002: { code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp", description: "Tải file dữ liệu doanh nghiệp toàn quốc", format: "File", datasets: ["DV-DN-042"], startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h", usedGB: 85, totalGB: 100, queries: 1520 },
+  SBX00003: { code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai", description: "Tra cứu thông tin thửa đất theo toạ độ", format: "API", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 200, queries: 0 },
+  SBX00004: { code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", format: "File", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 80, queries: 0 },
+  SBX00005: { code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục", description: "Khai thác dữ liệu giáo dục công lập", format: "DB", datasets: ["DV-DN-042"], startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h", usedGB: 3, totalGB: 30, queries: 860 },
 };
 
-const usageStatsByRange = {
+// ----- File chart data: số lần xem + thời gian xem trung bình (phút) -----
+const fileStatsByRange = {
   Giờ: [
-    { name: "08h", queries: 24, units: 2 }, { name: "09h", queries: 38, units: 3 },
-    { name: "10h", queries: 52, units: 4 }, { name: "11h", queries: 41, units: 3 },
-    { name: "12h", queries: 18, units: 1 }, { name: "13h", queries: 45, units: 4 },
-    { name: "14h", queries: 62, units: 5 }, { name: "15h", queries: 58, units: 4 },
+    { name: "08h", views: 12, duration: 4 }, { name: "09h", views: 18, duration: 6 },
+    { name: "10h", views: 24, duration: 8 }, { name: "11h", views: 20, duration: 7 },
+    { name: "12h", views: 9, duration: 3 }, { name: "13h", views: 22, duration: 6 },
+    { name: "14h", views: 28, duration: 9 }, { name: "15h", views: 26, duration: 8 },
   ],
   Ngày: [
-    { name: "T2", queries: 120, units: 3 }, { name: "T3", queries: 185, units: 4 },
-    { name: "T4", queries: 240, units: 5 }, { name: "T5", queries: 210, units: 5 },
-    { name: "T6", queries: 320, units: 6 }, { name: "T7", queries: 280, units: 4 },
-    { name: "CN", queries: 295, units: 5 },
-  ],
-  Tuần: [
-    { name: "Tuần 1", queries: 120, units: 3 }, { name: "Tuần 2", queries: 245, units: 5 },
-    { name: "Tuần 3", queries: 180, units: 4 }, { name: "Tuần 4", queries: 310, units: 6 },
+    { name: "T2", views: 60, duration: 6 }, { name: "T3", views: 92, duration: 7 },
+    { name: "T4", views: 120, duration: 8 }, { name: "T5", views: 105, duration: 7 },
+    { name: "T6", views: 160, duration: 9 }, { name: "T7", views: 140, duration: 8 },
+    { name: "CN", views: 148, duration: 8 },
   ],
   Tháng: [
-    { name: "T1", queries: 1200, units: 8 }, { name: "T2", queries: 1450, units: 9 },
-    { name: "T3", queries: 1820, units: 10 }, { name: "T4", queries: 2100, units: 12 },
-    { name: "T5", queries: 2480, units: 14 }, { name: "T6", queries: 2210, units: 13 },
+    { name: "Ngày 1", views: 280, duration: 7 }, { name: "Ngày 7", views: 340, duration: 7 },
+    { name: "Ngày 14", views: 420, duration: 8 }, { name: "Ngày 21", views: 460, duration: 8 },
+    { name: "Ngày 28", views: 540, duration: 9 },
+  ],
+  Năm: [
+    { name: "T1", views: 1200, duration: 7 }, { name: "T2", views: 1450, duration: 7 },
+    { name: "T3", views: 1820, duration: 8 }, { name: "T4", views: 2100, duration: 8 },
+    { name: "T5", views: 2480, duration: 9 }, { name: "T6", views: 2210, duration: 8 },
   ],
 };
 
-interface OrgQueryHistory {
-  organization: string;
-  queryCount: number;
-  queryLimit: number;
-  usedGB: number;
-  totalGB: number;
-  lastAccess: string;
-  queries: { time: string; query: string; status: string }[];
+// ----- Stacked column data cho DB / API: theo mã trạng thái trả về -----
+const stackedStatsByRange = {
+  Giờ: [
+    { name: "08h", s2xx: 18, s4xx: 4, s5xx: 2 }, { name: "09h", s2xx: 30, s4xx: 6, s5xx: 2 },
+    { name: "10h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "11h", s2xx: 34, s4xx: 5, s5xx: 2 },
+    { name: "12h", s2xx: 14, s4xx: 3, s5xx: 1 }, { name: "13h", s2xx: 36, s4xx: 7, s5xx: 2 },
+    { name: "14h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "15h", s2xx: 46, s4xx: 9, s5xx: 3 },
+  ],
+  Ngày: [
+    { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
+    { name: "T4", s2xx: 200, s4xx: 30, s5xx: 10 }, { name: "T5", s2xx: 175, s4xx: 25, s5xx: 10 },
+    { name: "T6", s2xx: 265, s4xx: 40, s5xx: 15 }, { name: "T7", s2xx: 230, s4xx: 35, s5xx: 15 },
+    { name: "CN", s2xx: 240, s4xx: 40, s5xx: 15 },
+  ],
+  Tháng: [
+    { name: "Ngày 1", s2xx: 220, s4xx: 45, s5xx: 15 }, { name: "Ngày 7", s2xx: 280, s4xx: 50, s5xx: 10 },
+    { name: "Ngày 14", s2xx: 340, s4xx: 60, s5xx: 20 }, { name: "Ngày 21", s2xx: 380, s4xx: 65, s5xx: 15 },
+    { name: "Ngày 28", s2xx: 450, s4xx: 70, s5xx: 20 },
+  ],
+  Năm: [
+    { name: "T1", s2xx: 1000, s4xx: 150, s5xx: 50 }, { name: "T2", s2xx: 1200, s4xx: 180, s5xx: 70 },
+    { name: "T3", s2xx: 1500, s4xx: 250, s5xx: 70 }, { name: "T4", s2xx: 1700, s4xx: 300, s5xx: 100 },
+    { name: "T5", s2xx: 2050, s4xx: 350, s5xx: 80 }, { name: "T6", s2xx: 1850, s4xx: 290, s5xx: 70 },
+  ],
+};
+
+// ----- Bảng lịch sử tương tác (LSTT) mock - common across formats -----
+interface CustomerInteraction {
+  customer: string;
+  // File
+  fileViews?: number;
+  totalViewSeconds?: number;
+  viewLog?: { time: string; durationSec: number }[];
+  // DB
+  dbQueries?: number;
+  dbLog?: { time: string; query: string; result: string; code: string }[];
+  // API
+  apiRequests?: number;
+  apiLog?: { time: string; request: string; result: string; code: string }[];
+  lastTime: string;
 }
 
-const orgQueryData: OrgQueryHistory[] = [
+const customers: CustomerInteraction[] = [
   {
-    organization: "Ngân hàng TMCP Ngoại thương VN",
-    queryCount: 1820, queryLimit: 2000, usedGB: 8.4, totalGB: 10,
-    lastAccess: "08/04/2026 14:32",
-    queries: [
-      { time: "14:32", query: "SELECT COUNT(*) FROM sme_credit WHERE score >= 700", status: "Thành công" },
-      { time: "14:18", query: "SELECT AVG(score), industry FROM sme_credit GROUP BY industry", status: "Thành công" },
-      { time: "13:45", query: "SELECT score_distribution FROM sme_credit WHERE region = 'HN'", status: "Thành công" },
-      { time: "13:28", query: "SELECT * FROM sme_credit LIMIT 100", status: "Từ chối" },
+    customer: "Ngân hàng TMCP Ngoại thương VN",
+    lastTime: "08/04/2026 14:32",
+    fileViews: 24, totalViewSeconds: 5400,
+    viewLog: [
+      { time: "08/04/2026 14:32", durationSec: 420 },
+      { time: "08/04/2026 11:15", durationSec: 305 },
+      { time: "07/04/2026 16:08", durationSec: 612 },
+    ],
+    dbQueries: 1820,
+    dbLog: [
+      { time: "08/04/2026 14:32", query: "SELECT COUNT(*) FROM sme_credit WHERE score >= 700", result: "1 dòng", code: "200" },
+      { time: "08/04/2026 14:18", query: "SELECT AVG(score), industry FROM sme_credit GROUP BY industry", result: "12 dòng", code: "200" },
+      { time: "08/04/2026 13:28", query: "SELECT * FROM sme_credit LIMIT 100", result: "Bị từ chối", code: "403" },
+    ],
+    apiRequests: 1820,
+    apiLog: [
+      { time: "08/04/2026 14:32", request: "GET /v1/credit?score=700", result: "{ count: 12450 }", code: "200" },
+      { time: "08/04/2026 14:18", request: "GET /v1/credit/avg?industry=all", result: "{ rows: 12 }", code: "200" },
+      { time: "08/04/2026 13:28", request: "GET /v1/credit/raw?limit=100", result: "Forbidden", code: "403" },
     ],
   },
   {
-    organization: "Techcombank",
-    queryCount: 1240, queryLimit: 2000, usedGB: 5.2, totalGB: 10,
-    lastAccess: "07/04/2026 16:20",
-    queries: [
-      { time: "16:20", query: "SELECT AVG(credit_score) FROM scores WHERE industry = 'CNTT'", status: "Thành công" },
-      { time: "15:45", query: "SELECT COUNT(*) FROM companies GROUP BY revenue_tier", status: "Thành công" },
+    customer: "Techcombank",
+    lastTime: "07/04/2026 16:20",
+    fileViews: 12, totalViewSeconds: 2300,
+    viewLog: [
+      { time: "07/04/2026 16:20", durationSec: 240 },
+      { time: "07/04/2026 09:10", durationSec: 380 },
+    ],
+    dbQueries: 1240,
+    dbLog: [
+      { time: "07/04/2026 16:20", query: "SELECT AVG(credit_score) FROM scores WHERE industry='CNTT'", result: "1 dòng", code: "200" },
+      { time: "07/04/2026 15:45", query: "SELECT COUNT(*) FROM companies GROUP BY revenue_tier", result: "5 dòng", code: "200" },
+    ],
+    apiRequests: 1240,
+    apiLog: [
+      { time: "07/04/2026 16:20", request: "GET /v1/score/avg?industry=CNTT", result: "{ value: 682 }", code: "200" },
     ],
   },
   {
-    organization: "Công ty CP Chứng khoán SSI",
-    queryCount: 820, queryLimit: 1500, usedGB: 3.1, totalGB: 5,
-    lastAccess: "06/04/2026 11:00",
-    queries: [
-      { time: "11:00", query: "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name", status: "Thành công" },
+    customer: "Công ty CP Chứng khoán SSI",
+    lastTime: "06/04/2026 11:00",
+    fileViews: 5, totalViewSeconds: 900,
+    viewLog: [
+      { time: "06/04/2026 11:00", durationSec: 540 },
     ],
-  },
-  {
-    organization: "Tập đoàn FPT",
-    queryCount: 420, queryLimit: 1500, usedGB: 1.8, totalGB: 5,
-    lastAccess: "05/04/2026 09:30",
-    queries: [
-      { time: "09:30", query: "SELECT COUNT(*) FROM sme_credit", status: "Thành công" },
+    dbQueries: 820,
+    dbLog: [
+      { time: "06/04/2026 11:00", query: "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name", result: "22 dòng", code: "200" },
+    ],
+    apiRequests: 820,
+    apiLog: [
+      { time: "06/04/2026 11:00", request: "GET /v1/industries", result: "{ rows: 22 }", code: "200" },
     ],
   },
 ];
 
-// ---- Mock registration form for "Xem lại đơn đăng ký" ----
+const formatDuration = (sec: number) => {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
+};
+
+// ---- Mock registration form for "Thông tin hoạt động" ----
 const buildRegistration = (s: SandboxDetail) => {
   const fmtLabel: Record<DataFormat, "File" | "Database" | "API"> = { File: "File", DB: "Database", API: "API" };
   const dataFormat = fmtLabel[s.format];
@@ -198,11 +233,11 @@ const SellerSandboxDetail = () => {
   const originFrom = (location.state as { from?: string } | null)?.from;
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
-  const [queryDetailDialog, setQueryDetailDialog] = useState<{ open: boolean; org: OrgQueryHistory | null }>({ open: false, org: null });
-  const [regDialog, setRegDialog] = useState(false);
+
+  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tháng" | "Năm">("Ngày");
+  const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
-  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng">("Ngày");
 
   if (!sandbox) {
     return (
@@ -215,8 +250,16 @@ const SellerSandboxDetail = () => {
     );
   }
 
-  const usedPct = Math.round((sandbox.usedGB / sandbox.totalGB) * 100);
   const reg = buildRegistration(sandbox);
+
+  // ----- Chart data per format -----
+  const fileData = fileStatsByRange[statsRange];
+  const stackedData = stackedStatsByRange[statsRange];
+  const stackedTotal = useMemo(
+    () => stackedData.reduce((sum, d) => sum + d.s2xx + d.s4xx + d.s5xx, 0),
+    [stackedData]
+  );
+
   const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
     <tr className="border-b last:border-0">
       <td className="py-2 pr-4 pl-3 text-sm text-muted-foreground w-1/3 align-top">{k}</td>
@@ -231,7 +274,7 @@ const SellerSandboxDetail = () => {
 
   return (
     <div className="space-y-6">
-      {/* Hero Header */}
+      {/* Hero Header - mã, tên, mô tả, ngày bắt đầu, thời gian hoạt động, Kết thúc sandbox */}
       <Card className="bg-gradient-to-r from-[hsl(220,40%,15%)] to-[hsl(220,30%,25%)] text-white border-0">
         <CardContent className="p-6">
           <div className="flex items-start justify-between mb-4 gap-4">
@@ -244,237 +287,356 @@ const SellerSandboxDetail = () => {
                 {sandbox.status}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              {(sandbox.status === "Đang hoạt động" || sandbox.status === "Sắp hết hạn") && (
-                <Button className="bg-destructive hover:bg-destructive/90 gap-2" title="Kết thúc" onClick={() => setEndDialog(true)}>
-                  <CircleStop className="w-4 h-4" /> Dừng hoạt động
-                </Button>
-              )}
-              <Button variant="secondary" className="gap-2" onClick={() => setRegDialog(true)}>
-                <ClipboardList className="w-4 h-4" /> Đơn đăng ký
+            {(sandbox.status === "Đang hoạt động" || sandbox.status === "Sắp hết hạn") && (
+              <Button className="bg-destructive hover:bg-destructive/90 gap-2" onClick={() => setEndDialog(true)}>
+                <CircleStop className="w-4 h-4" /> Kết thúc sandbox
               </Button>
-            </div>
+            )}
           </div>
           <h1 className="text-2xl font-bold">{sandbox.name}</h1>
-          <p className="text-sm text-white/60 mt-1">
-            Datasets: {sandbox.datasets.join(" + ")} · Hoạt động {sandbox.activeTime} · {sandbox.queries.toLocaleString()} queries đã chạy
-          </p>
-          <div className="mt-4 p-4 bg-white/10 rounded-lg">
+          <div className="mt-3 p-4 bg-white/10 rounded-lg">
             <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
             <p className="text-sm text-white/90">{sandbox.description}</p>
+          </div>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div className="flex items-center gap-2 text-white/80">
+              <Clock className="w-4 h-4 text-white/60" />
+              <span className="text-white/60">Ngày bắt đầu:</span>
+              <span className="font-medium text-white">{sandbox.startTime}</span>
+            </div>
+            <div className="flex items-center gap-2 text-white/80">
+              <Clock className="w-4 h-4 text-white/60" />
+              <span className="text-white/60">Thời gian hoạt động:</span>
+              <span className="font-medium text-white">{sandbox.activeTime}</span>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Usage Statistics */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4" /> Thống kê dữ liệu
-                </CardTitle>
-                <div className="flex rounded-md border bg-muted/40 p-0.5">
-                  {(["Giờ", "Ngày", "Tuần", "Tháng"] as const).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setStatsRange(r)}
-                      className={`px-3 py-1 text-xs rounded transition-colors ${
-                        statsRange === r ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
+      {/* Thống kê tương tác */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <CardTitle className="text-base flex items-center gap-2">
+              <BarChart3 className="w-4 h-4" /> Thống kê tương tác
+              <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <Label className="text-sm text-muted-foreground">Lọc theo</Label>
+              <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
+                <SelectTrigger className="w-32 h-9"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Giờ">Giờ</SelectItem>
+                  <SelectItem value="Ngày">Ngày</SelectItem>
+                  <SelectItem value="Tháng">Tháng</SelectItem>
+                  <SelectItem value="Năm">Năm</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {sandbox.format === "File" ? (
+            <>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="p-3 bg-muted rounded-lg text-center">
+                  <p className="text-2xl font-bold text-foreground">{fileData.reduce((s, d) => s + d.views, 0).toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Tổng số lần vào xem</p>
+                </div>
+                <div className="p-3 bg-muted rounded-lg text-center">
+                  <p className="text-2xl font-bold text-foreground">
+                    {Math.round(fileData.reduce((s, d) => s + d.duration, 0) / fileData.length)} phút
+                  </p>
+                  <p className="text-xs text-muted-foreground">Thời gian xem TB / lần</p>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-3 gap-4 mb-4">
-                <div className="p-3 bg-muted rounded-lg text-center">
-                  <p className="text-2xl font-bold text-foreground">{orgQueryData.length}</p>
-                  <p className="text-xs text-muted-foreground">Đơn vị sử dụng</p>
-                </div>
-                <div className="p-3 bg-muted rounded-lg text-center">
-                  <p className="text-2xl font-bold text-foreground">{orgQueryData.reduce((s, o) => s + o.queryCount, 0).toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">Tổng queries</p>
-                </div>
-                <div className="p-3 bg-muted rounded-lg text-center">
-                  <p className="text-2xl font-bold text-foreground">{sandbox.activeTime}</p>
-                  <p className="text-xs text-muted-foreground">Thời gian hoạt động</p>
-                </div>
-              </div>
-              <ResponsiveContainer width="100%" height={240}>
-                <ComposedChart data={usageStatsByRange[statsRange]}>
+              <ResponsiveContainer width="100%" height={260}>
+                <ComposedChart data={fileData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis yAxisId="left" fontSize={12} />
                   <YAxis yAxisId="right" orientation="right" fontSize={12} />
                   <RechartsTooltip />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar yAxisId="left" dataKey="queries" fill="hsl(var(--info))" name="Queries" radius={[4, 4, 0, 0]} />
-                  <Line yAxisId="right" type="monotone" dataKey="units" stroke="hsl(var(--gold))" strokeWidth={2} dot={{ r: 3 }} name="Đơn vị" />
+                  <Bar yAxisId="left" dataKey="views" fill="hsl(var(--info))" name="Số lần vào xem" radius={[4, 4, 0, 0]} />
+                  <Line yAxisId="right" type="monotone" dataKey="duration" stroke="hsl(var(--gold))" strokeWidth={2} dot={{ r: 3 }} name="Thời gian xem TB (phút)" />
                 </ComposedChart>
               </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Query History by Organization */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Users className="w-4 h-4" /> Lịch sử query theo đơn vị
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ĐƠN VỊ</TableHead>
-                    <TableHead className="w-48 hidden md:table-cell">SỐ LƯỢNG QUERY</TableHead>
-                    <TableHead className="w-40 hidden lg:table-cell">DUNG LƯỢNG</TableHead>
-                    <TableHead>SỬ DỤNG GẦN NHẤT</TableHead>
-                    <TableHead className="w-20">THAO TÁC</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {orgQueryData.map((org, i) => {
-                    const qPct = Math.round((org.queryCount / org.queryLimit) * 100);
-                    return (
-                      <TableRow key={i}>
-                        <TableCell className="font-medium">{org.organization}</TableCell>
-                        <TableCell className="hidden md:table-cell">
-                          <div className="flex items-center gap-2">
-                            <Progress value={qPct} className="h-1.5 flex-1" />
-                            <span className="text-xs tabular-nums w-20 text-right">{org.queryCount.toLocaleString()}/{org.queryLimit.toLocaleString()}</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-1">{qPct}% đã sử dụng</p>
-                        </TableCell>
-                        <TableCell className="hidden lg:table-cell text-sm tabular-nums">
-                          {org.usedGB} GB / {org.totalGB} GB
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{org.lastAccess}</TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQueryDetailDialog({ open: true, org })}>
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Clock className="w-4 h-4" /> Thông tin session
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Ngày bắt đầu</span>
-                <span className="font-medium">{sandbox.startTime}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Thời gian đã hoạt động</span>
-                <span className="font-medium">{sandbox.activeTime}</span>
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Dung lượng</span>
-                  <span className="font-medium tabular-nums">{sandbox.usedGB} GB / {sandbox.totalGB} GB</span>
+            </>
+          ) : (
+            <>
+              <div className="grid grid-cols-4 gap-4 mb-4">
+                <div className="p-3 bg-muted rounded-lg text-center">
+                  <p className="text-2xl font-bold text-foreground">{stackedTotal.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Tổng {sandbox.format === "DB" ? "query" : "request"}
+                  </p>
                 </div>
-                <Progress value={usedPct} className="h-1.5" />
-                <p className="text-xs text-muted-foreground text-right">{usedPct}% đã sử dụng</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Test data - no upload/download */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileUp className="w-4 h-4" /> Dữ liệu thử nghiệm
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-xs text-muted-foreground font-medium">Files trong sandbox:</p>
-              {[
-                { name: "test_data_sme.csv", size: "2.4 MB", date: "05/04" },
-                { name: "config_params.json", size: "12 KB", date: "05/04" },
-              ].map((f, i) => (
-                <div key={i} className="flex items-center gap-2 p-2 rounded border text-xs">
-                  <File className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="truncate font-medium">{f.name}</p>
-                    <p className="text-muted-foreground">{f.size} · {f.date}</p>
-                  </div>
+                <div className="p-3 bg-success/10 rounded-lg text-center">
+                  <p className="text-2xl font-bold text-success">{stackedData.reduce((s, d) => s + d.s2xx, 0).toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">2xx — Thành công</p>
                 </div>
+                <div className="p-3 bg-warning/10 rounded-lg text-center">
+                  <p className="text-2xl font-bold text-warning">{stackedData.reduce((s, d) => s + d.s4xx, 0).toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">4xx — Lỗi client</p>
+                </div>
+                <div className="p-3 bg-destructive/10 rounded-lg text-center">
+                  <p className="text-2xl font-bold text-destructive">{stackedData.reduce((s, d) => s + d.s5xx, 0).toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">5xx — Lỗi server</p>
+                </div>
+              </div>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={stackedData}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="name" fontSize={12} />
+                  <YAxis fontSize={12} />
+                  <RechartsTooltip />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="s2xx" stackId="a" fill="hsl(var(--success))" name="2xx" />
+                  <Bar dataKey="s4xx" stackId="a" fill="hsl(var(--warning))" name="4xx" />
+                  <Bar dataKey="s5xx" stackId="a" fill="hsl(var(--destructive))" name="5xx" />
+                </BarChart>
+              </ResponsiveContainer>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Bảng lịch sử tương tác (LSTT) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Users className="w-4 h-4" /> Bảng lịch sử tương tác
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-14">STT</TableHead>
+                <TableHead>Tên khách hàng</TableHead>
+                {sandbox.format === "File" && (
+                  <>
+                    <TableHead>Thời điểm xem mới nhất</TableHead>
+                    <TableHead>Tổng số lần vào xem</TableHead>
+                    <TableHead>Tổng thời gian đã xem</TableHead>
+                  </>
+                )}
+                {sandbox.format === "DB" && (
+                  <>
+                    <TableHead>Thời điểm truy vấn mới nhất</TableHead>
+                    <TableHead>Tổng số truy vấn</TableHead>
+                  </>
+                )}
+                {sandbox.format === "API" && (
+                  <>
+                    <TableHead>Thời điểm request mới nhất</TableHead>
+                    <TableHead>Tổng số request</TableHead>
+                  </>
+                )}
+                <TableHead className="text-right">Hành động</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {customers.map((c, i) => (
+                <TableRow key={c.customer}>
+                  <TableCell>{i + 1}</TableCell>
+                  <TableCell className="font-medium">{c.customer}</TableCell>
+                  {sandbox.format === "File" && (
+                    <>
+                      <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
+                      <TableCell className="tabular-nums">{c.fileViews}</TableCell>
+                      <TableCell className="tabular-nums">{formatDuration(c.totalViewSeconds || 0)}</TableCell>
+                    </>
+                  )}
+                  {sandbox.format === "DB" && (
+                    <>
+                      <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
+                      <TableCell className="tabular-nums">{c.dbQueries?.toLocaleString()}</TableCell>
+                    </>
+                  )}
+                  {sandbox.format === "API" && (
+                    <>
+                      <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
+                      <TableCell className="tabular-nums">{c.apiRequests?.toLocaleString()}</TableCell>
+                    </>
+                  )}
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCustomerDialog({ open: true, c })}>
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
-      {/* Query Detail Dialog */}
-      <Dialog open={queryDetailDialog.open} onOpenChange={(open) => setQueryDetailDialog(prev => ({ ...prev, open }))}>
-        <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
+      {/* Thông tin hoạt động - giống form đăng ký tạo sandbox */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <ClipboardList className="w-4 h-4" /> Thông tin hoạt động
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div>
+            <h3 className="font-semibold mb-2 text-base">1. Thông tin chung</h3>
+            <table className="w-full border rounded-lg overflow-hidden">
+              <tbody>
+                <Row k="Mã sandbox" v={sandbox.code} />
+                <Row k="Tên sandbox" v={sandbox.name} />
+                <Row k="Mô tả" v={sandbox.description} />
+                <Row k="Đăng ký nguồn Dataset" v={<FileLink name={reg.datasetFileName} />} />
+                <Row k="Giấy phép đăng ký" v={<FileLink name={reg.licenseFileName} />} />
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 className="font-semibold mb-2 text-base">2. Thông tin khai thác</h3>
+            <table className="w-full border rounded-lg overflow-hidden">
+              <tbody>
+                <Row k="Định dạng dữ liệu" v={reg.dataFormat} />
+                <Row k="Hình thức khai thác" v={reg.exploitMethod} />
+                <Row k="Phiên bản" v={reg.version} />
+                {reg.dataFormat === "File" && <Row k="Dữ liệu đính kèm" v={<FileLink name={reg.fileAttachmentName} />} />}
+                {reg.dataFormat === "API" && <Row k="Base URL" v={reg.apiBaseUrl} />}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 className="font-semibold mb-2 text-base">3. Chính sách khai thác</h3>
+            <table className="w-full border rounded-lg overflow-hidden">
+              <tbody>
+                {reg.dataFormat === "API" && (
+                  <>
+                    <Row k="Giới hạn số request" v={reg.requestLimit} />
+                    <Row k="Giới hạn tốc độ" v={`${reg.rateNumber} ${reg.rateUnit}`} />
+                  </>
+                )}
+                <Row k="Dung lượng" v={`${reg.storageNumber} ${reg.storageUnit}`} />
+                <Row k="Số phiên đồng thời" v={`${reg.concurrentSessions} phiên`} />
+                <Row k="Tổng số phiên" v={`${reg.totalSessions} phiên`} />
+                <Row k="Thời gian dùng thử" v={`${reg.trialDays} ngày`} />
+                <Row k="Chính sách hết hạn" v={reg.expiryPolicy} />
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 className="font-semibold mb-2 text-base">4. Điều khoản bảo mật</h3>
+            <table className="w-full border rounded-lg overflow-hidden">
+              <tbody>
+                <Row k="Điều khoản sử dụng" v={reg.termsOfUse} />
+                <Row k="Chính sách chia sẻ dữ liệu" v={reg.dataSharingPolicy} />
+                <Row k="Mục đích sử dụng" v={reg.usagePurpose} />
+                <Row k="Hạn chế khai thác" v={reg.exploitRestrictions} />
+                <Row k="Checklist bảo mật" v={
+                  <ul className="list-disc pl-5 space-y-0.5">
+                    {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
+                  </ul>
+                } />
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* TTKH dialog */}
+      <Dialog open={customerDialog.open} onOpenChange={(open) => setCustomerDialog((p) => ({ ...p, open }))}>
+        <DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Chi tiết query - {queryDetailDialog.org?.organization}</DialogTitle>
+            <DialogTitle>Lịch sử tương tác — {customerDialog.c?.customer}</DialogTitle>
           </DialogHeader>
-          {queryDetailDialog.org && (
-            <div className="space-y-3">
-              <div className="flex gap-4 text-sm flex-wrap">
-                <span className="text-muted-foreground">Tổng query: <strong className="text-foreground">{queryDetailDialog.org.queryCount.toLocaleString()}</strong></span>
-                <span className="text-muted-foreground">Dung lượng: <strong className="text-foreground">{queryDetailDialog.org.usedGB} GB / {queryDetailDialog.org.totalGB} GB</strong></span>
-                <span className="text-muted-foreground">Lần truy cập gần nhất: <strong className="text-foreground">{queryDetailDialog.org.lastAccess}</strong></span>
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-20">THỜI GIAN</TableHead>
-                    <TableHead>QUERY</TableHead>
-                    <TableHead className="w-24">TRẠNG THÁI</TableHead>
+          {customerDialog.c && sandbox.format === "File" && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-14">STT</TableHead>
+                  <TableHead>Thời điểm khách vào xem</TableHead>
+                  <TableHead>Thời gian xem</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {customerDialog.c.viewLog?.map((r, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{i + 1}</TableCell>
+                    <TableCell>{r.time}</TableCell>
+                    <TableCell>{formatDuration(r.durationSec)}</TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {queryDetailDialog.org.queries.map((q, i) => (
-                    <TableRow key={i}>
-                      <TableCell className="text-sm">{q.time}</TableCell>
-                      <TableCell className="font-mono text-xs">{q.query}</TableCell>
-                      <TableCell>
-                        <Badge className={q.status === "Thành công" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}>
-                          {q.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {customerDialog.c && sandbox.format === "DB" && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-14">STT</TableHead>
+                  <TableHead>Thời điểm</TableHead>
+                  <TableHead>Câu truy vấn</TableHead>
+                  <TableHead>Kết quả trả về</TableHead>
+                  <TableHead className="w-24">Mã trạng thái</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {customerDialog.c.dbLog?.map((r, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{i + 1}</TableCell>
+                    <TableCell className="text-sm">{r.time}</TableCell>
+                    <TableCell className="font-mono text-xs">{r.query}</TableCell>
+                    <TableCell className="text-sm">{r.result}</TableCell>
+                    <TableCell>
+                      <Badge className={r.code.startsWith("2") ? "bg-success text-success-foreground" : r.code.startsWith("4") ? "bg-warning text-warning-foreground" : "bg-destructive text-destructive-foreground"}>
+                        {r.code}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {customerDialog.c && sandbox.format === "API" && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-14">STT</TableHead>
+                  <TableHead>Thời điểm</TableHead>
+                  <TableHead>Câu request</TableHead>
+                  <TableHead>Kết quả trả về</TableHead>
+                  <TableHead className="w-24">Mã trạng thái</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {customerDialog.c.apiLog?.map((r, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{i + 1}</TableCell>
+                    <TableCell className="text-sm">{r.time}</TableCell>
+                    <TableCell className="font-mono text-xs">{r.request}</TableCell>
+                    <TableCell className="text-sm">{r.result}</TableCell>
+                    <TableCell>
+                      <Badge className={r.code.startsWith("2") ? "bg-success text-success-foreground" : r.code.startsWith("4") ? "bg-warning text-warning-foreground" : "bg-destructive text-destructive-foreground"}>
+                        {r.code}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setQueryDetailDialog({ open: false, org: null })}>Đóng</Button>
+            <Button variant="outline" onClick={() => setCustomerDialog({ open: false, c: null })}>Đóng</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* End sandbox dialog - same as list page (yêu cầu gõ YES) */}
+      {/* Kết thúc sandbox - hộp thoại xác nhận */}
       <AlertDialog open={endDialog} onOpenChange={(open) => { if (!open) setStopConfirmText(""); setEndDialog(open); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Xác nhận dừng sandbox</AlertDialogTitle>
+            <AlertDialogTitle>Xác nhận kết thúc sandbox</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn có chắc muốn dừng sandbox <span className="font-semibold text-foreground">{sandbox.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy và không thể hoàn tác.
+              Bạn có chắc muốn kết thúc sandbox <span className="font-semibold text-foreground">{sandbox.name}</span>? Hành động này sẽ ngừng mọi tiến trình đang chạy và không thể hoàn tác.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
@@ -486,87 +648,13 @@ const SellerSandboxDetail = () => {
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); setEndDialog(false); setStopConfirmText(""); }}
               disabled={stopConfirmText.trim().toUpperCase() !== "YES"}
-              className="bg-warning text-warning-foreground hover:bg-warning/90 disabled:opacity-50 disabled:pointer-events-none"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
             >
-              Dừng hoạt động
+              Kết thúc sandbox
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-
-      {/* Xem lại đơn đăng ký */}
-      <Dialog open={regDialog} onOpenChange={setRegDialog}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Đơn đăng ký sandbox {sandbox.code}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-6">
-            <p className="text-sm text-muted-foreground">Nội dung đơn đăng ký sandbox đã được duyệt — tổng hợp từ 4 bước nhập liệu.</p>
-            <div>
-              <h3 className="font-semibold mb-2 text-base">1. Thông tin chung</h3>
-              <table className="w-full border rounded-lg overflow-hidden">
-                <tbody>
-                  <Row k="Mã sandbox" v={sandbox.code} />
-                  <Row k="Tên sandbox" v={sandbox.name} />
-                  <Row k="Mô tả" v={sandbox.description} />
-                  <Row k="Đăng ký nguồn Dataset" v={<FileLink name={reg.datasetFileName} />} />
-                  <Row k="Giấy phép đăng ký" v={<FileLink name={reg.licenseFileName} />} />
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2 text-base">2. Thông tin khai thác</h3>
-              <table className="w-full border rounded-lg overflow-hidden">
-                <tbody>
-                  <Row k="Định dạng dữ liệu" v={reg.dataFormat} />
-                  <Row k="Hình thức khai thác" v={reg.exploitMethod} />
-                  <Row k="Phiên bản" v={reg.version} />
-                  {reg.dataFormat === "File" && <Row k="Dữ liệu đính kèm" v={<FileLink name={reg.fileAttachmentName} />} />}
-                  {reg.dataFormat === "API" && <Row k="Base URL" v={reg.apiBaseUrl} />}
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2 text-base">3. Chính sách khai thác</h3>
-              <table className="w-full border rounded-lg overflow-hidden">
-                <tbody>
-                  {reg.dataFormat === "API" && (
-                    <>
-                      <Row k="Giới hạn số request" v={reg.requestLimit} />
-                      <Row k="Giới hạn tốc độ" v={`${reg.rateNumber} ${reg.rateUnit}`} />
-                    </>
-                  )}
-                  <Row k="Dung lượng" v={`${reg.storageNumber} ${reg.storageUnit}`} />
-                  <Row k="Số phiên đồng thời" v={`${reg.concurrentSessions} phiên`} />
-                  <Row k="Tổng số phiên" v={`${reg.totalSessions} phiên`} />
-                  <Row k="Thời gian dùng thử" v={`${reg.trialDays} ngày`} />
-                  <Row k="Chính sách hết hạn" v={reg.expiryPolicy} />
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2 text-base">4. Điều khoản bảo mật</h3>
-              <table className="w-full border rounded-lg overflow-hidden">
-                <tbody>
-                  <Row k="Điều khoản sử dụng" v={reg.termsOfUse} />
-                  <Row k="Chính sách chia sẻ dữ liệu" v={reg.dataSharingPolicy} />
-                  <Row k="Mục đích sử dụng" v={reg.usagePurpose} />
-                  <Row k="Hạn chế khai thác" v={reg.exploitRestrictions} />
-                  <Row k="Checklist bảo mật" v={
-                    <ul className="list-disc pl-5 space-y-0.5">
-                      {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
-                    </ul>
-                  } />
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRegDialog(false)}>Đóng</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
