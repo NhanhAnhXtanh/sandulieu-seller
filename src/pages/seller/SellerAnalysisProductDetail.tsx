@@ -143,9 +143,15 @@ const SellerAnalysisProductDetail = () => {
 
   return (
     <div className="space-y-6">
-      <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
-      </Link>
+      {searchParams.get("from") === "order" ? (
+        <button onClick={() => navigate(`/seller/orders/${searchParams.get("orderId")}`)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Quay lại Chi tiết đơn hàng
+        </button>
+      ) : (
+        <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
+        </Link>
+      )}
 
       {customerView && (
         <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 flex items-center justify-between">
