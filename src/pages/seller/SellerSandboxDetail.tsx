@@ -15,9 +15,10 @@ import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowLeft, Clock, Eye, BarChart3, Users, ClipboardList, CircleStop,
-  FileText as FileTextIcon,
+  FileText as FileTextIcon, Star, MessageSquare, Send, Pencil,
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
