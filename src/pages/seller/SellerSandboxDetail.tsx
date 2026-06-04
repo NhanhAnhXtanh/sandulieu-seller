@@ -101,6 +101,11 @@ const stackedStatsByRange = {
     { name: "14h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "15h", s2xx: 46, s4xx: 9, s5xx: 3 },
   ],
   Ngày: [
+    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "04h", s2xx: 12, s4xx: 3, s5xx: 1 },
+    { name: "08h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 },
+    { name: "16h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "20h", s2xx: 22, s4xx: 5, s5xx: 2 },
+  ],
+  Tuần: [
     { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
     { name: "T4", s2xx: 200, s4xx: 30, s5xx: 10 }, { name: "T5", s2xx: 175, s4xx: 25, s5xx: 10 },
     { name: "T6", s2xx: 265, s4xx: 40, s5xx: 15 }, { name: "T7", s2xx: 230, s4xx: 35, s5xx: 15 },
