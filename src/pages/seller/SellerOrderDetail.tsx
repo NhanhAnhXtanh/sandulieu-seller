@@ -335,9 +335,7 @@ const SellerOrderDetail = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-              <InfoRow label="Mã đơn hàng" value={order.id} />
               <InfoRow label="Ngày tạo đơn" value={order.createdAt} />
-              <InfoRow label="Trạng thái" value={<Badge className={meta.className}>{meta.label}</Badge>} />
               <InfoRow label="Loại giao dịch" value={order.orderType} />
               <InfoRow label="Bên mua" value={
                 <div>
@@ -358,6 +356,7 @@ const SellerOrderDetail = () => {
               } />
             </CardContent>
           </Card>
+
 
           {/* Sản phẩm */}
           <Card>
