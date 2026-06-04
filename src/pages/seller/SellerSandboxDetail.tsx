@@ -15,9 +15,10 @@ import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowLeft, Clock, Eye, BarChart3, Users, ClipboardList, CircleStop,
-  FileText as FileTextIcon,
+  FileText as FileTextIcon, Star, MessageSquare, Send, Pencil,
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -69,6 +70,11 @@ const fileStatsByRange = {
     { name: "14h", views: 28, duration: 9 }, { name: "15h", views: 26, duration: 8 },
   ],
   Ngày: [
+    { name: "00h", views: 5, duration: 3 }, { name: "04h", views: 8, duration: 4 },
+    { name: "08h", views: 30, duration: 6 }, { name: "12h", views: 22, duration: 5 },
+    { name: "16h", views: 35, duration: 8 }, { name: "20h", views: 18, duration: 5 },
+  ],
+  Tuần: [
     { name: "T2", views: 60, duration: 6 }, { name: "T3", views: 92, duration: 7 },
     { name: "T4", views: 120, duration: 8 }, { name: "T5", views: 105, duration: 7 },
     { name: "T6", views: 160, duration: 9 }, { name: "T7", views: 140, duration: 8 },
@@ -95,6 +101,11 @@ const stackedStatsByRange = {
     { name: "14h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "15h", s2xx: 46, s4xx: 9, s5xx: 3 },
   ],
   Ngày: [
+    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "04h", s2xx: 12, s4xx: 3, s5xx: 1 },
+    { name: "08h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 },
+    { name: "16h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "20h", s2xx: 22, s4xx: 5, s5xx: 2 },
+  ],
+  Tuần: [
     { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
     { name: "T4", s2xx: 200, s4xx: 30, s5xx: 10 }, { name: "T5", s2xx: 175, s4xx: 25, s5xx: 10 },
     { name: "T6", s2xx: 265, s4xx: 40, s5xx: 15 }, { name: "T7", s2xx: 230, s4xx: 35, s5xx: 15 },
@@ -234,12 +245,35 @@ const SellerSandboxDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
 
-  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tháng" | "Năm">("Ngày");
-  const [statsFrom, setStatsFrom] = useState("");
-  const [statsTo, setStatsTo] = useState("");
+  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng" | "Năm">("Ngày");
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
+
+  // Reviews / comments
+  type Reply = { id: number; author: string; date: string; content: string };
+  type Review = { id: number; author: string; org: string; date: string; stars: number; content: string; replies: Reply[] };
+  const [reviews, setReviews] = useState<Review[]>([
+    { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Sandbox ổn định, schema rõ ràng, rất phù hợp cho POC.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã trải nghiệm sản phẩm." }] },
+    { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 4, content: "Tốc độ phản hồi nhanh, mong có thêm dataset mẫu phong phú hơn.", replies: [] },
+    { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 5, content: "Tài liệu hướng dẫn rõ ràng, dễ tích hợp.", replies: [] },
+  ]);
+  const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
+  const [editingReply, setEditingReply] = useState<{ reviewId: number; replyId: number } | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+
+  const avgStars = reviews.length ? reviews.reduce((s, r) => s + r.stars, 0) / reviews.length : 0;
+  const handleSubmitReply = (reviewId: number) => {
+    const content = (replyDraft[reviewId] || "").trim();
+    if (!content) return;
+    setReviews((prev) => prev.map((r) => r.id === reviewId ? { ...r, replies: [...r.replies, { id: Date.now(), author: "Bên bán", date: new Date().toLocaleDateString("vi-VN"), content }] } : r));
+    setReplyDraft((p) => ({ ...p, [reviewId]: "" }));
+  };
+  const handleSaveEditReply = () => {
+    if (!editingReply) return;
+    setReviews((prev) => prev.map((r) => r.id === editingReply.reviewId ? { ...r, replies: r.replies.map((rep) => rep.id === editingReply.replyId ? { ...rep, content: editDraft } : rep) } : r));
+    setEditingReply(null); setEditDraft("");
+  };
 
   if (!sandbox) {
     return (
@@ -295,7 +329,14 @@ const SellerSandboxDetail = () => {
               </Button>
             )}
           </div>
-          <h1 className="text-2xl font-bold">{sandbox.name}</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-bold">{sandbox.name}</h1>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/10 rounded-md">
+              <Star className="w-4 h-4 text-warning fill-warning" />
+              <span className="font-semibold text-white">{avgStars.toFixed(1)}</span>
+              <span className="text-xs text-white/60">/5 · {reviews.length} đánh giá</span>
+            </div>
+          </div>
           <div className="mt-3 p-4 bg-white/10 rounded-lg">
             <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
             <p className="text-sm text-white/90">{sandbox.description}</p>
@@ -323,13 +364,16 @@ const SellerSandboxDetail = () => {
               <BarChart3 className="w-4 h-4" /> Thống kê tương tác
               <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
             </CardTitle>
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-muted-foreground">Từ ngày</Label>
-              <Input type="date" value={statsFrom} onChange={(e) => setStatsFrom(e.target.value)} className="h-9 w-auto px-2" />
-              <span className="text-muted-foreground">—</span>
-              <Label className="text-sm text-muted-foreground">đến</Label>
-              <Input type="date" value={statsTo} onChange={(e) => setStatsTo(e.target.value)} className="h-9 w-auto px-2" />
-            </div>
+            <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
+              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Giờ">Theo giờ</SelectItem>
+                <SelectItem value="Ngày">Theo ngày</SelectItem>
+                <SelectItem value="Tuần">Theo tuần</SelectItem>
+                <SelectItem value="Tháng">Theo tháng</SelectItem>
+                <SelectItem value="Năm">Theo năm</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>
@@ -467,6 +511,77 @@ const SellerSandboxDetail = () => {
               ))}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+
+      {/* Đánh giá & bình luận */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Star className="w-4 h-4 text-warning fill-warning" /> Đánh giá & bình luận
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">{reviews.length} đánh giá · Trung bình {avgStars.toFixed(1)}/5</p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {reviews.map((r, i) => (
+            <div key={r.id} className={i > 0 ? "pt-4 border-t" : ""}>
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-start gap-2 flex-1">
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground shrink-0">{r.author.charAt(0)}</div>
+                  <div className="flex-1 space-y-1">
+                    <p className="text-sm font-semibold">{r.author} <span className="text-xs font-normal text-muted-foreground">· {r.org}</span></p>
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, si) => (
+                        <Star key={si} className={`w-3.5 h-3.5 ${si < r.stars ? "text-warning fill-warning" : "text-muted"}`} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground shrink-0 ml-2">{r.date}</p>
+              </div>
+              <p className="text-sm text-foreground ml-10">{r.content}</p>
+
+              {r.replies.length > 0 && (
+                <div className="ml-10 mt-2 space-y-2">
+                  {r.replies.map((rep) => (
+                    <div key={rep.id} className="p-3 bg-muted/40 border-l-2 border-info rounded">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-xs font-semibold text-info flex items-center gap-1"><MessageSquare className="w-3 h-3" /> Phản hồi từ bên bán · {rep.date}</p>
+                        {editingReply?.replyId !== rep.id && (
+                          <Button size="sm" variant="ghost" className="h-6 px-2 text-xs gap-1" onClick={() => { setEditingReply({ reviewId: r.id, replyId: rep.id }); setEditDraft(rep.content); }}>
+                            <Pencil className="w-3 h-3" /> Sửa
+                          </Button>
+                        )}
+                      </div>
+                      {editingReply?.replyId === rep.id ? (
+                        <div className="space-y-2">
+                          <Textarea value={editDraft} onChange={(e) => setEditDraft(e.target.value)} rows={2} />
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={handleSaveEditReply}>Lưu</Button>
+                            <Button size="sm" variant="outline" onClick={() => { setEditingReply(null); setEditDraft(""); }}>Hủy</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm">{rep.content}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="ml-10 mt-2 space-y-2">
+                <Textarea
+                  placeholder={r.replies.length > 0 ? "Gửi phản hồi tiếp theo..." : "Viết phản hồi cho đánh giá này..."}
+                  value={replyDraft[r.id] || ""}
+                  onChange={(e) => setReplyDraft((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                  rows={2}
+                />
+                <Button size="sm" onClick={() => handleSubmitReply(r.id)} className="gap-1">
+                  <Send className="w-3 h-3" /> Gửi phản hồi
+                </Button>
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
 

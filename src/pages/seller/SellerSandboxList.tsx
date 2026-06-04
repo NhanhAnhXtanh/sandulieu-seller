@@ -8,7 +8,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Layers, Play, AlertTriangle, CircleStop, XCircle,
-  Eye, Plus, ArrowUpDown, ArrowUp, ArrowDown,
+  Eye, Plus, ArrowUpDown, ArrowUp, ArrowDown, Star,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TablePagination, usePagination } from "@/components/TablePagination";
@@ -26,14 +26,16 @@ interface SandboxSession {
   status: SandboxStatus;
   format: DataFormat;
   created: string; // dd/mm/yyyy
+  rating: number; // 0..5
+  reviewCount: number;
 }
 
 const initialSessions: SandboxSession[] = [
-  { code: "SBX00001", name: "Sandbox Dân cư", status: "Đang hoạt động", format: "API", created: "15/05/2026" },
-  { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", created: "10/05/2026" },
-  { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", created: "05/05/2026" },
-  { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", created: "28/04/2026" },
-  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", created: "18/04/2026" },
+  { code: "SBX00001", name: "Sandbox Dân cư", status: "Đang hoạt động", format: "API", created: "15/05/2026", rating: 4.8, reviewCount: 124 },
+  { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", created: "10/05/2026", rating: 4.5, reviewCount: 87 },
+  { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", created: "05/05/2026", rating: 0, reviewCount: 0 },
+  { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", created: "28/04/2026", rating: 0, reviewCount: 0 },
+  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", created: "18/04/2026", rating: 4.2, reviewCount: 35 },
 ];
 
 const STATUS_DOT: Record<SandboxStatus, string> = {
@@ -63,12 +65,18 @@ const FORMAT_DOT: Record<DataFormat, string> = {
   API: "bg-success",
 };
 
-type SortKey = "code" | "name" | "created" | "format" | "status";
+type SortKey = "code" | "name" | "created" | "format" | "status" | "rating";
 type SortDir = "asc" | "desc";
+type PeriodMode = "all" | "month" | "quarter" | "year";
 
 const parseDate = (d: string) => {
   const [dd, mm, yyyy] = d.split("/").map(Number);
   return new Date(yyyy, mm - 1, dd).getTime();
+};
+
+const dateParts = (d: string) => {
+  const [dd, mm, yyyy] = d.split("/").map(Number);
+  return { day: dd, month: mm, quarter: Math.ceil(mm / 3), year: yyyy };
 };
 
 const SellerSandboxList = () => {
@@ -80,8 +88,11 @@ const SellerSandboxList = () => {
   // per-column filter & sort
   const [fCode, setFCode] = useState("");
   const [fName, setFName] = useState("");
-  const [fDateFrom, setFDateFrom] = useState(""); // yyyy-mm-dd
-  const [fDateTo, setFDateTo] = useState("");
+  const now = new Date();
+  const [fPeriodMode, setFPeriodMode] = useState<PeriodMode>("all");
+  const [fPeriodMonth, setFPeriodMonth] = useState<number>(now.getMonth() + 1);
+  const [fPeriodQuarter, setFPeriodQuarter] = useState<number>(Math.ceil((now.getMonth() + 1) / 3));
+  const [fPeriodYear, setFPeriodYear] = useState<number>(now.getFullYear());
   const [fFormat, setFFormat] = useState<string>("all");
   const [fStatus, setFStatus] = useState<string>("all");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
@@ -127,13 +138,13 @@ const SellerSandboxList = () => {
 
     if (fCode.trim()) list = list.filter((s) => s.code.toLowerCase().includes(fCode.toLowerCase()));
     if (fName.trim()) list = list.filter((s) => s.name.toLowerCase().includes(fName.toLowerCase()));
-    if (fDateFrom) {
-      const fromTs = new Date(fDateFrom).getTime();
-      list = list.filter((s) => parseDate(s.created) >= fromTs);
-    }
-    if (fDateTo) {
-      const toTs = new Date(fDateTo).getTime() + 24 * 3600 * 1000 - 1;
-      list = list.filter((s) => parseDate(s.created) <= toTs);
+    if (fPeriodMode !== "all") {
+      list = list.filter((s) => {
+        const p = dateParts(s.created);
+        if (fPeriodMode === "month") return p.month === fPeriodMonth && p.year === fPeriodYear;
+        if (fPeriodMode === "quarter") return p.quarter === fPeriodQuarter && p.year === fPeriodYear;
+        return p.year === fPeriodYear;
+      });
     }
     if (fFormat !== "all") list = list.filter((s) => s.format === fFormat);
     if (fStatus !== "all") list = list.filter((s) => s.status === fStatus);
@@ -142,13 +153,14 @@ const SellerSandboxList = () => {
       const dir = sortDir === "asc" ? 1 : -1;
       list = [...list].sort((a, b) => {
         if (sortKey === "created") return (parseDate(a.created) - parseDate(b.created)) * dir;
+        if (sortKey === "rating") return (a.rating - b.rating) * dir;
         const av = String(a[sortKey]).toLowerCase();
         const bv = String(b[sortKey]).toLowerCase();
         return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
       });
     }
     return list;
-  }, [sessions, activeKpi, fCode, fName, fDateFrom, fDateTo, fFormat, fStatus, sortKey, sortDir]);
+  }, [sessions, activeKpi, fCode, fName, fPeriodMode, fPeriodMonth, fPeriodQuarter, fPeriodYear, fFormat, fStatus, sortKey, sortDir]);
 
   const pg = usePagination(filteredSessions);
 
@@ -223,6 +235,11 @@ const SellerSandboxList = () => {
                   </button>
                 </TableHead>
                 <TableHead>
+                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
+                    Đánh giá <SortIcon k="rating" />
+                  </button>
+                </TableHead>
+                <TableHead>
                   <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
                     Trạng thái <SortIcon k="status" />
                   </button>
@@ -236,9 +253,43 @@ const SellerSandboxList = () => {
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
                 <TableHead>
                   <div className="flex items-center gap-1">
-                    <Input type="date" value={fDateFrom} onChange={(e) => setFDateFrom(e.target.value)} className="h-8 px-2" />
-                    <span className="text-muted-foreground">—</span>
-                    <Input type="date" value={fDateTo} onChange={(e) => setFDateTo(e.target.value)} className="h-8 px-2" />
+                    <Select value={fPeriodMode} onValueChange={(v) => setFPeriodMode(v as PeriodMode)}>
+                      <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tất cả</SelectItem>
+                        <SelectItem value="month">Theo tháng</SelectItem>
+                        <SelectItem value="quarter">Theo quý</SelectItem>
+                        <SelectItem value="year">Theo năm</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fPeriodMode === "month" && (
+                      <Select value={`${fPeriodMonth}-${fPeriodYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setFPeriodMonth(m); setFPeriodYear(y); }}>
+                        <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="max-h-72">
+                          {[2024, 2025, 2026].flatMap((y) => Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                            <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{String(m).padStart(2, "0")}/{y}</SelectItem>
+                          )))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {fPeriodMode === "quarter" && (
+                      <Select value={`${fPeriodQuarter}-${fPeriodYear}`} onValueChange={(v) => { const [q, y] = v.split("-").map(Number); setFPeriodQuarter(q); setFPeriodYear(y); }}>
+                        <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[2024, 2025, 2026].flatMap((y) => [1, 2, 3, 4].map((q) => (
+                            <SelectItem key={`${q}-${y}`} value={`${q}-${y}`}>Q{q}/{y}</SelectItem>
+                          )))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {fPeriodMode === "year" && (
+                      <Select value={String(fPeriodYear)} onValueChange={(v) => setFPeriodYear(Number(v))}>
+                        <SelectTrigger className="h-8 w-[90px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[2024, 2025, 2026].map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    )}
                   </div>
                 </TableHead>
                 <TableHead>
@@ -252,6 +303,7 @@ const SellerSandboxList = () => {
                     </SelectContent>
                   </Select>
                 </TableHead>
+                <TableHead />
                 <TableHead>
                   <Select value={fStatus} onValueChange={setFStatus}>
                     <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
@@ -269,7 +321,7 @@ const SellerSandboxList = () => {
             <TableBody>
               {pg.paged.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">Không có sandbox phù hợp</TableCell>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có sandbox phù hợp</TableCell>
                 </TableRow>
               )}
               {pg.paged.map((s, idx) => (
@@ -283,6 +335,17 @@ const SellerSandboxList = () => {
                       <span className={`w-1.5 h-1.5 rounded-full ${FORMAT_DOT[s.format]}`} />
                       {s.format}
                     </span>
+                  </TableCell>
+                  <TableCell>
+                    {s.reviewCount > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-sm">
+                        <Star className="w-3.5 h-3.5 text-warning fill-warning" />
+                        <span className="font-semibold">{s.rating.toFixed(1)}</span>
+                        <span className="text-xs text-muted-foreground">({s.reviewCount})</span>
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Chưa có</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
