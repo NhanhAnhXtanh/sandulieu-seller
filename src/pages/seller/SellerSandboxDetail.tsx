@@ -364,13 +364,16 @@ const SellerSandboxDetail = () => {
               <BarChart3 className="w-4 h-4" /> Thống kê tương tác
               <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
             </CardTitle>
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-muted-foreground">Từ ngày</Label>
-              <Input type="date" value={statsFrom} onChange={(e) => setStatsFrom(e.target.value)} className="h-9 w-auto px-2" />
-              <span className="text-muted-foreground">—</span>
-              <Label className="text-sm text-muted-foreground">đến</Label>
-              <Input type="date" value={statsTo} onChange={(e) => setStatsTo(e.target.value)} className="h-9 w-auto px-2" />
-            </div>
+            <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
+              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Giờ">Theo giờ</SelectItem>
+                <SelectItem value="Ngày">Theo ngày</SelectItem>
+                <SelectItem value="Tuần">Theo tuần</SelectItem>
+                <SelectItem value="Tháng">Theo tháng</SelectItem>
+                <SelectItem value="Năm">Theo năm</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>
