@@ -18,7 +18,32 @@ import {
   getOrdersWithoutContract,
   type EligibleOrder,
 } from "@/data/contractDrafts";
+import { findOrderById } from "@/data/orderStore";
 import { formatVND } from "@/data/eContracts";
+
+// Khi đơn hàng không có sẵn trong danh sách approvedOrders (mock), dựng EligibleOrder
+// từ orderStore để form vẫn hiển thị đủ thông tin.
+const buildEligibleFromStore = (orderId: string): EligibleOrder | undefined => {
+  const o = findOrderById(orderId);
+  if (!o) return undefined;
+  return {
+    id: o.id,
+    buyer: o.buyer,
+    product: o.product,
+    productCode: o.productCode,
+    value: o.amountNum,
+    approvedAt: o.date,
+    registrationCode: o.registrationCode || "—",
+    buyerDetail: {
+      type: "Tổ chức",
+      taxCode: "—",
+      address: "—",
+      representative: "—",
+      email: "—",
+      phone: "—",
+    },
+  };
+};
 
 // Bên bán cố định (chủ tài khoản đang đăng nhập)
 const SELLER_INFO = {
