@@ -8,7 +8,7 @@ import {
   Star, CheckCircle, Database, Trash2, Send, Pencil, EyeOff,
   RotateCcw, Inbox, ThumbsUp, Ban, XCircle, CreditCard, Undo2, HardDrive,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
