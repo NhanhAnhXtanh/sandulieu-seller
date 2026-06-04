@@ -305,6 +305,37 @@ const SellerEContractNew = () => {
                 </div>
               </div>
             )}
+
+            <div>
+              <Label className="text-sm flex items-center gap-1">
+                <Paperclip className="w-3.5 h-3.5" /> File đính kèm
+              </Label>
+              <Input
+                type="file"
+                multiple
+                onChange={handleFiles}
+                className="mt-1 cursor-pointer"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Đính kèm các file liên quan tới hợp đồng (PDF, DOCX, hình ảnh…). Có thể chọn nhiều file.
+              </p>
+              {attachments.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {attachments.map((f, i) => (
+                    <li key={i} className="flex items-center justify-between text-sm rounded border px-2 py-1 bg-muted/30">
+                      <span className="truncate flex items-center gap-2">
+                        <Paperclip className="w-3.5 h-3.5 text-muted-foreground" />
+                        {f.name}
+                        <span className="text-xs text-muted-foreground">({Math.round(f.size / 1024)} KB)</span>
+                      </span>
+                      <button type="button" onClick={() => removeFile(i)} className="text-muted-foreground hover:text-destructive">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </CardContent>
         </Card>
       )}
