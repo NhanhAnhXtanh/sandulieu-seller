@@ -26,14 +26,16 @@ interface SandboxSession {
   status: SandboxStatus;
   format: DataFormat;
   created: string; // dd/mm/yyyy
+  rating: number; // 0..5
+  reviewCount: number;
 }
 
 const initialSessions: SandboxSession[] = [
-  { code: "SBX00001", name: "Sandbox Dân cư", status: "Đang hoạt động", format: "API", created: "15/05/2026" },
-  { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", created: "10/05/2026" },
-  { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", created: "05/05/2026" },
-  { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", created: "28/04/2026" },
-  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", created: "18/04/2026" },
+  { code: "SBX00001", name: "Sandbox Dân cư", status: "Đang hoạt động", format: "API", created: "15/05/2026", rating: 4.8, reviewCount: 124 },
+  { code: "SBX00002", name: "Sandbox Doanh nghiệp", status: "Sắp hết hạn", format: "File", created: "10/05/2026", rating: 4.5, reviewCount: 87 },
+  { code: "SBX00003", name: "Sandbox Đất đai", status: "Chờ kiểm duyệt", format: "API", created: "05/05/2026", rating: 0, reviewCount: 0 },
+  { code: "SBX00004", name: "Sandbox Bảo hiểm", status: "Từ chối", format: "File", created: "28/04/2026", rating: 0, reviewCount: 0 },
+  { code: "SBX00005", name: "Sandbox Giáo dục", status: "Đã dừng", format: "DB", created: "18/04/2026", rating: 4.2, reviewCount: 35 },
 ];
 
 const STATUS_DOT: Record<SandboxStatus, string> = {
