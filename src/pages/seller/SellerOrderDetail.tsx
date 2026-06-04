@@ -335,9 +335,7 @@ const SellerOrderDetail = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-              <InfoRow label="Mã đơn hàng" value={order.id} />
               <InfoRow label="Ngày tạo đơn" value={order.createdAt} />
-              <InfoRow label="Trạng thái" value={<Badge className={meta.className}>{meta.label}</Badge>} />
               <InfoRow label="Loại giao dịch" value={order.orderType} />
               <InfoRow label="Bên mua" value={
                 <div>
@@ -356,6 +354,48 @@ const SellerOrderDetail = () => {
                   <div className="text-sm text-muted-foreground">{order.seller.contact}</div>
                 </div>
               } />
+            </CardContent>
+          </Card>
+
+
+          {/* Thanh toán - đưa lên ngay dưới Thông tin chung */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-primary" />Thanh toán & doanh thu
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
+              <InfoRow label="Giá trị thanh toán" value={
+                <span className="font-semibold text-foreground">{fmtVND(order.payment.amount)}</span>
+              } />
+              <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
+              <InfoRow label="Trạng thái thanh toán" value={
+                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
+              } />
+              <InfoRow label="Chính sách hoàn tiền" value={
+                order.product.refundPolicy.allowed ? (
+                  <span className="text-sm">
+                    <Badge variant="outline" className="border-blue-400/40 bg-blue-50 text-blue-600 mr-2">Cho phép</Badge>
+                    Trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán
+                  </span>
+                ) : (
+                  <Badge variant="outline" className="border-muted">Không áp dụng</Badge>
+                )
+              } />
+              <InfoRow label="Ngày thanh toán" value={order.payment.paidAt} />
+              <InfoRow label="Mã giao dịch" value={order.payment.txCode} />
+              <InfoRow label="Hóa đơn/chứng từ" value={
+                <Button variant="link" className="p-0 h-auto" disabled={order.payment.invoice === "—"}>
+                  <Receipt className="w-4 h-4 mr-1" />{order.payment.invoice}
+                </Button>
+              } />
+              {paidLike && (
+                <div className="col-span-2 p-3 rounded-lg bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/30 text-sm flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[hsl(var(--success))]" />
+                  Hệ thống đã ghi nhận doanh thu {fmtVND(order.payment.amount)} cho đơn này.
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -379,7 +419,39 @@ const SellerOrderDetail = () => {
             </CardContent>
           </Card>
 
-          {/* Thông tin hợp đồng liên kết (read-only, tóm tắt) */}
+          {/* Bàn giao - đưa ngay dưới Thông tin sản phẩm */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Database className="w-5 h-5 text-primary" />Bàn giao dữ liệu / khai thác
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
+              <InfoRow label="Phương thức bàn giao" value={order.delivery.method} />
+              <InfoRow label="Endpoint API" value={
+                <div className="flex items-center gap-2">
+                  <Link2 className="w-4 h-4 text-muted-foreground" />
+                  <code className="text-sm">{order.delivery.apiEndpoint}</code>
+                  <Button variant="ghost" size="sm"><Copy className="w-3.5 h-3.5" /></Button>
+                </div>
+              } />
+              <InfoRow label="Sandbox được cấp" value={order.delivery.sandbox} />
+              <InfoRow label="File bàn giao" value={
+                <ul className="space-y-1">
+                  {order.delivery.files.map(f => (
+                    <li key={f} className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-muted-foreground" />{f}
+                    </li>
+                  ))}
+                </ul>
+              } />
+              <InfoRow label="Ngày bàn giao" value={order.delivery.deliveredAt} />
+              <InfoRow label="Thời hạn khai thác" value={order.delivery.expireAt} />
+              <InfoRow label="Biên bản bàn giao" value={order.delivery.handoverDoc} />
+            </CardContent>
+          </Card>
+
+          {/* Thông tin hợp đồng liên kết */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2">
@@ -454,84 +526,37 @@ const SellerOrderDetail = () => {
               </div>
             </CardContent>
           </Card>
-
-
-          {/* Thanh toán */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-primary" />Thanh toán & doanh thu
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-              <InfoRow label="Giá trị thanh toán" value={
-                <span className="font-semibold text-foreground">{fmtVND(order.payment.amount)}</span>
-              } />
-              <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
-              <InfoRow label="Trạng thái thanh toán" value={
-                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
-              } />
-              <InfoRow label="Chính sách hoàn tiền" value={
-                order.product.refundPolicy.allowed ? (
-                  <span className="text-sm">
-                    <Badge variant="outline" className="border-blue-400/40 bg-blue-50 text-blue-600 mr-2">Cho phép</Badge>
-                    Trong {order.product.refundPolicy.withinDays} ngày kể từ ngày thanh toán
-                  </span>
-                ) : (
-                  <Badge variant="outline" className="border-muted">Không áp dụng</Badge>
-                )
-              } />
-              <InfoRow label="Ngày thanh toán" value={order.payment.paidAt} />
-              <InfoRow label="Mã giao dịch" value={order.payment.txCode} />
-              <InfoRow label="Hóa đơn/chứng từ" value={
-                <Button variant="link" className="p-0 h-auto" disabled={order.payment.invoice === "—"}>
-                  <Receipt className="w-4 h-4 mr-1" />{order.payment.invoice}
-                </Button>
-              } />
-              {paidLike && (
-                <div className="col-span-2 p-3 rounded-lg bg-[hsl(var(--success))]/10 border border-[hsl(var(--success))]/30 text-sm flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[hsl(var(--success))]" />
-                  Hệ thống đã ghi nhận doanh thu {fmtVND(order.payment.amount)} cho đơn này.
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Bàn giao */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Database className="w-5 h-5 text-primary" />Bàn giao dữ liệu / khai thác
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-x-8 gap-y-4 text-base">
-              <InfoRow label="Phương thức bàn giao" value={order.delivery.method} />
-              <InfoRow label="Endpoint API" value={
-                <div className="flex items-center gap-2">
-                  <Link2 className="w-4 h-4 text-muted-foreground" />
-                  <code className="text-sm">{order.delivery.apiEndpoint}</code>
-                  <Button variant="ghost" size="sm"><Copy className="w-3.5 h-3.5" /></Button>
-                </div>
-              } />
-              <InfoRow label="Sandbox được cấp" value={order.delivery.sandbox} />
-              <InfoRow label="File bàn giao" value={
-                <ul className="space-y-1">
-                  {order.delivery.files.map(f => (
-                    <li key={f} className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" />{f}
-                    </li>
-                  ))}
-                </ul>
-              } />
-              <InfoRow label="Ngày bàn giao" value={order.delivery.deliveredAt} />
-              <InfoRow label="Thời hạn khai thác" value={order.delivery.expireAt} />
-              <InfoRow label="Biên bản bàn giao" value={order.delivery.handoverDoc} />
-            </CardContent>
-          </Card>
         </div>
 
-        {/* Right: timeline */}
+        {/* Right: Tổng kết trước, Tiến trình sau */}
         <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tổng kết</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-base">
+              <Row k="Giá trị đơn" v={<span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.payment.amount)}</span>} />
+              {hasContract ? (
+                <Row k="Hợp đồng" v={
+                  <button
+                    className="text-primary hover:underline inline-flex items-center gap-1"
+                    onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                  >
+                    {linkedContractId}<ExternalLink className="w-3 h-3" />
+                  </button>
+                } />
+              ) : (
+                <Row k="Hợp đồng" v={
+                  <Badge variant="outline" className="bg-[hsl(var(--warning))]/10 text-[hsl(var(--warning))] border-[hsl(var(--warning))]/40">
+                    Chưa lập
+                  </Badge>
+                } />
+              )}
+              <Row k="Bên mua" v={order.buyer.name} />
+              <Row k="Bên bán" v={order.seller.name} />
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -564,30 +589,9 @@ const SellerOrderDetail = () => {
               </div>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Tổng kết</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-base">
-              <Row k="Giá trị đơn" v={<span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>} />
-              <Row k="Hợp đồng" v={
-                <button
-                  className="text-primary hover:underline inline-flex items-center gap-1"
-                  onClick={() => navigate(`/seller/e-contracts/${order.contract.id}`)}
-                >
-                  {order.contract.code}<ExternalLink className="w-3 h-3" />
-                </button>
-              } />
-              <Row k="Bên mua" v={order.buyer.name} />
-              <Row k="Bên bán" v={order.seller.name} />
-              <Separator />
-              <Row k="Trạng thái" v={<Badge className={meta.className}>{meta.label}</Badge>} />
-              <Row k="Trạng thái tiền" v={<Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>} />
-            </CardContent>
-          </Card>
         </div>
       </div>
+
 
       {/* Refund dialog */}
       <Dialog open={refundOpen} onOpenChange={setRefundOpen}>
