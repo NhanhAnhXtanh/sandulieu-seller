@@ -245,12 +245,35 @@ const SellerSandboxDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
 
-  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tháng" | "Năm">("Ngày");
-  const [statsFrom, setStatsFrom] = useState("");
-  const [statsTo, setStatsTo] = useState("");
+  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng" | "Năm">("Ngày");
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
+
+  // Reviews / comments
+  type Reply = { id: number; author: string; date: string; content: string };
+  type Review = { id: number; author: string; org: string; date: string; stars: number; content: string; replies: Reply[] };
+  const [reviews, setReviews] = useState<Review[]>([
+    { id: 1, author: "Nguyễn Văn Hùng", org: "VietinBank", date: "05/04/2026", stars: 5, content: "Sandbox ổn định, schema rõ ràng, rất phù hợp cho POC.", replies: [{ id: 1, author: "Bên bán", date: "06/04/2026", content: "Cảm ơn anh đã trải nghiệm sản phẩm." }] },
+    { id: 2, author: "Trần Thị Lan", org: "SSI", date: "01/04/2026", stars: 4, content: "Tốc độ phản hồi nhanh, mong có thêm dataset mẫu phong phú hơn.", replies: [] },
+    { id: 3, author: "Lê Minh Đức", org: "Techcombank", date: "28/03/2026", stars: 5, content: "Tài liệu hướng dẫn rõ ràng, dễ tích hợp.", replies: [] },
+  ]);
+  const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
+  const [editingReply, setEditingReply] = useState<{ reviewId: number; replyId: number } | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+
+  const avgStars = reviews.length ? reviews.reduce((s, r) => s + r.stars, 0) / reviews.length : 0;
+  const handleSubmitReply = (reviewId: number) => {
+    const content = (replyDraft[reviewId] || "").trim();
+    if (!content) return;
+    setReviews((prev) => prev.map((r) => r.id === reviewId ? { ...r, replies: [...r.replies, { id: Date.now(), author: "Bên bán", date: new Date().toLocaleDateString("vi-VN"), content }] } : r));
+    setReplyDraft((p) => ({ ...p, [reviewId]: "" }));
+  };
+  const handleSaveEditReply = () => {
+    if (!editingReply) return;
+    setReviews((prev) => prev.map((r) => r.id === editingReply.reviewId ? { ...r, replies: r.replies.map((rep) => rep.id === editingReply.replyId ? { ...rep, content: editDraft } : rep) } : r));
+    setEditingReply(null); setEditDraft("");
+  };
 
   if (!sandbox) {
     return (
