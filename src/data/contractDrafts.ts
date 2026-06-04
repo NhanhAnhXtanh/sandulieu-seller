@@ -164,7 +164,29 @@ export const createContractForOrder = (
   draftMap.set(orderId, newId);
 
   // Đẩy bản ghi EContract thực tế vào store để trang chi tiết hiển thị đúng.
-  const order = approvedOrders.find(o => o.id === orderId);
+  let order = approvedOrders.find(o => o.id === orderId);
+  if (!order) {
+    const o = findOrderById(orderId);
+    if (o) {
+      order = {
+        id: o.id,
+        buyer: o.buyer,
+        product: o.product,
+        productCode: o.productCode,
+        value: o.amountNum,
+        approvedAt: o.date,
+        registrationCode: o.registrationCode || "—",
+        buyerDetail: {
+          type: "Tổ chức",
+          taxCode: "—",
+          address: "—",
+          representative: "—",
+          email: "—",
+          phone: "—",
+        },
+      };
+    }
+  }
   if (order) {
     const buyer: Party = {
       type: order.buyerDetail.type,
