@@ -367,9 +367,6 @@ const SellerOrderDetail = () => {
                 <span className="font-semibold text-foreground">{fmtVND(order.payment.amount)}</span>
               } />
               <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
-              <InfoRow label="Trạng thái thanh toán" value={
-                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
-              } />
               <InfoRow label="Chính sách hoàn tiền" value={
                 order.product.refundPolicy.allowed ? (
                   <span className="text-sm">
