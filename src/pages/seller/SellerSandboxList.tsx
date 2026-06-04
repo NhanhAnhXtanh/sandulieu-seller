@@ -138,13 +138,13 @@ const SellerSandboxList = () => {
 
     if (fCode.trim()) list = list.filter((s) => s.code.toLowerCase().includes(fCode.toLowerCase()));
     if (fName.trim()) list = list.filter((s) => s.name.toLowerCase().includes(fName.toLowerCase()));
-    if (fDateFrom) {
-      const fromTs = new Date(fDateFrom).getTime();
-      list = list.filter((s) => parseDate(s.created) >= fromTs);
-    }
-    if (fDateTo) {
-      const toTs = new Date(fDateTo).getTime() + 24 * 3600 * 1000 - 1;
-      list = list.filter((s) => parseDate(s.created) <= toTs);
+    if (fPeriodMode !== "all") {
+      list = list.filter((s) => {
+        const p = dateParts(s.created);
+        if (fPeriodMode === "month") return p.month === fPeriodMonth && p.year === fPeriodYear;
+        if (fPeriodMode === "quarter") return p.quarter === fPeriodQuarter && p.year === fPeriodYear;
+        return p.year === fPeriodYear;
+      });
     }
     if (fFormat !== "all") list = list.filter((s) => s.format === fFormat);
     if (fStatus !== "all") list = list.filter((s) => s.status === fStatus);
@@ -153,13 +153,14 @@ const SellerSandboxList = () => {
       const dir = sortDir === "asc" ? 1 : -1;
       list = [...list].sort((a, b) => {
         if (sortKey === "created") return (parseDate(a.created) - parseDate(b.created)) * dir;
+        if (sortKey === "rating") return (a.rating - b.rating) * dir;
         const av = String(a[sortKey]).toLowerCase();
         const bv = String(b[sortKey]).toLowerCase();
         return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
       });
     }
     return list;
-  }, [sessions, activeKpi, fCode, fName, fDateFrom, fDateTo, fFormat, fStatus, sortKey, sortDir]);
+  }, [sessions, activeKpi, fCode, fName, fPeriodMode, fPeriodMonth, fPeriodQuarter, fPeriodYear, fFormat, fStatus, sortKey, sortDir]);
 
   const pg = usePagination(filteredSessions);
 
