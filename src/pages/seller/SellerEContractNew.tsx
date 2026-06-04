@@ -235,12 +235,11 @@ const SellerEContractNew = () => {
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <Row label="Tên đơn vị" value={selectedOrder.buyer} />
-              <Row label="Mã đơn hàng" value={selectedOrder.id} />
-              <Row label="Mã yêu cầu KT" value={selectedOrder.registrationCode} />
-              <p className="text-xs text-muted-foreground pt-2">
-                Thông tin chi tiết của Bên mua (MST, địa chỉ, đại diện…) sẽ được lấy từ hồ sơ
-                khách hàng và prefill vào hợp đồng sau khi tạo.
-              </p>
+              <Row label="Mã số thuế" value={selectedOrder.buyerDetail.taxCode} />
+              <Row label="Địa chỉ" value={selectedOrder.buyerDetail.address} />
+              <Row label="Người đại diện" value={selectedOrder.buyerDetail.representative} />
+              <Row label="Email" value={selectedOrder.buyerDetail.email} />
+              <Row label="Điện thoại" value={selectedOrder.buyerDetail.phone} />
             </CardContent>
           </Card>
 
