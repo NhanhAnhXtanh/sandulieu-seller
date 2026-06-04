@@ -65,12 +65,18 @@ const FORMAT_DOT: Record<DataFormat, string> = {
   API: "bg-success",
 };
 
-type SortKey = "code" | "name" | "created" | "format" | "status";
+type SortKey = "code" | "name" | "created" | "format" | "status" | "rating";
 type SortDir = "asc" | "desc";
+type PeriodMode = "all" | "month" | "quarter" | "year";
 
 const parseDate = (d: string) => {
   const [dd, mm, yyyy] = d.split("/").map(Number);
   return new Date(yyyy, mm - 1, dd).getTime();
+};
+
+const dateParts = (d: string) => {
+  const [dd, mm, yyyy] = d.split("/").map(Number);
+  return { day: dd, month: mm, quarter: Math.ceil(mm / 3), year: yyyy };
 };
 
 const SellerSandboxList = () => {
