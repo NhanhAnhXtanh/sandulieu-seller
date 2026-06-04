@@ -475,8 +475,9 @@ const SellerOrderDetail = () => {
                     <span className="font-medium text-foreground">{linkedContractId}</span>
                   } />
                   <InfoRow label="Trạng thái hợp đồng" value={
-                    <Badge variant="outline">{order.contract.status}</Badge>
+                    <Badge variant="outline" className="bg-success/10 text-success border-success/40">Đã ký</Badge>
                   } />
+
                   <InfoRow label="Giá trị hợp đồng" value={
                     <span className="font-semibold text-[hsl(var(--gold))]">{fmtVND(order.contract.value)}</span>
                   } />
