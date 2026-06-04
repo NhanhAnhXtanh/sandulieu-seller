@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
-import { FileSignature, ArrowLeft, Building2, ShoppingCart, User, Info } from "lucide-react";
+import { FileSignature, ArrowLeft, Building2, ShoppingCart, User, Info, Paperclip, X } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   approvedOrders,
