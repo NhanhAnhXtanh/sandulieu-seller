@@ -235,6 +235,8 @@ const SellerSandboxDetail = () => {
   const sandbox = id ? sandboxData[id] : null;
 
   const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tháng" | "Năm">("Ngày");
+  const [statsFrom, setStatsFrom] = useState("");
+  const [statsTo, setStatsTo] = useState("");
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
