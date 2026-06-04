@@ -127,7 +127,14 @@ const SellerSandboxList = () => {
 
     if (fCode.trim()) list = list.filter((s) => s.code.toLowerCase().includes(fCode.toLowerCase()));
     if (fName.trim()) list = list.filter((s) => s.name.toLowerCase().includes(fName.toLowerCase()));
-    if (fCreated.trim()) list = list.filter((s) => s.created.includes(fCreated.trim()));
+    if (fDateFrom) {
+      const fromTs = new Date(fDateFrom).getTime();
+      list = list.filter((s) => parseDate(s.created) >= fromTs);
+    }
+    if (fDateTo) {
+      const toTs = new Date(fDateTo).getTime() + 24 * 3600 * 1000 - 1;
+      list = list.filter((s) => parseDate(s.created) <= toTs);
+    }
     if (fFormat !== "all") list = list.filter((s) => s.format === fFormat);
     if (fStatus !== "all") list = list.filter((s) => s.status === fStatus);
 
