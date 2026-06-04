@@ -52,6 +52,17 @@ const STATUS_PILL: Record<SandboxStatus, string> = {
   "Đã dừng": "bg-muted text-muted-foreground border-border",
 };
 
+const FORMAT_PILL: Record<DataFormat, string> = {
+  File: "bg-warning/15 text-warning border-warning/40",
+  DB: "bg-info/15 text-info border-info/30",
+  API: "bg-success/15 text-success border-success/30",
+};
+const FORMAT_DOT: Record<DataFormat, string> = {
+  File: "bg-warning",
+  DB: "bg-info",
+  API: "bg-success",
+};
+
 type SortKey = "code" | "name" | "created" | "format" | "status";
 type SortDir = "asc" | "desc";
 
