@@ -52,6 +52,17 @@ const STATUS_PILL: Record<SandboxStatus, string> = {
   "Đã dừng": "bg-muted text-muted-foreground border-border",
 };
 
+const FORMAT_PILL: Record<DataFormat, string> = {
+  File: "bg-warning/15 text-warning border-warning/40",
+  DB: "bg-info/15 text-info border-info/30",
+  API: "bg-success/15 text-success border-success/30",
+};
+const FORMAT_DOT: Record<DataFormat, string> = {
+  File: "bg-warning",
+  DB: "bg-info",
+  API: "bg-success",
+};
+
 type SortKey = "code" | "name" | "created" | "format" | "status";
 type SortDir = "asc" | "desc";
 
@@ -69,7 +80,8 @@ const SellerSandboxList = () => {
   // per-column filter & sort
   const [fCode, setFCode] = useState("");
   const [fName, setFName] = useState("");
-  const [fCreated, setFCreated] = useState("");
+  const [fDateFrom, setFDateFrom] = useState(""); // yyyy-mm-dd
+  const [fDateTo, setFDateTo] = useState("");
   const [fFormat, setFFormat] = useState<string>("all");
   const [fStatus, setFStatus] = useState<string>("all");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
@@ -115,7 +127,14 @@ const SellerSandboxList = () => {
 
     if (fCode.trim()) list = list.filter((s) => s.code.toLowerCase().includes(fCode.toLowerCase()));
     if (fName.trim()) list = list.filter((s) => s.name.toLowerCase().includes(fName.toLowerCase()));
-    if (fCreated.trim()) list = list.filter((s) => s.created.includes(fCreated.trim()));
+    if (fDateFrom) {
+      const fromTs = new Date(fDateFrom).getTime();
+      list = list.filter((s) => parseDate(s.created) >= fromTs);
+    }
+    if (fDateTo) {
+      const toTs = new Date(fDateTo).getTime() + 24 * 3600 * 1000 - 1;
+      list = list.filter((s) => parseDate(s.created) <= toTs);
+    }
     if (fFormat !== "all") list = list.filter((s) => s.format === fFormat);
     if (fStatus !== "all") list = list.filter((s) => s.status === fStatus);
 
@@ -129,7 +148,7 @@ const SellerSandboxList = () => {
       });
     }
     return list;
-  }, [sessions, activeKpi, fCode, fName, fCreated, fFormat, fStatus, sortKey, sortDir]);
+  }, [sessions, activeKpi, fCode, fName, fDateFrom, fDateTo, fFormat, fStatus, sortKey, sortDir]);
 
   const pg = usePagination(filteredSessions);
 
@@ -215,7 +234,13 @@ const SellerSandboxList = () => {
                 <TableHead />
                 <TableHead><Input value={fCode} onChange={(e) => setFCode(e.target.value)} placeholder="Lọc mã…" className="h-8" /></TableHead>
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
-                <TableHead><Input value={fCreated} onChange={(e) => setFCreated(e.target.value)} placeholder="dd/mm/yyyy" className="h-8" /></TableHead>
+                <TableHead>
+                  <div className="flex items-center gap-1">
+                    <Input type="date" value={fDateFrom} onChange={(e) => setFDateFrom(e.target.value)} className="h-8 px-2" />
+                    <span className="text-muted-foreground">—</span>
+                    <Input type="date" value={fDateTo} onChange={(e) => setFDateTo(e.target.value)} className="h-8 px-2" />
+                  </div>
+                </TableHead>
                 <TableHead>
                   <Select value={fFormat} onValueChange={setFFormat}>
                     <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
@@ -253,7 +278,12 @@ const SellerSandboxList = () => {
                   <TableCell className="font-medium">{s.code}</TableCell>
                   <TableCell>{s.name}</TableCell>
                   <TableCell>{s.created}</TableCell>
-                  <TableCell>{s.format}</TableCell>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${FORMAT_PILL[s.format]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${FORMAT_DOT[s.format]}`} />
+                      {s.format}
+                    </span>
+                  </TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />

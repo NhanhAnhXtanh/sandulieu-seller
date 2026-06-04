@@ -235,6 +235,8 @@ const SellerSandboxDetail = () => {
   const sandbox = id ? sandboxData[id] : null;
 
   const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tháng" | "Năm">("Ngày");
+  const [statsFrom, setStatsFrom] = useState("");
+  const [statsTo, setStatsTo] = useState("");
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
@@ -322,16 +324,11 @@ const SellerSandboxDetail = () => {
               <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
             </CardTitle>
             <div className="flex items-center gap-2">
-              <Label className="text-sm text-muted-foreground">Lọc theo</Label>
-              <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
-                <SelectTrigger className="w-32 h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Giờ">Giờ</SelectItem>
-                  <SelectItem value="Ngày">Ngày</SelectItem>
-                  <SelectItem value="Tháng">Tháng</SelectItem>
-                  <SelectItem value="Năm">Năm</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label className="text-sm text-muted-foreground">Từ ngày</Label>
+              <Input type="date" value={statsFrom} onChange={(e) => setStatsFrom(e.target.value)} className="h-9 w-auto px-2" />
+              <span className="text-muted-foreground">—</span>
+              <Label className="text-sm text-muted-foreground">đến</Label>
+              <Input type="date" value={statsTo} onChange={(e) => setStatsTo(e.target.value)} className="h-9 w-auto px-2" />
             </div>
           </div>
         </CardHeader>
