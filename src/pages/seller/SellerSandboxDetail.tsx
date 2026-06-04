@@ -70,6 +70,11 @@ const fileStatsByRange = {
     { name: "14h", views: 28, duration: 9 }, { name: "15h", views: 26, duration: 8 },
   ],
   Ngày: [
+    { name: "00h", views: 5, duration: 3 }, { name: "04h", views: 8, duration: 4 },
+    { name: "08h", views: 30, duration: 6 }, { name: "12h", views: 22, duration: 5 },
+    { name: "16h", views: 35, duration: 8 }, { name: "20h", views: 18, duration: 5 },
+  ],
+  Tuần: [
     { name: "T2", views: 60, duration: 6 }, { name: "T3", views: 92, duration: 7 },
     { name: "T4", views: 120, duration: 8 }, { name: "T5", views: 105, duration: 7 },
     { name: "T6", views: 160, duration: 9 }, { name: "T7", views: 140, duration: 8 },
