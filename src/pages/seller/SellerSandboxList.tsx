@@ -235,6 +235,11 @@ const SellerSandboxList = () => {
                   </button>
                 </TableHead>
                 <TableHead>
+                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
+                    Đánh giá <SortIcon k="rating" />
+                  </button>
+                </TableHead>
+                <TableHead>
                   <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
                     Trạng thái <SortIcon k="status" />
                   </button>
@@ -248,9 +253,43 @@ const SellerSandboxList = () => {
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
                 <TableHead>
                   <div className="flex items-center gap-1">
-                    <Input type="date" value={fDateFrom} onChange={(e) => setFDateFrom(e.target.value)} className="h-8 px-2" />
-                    <span className="text-muted-foreground">—</span>
-                    <Input type="date" value={fDateTo} onChange={(e) => setFDateTo(e.target.value)} className="h-8 px-2" />
+                    <Select value={fPeriodMode} onValueChange={(v) => setFPeriodMode(v as PeriodMode)}>
+                      <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tất cả</SelectItem>
+                        <SelectItem value="month">Theo tháng</SelectItem>
+                        <SelectItem value="quarter">Theo quý</SelectItem>
+                        <SelectItem value="year">Theo năm</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fPeriodMode === "month" && (
+                      <Select value={`${fPeriodMonth}-${fPeriodYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setFPeriodMonth(m); setFPeriodYear(y); }}>
+                        <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="max-h-72">
+                          {[2024, 2025, 2026].flatMap((y) => Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                            <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{String(m).padStart(2, "0")}/{y}</SelectItem>
+                          )))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {fPeriodMode === "quarter" && (
+                      <Select value={`${fPeriodQuarter}-${fPeriodYear}`} onValueChange={(v) => { const [q, y] = v.split("-").map(Number); setFPeriodQuarter(q); setFPeriodYear(y); }}>
+                        <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[2024, 2025, 2026].flatMap((y) => [1, 2, 3, 4].map((q) => (
+                            <SelectItem key={`${q}-${y}`} value={`${q}-${y}`}>Q{q}/{y}</SelectItem>
+                          )))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {fPeriodMode === "year" && (
+                      <Select value={String(fPeriodYear)} onValueChange={(v) => setFPeriodYear(Number(v))}>
+                        <SelectTrigger className="h-8 w-[90px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[2024, 2025, 2026].map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    )}
                   </div>
                 </TableHead>
                 <TableHead>
@@ -264,6 +303,7 @@ const SellerSandboxList = () => {
                     </SelectContent>
                   </Select>
                 </TableHead>
+                <TableHead />
                 <TableHead>
                   <Select value={fStatus} onValueChange={setFStatus}>
                     <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
