@@ -234,7 +234,13 @@ const SellerSandboxList = () => {
                 <TableHead />
                 <TableHead><Input value={fCode} onChange={(e) => setFCode(e.target.value)} placeholder="Lọc mã…" className="h-8" /></TableHead>
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
-                <TableHead><Input value={fCreated} onChange={(e) => setFCreated(e.target.value)} placeholder="dd/mm/yyyy" className="h-8" /></TableHead>
+                <TableHead>
+                  <div className="flex items-center gap-1">
+                    <Input type="date" value={fDateFrom} onChange={(e) => setFDateFrom(e.target.value)} className="h-8 px-2" />
+                    <span className="text-muted-foreground">—</span>
+                    <Input type="date" value={fDateTo} onChange={(e) => setFDateTo(e.target.value)} className="h-8 px-2" />
+                  </div>
+                </TableHead>
                 <TableHead>
                   <Select value={fFormat} onValueChange={setFFormat}>
                     <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
