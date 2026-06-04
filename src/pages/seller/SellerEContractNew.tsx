@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
-import { FileSignature, ArrowLeft, Building2, ShoppingCart, User, Info } from "lucide-react";
+import { FileSignature, ArrowLeft, Building2, ShoppingCart, User, Info, Paperclip, X } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   approvedOrders,
@@ -51,6 +51,13 @@ const SellerEContractNew = () => {
   const [termType, setTermType] = useState<ContractTerm>("fixed");
   const [effectiveFrom, setEffectiveFrom] = useState<string>("");
   const [effectiveTo, setEffectiveTo] = useState<string>("");
+  const [attachments, setAttachments] = useState<File[]>([]);
+
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) setAttachments(prev => [...prev, ...Array.from(e.target.files!)]);
+    e.target.value = "";
+  };
+  const removeFile = (idx: number) => setAttachments(prev => prev.filter((_, i) => i !== idx));
 
   // Nếu đơn vào từ URL đã có hợp đồng → chuyển hướng sang HĐ đó.
   useEffect(() => {
@@ -104,10 +111,15 @@ const SellerEContractNew = () => {
       return;
     }
 
-    const contractId = createContractForOrder(selectedOrder.id);
+    const contractId = createContractForOrder(selectedOrder.id, {
+      termType,
+      effectiveFrom: termType === "fixed" ? effectiveFrom : undefined,
+      effectiveTo: termType === "fixed" ? effectiveTo : undefined,
+      attachments: attachments.map(f => ({ name: f.name, size: f.size, type: f.type })),
+    });
     toast({
-      title: "Đã lập hợp đồng (Nháp)",
-      description: `Hợp đồng ${contractId} đã được tạo từ đơn ${selectedOrder.id}.`,
+      title: "Đã lập hợp đồng (Có hiệu lực)",
+      description: `Hợp đồng ${contractId} (${termType === "fixed" ? "Có thời hạn" : "Không thời hạn"}) đã được tạo từ đơn ${selectedOrder.id}.`,
     });
     navigate(
       `/seller/e-contracts/${contractId}?from=order&orderId=${selectedOrder.id}`,
@@ -223,12 +235,11 @@ const SellerEContractNew = () => {
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <Row label="Tên đơn vị" value={selectedOrder.buyer} />
-              <Row label="Mã đơn hàng" value={selectedOrder.id} />
-              <Row label="Mã yêu cầu KT" value={selectedOrder.registrationCode} />
-              <p className="text-xs text-muted-foreground pt-2">
-                Thông tin chi tiết của Bên mua (MST, địa chỉ, đại diện…) sẽ được lấy từ hồ sơ
-                khách hàng và prefill vào hợp đồng sau khi tạo.
-              </p>
+              <Row label="Mã số thuế" value={selectedOrder.buyerDetail.taxCode} />
+              <Row label="Địa chỉ" value={selectedOrder.buyerDetail.address} />
+              <Row label="Người đại diện" value={selectedOrder.buyerDetail.representative} />
+              <Row label="Email" value={selectedOrder.buyerDetail.email} />
+              <Row label="Điện thoại" value={selectedOrder.buyerDetail.phone} />
             </CardContent>
           </Card>
 
@@ -294,6 +305,37 @@ const SellerEContractNew = () => {
                 </div>
               </div>
             )}
+
+            <div>
+              <Label className="text-sm flex items-center gap-1">
+                <Paperclip className="w-3.5 h-3.5" /> File đính kèm
+              </Label>
+              <Input
+                type="file"
+                multiple
+                onChange={handleFiles}
+                className="mt-1 cursor-pointer"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Đính kèm các file liên quan tới hợp đồng (PDF, DOCX, hình ảnh…). Có thể chọn nhiều file.
+              </p>
+              {attachments.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {attachments.map((f, i) => (
+                    <li key={i} className="flex items-center justify-between text-sm rounded border px-2 py-1 bg-muted/30">
+                      <span className="truncate flex items-center gap-2">
+                        <Paperclip className="w-3.5 h-3.5 text-muted-foreground" />
+                        {f.name}
+                        <span className="text-xs text-muted-foreground">({Math.round(f.size / 1024)} KB)</span>
+                      </span>
+                      <button type="button" onClick={() => removeFile(i)} className="text-muted-foreground hover:text-destructive">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </CardContent>
         </Card>
       )}

@@ -8,7 +8,7 @@ import {
   Star, CheckCircle, Database, Trash2, Send, Pencil, EyeOff,
   RotateCcw, Inbox, ThumbsUp, Ban, XCircle, CreditCard, Undo2, HardDrive,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -63,6 +63,7 @@ const reviews = [
 
 const SellerApiProductDetail = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { id } = useParams();
   const [status, setStatus] = useState<ProductStatus>("Đang bán");
   const [customerView, setCustomerView] = useState(false);
@@ -142,9 +143,15 @@ const SellerApiProductDetail = () => {
 
   return (
     <div className="space-y-6">
-      <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
-      </Link>
+      {searchParams.get("from") === "order" ? (
+        <button onClick={() => navigate(`/seller/orders/${searchParams.get("orderId")}`)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Quay lại Chi tiết đơn hàng
+        </button>
+      ) : (
+        <Link to="/seller/products" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Quay lại Sản phẩm của tôi
+        </Link>
+      )}
 
       {customerView && (
         <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 flex items-center justify-between">

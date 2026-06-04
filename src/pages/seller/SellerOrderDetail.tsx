@@ -247,9 +247,6 @@ const SellerOrderDetail = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold text-foreground">{order.id}</h1>
               <Badge className={meta.className}>{meta.label}</Badge>
-              <Badge className={paymentMeta.className} title="Trạng thái thanh toán (tương ứng trạng thái tiền trong Ví & Thanh toán)">
-                <CreditCard className="w-3 h-3 mr-1" />{paymentMeta.label}
-              </Badge>
             </div>
             <p className="text-base text-muted-foreground mt-1">
               Tạo lúc {order.createdAt} · {order.orderType} · Đăng ký gốc {order.registrationCode}
@@ -370,9 +367,6 @@ const SellerOrderDetail = () => {
                 <span className="font-semibold text-foreground">{fmtVND(order.payment.amount)}</span>
               } />
               <InfoRow label="Phương thức thanh toán" value={order.payment.method} />
-              <InfoRow label="Trạng thái thanh toán" value={
-                <Badge className={paymentMeta.className}>{paymentMeta.label}</Badge>
-              } />
               <InfoRow label="Chính sách hoàn tiền" value={
                 order.product.refundPolicy.allowed ? (
                   <span className="text-sm">
@@ -405,7 +399,7 @@ const SellerOrderDetail = () => {
               <CardTitle className="text-lg flex items-center gap-2">
                 <Package className="w-5 h-5 text-primary" />Thông tin sản phẩm / dữ liệu
               </CardTitle>
-              <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${order.product.code}`)}>
+              <Button variant="outline" size="sm" onClick={() => navigate(`/seller/products/${order.product.code}?from=order&orderId=${order.id}`)}>
                 <Eye className="w-4 h-4 mr-2" />Xem chi tiết sản phẩm
               </Button>
             </CardHeader>
