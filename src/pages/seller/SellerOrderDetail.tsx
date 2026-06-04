@@ -247,9 +247,6 @@ const SellerOrderDetail = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold text-foreground">{order.id}</h1>
               <Badge className={meta.className}>{meta.label}</Badge>
-              <Badge className={paymentMeta.className} title="Trạng thái thanh toán (tương ứng trạng thái tiền trong Ví & Thanh toán)">
-                <CreditCard className="w-3 h-3 mr-1" />{paymentMeta.label}
-              </Badge>
             </div>
             <p className="text-base text-muted-foreground mt-1">
               Tạo lúc {order.createdAt} · {order.orderType} · Đăng ký gốc {order.registrationCode}
