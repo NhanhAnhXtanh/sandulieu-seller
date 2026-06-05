@@ -270,7 +270,20 @@ const SellerSandboxDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
 
-  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng" | "Năm">("Ngày");
+  type StatsMode = "day" | "week" | "month" | "year" | "custom";
+  const [statsMode, setStatsMode] = useState<StatsMode>("day");
+  const now = new Date();
+  const [statsDate, setStatsDate] = useState<string>(now.toISOString().slice(0, 10));
+  const [statsWeek, setStatsWeek] = useState<string>("1");
+  const [statsMonth, setStatsMonth] = useState<number>(now.getMonth() + 1);
+  const [statsYear, setStatsYear] = useState<number>(now.getFullYear());
+  const [statsFrom, setStatsFrom] = useState<string>("");
+  const [statsTo, setStatsTo] = useState<string>("");
+  const statsRange: "Ngày" | "Tuần" | "Tháng" | "Năm" =
+    statsMode === "week" ? "Tuần"
+    : statsMode === "month" ? "Tháng"
+    : statsMode === "year" ? "Năm"
+    : "Ngày";
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
