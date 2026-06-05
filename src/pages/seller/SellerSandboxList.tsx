@@ -225,23 +225,23 @@ const SellerSandboxList = () => {
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("created")} className="inline-flex items-center gap-1 font-medium">
-                    Ngày bắt đầu <SortIcon k="created" />
-                  </button>
-                </TableHead>
-                <TableHead>
                   <button type="button" onClick={() => toggleSort("format")} className="inline-flex items-center gap-1 font-medium">
                     Hình thức khai thác <SortIcon k="format" />
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
-                    Đánh giá <SortIcon k="rating" />
+                  <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
+                    Trạng thái <SortIcon k="status" />
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
-                    Trạng thái <SortIcon k="status" />
+                  <button type="button" onClick={() => toggleSort("created")} className="inline-flex items-center gap-1 font-medium">
+                    Ngày bắt đầu <SortIcon k="created" />
+                  </button>
+                </TableHead>
+                <TableHead>
+                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
+                    Đánh giá <SortIcon k="rating" />
                   </button>
                 </TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
