@@ -387,11 +387,7 @@ const SellerSandboxDetail = () => {
               <span className="text-xs text-white/60">/5 · {reviews.length} đánh giá</span>
             </div>
           </div>
-          <div className="mt-3 p-4 bg-white/10 rounded-lg">
-            <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
-            <p className="text-sm text-white/90">{sandbox.description}</p>
-          </div>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div className="flex items-center gap-2 text-white/80">
               <Clock className="w-4 h-4 text-white/60" />
               <span className="text-white/60">Ngày đăng ký:</span>
@@ -401,11 +397,6 @@ const SellerSandboxDetail = () => {
               <Clock className="w-4 h-4 text-white/60" />
               <span className="text-white/60">Ngày bắt đầu:</span>
               <span className="font-medium text-white">{sandbox.startTime}</span>
-            </div>
-            <div className="flex items-center gap-2 text-white/80">
-              <Clock className="w-4 h-4 text-white/60" />
-              <span className="text-white/60">Thời gian hoạt động:</span>
-              <span className="font-medium text-white">{sandbox.activeTime}</span>
             </div>
           </div>
         </CardContent>
