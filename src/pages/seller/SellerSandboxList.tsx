@@ -329,13 +329,19 @@ const SellerSandboxList = () => {
                   <TableCell>{(pg.page - 1) * pg.pageSize + idx + 1}</TableCell>
                   <TableCell className="font-medium">{s.code}</TableCell>
                   <TableCell>{s.name}</TableCell>
-                  <TableCell>{s.created}</TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${FORMAT_PILL[s.format]}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${FORMAT_DOT[s.format]}`} />
                       {s.format}
                     </span>
                   </TableCell>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />
+                      {s.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>{s.created}</TableCell>
                   <TableCell>
                     {s.reviewCount > 0 ? (
                       <span className="inline-flex items-center gap-1 text-sm">
@@ -346,12 +352,6 @@ const SellerSandboxList = () => {
                     ) : (
                       <span className="text-xs text-muted-foreground">Chưa có</span>
                     )}
-                  </TableCell>
-                  <TableCell>
-                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />
-                      {s.status}
-                    </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
