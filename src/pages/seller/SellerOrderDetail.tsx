@@ -154,7 +154,10 @@ const SellerOrderDetail = () => {
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
   // Subscribe để re-render khi store thay đổi (vd. quay lại từ trang chi tiết HĐ vừa tạo).
   const [, forceTick] = useState(0);
-  useEffect(() => subscribeContractDrafts(() => forceTick(x => x + 1)), []);
+  useEffect(() => {
+    const unsub = subscribeContractDrafts(() => forceTick(x => x + 1));
+    return () => { unsub; };
+  }, []);
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
   const backState = { from: `/seller/orders/${order.id}` };
