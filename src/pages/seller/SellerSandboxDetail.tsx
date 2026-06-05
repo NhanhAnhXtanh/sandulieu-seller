@@ -68,49 +68,37 @@ const invalidFieldsByCode: Record<string, Set<string>> = {
 };
 
 
-// ----- File chart data: số lần xem + thời gian xem trung bình (phút) -----
+// ----- File chart data: số lần xem -----
 const fileStatsByRange = {
-  Giờ: [
-    { name: "08h", views: 12, duration: 4 }, { name: "09h", views: 18, duration: 6 },
-    { name: "10h", views: 24, duration: 8 }, { name: "11h", views: 20, duration: 7 },
-    { name: "12h", views: 9, duration: 3 }, { name: "13h", views: 22, duration: 6 },
-    { name: "14h", views: 28, duration: 9 }, { name: "15h", views: 26, duration: 8 },
-  ],
   Ngày: [
-    { name: "00h", views: 5, duration: 3 }, { name: "04h", views: 8, duration: 4 },
-    { name: "08h", views: 30, duration: 6 }, { name: "12h", views: 22, duration: 5 },
-    { name: "16h", views: 35, duration: 8 }, { name: "20h", views: 18, duration: 5 },
+    { name: "00h", views: 5 }, { name: "03h", views: 8 }, { name: "06h", views: 14 },
+    { name: "09h", views: 30 }, { name: "12h", views: 22 }, { name: "15h", views: 35 },
+    { name: "18h", views: 26 }, { name: "21h", views: 18 },
   ],
   Tuần: [
-    { name: "T2", views: 60, duration: 6 }, { name: "T3", views: 92, duration: 7 },
-    { name: "T4", views: 120, duration: 8 }, { name: "T5", views: 105, duration: 7 },
-    { name: "T6", views: 160, duration: 9 }, { name: "T7", views: 140, duration: 8 },
-    { name: "CN", views: 148, duration: 8 },
+    { name: "T2", views: 60 }, { name: "T3", views: 92 }, { name: "T4", views: 120 },
+    { name: "T5", views: 105 }, { name: "T6", views: 160 }, { name: "T7", views: 140 },
+    { name: "CN", views: 148 },
   ],
   Tháng: [
-    { name: "Ngày 1", views: 280, duration: 7 }, { name: "Ngày 7", views: 340, duration: 7 },
-    { name: "Ngày 14", views: 420, duration: 8 }, { name: "Ngày 21", views: 460, duration: 8 },
-    { name: "Ngày 28", views: 540, duration: 9 },
+    { name: "Tuần 1", views: 320 }, { name: "Tuần 2", views: 410 },
+    { name: "Tuần 3", views: 460 }, { name: "Tuần 4", views: 540 },
   ],
   Năm: [
-    { name: "T1", views: 1200, duration: 7 }, { name: "T2", views: 1450, duration: 7 },
-    { name: "T3", views: 1820, duration: 8 }, { name: "T4", views: 2100, duration: 8 },
-    { name: "T5", views: 2480, duration: 9 }, { name: "T6", views: 2210, duration: 8 },
+    { name: "T1", views: 1200 }, { name: "T2", views: 1450 }, { name: "T3", views: 1820 },
+    { name: "T4", views: 2100 }, { name: "T5", views: 2480 }, { name: "T6", views: 2210 },
+    { name: "T7", views: 2340 }, { name: "T8", views: 2120 }, { name: "T9", views: 1980 },
+    { name: "T10", views: 2260 }, { name: "T11", views: 2410 }, { name: "T12", views: 2550 },
   ],
 };
 
 // ----- Stacked column data cho DB / API: theo mã trạng thái trả về -----
 const stackedStatsByRange = {
-  Giờ: [
-    { name: "08h", s2xx: 18, s4xx: 4, s5xx: 2 }, { name: "09h", s2xx: 30, s4xx: 6, s5xx: 2 },
-    { name: "10h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "11h", s2xx: 34, s4xx: 5, s5xx: 2 },
-    { name: "12h", s2xx: 14, s4xx: 3, s5xx: 1 }, { name: "13h", s2xx: 36, s4xx: 7, s5xx: 2 },
-    { name: "14h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "15h", s2xx: 46, s4xx: 9, s5xx: 3 },
-  ],
   Ngày: [
-    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "04h", s2xx: 12, s4xx: 3, s5xx: 1 },
-    { name: "08h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 },
-    { name: "16h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "20h", s2xx: 22, s4xx: 5, s5xx: 2 },
+    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "03h", s2xx: 12, s4xx: 3, s5xx: 1 },
+    { name: "06h", s2xx: 24, s4xx: 5, s5xx: 2 }, { name: "09h", s2xx: 42, s4xx: 8, s5xx: 2 },
+    { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 }, { name: "15h", s2xx: 50, s4xx: 9, s5xx: 3 },
+    { name: "18h", s2xx: 38, s4xx: 7, s5xx: 2 }, { name: "21h", s2xx: 22, s4xx: 5, s5xx: 2 },
   ],
   Tuần: [
     { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
@@ -119,14 +107,16 @@ const stackedStatsByRange = {
     { name: "CN", s2xx: 240, s4xx: 40, s5xx: 15 },
   ],
   Tháng: [
-    { name: "Ngày 1", s2xx: 220, s4xx: 45, s5xx: 15 }, { name: "Ngày 7", s2xx: 280, s4xx: 50, s5xx: 10 },
-    { name: "Ngày 14", s2xx: 340, s4xx: 60, s5xx: 20 }, { name: "Ngày 21", s2xx: 380, s4xx: 65, s5xx: 15 },
-    { name: "Ngày 28", s2xx: 450, s4xx: 70, s5xx: 20 },
+    { name: "Tuần 1", s2xx: 1100, s4xx: 180, s5xx: 50 }, { name: "Tuần 2", s2xx: 1380, s4xx: 220, s5xx: 60 },
+    { name: "Tuần 3", s2xx: 1560, s4xx: 240, s5xx: 65 }, { name: "Tuần 4", s2xx: 1820, s4xx: 270, s5xx: 70 },
   ],
   Năm: [
     { name: "T1", s2xx: 1000, s4xx: 150, s5xx: 50 }, { name: "T2", s2xx: 1200, s4xx: 180, s5xx: 70 },
     { name: "T3", s2xx: 1500, s4xx: 250, s5xx: 70 }, { name: "T4", s2xx: 1700, s4xx: 300, s5xx: 100 },
     { name: "T5", s2xx: 2050, s4xx: 350, s5xx: 80 }, { name: "T6", s2xx: 1850, s4xx: 290, s5xx: 70 },
+    { name: "T7", s2xx: 1980, s4xx: 310, s5xx: 75 }, { name: "T8", s2xx: 1880, s4xx: 295, s5xx: 70 },
+    { name: "T9", s2xx: 1760, s4xx: 270, s5xx: 65 }, { name: "T10", s2xx: 2050, s4xx: 330, s5xx: 80 },
+    { name: "T11", s2xx: 2180, s4xx: 350, s5xx: 85 }, { name: "T12", s2xx: 2350, s4xx: 380, s5xx: 90 },
   ],
 };
 
