@@ -411,16 +411,56 @@ const SellerSandboxDetail = () => {
               <BarChart3 className="w-4 h-4" /> Thống kê tương tác
               <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
             </CardTitle>
-            <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
-              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Giờ">Theo giờ</SelectItem>
-                <SelectItem value="Ngày">Theo ngày</SelectItem>
-                <SelectItem value="Tuần">Theo tuần</SelectItem>
-                <SelectItem value="Tháng">Theo tháng</SelectItem>
-                <SelectItem value="Năm">Theo năm</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Select value={statsMode} onValueChange={(v) => setStatsMode(v as StatsMode)}>
+                <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">Theo ngày</SelectItem>
+                  <SelectItem value="week">Theo tuần</SelectItem>
+                  <SelectItem value="month">Theo tháng</SelectItem>
+                  <SelectItem value="year">Theo năm</SelectItem>
+                  <SelectItem value="custom">Tuỳ chọn</SelectItem>
+                </SelectContent>
+              </Select>
+              {statsMode === "day" && (
+                <Input type="date" value={statsDate} onChange={(e) => setStatsDate(e.target.value)} className="h-9 w-[150px]" />
+              )}
+              {statsMode === "week" && (
+                <Select value={`${statsWeek}-${statsMonth}-${statsYear}`} onValueChange={(v) => { const [w, m, y] = v.split("-").map(Number); setStatsWeek(String(w)); setStatsMonth(m); setStatsYear(y); }}>
+                  <SelectTrigger className="h-9 w-[170px]"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[1, 2, 3, 4].map((w) => (
+                      <SelectItem key={w} value={`${w}-${statsMonth}-${statsYear}`}>Tuần {w} · {String(statsMonth).padStart(2, "0")}/{statsYear}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "month" && (
+                <Select value={`${statsMonth}-${statsYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setStatsMonth(m); setStatsYear(y); }}>
+                  <SelectTrigger className="h-9 w-[130px]"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[2024, 2025, 2026].flatMap((y) => Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                      <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{String(m).padStart(2, "0")}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "year" && (
+                <Select value={String(statsYear)} onValueChange={(v) => setStatsYear(Number(v))}>
+                  <SelectTrigger className="h-9 w-[100px]"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2024, 2025, 2026].map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "custom" && (
+                <div className="flex items-center gap-1">
+                  <Input type="date" value={statsFrom} onChange={(e) => setStatsFrom(e.target.value)} className="h-9 w-[140px]" />
+                  <span className="text-muted-foreground text-sm">–</span>
+                  <Input type="date" value={statsTo} onChange={(e) => setStatsTo(e.target.value)} className="h-9 w-[140px]" />
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -470,8 +510,27 @@ const SellerSandboxDetail = () => {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis fontSize={12} />
-                  <RechartsTooltip />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <RechartsTooltip
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload?.length) return null;
+                      const total = payload.reduce((s: number, p: any) => s + (p.value || 0), 0);
+                      return (
+                        <div className="bg-background border rounded-md p-2 shadow-md text-xs space-y-0.5 min-w-[160px]">
+                          <p className="font-semibold mb-1">{label}</p>
+                          {payload.map((p: any) => (
+                            <p key={p.dataKey} className="flex items-center justify-between gap-3">
+                              <span style={{ color: p.color }}>{p.name}</span>
+                              <span className="font-mono">{(p.value || 0).toLocaleString()}</span>
+                            </p>
+                          ))}
+                          <p className="flex items-center justify-between gap-3 pt-1 mt-1 border-t font-semibold">
+                            <span>Tổng {sandbox.format === "DB" ? "query" : "request"}</span>
+                            <span className="font-mono">{total.toLocaleString()}</span>
+                          </p>
+                        </div>
+                      );
+                    }}
+                  />
                   <Bar dataKey="s2xx" stackId="a" fill="hsl(var(--success))" name="2xx" />
                   <Bar dataKey="s4xx" stackId="a" fill="hsl(var(--warning))" name="4xx" />
                   <Bar dataKey="s5xx" stackId="a" fill="hsl(var(--destructive))" name="5xx" />
