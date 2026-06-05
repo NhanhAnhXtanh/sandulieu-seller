@@ -778,7 +778,7 @@ const SellerSandboxDetail = () => {
                   <TableRow key={i}>
                     <TableCell>{i + 1}</TableCell>
                     <TableCell>{r.time}</TableCell>
-                    <TableCell>{formatDuration(r.durationSec)}</TableCell>
+                    
                   </TableRow>
                 ))}
               </TableBody>
