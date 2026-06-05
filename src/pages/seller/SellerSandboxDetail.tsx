@@ -46,6 +46,7 @@ interface SandboxDetail {
   description: string;
   format: DataFormat;
   datasets: string[];
+  regDate: string;     // ngày đăng ký
   startTime: string;
   activeTime: string;
   usedGB: number;
@@ -54,12 +55,18 @@ interface SandboxDetail {
 }
 
 const sandboxData: Record<string, SandboxDetail> = {
-  SBX00001: { code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", format: "API", datasets: ["DV-DN-042"], startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h", usedGB: 22.5, totalGB: 50, queries: 4280 },
-  SBX00002: { code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp", description: "Tải file dữ liệu doanh nghiệp toàn quốc", format: "File", datasets: ["DV-DN-042"], startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h", usedGB: 85, totalGB: 100, queries: 1520 },
-  SBX00003: { code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai", description: "Tra cứu thông tin thửa đất theo toạ độ", format: "API", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 200, queries: 0 },
-  SBX00004: { code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", format: "File", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 80, queries: 0 },
-  SBX00005: { code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục", description: "Khai thác dữ liệu giáo dục công lập", format: "DB", datasets: ["DV-DN-042"], startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h", usedGB: 3, totalGB: 30, queries: 860 },
+  SBX00001: { code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", format: "API", datasets: ["DV-DN-042"], regDate: "12/05/2026 10:00", startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h", usedGB: 22.5, totalGB: 50, queries: 4280 },
+  SBX00002: { code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp", description: "Tải file dữ liệu doanh nghiệp toàn quốc", format: "File", datasets: ["DV-DN-042"], regDate: "08/05/2026 09:15", startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h", usedGB: 85, totalGB: 100, queries: 1520 },
+  SBX00003: { code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai", description: "Tra cứu thông tin thửa đất theo toạ độ", format: "API", datasets: ["DV-TCKT-001"], regDate: "03/05/2026 16:40", startTime: "—", activeTime: "—", usedGB: 0, totalGB: 200, queries: 0 },
+  SBX00004: { code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", format: "File", datasets: ["DV-TCKT-001"], regDate: "26/04/2026 14:20", startTime: "—", activeTime: "—", usedGB: 0, totalGB: 80, queries: 0 },
+  SBX00005: { code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục", description: "Khai thác dữ liệu giáo dục công lập", format: "DB", datasets: ["DV-DN-042"], regDate: "15/04/2026 11:00", startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h", usedGB: 3, totalGB: 30, queries: 860 },
 };
+
+// Các trường bị thiếu/không hợp lệ cho sandbox bị từ chối
+const invalidFieldsByCode: Record<string, Set<string>> = {
+  SBX00004: new Set(["fileDictionary", "exploitRestrictions", "securityChecklist"]),
+};
+
 
 // ----- File chart data: số lần xem + thời gian xem trung bình (phút) -----
 const fileStatsByRange = {
