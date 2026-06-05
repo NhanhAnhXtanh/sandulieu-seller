@@ -27,6 +27,7 @@ import {
   BarChart, Bar, ComposedChart, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend,
 } from "recharts";
+import { toast } from "sonner";
 
 type SandboxStatus = "Đang hoạt động" | "Sắp hết hạn" | "Chờ kiểm duyệt" | "Từ chối" | "Đã dừng";
 type DataFormat = "API" | "File" | "DB";
@@ -355,8 +356,15 @@ const SellerSandboxDetail = () => {
     <a
       href={`/files/${encodeURIComponent(name)}`}
       download={name}
-      onClick={(e) => e.stopPropagation()}
-      className="inline-flex items-center gap-1 text-info hover:underline"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = toast.loading(`Đang tải file "${name}"…`, { description: "Vui lòng đợi trong giây lát" });
+        setTimeout(() => {
+          toast.success(`Đã tải xong "${name}"`, { id, description: "File đã được lưu vào thiết bị của bạn" });
+        }, 1500);
+      }}
+      className="inline-flex items-center gap-1 text-info hover:underline cursor-pointer"
       title={`Tải về ${name}`}
     >
       <FileTextIcon className="w-4 h-4" /> {name}
