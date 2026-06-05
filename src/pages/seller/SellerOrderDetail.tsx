@@ -223,7 +223,7 @@ const SellerOrderDetail = () => {
         return (
           <Button
             variant="outline"
-            onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+            onClick={() => goNewContract()}
           >
             <FileSignature className="w-4 h-4 mr-2" />Lập hợp đồng để chờ thanh toán
           </Button>
@@ -465,14 +465,14 @@ const SellerOrderDetail = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                  onClick={() => goContractDetail()}
                 >
                   <ExternalLink className="w-4 h-4 mr-2" />Xem hợp đồng điện tử
                 </Button>
               ) : (
                 <Button
                   size="sm"
-                  onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+                  onClick={() => goNewContract()}
                 >
                   <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
                 </Button>
@@ -520,8 +520,8 @@ const SellerOrderDetail = () => {
                     className="text-primary underline underline-offset-2"
                     onClick={() =>
                       hasContract
-                        ? navigate(`/seller/e-contracts/${linkedContractId}`)
-                        : navigate(`/seller/e-contracts/new?orderId=${order.id}`)
+                        ? goContractDetail()
+                        : goNewContract()
                     }
                   >
                     Hợp đồng điện tử
@@ -545,7 +545,7 @@ const SellerOrderDetail = () => {
                 <Row k="Hợp đồng" v={
                   <button
                     className="text-primary hover:underline inline-flex items-center gap-1"
-                    onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                    onClick={() => goContractDetail()}
                   >
                     {linkedContractId}<ExternalLink className="w-3 h-3" />
                   </button>
