@@ -541,6 +541,160 @@ const SellerSandboxDetail = () => {
         </CardContent>
       </Card>
 
+      {/* Thông tin hoạt động - layout giống "Thông tin sản phẩm" */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <ClipboardList className="w-5 h-5" /> Thông tin hoạt động
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {isRejected && (
+            <div className="p-3 rounded-md border border-destructive/40 bg-destructive/5 text-sm text-destructive">
+              Đơn đăng ký sandbox bị từ chối. Những trường được đánh dấu đỏ phía dưới là thiếu hoặc không hợp lệ — vui lòng bổ sung trước khi gửi lại.
+            </div>
+          )}
+
+          {(() => {
+            const Field = ({ label, value, fk, full }: { label: string; value: React.ReactNode; fk?: string; full?: boolean }) => {
+              const invalid = !!fk && isRejected && invalidSet.has(fk);
+              const isEmpty = value === null || value === undefined || value === "";
+              return (
+                <div className={`${full ? "col-span-2 md:col-span-4" : ""} ${invalid ? "p-2 -m-2 rounded bg-destructive/5" : ""}`}>
+                  <p className={`text-xs mb-1 ${invalid ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                    {label}{invalid && " *"}
+                  </p>
+                  <div className={`text-sm font-medium ${invalid ? "text-destructive" : ""}`}>
+                    {invalid && isEmpty ? <span className="italic font-normal">Thiếu / không hợp lệ</span>
+                      : isEmpty ? <span className="text-muted-foreground italic font-normal">—</span>
+                      : value}
+                  </div>
+                </div>
+              );
+            };
+            return (
+              <>
+                {/* Section 1: General info */}
+                <section>
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <FileTextIcon className="w-4 h-4 text-info" /> 1. Thông tin chung
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Mã sandbox" value={reg.code} fk="code" />
+                    <Field label="Tên sandbox" value={reg.name} fk="name" />
+                    <Field label="Tên tiếng Anh" value={reg.nameEn} fk="nameEn" />
+                    <Field label="Phiên bản" value={reg.version} fk="version" />
+                    <Field label="Lĩnh vực chính" value={reg.mainField} fk="mainField" />
+                    <Field label="Danh mục con" value={reg.subCategory} fk="subCategory" />
+                    <Field label="Đăng ký nguồn Dataset" value={<FileLink name={reg.datasetFileName} />} fk="datasetFile" />
+                    <Field label="Giấy phép đăng ký" value={<FileLink name={reg.licenseFileName} />} fk="licenseFile" />
+                    <Field full label="Mô tả (card catalog)" value={reg.description} fk="description" />
+                    <Field full label="Tổng quan" value={reg.summary} fk="summary" />
+                    <Field full label="Nội dung sandbox phục vụ" value={reg.servingContent} fk="servingContent" />
+                    <Field full label="Tag & từ khoá" fk="tags" value={reg.tags.length ? (
+                      <div className="flex flex-wrap gap-1">
+                        {reg.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
+                      </div>
+                    ) : ""} />
+                    <Field full label="Ảnh minh hoạ" fk="images" value={reg.images.length ? (
+                      <ul className="list-disc pl-5 space-y-0.5 font-normal">
+                        {reg.images.map((img, i) => <li key={i}>{img.name}</li>)}
+                      </ul>
+                    ) : ""} />
+                  </div>
+                </section>
+
+                {/* Section 2: Exploitation */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-info" /> 2. Thông tin khai thác
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Định dạng dữ liệu" value={reg.dataFormat} fk="dataFormat" />
+                    <Field label="Hình thức khai thác" value={reg.exploitMethod} fk="exploitMethod" />
+                    {reg.dataFormat === "File" && (
+                      <>
+                        <Field label="Dữ liệu đính kèm" value={<FileLink name={reg.fileAttachmentName} />} fk="fileAttachment" />
+                        <Field label="Data Dictionary" fk="fileDictionary" value={invalidSet.has("fileDictionary") ? "" : <FileLink name={reg.fileDictionaryName} />} />
+                      </>
+                    )}
+                    {reg.dataFormat === "Database" && (
+                      <>
+                        <Field full label="Database demo" value={<span className="break-all">{reg.dbDemoLink}</span>} fk="dbDemoLink" />
+                        <Field label="Data Dictionary" value={<FileLink name={reg.dbDictionaryName} />} fk="dbDictionary" />
+                      </>
+                    )}
+                    {reg.dataFormat === "API" && (
+                      <>
+                        <Field label="Kiểu API" value={reg.apiType} fk="apiType" />
+                        <Field label="Cơ chế xác thực" value={reg.apiAuth} fk="apiAuth" />
+                        <Field label="Định dạng response" value={reg.apiResponseFormat} fk="apiResponseFormat" />
+                        <Field label="Tài liệu API sandbox" value={<FileLink name={reg.apiDocName} />} fk="apiDoc" />
+                        <Field full label="Base URL" value={<span className="break-all">{reg.apiBaseUrl}</span>} fk="apiBaseUrl" />
+                        <Field full label="Schema response mẫu" fk="apiResponseSchema" value={
+                          <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap font-normal">{reg.apiResponseSchema}</pre>
+                        } />
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Section 3: Policy */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4 text-info" /> 3. Chính sách khai thác
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Tổng số phiên" value={`${reg.totalSessions} phiên`} fk="totalSessions" />
+                    <Field label="Số phiên đồng thời" value={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
+                    {reg.dataFormat === "File" && (
+                      <Field label="Giới hạn ngày xem thử" value={`${reg.trialDays} ngày`} fk="trialDays" />
+                    )}
+                    {reg.dataFormat === "Database" && (
+                      <>
+                        <Field label="Giới hạn tổng số query" value={reg.queryLimit} fk="queryLimit" />
+                        <Field label="Giới hạn tốc độ query" value={`${reg.queryRateNumber} ${reg.queryRateUnit}`} fk="queryRateNumber" />
+                        <Field label="Chính sách hết hạn" value={reg.expiryPolicy} fk="dbExpiryPolicy" />
+                        <Field full label="Các ràng buộc an toàn" value={reg.dbConstraints} fk="dbConstraints" />
+                      </>
+                    )}
+                    {reg.dataFormat === "API" && (
+                      <>
+                        <Field label="Giới hạn số request" value={reg.requestLimit} fk="requestLimit" />
+                        <Field label="Giới hạn tốc độ request" value={`${reg.rateNumber} ${reg.rateUnit}`} fk="rateNumber" />
+                        <Field label="Chính sách hết hạn" value={reg.expiryPolicy} fk="apiExpiryPolicy" />
+                        <Field full label="Các ràng buộc an toàn" value={reg.apiConstraints} fk="apiConstraints" />
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Section 4: Security */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <FileTextIcon className="w-4 h-4 text-info" /> 4. Điều khoản bảo mật
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field full label="Điều khoản sử dụng" value={reg.termsOfUse} fk="termsOfUse" />
+                    <Field full label="Chính sách chia sẻ dữ liệu" value={reg.dataSharingPolicy} fk="dataSharingPolicy" />
+                    <Field full label="Mục đích sử dụng" value={reg.usagePurpose} fk="usagePurpose" />
+                    <Field full label="Hạn chế khai thác" fk="exploitRestrictions" value={invalidSet.has("exploitRestrictions") ? "" : reg.exploitRestrictions} />
+                    <Field full label="Checklist bảo mật" fk="securityChecklist" value={
+                      invalidSet.has("securityChecklist") ? "" : (
+                        <ul className="list-disc pl-5 space-y-0.5 font-normal">
+                          {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
+                        </ul>
+                      )
+                    } />
+                  </div>
+                </section>
+              </>
+            );
+          })()}
+        </CardContent>
+      </Card>
+
+      {showActivity && <>
       {/* Bảng lịch sử tương tác (LSTT) */}
       <Card>
         <CardHeader className="pb-3">
