@@ -540,6 +540,7 @@ const SellerSandboxDetail = () => {
           )}
         </CardContent>
       </Card>
+      </>}
 
       {/* Thông tin hoạt động - layout giống "Thông tin sản phẩm" */}
       <Card>
