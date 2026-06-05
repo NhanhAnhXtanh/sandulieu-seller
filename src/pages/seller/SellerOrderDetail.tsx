@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { getContractIdForOrder } from "@/data/contractDrafts";
+import { getContractIdForOrder, subscribeContractDrafts } from "@/data/contractDrafts";
 
 type PaymentStatusKey = "pending" | "processing" | "hold" | "paid" | "refund" | "cancelled";
 const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: string }> = {
@@ -152,9 +152,19 @@ const SellerOrderDetail = () => {
   const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
-  // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
+  // Subscribe để re-render khi store thay đổi (vd. quay lại từ trang chi tiết HĐ vừa tạo).
+  const [, forceTick] = useState(0);
+  useEffect(() => {
+    const unsub = subscribeContractDrafts(() => forceTick(x => x + 1));
+    return () => { unsub; };
+  }, []);
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
+  const backState = { from: `/seller/orders/${order.id}` };
+  const goNewContract = () =>
+    navigate(`/seller/e-contracts/new?orderId=${order.id}`, { state: backState });
+  const goContractDetail = () =>
+    navigate(`/seller/e-contracts/${linkedContractId}`, { state: backState });
 
   // Auto-transition theo nghiệp vụ:
   //  - Có hợp đồng được lập từ đơn → bump created sang awaiting_payment
@@ -213,7 +223,7 @@ const SellerOrderDetail = () => {
         return (
           <Button
             variant="outline"
-            onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+            onClick={() => goNewContract()}
           >
             <FileSignature className="w-4 h-4 mr-2" />Lập hợp đồng để chờ thanh toán
           </Button>
@@ -455,14 +465,14 @@ const SellerOrderDetail = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                  onClick={() => goContractDetail()}
                 >
                   <ExternalLink className="w-4 h-4 mr-2" />Xem hợp đồng điện tử
                 </Button>
               ) : (
                 <Button
                   size="sm"
-                  onClick={() => navigate(`/seller/e-contracts/new?orderId=${order.id}`)}
+                  onClick={() => goNewContract()}
                 >
                   <Plus className="w-4 h-4 mr-2" />Lập hợp đồng
                 </Button>
@@ -510,8 +520,8 @@ const SellerOrderDetail = () => {
                     className="text-primary underline underline-offset-2"
                     onClick={() =>
                       hasContract
-                        ? navigate(`/seller/e-contracts/${linkedContractId}`)
-                        : navigate(`/seller/e-contracts/new?orderId=${order.id}`)
+                        ? goContractDetail()
+                        : goNewContract()
                     }
                   >
                     Hợp đồng điện tử
@@ -535,7 +545,7 @@ const SellerOrderDetail = () => {
                 <Row k="Hợp đồng" v={
                   <button
                     className="text-primary hover:underline inline-flex items-center gap-1"
-                    onClick={() => navigate(`/seller/e-contracts/${linkedContractId}`)}
+                    onClick={() => goContractDetail()}
                   >
                     {linkedContractId}<ExternalLink className="w-3 h-3" />
                   </button>

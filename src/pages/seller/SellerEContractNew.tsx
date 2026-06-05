@@ -95,7 +95,7 @@ const SellerEContractNew = () => {
         title: "Đơn hàng đã có hợp đồng",
         description: `Mỗi đơn hàng chỉ có tối đa 1 hợp đồng gốc. Mở hợp đồng ${existing}.`,
       });
-      navigate(`/seller/e-contracts/${existing}`, { replace: true });
+      navigate(`/seller/e-contracts/${existing}`, { replace: true, state: { from: `/seller/orders/${orderIdParam}` } });
     }
   }, [orderIdParam, navigate]);
 
@@ -152,7 +152,7 @@ const SellerEContractNew = () => {
     });
     navigate(
       `/seller/e-contracts/${contractId}?from=order&orderId=${selectedOrder.id}`,
-      { replace: true }
+      { replace: true, state: { from: `/seller/orders/${selectedOrder.id}` } }
     );
   };
 
