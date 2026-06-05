@@ -69,13 +69,21 @@ const invalidFieldsByCode: Record<string, Set<string>> = {
 };
 
 
+const HOURLY_VIEWS = [3, 2, 1, 1, 2, 4, 8, 14, 22, 30, 28, 25, 22, 27, 33, 35, 32, 28, 26, 24, 20, 16, 12, 7];
+const HOURLY_STATUS = [
+  { s2xx: 6, s4xx: 1, s5xx: 0 }, { s2xx: 4, s4xx: 1, s5xx: 0 }, { s2xx: 3, s4xx: 1, s5xx: 0 },
+  { s2xx: 3, s4xx: 0, s5xx: 0 }, { s2xx: 5, s4xx: 1, s5xx: 0 }, { s2xx: 10, s4xx: 2, s5xx: 1 },
+  { s2xx: 18, s4xx: 3, s5xx: 1 }, { s2xx: 28, s4xx: 5, s5xx: 1 }, { s2xx: 38, s4xx: 7, s5xx: 2 },
+  { s2xx: 45, s4xx: 8, s5xx: 2 }, { s2xx: 42, s4xx: 7, s5xx: 2 }, { s2xx: 36, s4xx: 6, s5xx: 2 },
+  { s2xx: 30, s4xx: 6, s5xx: 2 }, { s2xx: 38, s4xx: 7, s5xx: 2 }, { s2xx: 46, s4xx: 8, s5xx: 3 },
+  { s2xx: 50, s4xx: 9, s5xx: 3 }, { s2xx: 44, s4xx: 8, s5xx: 2 }, { s2xx: 38, s4xx: 7, s5xx: 2 },
+  { s2xx: 34, s4xx: 6, s5xx: 2 }, { s2xx: 30, s4xx: 6, s5xx: 2 }, { s2xx: 26, s4xx: 5, s5xx: 2 },
+  { s2xx: 20, s4xx: 4, s5xx: 1 }, { s2xx: 15, s4xx: 3, s5xx: 1 }, { s2xx: 10, s4xx: 2, s5xx: 1 },
+];
+
 // ----- File chart data: số lần xem -----
 const fileStatsByRange = {
-  Ngày: [
-    { name: "00h", views: 5 }, { name: "03h", views: 8 }, { name: "06h", views: 14 },
-    { name: "09h", views: 30 }, { name: "12h", views: 22 }, { name: "15h", views: 35 },
-    { name: "18h", views: 26 }, { name: "21h", views: 18 },
-  ],
+  Ngày: HOURLY_VIEWS.map((v, i) => ({ name: `${String(i).padStart(2, "0")}h`, views: v })),
   Tuần: [
     { name: "T2", views: 60 }, { name: "T3", views: 92 }, { name: "T4", views: 120 },
     { name: "T5", views: 105 }, { name: "T6", views: 160 }, { name: "T7", views: 140 },
@@ -95,12 +103,7 @@ const fileStatsByRange = {
 
 // ----- Stacked column data cho DB / API: theo mã trạng thái trả về -----
 const stackedStatsByRange = {
-  Ngày: [
-    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "03h", s2xx: 12, s4xx: 3, s5xx: 1 },
-    { name: "06h", s2xx: 24, s4xx: 5, s5xx: 2 }, { name: "09h", s2xx: 42, s4xx: 8, s5xx: 2 },
-    { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 }, { name: "15h", s2xx: 50, s4xx: 9, s5xx: 3 },
-    { name: "18h", s2xx: 38, s4xx: 7, s5xx: 2 }, { name: "21h", s2xx: 22, s4xx: 5, s5xx: 2 },
-  ],
+  Ngày: HOURLY_STATUS.map((d, i) => ({ name: `${String(i).padStart(2, "0")}h`, ...d })),
   Tuần: [
     { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
     { name: "T4", s2xx: 200, s4xx: 30, s5xx: 10 }, { name: "T5", s2xx: 175, s4xx: 25, s5xx: 10 },
