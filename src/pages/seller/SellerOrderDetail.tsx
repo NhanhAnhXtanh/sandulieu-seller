@@ -152,9 +152,16 @@ const SellerOrderDetail = () => {
   const paymentMeta = PAYMENT_STATUS_META[order.payment.statusKey];
 
   // Ràng buộc 1-1: hợp đồng được tra cứu qua store lazy-create theo orderId.
-  // Đơn này có thể chưa có hợp đồng → hiện CTA "Lập hợp đồng".
+  // Subscribe để re-render khi store thay đổi (vd. quay lại từ trang chi tiết HĐ vừa tạo).
+  const [, forceTick] = useState(0);
+  useEffect(() => subscribeContractDrafts(() => forceTick(x => x + 1)), []);
   const linkedContractId = getContractIdForOrder(order.id);
   const hasContract = !!linkedContractId;
+  const backState = { from: `/seller/orders/${order.id}` };
+  const goNewContract = () =>
+    navigate(`/seller/e-contracts/new?orderId=${order.id}`, { state: backState });
+  const goContractDetail = () =>
+    navigate(`/seller/e-contracts/${linkedContractId}`, { state: backState });
 
   // Auto-transition theo nghiệp vụ:
   //  - Có hợp đồng được lập từ đơn → bump created sang awaiting_payment
