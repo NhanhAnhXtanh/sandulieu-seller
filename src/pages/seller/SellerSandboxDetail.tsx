@@ -531,7 +531,7 @@ const SellerSandboxDetail = () => {
                     <>
                       <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
                       <TableCell className="tabular-nums">{c.fileViews}</TableCell>
-                      <TableCell className="tabular-nums">{formatDuration(c.totalViewSeconds || 0)}</TableCell>
+                      
                     </>
                   )}
                   {sandbox.format === "DB" && (
