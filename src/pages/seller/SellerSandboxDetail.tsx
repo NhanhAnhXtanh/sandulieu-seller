@@ -331,17 +331,29 @@ const SellerSandboxDetail = () => {
     [stackedData]
   );
 
-  const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
-    <tr className="border-b last:border-0">
-      <td className="py-2 pr-4 pl-3 text-sm text-muted-foreground w-1/3 align-top">{k}</td>
-      <td className="py-2 pr-3 text-sm text-foreground align-top">{v || <span className="text-muted-foreground italic">—</span>}</td>
-    </tr>
-  );
+  const invalidSet = invalidFieldsByCode[sandbox.code] ?? new Set<string>();
+  const isRejected = sandbox.status === "Từ chối";
+  const showActivity = !(sandbox.status === "Chờ kiểm duyệt" || sandbox.status === "Từ chối");
+
+  const Row = ({ k, v, fk }: { k: string; v: React.ReactNode; fk?: string }) => {
+    const invalid = !!fk && isRejected && invalidSet.has(fk);
+    return (
+      <tr className={`border-b last:border-0 ${invalid ? "bg-destructive/5" : ""}`}>
+        <td className={`py-2 pr-4 pl-3 text-sm w-1/3 align-top ${invalid ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+          {k}{invalid && " *"}
+        </td>
+        <td className={`py-2 pr-3 text-sm align-top ${invalid ? "text-destructive" : "text-foreground"}`}>
+          {invalid ? (v || <span className="italic">Thiếu / không hợp lệ</span>) : (v || <span className="text-muted-foreground italic">—</span>)}
+        </td>
+      </tr>
+    );
+  };
   const FileLink = ({ name }: { name: string }) => (
     <span className="inline-flex items-center gap-1 text-info">
       <FileTextIcon className="w-4 h-4" /> {name}
     </span>
   );
+
 
   return (
     <div className="space-y-6">
