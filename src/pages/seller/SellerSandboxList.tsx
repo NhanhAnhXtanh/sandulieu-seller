@@ -340,7 +340,7 @@ const SellerSandboxList = () => {
                       {s.status}
                     </span>
                   </TableCell>
-                  <TableCell>{s.created}</TableCell>
+                  <TableCell>{s.status === "Chờ kiểm duyệt" || s.status === "Từ chối" ? "—" : s.created}</TableCell>
                   <TableCell>
                     {s.reviewCount > 0 ? (
                       <span className="inline-flex items-center gap-1 text-sm">
