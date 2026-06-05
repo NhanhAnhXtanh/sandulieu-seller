@@ -252,6 +252,28 @@ const SellerSandboxList = () => {
                 <TableHead><Input value={fCode} onChange={(e) => setFCode(e.target.value)} placeholder="Lọc mã…" className="h-8" /></TableHead>
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
                 <TableHead>
+                  <Select value={fFormat} onValueChange={setFFormat}>
+                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả</SelectItem>
+                      <SelectItem value="API">API</SelectItem>
+                      <SelectItem value="File">File</SelectItem>
+                      <SelectItem value="DB">DB</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </TableHead>
+                <TableHead>
+                  <Select value={fStatus} onValueChange={setFStatus}>
+                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả</SelectItem>
+                      {(["Đang hoạt động", "Sắp hết hạn", "Chờ kiểm duyệt", "Từ chối", "Đã dừng"] as SandboxStatus[]).map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TableHead>
+                <TableHead>
                   <div className="flex items-center gap-1">
                     <Select value={fPeriodMode} onValueChange={(v) => setFPeriodMode(v as PeriodMode)}>
                       <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
@@ -292,29 +314,7 @@ const SellerSandboxList = () => {
                     )}
                   </div>
                 </TableHead>
-                <TableHead>
-                  <Select value={fFormat} onValueChange={setFFormat}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tất cả</SelectItem>
-                      <SelectItem value="API">API</SelectItem>
-                      <SelectItem value="File">File</SelectItem>
-                      <SelectItem value="DB">DB</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableHead>
                 <TableHead />
-                <TableHead>
-                  <Select value={fStatus} onValueChange={setFStatus}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tất cả</SelectItem>
-                      {(["Đang hoạt động", "Sắp hết hạn", "Chờ kiểm duyệt", "Từ chối", "Đã dừng"] as SandboxStatus[]).map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
