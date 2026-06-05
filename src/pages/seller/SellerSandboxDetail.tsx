@@ -352,9 +352,15 @@ const SellerSandboxDetail = () => {
     );
   };
   const FileLink = ({ name }: { name: string }) => (
-    <span className="inline-flex items-center gap-1 text-info">
+    <a
+      href={`/files/${encodeURIComponent(name)}`}
+      download={name}
+      onClick={(e) => e.stopPropagation()}
+      className="inline-flex items-center gap-1 text-info hover:underline"
+      title={`Tải về ${name}`}
+    >
       <FileTextIcon className="w-4 h-4" /> {name}
-    </span>
+    </a>
   );
 
 
