@@ -408,6 +408,7 @@ const SellerSandboxDetail = () => {
         </CardContent>
       </Card>
 
+      {showActivity && <>
       {/* Thống kê tương tác */}
       <Card>
         <CardHeader className="pb-3">
