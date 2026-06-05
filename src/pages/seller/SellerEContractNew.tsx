@@ -152,7 +152,7 @@ const SellerEContractNew = () => {
     });
     navigate(
       `/seller/e-contracts/${contractId}?from=order&orderId=${selectedOrder.id}`,
-      { replace: true }
+      { replace: true, state: { from: `/seller/orders/${selectedOrder.id}` } }
     );
   };
 
