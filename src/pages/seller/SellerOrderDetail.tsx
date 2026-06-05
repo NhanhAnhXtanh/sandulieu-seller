@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { getContractIdForOrder } from "@/data/contractDrafts";
+import { getContractIdForOrder, subscribeContractDrafts } from "@/data/contractDrafts";
 
 type PaymentStatusKey = "pending" | "processing" | "hold" | "paid" | "refund" | "cancelled";
 const PAYMENT_STATUS_META: Record<PaymentStatusKey, { label: string; className: string }> = {
