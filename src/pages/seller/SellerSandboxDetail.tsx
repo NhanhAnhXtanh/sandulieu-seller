@@ -770,7 +770,7 @@ const SellerSandboxDetail = () => {
                 <TableRow>
                   <TableHead className="w-14">STT</TableHead>
                   <TableHead>Thời điểm khách vào xem</TableHead>
-                  <TableHead>Thời gian xem</TableHead>
+                  
                 </TableRow>
               </TableHeader>
               <TableBody>
