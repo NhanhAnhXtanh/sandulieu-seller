@@ -225,23 +225,23 @@ const SellerSandboxList = () => {
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("created")} className="inline-flex items-center gap-1 font-medium">
-                    Ngày bắt đầu <SortIcon k="created" />
-                  </button>
-                </TableHead>
-                <TableHead>
                   <button type="button" onClick={() => toggleSort("format")} className="inline-flex items-center gap-1 font-medium">
                     Hình thức khai thác <SortIcon k="format" />
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
-                    Đánh giá <SortIcon k="rating" />
+                  <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
+                    Trạng thái <SortIcon k="status" />
                   </button>
                 </TableHead>
                 <TableHead>
-                  <button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 font-medium">
-                    Trạng thái <SortIcon k="status" />
+                  <button type="button" onClick={() => toggleSort("created")} className="inline-flex items-center gap-1 font-medium">
+                    Ngày bắt đầu <SortIcon k="created" />
+                  </button>
+                </TableHead>
+                <TableHead>
+                  <button type="button" onClick={() => toggleSort("rating")} className="inline-flex items-center gap-1 font-medium">
+                    Đánh giá <SortIcon k="rating" />
                   </button>
                 </TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
@@ -251,6 +251,28 @@ const SellerSandboxList = () => {
                 <TableHead />
                 <TableHead><Input value={fCode} onChange={(e) => setFCode(e.target.value)} placeholder="Lọc mã…" className="h-8" /></TableHead>
                 <TableHead><Input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="Lọc tên…" className="h-8" /></TableHead>
+                <TableHead>
+                  <Select value={fFormat} onValueChange={setFFormat}>
+                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả</SelectItem>
+                      <SelectItem value="API">API</SelectItem>
+                      <SelectItem value="File">File</SelectItem>
+                      <SelectItem value="DB">DB</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </TableHead>
+                <TableHead>
+                  <Select value={fStatus} onValueChange={setFStatus}>
+                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả</SelectItem>
+                      {(["Đang hoạt động", "Sắp hết hạn", "Chờ kiểm duyệt", "Từ chối", "Đã dừng"] as SandboxStatus[]).map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TableHead>
                 <TableHead>
                   <div className="flex items-center gap-1">
                     <Select value={fPeriodMode} onValueChange={(v) => setFPeriodMode(v as PeriodMode)}>
@@ -292,29 +314,7 @@ const SellerSandboxList = () => {
                     )}
                   </div>
                 </TableHead>
-                <TableHead>
-                  <Select value={fFormat} onValueChange={setFFormat}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tất cả</SelectItem>
-                      <SelectItem value="API">API</SelectItem>
-                      <SelectItem value="File">File</SelectItem>
-                      <SelectItem value="DB">DB</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableHead>
                 <TableHead />
-                <TableHead>
-                  <Select value={fStatus} onValueChange={setFStatus}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tất cả</SelectItem>
-                      {(["Đang hoạt động", "Sắp hết hạn", "Chờ kiểm duyệt", "Từ chối", "Đã dừng"] as SandboxStatus[]).map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -329,13 +329,19 @@ const SellerSandboxList = () => {
                   <TableCell>{(pg.page - 1) * pg.pageSize + idx + 1}</TableCell>
                   <TableCell className="font-medium">{s.code}</TableCell>
                   <TableCell>{s.name}</TableCell>
-                  <TableCell>{s.created}</TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${FORMAT_PILL[s.format]}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${FORMAT_DOT[s.format]}`} />
                       {s.format}
                     </span>
                   </TableCell>
+                  <TableCell>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />
+                      {s.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>{s.created}</TableCell>
                   <TableCell>
                     {s.reviewCount > 0 ? (
                       <span className="inline-flex items-center gap-1 text-sm">
@@ -346,12 +352,6 @@ const SellerSandboxList = () => {
                     ) : (
                       <span className="text-xs text-muted-foreground">Chưa có</span>
                     )}
-                  </TableCell>
-                  <TableCell>
-                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs ${STATUS_PILL[s.status]}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[s.status]}`} />
-                      {s.status}
-                    </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">

@@ -46,6 +46,7 @@ interface SandboxDetail {
   description: string;
   format: DataFormat;
   datasets: string[];
+  regDate: string;     // ngày đăng ký
   startTime: string;
   activeTime: string;
   usedGB: number;
@@ -54,12 +55,18 @@ interface SandboxDetail {
 }
 
 const sandboxData: Record<string, SandboxDetail> = {
-  SBX00001: { code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", format: "API", datasets: ["DV-DN-042"], startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h", usedGB: 22.5, totalGB: 50, queries: 4280 },
-  SBX00002: { code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp", description: "Tải file dữ liệu doanh nghiệp toàn quốc", format: "File", datasets: ["DV-DN-042"], startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h", usedGB: 85, totalGB: 100, queries: 1520 },
-  SBX00003: { code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai", description: "Tra cứu thông tin thửa đất theo toạ độ", format: "API", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 200, queries: 0 },
-  SBX00004: { code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", format: "File", datasets: ["DV-TCKT-001"], startTime: "—", activeTime: "—", usedGB: 0, totalGB: 80, queries: 0 },
-  SBX00005: { code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục", description: "Khai thác dữ liệu giáo dục công lập", format: "DB", datasets: ["DV-DN-042"], startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h", usedGB: 3, totalGB: 30, queries: 860 },
+  SBX00001: { code: "SBX00001", status: "Đang hoạt động", name: "Sandbox Dân cư", description: "Khai thác dữ liệu dân cư phục vụ phân tích nhân khẩu học", format: "API", datasets: ["DV-DN-042"], regDate: "12/05/2026 10:00", startTime: "15/05/2026 09:30", activeTime: "18 ngày 04h", usedGB: 22.5, totalGB: 50, queries: 4280 },
+  SBX00002: { code: "SBX00002", status: "Sắp hết hạn", name: "Sandbox Doanh nghiệp", description: "Tải file dữ liệu doanh nghiệp toàn quốc", format: "File", datasets: ["DV-DN-042"], regDate: "08/05/2026 09:15", startTime: "10/05/2026 14:00", activeTime: "23 ngày 02h", usedGB: 85, totalGB: 100, queries: 1520 },
+  SBX00003: { code: "SBX00003", status: "Chờ kiểm duyệt", name: "Sandbox Đất đai", description: "Tra cứu thông tin thửa đất theo toạ độ", format: "API", datasets: ["DV-TCKT-001"], regDate: "03/05/2026 16:40", startTime: "—", activeTime: "—", usedGB: 0, totalGB: 200, queries: 0 },
+  SBX00004: { code: "SBX00004", status: "Từ chối", name: "Sandbox Bảo hiểm", description: "Bộ dữ liệu bảo hiểm xã hội theo địa phương", format: "File", datasets: ["DV-TCKT-001"], regDate: "26/04/2026 14:20", startTime: "—", activeTime: "—", usedGB: 0, totalGB: 80, queries: 0 },
+  SBX00005: { code: "SBX00005", status: "Đã dừng", name: "Sandbox Giáo dục", description: "Khai thác dữ liệu giáo dục công lập", format: "DB", datasets: ["DV-DN-042"], regDate: "15/04/2026 11:00", startTime: "18/04/2026 10:15", activeTime: "12 ngày 06h", usedGB: 3, totalGB: 30, queries: 860 },
 };
+
+// Các trường bị thiếu/không hợp lệ cho sandbox bị từ chối
+const invalidFieldsByCode: Record<string, Set<string>> = {
+  SBX00004: new Set(["fileDictionary", "exploitRestrictions", "securityChecklist"]),
+};
+
 
 // ----- File chart data: số lần xem + thời gian xem trung bình (phút) -----
 const fileStatsByRange = {
@@ -213,18 +220,45 @@ const buildRegistration = (s: SandboxDetail) => {
   const dataFormat = fmtLabel[s.format];
   const exploitMethod = dataFormat === "File" ? "Preview" : dataFormat === "Database" ? "Query" : "Call request";
   return {
-    dataFormat, exploitMethod,
+    // step 1
+    code: s.code,
+    name: s.name,
+    nameEn: s.name + " (EN)",
+    version: "v1.0",
+    mainField: "Tài chính - Ngân hàng",
+    subCategory: "Tín dụng SME",
+    description: s.description,
+    summary: "Sandbox phục vụ thử nghiệm khai thác dữ liệu cho khách hàng tiềm năng.",
+    servingContent: "Cung cấp tập dữ liệu giả lập an toàn để khách thử nghiệm trước khi mua chính thức.",
+    tags: ["dữ liệu", "thử nghiệm", dataFormat.toLowerCase()],
+    images: [{ name: "minh-hoa-1.png" }, { name: "minh-hoa-2.png" }] as { name: string }[],
     datasetFileName: "dang-ky-nguon-dataset.pdf",
     licenseFileName: "giay-phep-dang-ky.pdf",
-    version: "v1.0",
+    // step 2
+    dataFormat, exploitMethod,
     fileAttachmentName: "du-lieu-dinh-kem.csv",
+    fileDictionaryName: "data-dictionary.xlsx",
+    dbDemoLink: "postgres://demo.sandulieu.vn:5432/demo_db",
+    dbDictionaryName: "db-dictionary.xlsx",
+    apiType: "REST",
     apiBaseUrl: "https://api.sandulieu.vn/sandbox/v1",
+    apiAuth: "API keys",
+    apiResponseFormat: "JSON",
+    apiResponseSchema: `{\n  "code": 200,\n  "data": [ ... ]\n}`,
+    apiDocName: "api-doc-sandbox.pdf",
+    // step 3
+    totalSessions: "50",
+    concurrentSessions: "3",
+    trialDays: "30",
+    queryLimit: "1000",
+    queryRateNumber: "10", queryRateUnit: "query/s",
+    dbConstraints: "Chặn SELECT *, ép LIMIT 1000, không cho DDL/DML phá huỷ.",
     requestLimit: "10000",
     rateNumber: "100", rateUnit: "req/s",
-    storageNumber: String(s.totalGB), storageUnit: "GB",
-    concurrentSessions: "3", totalSessions: "50",
-    trialDays: "30",
+    apiConstraints: "Bắt buộc TLS, throttle theo API key.",
     expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+    storageNumber: String(s.totalGB), storageUnit: "GB",
+    // step 4
     termsOfUse: "Tuân thủ Luật An toàn thông tin và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.",
     dataSharingPolicy: "Dữ liệu chỉ phục vụ thử nghiệm nội bộ, không chia sẻ với bên thứ ba.",
     usagePurpose: s.description,
@@ -236,6 +270,7 @@ const buildRegistration = (s: SandboxDetail) => {
     ],
   };
 };
+
 
 const SellerSandboxDetail = () => {
   const { id } = useParams();
@@ -296,17 +331,29 @@ const SellerSandboxDetail = () => {
     [stackedData]
   );
 
-  const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
-    <tr className="border-b last:border-0">
-      <td className="py-2 pr-4 pl-3 text-sm text-muted-foreground w-1/3 align-top">{k}</td>
-      <td className="py-2 pr-3 text-sm text-foreground align-top">{v || <span className="text-muted-foreground italic">—</span>}</td>
-    </tr>
-  );
+  const invalidSet = invalidFieldsByCode[sandbox.code] ?? new Set<string>();
+  const isRejected = sandbox.status === "Từ chối";
+  const showActivity = !(sandbox.status === "Chờ kiểm duyệt" || sandbox.status === "Từ chối");
+
+  const Row = ({ k, v, fk }: { k: string; v: React.ReactNode; fk?: string }) => {
+    const invalid = !!fk && isRejected && invalidSet.has(fk);
+    return (
+      <tr className={`border-b last:border-0 ${invalid ? "bg-destructive/5" : ""}`}>
+        <td className={`py-2 pr-4 pl-3 text-sm w-1/3 align-top ${invalid ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+          {k}{invalid && " *"}
+        </td>
+        <td className={`py-2 pr-3 text-sm align-top ${invalid ? "text-destructive" : "text-foreground"}`}>
+          {invalid ? (v || <span className="italic">Thiếu / không hợp lệ</span>) : (v || <span className="text-muted-foreground italic">—</span>)}
+        </td>
+      </tr>
+    );
+  };
   const FileLink = ({ name }: { name: string }) => (
     <span className="inline-flex items-center gap-1 text-info">
       <FileTextIcon className="w-4 h-4" /> {name}
     </span>
   );
+
 
   return (
     <div className="space-y-6">
@@ -341,7 +388,12 @@ const SellerSandboxDetail = () => {
             <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
             <p className="text-sm text-white/90">{sandbox.description}</p>
           </div>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <div className="flex items-center gap-2 text-white/80">
+              <Clock className="w-4 h-4 text-white/60" />
+              <span className="text-white/60">Ngày đăng ký:</span>
+              <span className="font-medium text-white">{sandbox.regDate}</span>
+            </div>
             <div className="flex items-center gap-2 text-white/80">
               <Clock className="w-4 h-4 text-white/60" />
               <span className="text-white/60">Ngày bắt đầu:</span>
@@ -356,6 +408,7 @@ const SellerSandboxDetail = () => {
         </CardContent>
       </Card>
 
+      {showActivity && <>
       {/* Thống kê tương tác */}
       <Card>
         <CardHeader className="pb-3">
@@ -584,6 +637,8 @@ const SellerSandboxDetail = () => {
           ))}
         </CardContent>
       </Card>
+      </>}
+
 
       {/* Thông tin hoạt động - giống form đăng ký tạo sandbox */}
       <Card>
@@ -593,15 +648,40 @@ const SellerSandboxDetail = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
+          {isRejected && (
+            <div className="p-3 rounded-md border border-destructive/40 bg-destructive/5 text-sm text-destructive">
+              Đơn đăng ký sandbox bị từ chối. Những trường được đánh dấu đỏ phía dưới là thiếu hoặc không hợp lệ — vui lòng bổ sung trước khi gửi lại.
+            </div>
+          )}
           <div>
             <h3 className="font-semibold mb-2 text-base">1. Thông tin chung</h3>
             <table className="w-full border rounded-lg overflow-hidden">
               <tbody>
-                <Row k="Mã sandbox" v={sandbox.code} />
-                <Row k="Tên sandbox" v={sandbox.name} />
-                <Row k="Mô tả" v={sandbox.description} />
-                <Row k="Đăng ký nguồn Dataset" v={<FileLink name={reg.datasetFileName} />} />
-                <Row k="Giấy phép đăng ký" v={<FileLink name={reg.licenseFileName} />} />
+                <Row k="Mã sandbox" v={reg.code} fk="code" />
+                <Row k="Tên sandbox" v={reg.name} fk="name" />
+                <Row k="Tên tiếng Anh" v={reg.nameEn} fk="nameEn" />
+                <Row k="Phiên bản" v={reg.version} fk="version" />
+                <Row k="Lĩnh vực chính" v={reg.mainField} fk="mainField" />
+                <Row k="Danh mục con" v={reg.subCategory} fk="subCategory" />
+                <Row k="Mô tả (card catalog)" v={reg.description} fk="description" />
+                <Row k="Tổng quan" v={reg.summary} fk="summary" />
+                <Row k="Nội dung sandbox phục vụ" v={reg.servingContent} fk="servingContent" />
+                <Row k="Tag & từ khoá" fk="tags" v={
+                  reg.tags.length ? (
+                    <div className="flex flex-wrap gap-1">
+                      {reg.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
+                    </div>
+                  ) : ""
+                } />
+                <Row k="Ảnh minh hoạ" fk="images" v={
+                  reg.images.length ? (
+                    <ul className="list-disc pl-5 space-y-0.5">
+                      {reg.images.map((img, i) => <li key={i}>{img.name}</li>)}
+                    </ul>
+                  ) : ""
+                } />
+                <Row k="Đăng ký nguồn Dataset" fk="datasetFile" v={<FileLink name={reg.datasetFileName} />} />
+                <Row k="Giấy phép đăng ký" fk="licenseFile" v={<FileLink name={reg.licenseFileName} />} />
               </tbody>
             </table>
           </div>
@@ -609,11 +689,32 @@ const SellerSandboxDetail = () => {
             <h3 className="font-semibold mb-2 text-base">2. Thông tin khai thác</h3>
             <table className="w-full border rounded-lg overflow-hidden">
               <tbody>
-                <Row k="Định dạng dữ liệu" v={reg.dataFormat} />
-                <Row k="Hình thức khai thác" v={reg.exploitMethod} />
-                <Row k="Phiên bản" v={reg.version} />
-                {reg.dataFormat === "File" && <Row k="Dữ liệu đính kèm" v={<FileLink name={reg.fileAttachmentName} />} />}
-                {reg.dataFormat === "API" && <Row k="Base URL" v={reg.apiBaseUrl} />}
+                <Row k="Định dạng dữ liệu" v={reg.dataFormat} fk="dataFormat" />
+                <Row k="Hình thức khai thác" v={reg.exploitMethod} fk="exploitMethod" />
+                {reg.dataFormat === "File" && (
+                  <>
+                    <Row k="Dữ liệu đính kèm" fk="fileAttachment" v={<FileLink name={reg.fileAttachmentName} />} />
+                    <Row k="Data Dictionary" fk="fileDictionary" v={invalidSet.has("fileDictionary") ? "" : <FileLink name={reg.fileDictionaryName} />} />
+                  </>
+                )}
+                {reg.dataFormat === "Database" && (
+                  <>
+                    <Row k="Database demo" fk="dbDemoLink" v={<span className="break-all">{reg.dbDemoLink}</span>} />
+                    <Row k="Data Dictionary" fk="dbDictionary" v={<FileLink name={reg.dbDictionaryName} />} />
+                  </>
+                )}
+                {reg.dataFormat === "API" && (
+                  <>
+                    <Row k="Kiểu API" v={reg.apiType} fk="apiType" />
+                    <Row k="Base URL" v={reg.apiBaseUrl} fk="apiBaseUrl" />
+                    <Row k="Cơ chế xác thực" v={reg.apiAuth} fk="apiAuth" />
+                    <Row k="Định dạng response" v={reg.apiResponseFormat} fk="apiResponseFormat" />
+                    <Row k="Schema response mẫu" fk="apiResponseSchema" v={
+                      <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap">{reg.apiResponseSchema}</pre>
+                    } />
+                    <Row k="Tài liệu API sandbox" fk="apiDoc" v={<FileLink name={reg.apiDocName} />} />
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -621,17 +722,27 @@ const SellerSandboxDetail = () => {
             <h3 className="font-semibold mb-2 text-base">3. Chính sách khai thác</h3>
             <table className="w-full border rounded-lg overflow-hidden">
               <tbody>
-                {reg.dataFormat === "API" && (
+                <Row k="Tổng số phiên" v={`${reg.totalSessions} phiên`} fk="totalSessions" />
+                <Row k="Số phiên đồng thời" v={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
+                {reg.dataFormat === "File" && (
+                  <Row k="Giới hạn số ngày xem thử" v={`${reg.trialDays} ngày`} fk="trialDays" />
+                )}
+                {reg.dataFormat === "Database" && (
                   <>
-                    <Row k="Giới hạn số request" v={reg.requestLimit} />
-                    <Row k="Giới hạn tốc độ" v={`${reg.rateNumber} ${reg.rateUnit}`} />
+                    <Row k="Giới hạn tổng số query" v={reg.queryLimit} fk="queryLimit" />
+                    <Row k="Giới hạn tốc độ query" v={`${reg.queryRateNumber} ${reg.queryRateUnit}`} fk="queryRateNumber" />
+                    <Row k="Các ràng buộc an toàn" v={reg.dbConstraints} fk="dbConstraints" />
+                    <Row k="Chính sách hết hạn" v={reg.expiryPolicy} fk="dbExpiryPolicy" />
                   </>
                 )}
-                <Row k="Dung lượng" v={`${reg.storageNumber} ${reg.storageUnit}`} />
-                <Row k="Số phiên đồng thời" v={`${reg.concurrentSessions} phiên`} />
-                <Row k="Tổng số phiên" v={`${reg.totalSessions} phiên`} />
-                <Row k="Thời gian dùng thử" v={`${reg.trialDays} ngày`} />
-                <Row k="Chính sách hết hạn" v={reg.expiryPolicy} />
+                {reg.dataFormat === "API" && (
+                  <>
+                    <Row k="Giới hạn số request" v={reg.requestLimit} fk="requestLimit" />
+                    <Row k="Giới hạn tốc độ request" v={`${reg.rateNumber} ${reg.rateUnit}`} fk="rateNumber" />
+                    <Row k="Các ràng buộc an toàn" v={reg.apiConstraints} fk="apiConstraints" />
+                    <Row k="Chính sách hết hạn" v={reg.expiryPolicy} fk="apiExpiryPolicy" />
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -639,14 +750,16 @@ const SellerSandboxDetail = () => {
             <h3 className="font-semibold mb-2 text-base">4. Điều khoản bảo mật</h3>
             <table className="w-full border rounded-lg overflow-hidden">
               <tbody>
-                <Row k="Điều khoản sử dụng" v={reg.termsOfUse} />
-                <Row k="Chính sách chia sẻ dữ liệu" v={reg.dataSharingPolicy} />
-                <Row k="Mục đích sử dụng" v={reg.usagePurpose} />
-                <Row k="Hạn chế khai thác" v={reg.exploitRestrictions} />
-                <Row k="Checklist bảo mật" v={
-                  <ul className="list-disc pl-5 space-y-0.5">
-                    {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
-                  </ul>
+                <Row k="Điều khoản sử dụng" v={reg.termsOfUse} fk="termsOfUse" />
+                <Row k="Chính sách chia sẻ dữ liệu" v={reg.dataSharingPolicy} fk="dataSharingPolicy" />
+                <Row k="Mục đích sử dụng" v={reg.usagePurpose} fk="usagePurpose" />
+                <Row k="Hạn chế khai thác" v={invalidSet.has("exploitRestrictions") ? "" : reg.exploitRestrictions} fk="exploitRestrictions" />
+                <Row k="Checklist bảo mật" fk="securityChecklist" v={
+                  invalidSet.has("securityChecklist") ? "" : (
+                    <ul className="list-disc pl-5 space-y-0.5">
+                      {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
+                    </ul>
+                  )
                 } />
               </tbody>
             </table>
