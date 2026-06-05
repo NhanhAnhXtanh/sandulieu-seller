@@ -637,6 +637,8 @@ const SellerSandboxDetail = () => {
           ))}
         </CardContent>
       </Card>
+      </>}
+
 
       {/* Thông tin hoạt động - giống form đăng ký tạo sandbox */}
       <Card>
