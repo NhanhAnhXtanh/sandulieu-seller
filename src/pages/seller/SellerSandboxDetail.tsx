@@ -432,29 +432,21 @@ const SellerSandboxDetail = () => {
         <CardContent>
           {sandbox.format === "File" ? (
             <>
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="mb-4">
                 <div className="p-3 bg-muted rounded-lg text-center">
                   <p className="text-2xl font-bold text-foreground">{fileData.reduce((s, d) => s + d.views, 0).toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">Tổng số lần vào xem</p>
                 </div>
-                <div className="p-3 bg-muted rounded-lg text-center">
-                  <p className="text-2xl font-bold text-foreground">
-                    {Math.round(fileData.reduce((s, d) => s + d.duration, 0) / fileData.length)} phút
-                  </p>
-                  <p className="text-xs text-muted-foreground">Thời gian xem TB / lần</p>
-                </div>
               </div>
               <ResponsiveContainer width="100%" height={260}>
-                <ComposedChart data={fileData}>
+                <LineChart data={fileData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="name" fontSize={12} />
-                  <YAxis yAxisId="left" fontSize={12} />
-                  <YAxis yAxisId="right" orientation="right" fontSize={12} />
+                  <YAxis fontSize={12} />
                   <RechartsTooltip />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar yAxisId="left" dataKey="views" fill="hsl(var(--info))" name="Số lần vào xem" radius={[4, 4, 0, 0]} />
-                  <Line yAxisId="right" type="monotone" dataKey="duration" stroke="hsl(var(--gold))" strokeWidth={2} dot={{ r: 3 }} name="Thời gian xem TB (phút)" />
-                </ComposedChart>
+                  <Line type="monotone" dataKey="views" stroke="hsl(var(--info))" strokeWidth={2} dot={{ r: 3 }} name="Số lần vào xem" />
+                </LineChart>
               </ResponsiveContainer>
             </>
           ) : (
