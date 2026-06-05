@@ -505,7 +505,6 @@ const SellerSandboxDetail = () => {
                   <>
                     <TableHead>Thời điểm xem mới nhất</TableHead>
                     <TableHead>Tổng số lần vào xem</TableHead>
-                    <TableHead>Tổng thời gian đã xem</TableHead>
                   </>
                 )}
                 {sandbox.format === "DB" && (
