@@ -24,7 +24,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  BarChart, Bar, ComposedChart, LineChart, Line, XAxis, YAxis, CartesianGrid,
+  BarChart, Bar, ComposedChart, LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { toast } from "sonner";
@@ -523,7 +523,21 @@ const SellerSandboxDetail = () => {
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={stackedData}>
+                <AreaChart data={stackedData}>
+                  <defs>
+                    <linearGradient id="g2xx" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--success))" stopOpacity={0.8} />
+                      <stop offset="100%" stopColor="hsl(var(--success))" stopOpacity={0.15} />
+                    </linearGradient>
+                    <linearGradient id="g4xx" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--warning))" stopOpacity={0.8} />
+                      <stop offset="100%" stopColor="hsl(var(--warning))" stopOpacity={0.15} />
+                    </linearGradient>
+                    <linearGradient id="g5xx" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--destructive))" stopOpacity={0.8} />
+                      <stop offset="100%" stopColor="hsl(var(--destructive))" stopOpacity={0.15} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis fontSize={12} />
@@ -548,10 +562,10 @@ const SellerSandboxDetail = () => {
                       );
                     }}
                   />
-                  <Bar dataKey="s2xx" stackId="a" fill="hsl(var(--success))" name="2xx" />
-                  <Bar dataKey="s4xx" stackId="a" fill="hsl(var(--warning))" name="4xx" />
-                  <Bar dataKey="s5xx" stackId="a" fill="hsl(var(--destructive))" name="5xx" />
-                </BarChart>
+                  <Area type="monotone" dataKey="s2xx" stackId="a" stroke="hsl(var(--success))" fill="url(#g2xx)" name="2xx" />
+                  <Area type="monotone" dataKey="s4xx" stackId="a" stroke="hsl(var(--warning))" fill="url(#g4xx)" name="4xx" />
+                  <Area type="monotone" dataKey="s5xx" stackId="a" stroke="hsl(var(--destructive))" fill="url(#g5xx)" name="5xx" />
+                </AreaChart>
               </ResponsiveContainer>
             </>
           )}
