@@ -220,18 +220,45 @@ const buildRegistration = (s: SandboxDetail) => {
   const dataFormat = fmtLabel[s.format];
   const exploitMethod = dataFormat === "File" ? "Preview" : dataFormat === "Database" ? "Query" : "Call request";
   return {
-    dataFormat, exploitMethod,
+    // step 1
+    code: s.code,
+    name: s.name,
+    nameEn: s.name + " (EN)",
+    version: "v1.0",
+    mainField: "Tài chính - Ngân hàng",
+    subCategory: "Tín dụng SME",
+    description: s.description,
+    summary: "Sandbox phục vụ thử nghiệm khai thác dữ liệu cho khách hàng tiềm năng.",
+    servingContent: "Cung cấp tập dữ liệu giả lập an toàn để khách thử nghiệm trước khi mua chính thức.",
+    tags: ["dữ liệu", "thử nghiệm", dataFormat.toLowerCase()],
+    images: [{ name: "minh-hoa-1.png" }, { name: "minh-hoa-2.png" }] as { name: string }[],
     datasetFileName: "dang-ky-nguon-dataset.pdf",
     licenseFileName: "giay-phep-dang-ky.pdf",
-    version: "v1.0",
+    // step 2
+    dataFormat, exploitMethod,
     fileAttachmentName: "du-lieu-dinh-kem.csv",
+    fileDictionaryName: "data-dictionary.xlsx",
+    dbDemoLink: "postgres://demo.sandulieu.vn:5432/demo_db",
+    dbDictionaryName: "db-dictionary.xlsx",
+    apiType: "REST",
     apiBaseUrl: "https://api.sandulieu.vn/sandbox/v1",
+    apiAuth: "API keys",
+    apiResponseFormat: "JSON",
+    apiResponseSchema: `{\n  "code": 200,\n  "data": [ ... ]\n}`,
+    apiDocName: "api-doc-sandbox.pdf",
+    // step 3
+    totalSessions: "50",
+    concurrentSessions: "3",
+    trialDays: "30",
+    queryLimit: "1000",
+    queryRateNumber: "10", queryRateUnit: "query/s",
+    dbConstraints: "Chặn SELECT *, ép LIMIT 1000, không cho DDL/DML phá huỷ.",
     requestLimit: "10000",
     rateNumber: "100", rateUnit: "req/s",
-    storageNumber: String(s.totalGB), storageUnit: "GB",
-    concurrentSessions: "3", totalSessions: "50",
-    trialDays: "30",
+    apiConstraints: "Bắt buộc TLS, throttle theo API key.",
     expiryPolicy: "Khóa truy cập & lưu trữ kết quả 7 ngày",
+    storageNumber: String(s.totalGB), storageUnit: "GB",
+    // step 4
     termsOfUse: "Tuân thủ Luật An toàn thông tin và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.",
     dataSharingPolicy: "Dữ liệu chỉ phục vụ thử nghiệm nội bộ, không chia sẻ với bên thứ ba.",
     usagePurpose: s.description,
@@ -243,6 +270,7 @@ const buildRegistration = (s: SandboxDetail) => {
     ],
   };
 };
+
 
 const SellerSandboxDetail = () => {
   const { id } = useParams();
