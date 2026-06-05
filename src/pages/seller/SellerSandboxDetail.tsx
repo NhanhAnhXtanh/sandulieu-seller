@@ -68,49 +68,37 @@ const invalidFieldsByCode: Record<string, Set<string>> = {
 };
 
 
-// ----- File chart data: số lần xem + thời gian xem trung bình (phút) -----
+// ----- File chart data: số lần xem -----
 const fileStatsByRange = {
-  Giờ: [
-    { name: "08h", views: 12, duration: 4 }, { name: "09h", views: 18, duration: 6 },
-    { name: "10h", views: 24, duration: 8 }, { name: "11h", views: 20, duration: 7 },
-    { name: "12h", views: 9, duration: 3 }, { name: "13h", views: 22, duration: 6 },
-    { name: "14h", views: 28, duration: 9 }, { name: "15h", views: 26, duration: 8 },
-  ],
   Ngày: [
-    { name: "00h", views: 5, duration: 3 }, { name: "04h", views: 8, duration: 4 },
-    { name: "08h", views: 30, duration: 6 }, { name: "12h", views: 22, duration: 5 },
-    { name: "16h", views: 35, duration: 8 }, { name: "20h", views: 18, duration: 5 },
+    { name: "00h", views: 5 }, { name: "03h", views: 8 }, { name: "06h", views: 14 },
+    { name: "09h", views: 30 }, { name: "12h", views: 22 }, { name: "15h", views: 35 },
+    { name: "18h", views: 26 }, { name: "21h", views: 18 },
   ],
   Tuần: [
-    { name: "T2", views: 60, duration: 6 }, { name: "T3", views: 92, duration: 7 },
-    { name: "T4", views: 120, duration: 8 }, { name: "T5", views: 105, duration: 7 },
-    { name: "T6", views: 160, duration: 9 }, { name: "T7", views: 140, duration: 8 },
-    { name: "CN", views: 148, duration: 8 },
+    { name: "T2", views: 60 }, { name: "T3", views: 92 }, { name: "T4", views: 120 },
+    { name: "T5", views: 105 }, { name: "T6", views: 160 }, { name: "T7", views: 140 },
+    { name: "CN", views: 148 },
   ],
   Tháng: [
-    { name: "Ngày 1", views: 280, duration: 7 }, { name: "Ngày 7", views: 340, duration: 7 },
-    { name: "Ngày 14", views: 420, duration: 8 }, { name: "Ngày 21", views: 460, duration: 8 },
-    { name: "Ngày 28", views: 540, duration: 9 },
+    { name: "Tuần 1", views: 320 }, { name: "Tuần 2", views: 410 },
+    { name: "Tuần 3", views: 460 }, { name: "Tuần 4", views: 540 },
   ],
   Năm: [
-    { name: "T1", views: 1200, duration: 7 }, { name: "T2", views: 1450, duration: 7 },
-    { name: "T3", views: 1820, duration: 8 }, { name: "T4", views: 2100, duration: 8 },
-    { name: "T5", views: 2480, duration: 9 }, { name: "T6", views: 2210, duration: 8 },
+    { name: "T1", views: 1200 }, { name: "T2", views: 1450 }, { name: "T3", views: 1820 },
+    { name: "T4", views: 2100 }, { name: "T5", views: 2480 }, { name: "T6", views: 2210 },
+    { name: "T7", views: 2340 }, { name: "T8", views: 2120 }, { name: "T9", views: 1980 },
+    { name: "T10", views: 2260 }, { name: "T11", views: 2410 }, { name: "T12", views: 2550 },
   ],
 };
 
 // ----- Stacked column data cho DB / API: theo mã trạng thái trả về -----
 const stackedStatsByRange = {
-  Giờ: [
-    { name: "08h", s2xx: 18, s4xx: 4, s5xx: 2 }, { name: "09h", s2xx: 30, s4xx: 6, s5xx: 2 },
-    { name: "10h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "11h", s2xx: 34, s4xx: 5, s5xx: 2 },
-    { name: "12h", s2xx: 14, s4xx: 3, s5xx: 1 }, { name: "13h", s2xx: 36, s4xx: 7, s5xx: 2 },
-    { name: "14h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "15h", s2xx: 46, s4xx: 9, s5xx: 3 },
-  ],
   Ngày: [
-    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "04h", s2xx: 12, s4xx: 3, s5xx: 1 },
-    { name: "08h", s2xx: 42, s4xx: 8, s5xx: 2 }, { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 },
-    { name: "16h", s2xx: 50, s4xx: 9, s5xx: 3 }, { name: "20h", s2xx: 22, s4xx: 5, s5xx: 2 },
+    { name: "00h", s2xx: 8, s4xx: 2, s5xx: 1 }, { name: "03h", s2xx: 12, s4xx: 3, s5xx: 1 },
+    { name: "06h", s2xx: 24, s4xx: 5, s5xx: 2 }, { name: "09h", s2xx: 42, s4xx: 8, s5xx: 2 },
+    { name: "12h", s2xx: 30, s4xx: 6, s5xx: 2 }, { name: "15h", s2xx: 50, s4xx: 9, s5xx: 3 },
+    { name: "18h", s2xx: 38, s4xx: 7, s5xx: 2 }, { name: "21h", s2xx: 22, s4xx: 5, s5xx: 2 },
   ],
   Tuần: [
     { name: "T2", s2xx: 90, s4xx: 22, s5xx: 8 }, { name: "T3", s2xx: 150, s4xx: 25, s5xx: 10 },
@@ -119,14 +107,16 @@ const stackedStatsByRange = {
     { name: "CN", s2xx: 240, s4xx: 40, s5xx: 15 },
   ],
   Tháng: [
-    { name: "Ngày 1", s2xx: 220, s4xx: 45, s5xx: 15 }, { name: "Ngày 7", s2xx: 280, s4xx: 50, s5xx: 10 },
-    { name: "Ngày 14", s2xx: 340, s4xx: 60, s5xx: 20 }, { name: "Ngày 21", s2xx: 380, s4xx: 65, s5xx: 15 },
-    { name: "Ngày 28", s2xx: 450, s4xx: 70, s5xx: 20 },
+    { name: "Tuần 1", s2xx: 1100, s4xx: 180, s5xx: 50 }, { name: "Tuần 2", s2xx: 1380, s4xx: 220, s5xx: 60 },
+    { name: "Tuần 3", s2xx: 1560, s4xx: 240, s5xx: 65 }, { name: "Tuần 4", s2xx: 1820, s4xx: 270, s5xx: 70 },
   ],
   Năm: [
     { name: "T1", s2xx: 1000, s4xx: 150, s5xx: 50 }, { name: "T2", s2xx: 1200, s4xx: 180, s5xx: 70 },
     { name: "T3", s2xx: 1500, s4xx: 250, s5xx: 70 }, { name: "T4", s2xx: 1700, s4xx: 300, s5xx: 100 },
     { name: "T5", s2xx: 2050, s4xx: 350, s5xx: 80 }, { name: "T6", s2xx: 1850, s4xx: 290, s5xx: 70 },
+    { name: "T7", s2xx: 1980, s4xx: 310, s5xx: 75 }, { name: "T8", s2xx: 1880, s4xx: 295, s5xx: 70 },
+    { name: "T9", s2xx: 1760, s4xx: 270, s5xx: 65 }, { name: "T10", s2xx: 2050, s4xx: 330, s5xx: 80 },
+    { name: "T11", s2xx: 2180, s4xx: 350, s5xx: 85 }, { name: "T12", s2xx: 2350, s4xx: 380, s5xx: 90 },
   ],
 };
 
@@ -280,7 +270,20 @@ const SellerSandboxDetail = () => {
   const handleBack = () => (originFrom ? navigate(originFrom) : navigate(-1));
   const sandbox = id ? sandboxData[id] : null;
 
-  const [statsRange, setStatsRange] = useState<"Giờ" | "Ngày" | "Tuần" | "Tháng" | "Năm">("Ngày");
+  type StatsMode = "day" | "week" | "month" | "year" | "custom";
+  const [statsMode, setStatsMode] = useState<StatsMode>("day");
+  const now = new Date();
+  const [statsDate, setStatsDate] = useState<string>(now.toISOString().slice(0, 10));
+  const [statsWeek, setStatsWeek] = useState<string>("1");
+  const [statsMonth, setStatsMonth] = useState<number>(now.getMonth() + 1);
+  const [statsYear, setStatsYear] = useState<number>(now.getFullYear());
+  const [statsFrom, setStatsFrom] = useState<string>("");
+  const [statsTo, setStatsTo] = useState<string>("");
+  const statsRange: "Ngày" | "Tuần" | "Tháng" | "Năm" =
+    statsMode === "week" ? "Tuần"
+    : statsMode === "month" ? "Tháng"
+    : statsMode === "year" ? "Năm"
+    : "Ngày";
   const [customerDialog, setCustomerDialog] = useState<{ open: boolean; c: CustomerInteraction | null }>({ open: false, c: null });
   const [endDialog, setEndDialog] = useState(false);
   const [stopConfirmText, setStopConfirmText] = useState("");
@@ -384,11 +387,7 @@ const SellerSandboxDetail = () => {
               <span className="text-xs text-white/60">/5 · {reviews.length} đánh giá</span>
             </div>
           </div>
-          <div className="mt-3 p-4 bg-white/10 rounded-lg">
-            <p className="text-xs text-white/50 uppercase mb-1">Mô tả</p>
-            <p className="text-sm text-white/90">{sandbox.description}</p>
-          </div>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div className="flex items-center gap-2 text-white/80">
               <Clock className="w-4 h-4 text-white/60" />
               <span className="text-white/60">Ngày đăng ký:</span>
@@ -398,11 +397,6 @@ const SellerSandboxDetail = () => {
               <Clock className="w-4 h-4 text-white/60" />
               <span className="text-white/60">Ngày bắt đầu:</span>
               <span className="font-medium text-white">{sandbox.startTime}</span>
-            </div>
-            <div className="flex items-center gap-2 text-white/80">
-              <Clock className="w-4 h-4 text-white/60" />
-              <span className="text-white/60">Thời gian hoạt động:</span>
-              <span className="font-medium text-white">{sandbox.activeTime}</span>
             </div>
           </div>
         </CardContent>
@@ -417,16 +411,56 @@ const SellerSandboxDetail = () => {
               <BarChart3 className="w-4 h-4" /> Thống kê tương tác
               <Badge variant="outline" className="ml-2 text-xs">Định dạng: {reg.dataFormat}</Badge>
             </CardTitle>
-            <Select value={statsRange} onValueChange={(v) => setStatsRange(v as typeof statsRange)}>
-              <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Giờ">Theo giờ</SelectItem>
-                <SelectItem value="Ngày">Theo ngày</SelectItem>
-                <SelectItem value="Tuần">Theo tuần</SelectItem>
-                <SelectItem value="Tháng">Theo tháng</SelectItem>
-                <SelectItem value="Năm">Theo năm</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Select value={statsMode} onValueChange={(v) => setStatsMode(v as StatsMode)}>
+                <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">Theo ngày</SelectItem>
+                  <SelectItem value="week">Theo tuần</SelectItem>
+                  <SelectItem value="month">Theo tháng</SelectItem>
+                  <SelectItem value="year">Theo năm</SelectItem>
+                  <SelectItem value="custom">Tuỳ chọn</SelectItem>
+                </SelectContent>
+              </Select>
+              {statsMode === "day" && (
+                <Input type="date" value={statsDate} onChange={(e) => setStatsDate(e.target.value)} className="h-9 w-[150px]" />
+              )}
+              {statsMode === "week" && (
+                <Select value={`${statsWeek}-${statsMonth}-${statsYear}`} onValueChange={(v) => { const [w, m, y] = v.split("-").map(Number); setStatsWeek(String(w)); setStatsMonth(m); setStatsYear(y); }}>
+                  <SelectTrigger className="h-9 w-[170px]"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[1, 2, 3, 4].map((w) => (
+                      <SelectItem key={w} value={`${w}-${statsMonth}-${statsYear}`}>Tuần {w} · {String(statsMonth).padStart(2, "0")}/{statsYear}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "month" && (
+                <Select value={`${statsMonth}-${statsYear}`} onValueChange={(v) => { const [m, y] = v.split("-").map(Number); setStatsMonth(m); setStatsYear(y); }}>
+                  <SelectTrigger className="h-9 w-[130px]"><SelectValue /></SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {[2024, 2025, 2026].flatMap((y) => Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                      <SelectItem key={`${m}-${y}`} value={`${m}-${y}`}>{String(m).padStart(2, "0")}/{y}</SelectItem>
+                    )))}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "year" && (
+                <Select value={String(statsYear)} onValueChange={(v) => setStatsYear(Number(v))}>
+                  <SelectTrigger className="h-9 w-[100px]"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[2024, 2025, 2026].map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
+              {statsMode === "custom" && (
+                <div className="flex items-center gap-1">
+                  <Input type="date" value={statsFrom} onChange={(e) => setStatsFrom(e.target.value)} className="h-9 w-[140px]" />
+                  <span className="text-muted-foreground text-sm">–</span>
+                  <Input type="date" value={statsTo} onChange={(e) => setStatsTo(e.target.value)} className="h-9 w-[140px]" />
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -476,8 +510,27 @@ const SellerSandboxDetail = () => {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis fontSize={12} />
-                  <RechartsTooltip />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <RechartsTooltip
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload?.length) return null;
+                      const total = payload.reduce((s: number, p: any) => s + (p.value || 0), 0);
+                      return (
+                        <div className="bg-background border rounded-md p-2 shadow-md text-xs space-y-0.5 min-w-[160px]">
+                          <p className="font-semibold mb-1">{label}</p>
+                          {payload.map((p: any) => (
+                            <p key={p.dataKey} className="flex items-center justify-between gap-3">
+                              <span style={{ color: p.color }}>{p.name}</span>
+                              <span className="font-mono">{(p.value || 0).toLocaleString()}</span>
+                            </p>
+                          ))}
+                          <p className="flex items-center justify-between gap-3 pt-1 mt-1 border-t font-semibold">
+                            <span>Tổng {sandbox.format === "DB" ? "query" : "request"}</span>
+                            <span className="font-mono">{total.toLocaleString()}</span>
+                          </p>
+                        </div>
+                      );
+                    }}
+                  />
                   <Bar dataKey="s2xx" stackId="a" fill="hsl(var(--success))" name="2xx" />
                   <Bar dataKey="s4xx" stackId="a" fill="hsl(var(--warning))" name="4xx" />
                   <Bar dataKey="s5xx" stackId="a" fill="hsl(var(--destructive))" name="5xx" />
@@ -487,7 +540,162 @@ const SellerSandboxDetail = () => {
           )}
         </CardContent>
       </Card>
+      </>}
 
+      {/* Thông tin hoạt động - layout giống "Thông tin sản phẩm" */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <ClipboardList className="w-5 h-5" /> Thông tin hoạt động
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {isRejected && (
+            <div className="p-3 rounded-md border border-destructive/40 bg-destructive/5 text-sm text-destructive">
+              Đơn đăng ký sandbox bị từ chối. Những trường được đánh dấu đỏ phía dưới là thiếu hoặc không hợp lệ — vui lòng bổ sung trước khi gửi lại.
+            </div>
+          )}
+
+          {(() => {
+            const Field = ({ label, value, fk, full }: { label: string; value: React.ReactNode; fk?: string; full?: boolean }) => {
+              const invalid = !!fk && isRejected && invalidSet.has(fk);
+              const isEmpty = value === null || value === undefined || value === "";
+              return (
+                <div className={`${full ? "col-span-2 md:col-span-4" : ""} ${invalid ? "p-2 -m-2 rounded bg-destructive/5" : ""}`}>
+                  <p className={`text-xs mb-1 ${invalid ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                    {label}{invalid && " *"}
+                  </p>
+                  <div className={`text-sm font-medium ${invalid ? "text-destructive" : ""}`}>
+                    {invalid && isEmpty ? <span className="italic font-normal">Thiếu / không hợp lệ</span>
+                      : isEmpty ? <span className="text-muted-foreground italic font-normal">—</span>
+                      : value}
+                  </div>
+                </div>
+              );
+            };
+            return (
+              <>
+                {/* Section 1: General info */}
+                <section>
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <FileTextIcon className="w-4 h-4 text-info" /> 1. Thông tin chung
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Mã sandbox" value={reg.code} fk="code" />
+                    <Field label="Tên sandbox" value={reg.name} fk="name" />
+                    <Field label="Tên tiếng Anh" value={reg.nameEn} fk="nameEn" />
+                    <Field label="Phiên bản" value={reg.version} fk="version" />
+                    <Field label="Lĩnh vực chính" value={reg.mainField} fk="mainField" />
+                    <Field label="Danh mục con" value={reg.subCategory} fk="subCategory" />
+                    <Field label="Đăng ký nguồn Dataset" value={<FileLink name={reg.datasetFileName} />} fk="datasetFile" />
+                    <Field label="Giấy phép đăng ký" value={<FileLink name={reg.licenseFileName} />} fk="licenseFile" />
+                    <Field full label="Mô tả (card catalog)" value={reg.description} fk="description" />
+                    <Field full label="Tổng quan" value={reg.summary} fk="summary" />
+                    <Field full label="Nội dung sandbox phục vụ" value={reg.servingContent} fk="servingContent" />
+                    <Field full label="Tag & từ khoá" fk="tags" value={reg.tags.length ? (
+                      <div className="flex flex-wrap gap-1">
+                        {reg.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
+                      </div>
+                    ) : ""} />
+                    <Field full label="Ảnh minh hoạ" fk="images" value={reg.images.length ? (
+                      <ul className="list-disc pl-5 space-y-0.5 font-normal">
+                        {reg.images.map((img, i) => <li key={i}>{img.name}</li>)}
+                      </ul>
+                    ) : ""} />
+                  </div>
+                </section>
+
+                {/* Section 2: Exploitation */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-info" /> 2. Thông tin khai thác
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Định dạng dữ liệu" value={reg.dataFormat} fk="dataFormat" />
+                    <Field label="Hình thức khai thác" value={reg.exploitMethod} fk="exploitMethod" />
+                    {reg.dataFormat === "File" && (
+                      <>
+                        <Field label="Dữ liệu đính kèm" value={<FileLink name={reg.fileAttachmentName} />} fk="fileAttachment" />
+                        <Field label="Data Dictionary" fk="fileDictionary" value={invalidSet.has("fileDictionary") ? "" : <FileLink name={reg.fileDictionaryName} />} />
+                      </>
+                    )}
+                    {reg.dataFormat === "Database" && (
+                      <>
+                        <Field full label="Database demo" value={<span className="break-all">{reg.dbDemoLink}</span>} fk="dbDemoLink" />
+                        <Field label="Data Dictionary" value={<FileLink name={reg.dbDictionaryName} />} fk="dbDictionary" />
+                      </>
+                    )}
+                    {reg.dataFormat === "API" && (
+                      <>
+                        <Field label="Kiểu API" value={reg.apiType} fk="apiType" />
+                        <Field label="Cơ chế xác thực" value={reg.apiAuth} fk="apiAuth" />
+                        <Field label="Định dạng response" value={reg.apiResponseFormat} fk="apiResponseFormat" />
+                        <Field label="Tài liệu API sandbox" value={<FileLink name={reg.apiDocName} />} fk="apiDoc" />
+                        <Field full label="Base URL" value={<span className="break-all">{reg.apiBaseUrl}</span>} fk="apiBaseUrl" />
+                        <Field full label="Schema response mẫu" fk="apiResponseSchema" value={
+                          <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap font-normal">{reg.apiResponseSchema}</pre>
+                        } />
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Section 3: Policy */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4 text-info" /> 3. Chính sách khai thác
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field label="Tổng số phiên" value={`${reg.totalSessions} phiên`} fk="totalSessions" />
+                    <Field label="Số phiên đồng thời" value={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
+                    {reg.dataFormat === "File" && (
+                      <Field label="Giới hạn ngày xem thử" value={`${reg.trialDays} ngày`} fk="trialDays" />
+                    )}
+                    {reg.dataFormat === "Database" && (
+                      <>
+                        <Field label="Giới hạn tổng số query" value={reg.queryLimit} fk="queryLimit" />
+                        <Field label="Giới hạn tốc độ query" value={`${reg.queryRateNumber} ${reg.queryRateUnit}`} fk="queryRateNumber" />
+                        <Field label="Chính sách hết hạn" value={reg.expiryPolicy} fk="dbExpiryPolicy" />
+                        <Field full label="Các ràng buộc an toàn" value={reg.dbConstraints} fk="dbConstraints" />
+                      </>
+                    )}
+                    {reg.dataFormat === "API" && (
+                      <>
+                        <Field label="Giới hạn số request" value={reg.requestLimit} fk="requestLimit" />
+                        <Field label="Giới hạn tốc độ request" value={`${reg.rateNumber} ${reg.rateUnit}`} fk="rateNumber" />
+                        <Field label="Chính sách hết hạn" value={reg.expiryPolicy} fk="apiExpiryPolicy" />
+                        <Field full label="Các ràng buộc an toàn" value={reg.apiConstraints} fk="apiConstraints" />
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Section 4: Security */}
+                <section className="pt-4 border-t">
+                  <p className="font-semibold text-base mb-3 flex items-center gap-2">
+                    <FileTextIcon className="w-4 h-4 text-info" /> 4. Điều khoản bảo mật
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Field full label="Điều khoản sử dụng" value={reg.termsOfUse} fk="termsOfUse" />
+                    <Field full label="Chính sách chia sẻ dữ liệu" value={reg.dataSharingPolicy} fk="dataSharingPolicy" />
+                    <Field full label="Mục đích sử dụng" value={reg.usagePurpose} fk="usagePurpose" />
+                    <Field full label="Hạn chế khai thác" fk="exploitRestrictions" value={invalidSet.has("exploitRestrictions") ? "" : reg.exploitRestrictions} />
+                    <Field full label="Checklist bảo mật" fk="securityChecklist" value={
+                      invalidSet.has("securityChecklist") ? "" : (
+                        <ul className="list-disc pl-5 space-y-0.5 font-normal">
+                          {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
+                        </ul>
+                      )
+                    } />
+                  </div>
+                </section>
+              </>
+            );
+          })()}
+        </CardContent>
+      </Card>
+
+      {showActivity && <>
       {/* Bảng lịch sử tương tác (LSTT) */}
       <Card>
         <CardHeader className="pb-3">
@@ -631,132 +839,6 @@ const SellerSandboxDetail = () => {
       </>}
 
 
-      {/* Thông tin hoạt động - giống form đăng ký tạo sandbox */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <ClipboardList className="w-4 h-4" /> Thông tin hoạt động
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {isRejected && (
-            <div className="p-3 rounded-md border border-destructive/40 bg-destructive/5 text-sm text-destructive">
-              Đơn đăng ký sandbox bị từ chối. Những trường được đánh dấu đỏ phía dưới là thiếu hoặc không hợp lệ — vui lòng bổ sung trước khi gửi lại.
-            </div>
-          )}
-          <div>
-            <h3 className="font-semibold mb-2 text-base">1. Thông tin chung</h3>
-            <table className="w-full border rounded-lg overflow-hidden">
-              <tbody>
-                <Row k="Mã sandbox" v={reg.code} fk="code" />
-                <Row k="Tên sandbox" v={reg.name} fk="name" />
-                <Row k="Tên tiếng Anh" v={reg.nameEn} fk="nameEn" />
-                <Row k="Phiên bản" v={reg.version} fk="version" />
-                <Row k="Lĩnh vực chính" v={reg.mainField} fk="mainField" />
-                <Row k="Danh mục con" v={reg.subCategory} fk="subCategory" />
-                <Row k="Mô tả (card catalog)" v={reg.description} fk="description" />
-                <Row k="Tổng quan" v={reg.summary} fk="summary" />
-                <Row k="Nội dung sandbox phục vụ" v={reg.servingContent} fk="servingContent" />
-                <Row k="Tag & từ khoá" fk="tags" v={
-                  reg.tags.length ? (
-                    <div className="flex flex-wrap gap-1">
-                      {reg.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
-                    </div>
-                  ) : ""
-                } />
-                <Row k="Ảnh minh hoạ" fk="images" v={
-                  reg.images.length ? (
-                    <ul className="list-disc pl-5 space-y-0.5">
-                      {reg.images.map((img, i) => <li key={i}>{img.name}</li>)}
-                    </ul>
-                  ) : ""
-                } />
-                <Row k="Đăng ký nguồn Dataset" fk="datasetFile" v={<FileLink name={reg.datasetFileName} />} />
-                <Row k="Giấy phép đăng ký" fk="licenseFile" v={<FileLink name={reg.licenseFileName} />} />
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-2 text-base">2. Thông tin khai thác</h3>
-            <table className="w-full border rounded-lg overflow-hidden">
-              <tbody>
-                <Row k="Định dạng dữ liệu" v={reg.dataFormat} fk="dataFormat" />
-                <Row k="Hình thức khai thác" v={reg.exploitMethod} fk="exploitMethod" />
-                {reg.dataFormat === "File" && (
-                  <>
-                    <Row k="Dữ liệu đính kèm" fk="fileAttachment" v={<FileLink name={reg.fileAttachmentName} />} />
-                    <Row k="Data Dictionary" fk="fileDictionary" v={invalidSet.has("fileDictionary") ? "" : <FileLink name={reg.fileDictionaryName} />} />
-                  </>
-                )}
-                {reg.dataFormat === "Database" && (
-                  <>
-                    <Row k="Database demo" fk="dbDemoLink" v={<span className="break-all">{reg.dbDemoLink}</span>} />
-                    <Row k="Data Dictionary" fk="dbDictionary" v={<FileLink name={reg.dbDictionaryName} />} />
-                  </>
-                )}
-                {reg.dataFormat === "API" && (
-                  <>
-                    <Row k="Kiểu API" v={reg.apiType} fk="apiType" />
-                    <Row k="Base URL" v={reg.apiBaseUrl} fk="apiBaseUrl" />
-                    <Row k="Cơ chế xác thực" v={reg.apiAuth} fk="apiAuth" />
-                    <Row k="Định dạng response" v={reg.apiResponseFormat} fk="apiResponseFormat" />
-                    <Row k="Schema response mẫu" fk="apiResponseSchema" v={
-                      <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap">{reg.apiResponseSchema}</pre>
-                    } />
-                    <Row k="Tài liệu API sandbox" fk="apiDoc" v={<FileLink name={reg.apiDocName} />} />
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-2 text-base">3. Chính sách khai thác</h3>
-            <table className="w-full border rounded-lg overflow-hidden">
-              <tbody>
-                <Row k="Tổng số phiên" v={`${reg.totalSessions} phiên`} fk="totalSessions" />
-                <Row k="Số phiên đồng thời" v={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
-                {reg.dataFormat === "File" && (
-                  <Row k="Giới hạn số ngày xem thử" v={`${reg.trialDays} ngày`} fk="trialDays" />
-                )}
-                {reg.dataFormat === "Database" && (
-                  <>
-                    <Row k="Giới hạn tổng số query" v={reg.queryLimit} fk="queryLimit" />
-                    <Row k="Giới hạn tốc độ query" v={`${reg.queryRateNumber} ${reg.queryRateUnit}`} fk="queryRateNumber" />
-                    <Row k="Các ràng buộc an toàn" v={reg.dbConstraints} fk="dbConstraints" />
-                    <Row k="Chính sách hết hạn" v={reg.expiryPolicy} fk="dbExpiryPolicy" />
-                  </>
-                )}
-                {reg.dataFormat === "API" && (
-                  <>
-                    <Row k="Giới hạn số request" v={reg.requestLimit} fk="requestLimit" />
-                    <Row k="Giới hạn tốc độ request" v={`${reg.rateNumber} ${reg.rateUnit}`} fk="rateNumber" />
-                    <Row k="Các ràng buộc an toàn" v={reg.apiConstraints} fk="apiConstraints" />
-                    <Row k="Chính sách hết hạn" v={reg.expiryPolicy} fk="apiExpiryPolicy" />
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-2 text-base">4. Điều khoản bảo mật</h3>
-            <table className="w-full border rounded-lg overflow-hidden">
-              <tbody>
-                <Row k="Điều khoản sử dụng" v={reg.termsOfUse} fk="termsOfUse" />
-                <Row k="Chính sách chia sẻ dữ liệu" v={reg.dataSharingPolicy} fk="dataSharingPolicy" />
-                <Row k="Mục đích sử dụng" v={reg.usagePurpose} fk="usagePurpose" />
-                <Row k="Hạn chế khai thác" v={invalidSet.has("exploitRestrictions") ? "" : reg.exploitRestrictions} fk="exploitRestrictions" />
-                <Row k="Checklist bảo mật" fk="securityChecklist" v={
-                  invalidSet.has("securityChecklist") ? "" : (
-                    <ul className="list-disc pl-5 space-y-0.5">
-                      {reg.securityChecklist.map((i) => <li key={i}>{i}</li>)}
-                    </ul>
-                  )
-                } />
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* TTKH dialog */}
       <Dialog open={customerDialog.open} onOpenChange={(open) => setCustomerDialog((p) => ({ ...p, open }))}>

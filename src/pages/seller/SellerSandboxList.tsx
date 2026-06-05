@@ -116,12 +116,12 @@ const SellerSandboxList = () => {
     rejected: sessions.filter((s) => s.status === "Từ chối").length,
   }), [sessions]);
 
-  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; accent: string; iconBg: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, accent: "border-primary", iconBg: "bg-primary/10 text-primary" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, accent: "border-success", iconBg: "bg-success/10 text-success" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, accent: "border-warning", iconBg: "bg-warning/10 text-warning" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, accent: "border-muted-foreground", iconBg: "bg-muted text-muted-foreground" },
-    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, accent: "border-destructive", iconBg: "bg-destructive/10 text-destructive" },
+  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; color: string }[] = [
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, color: "text-[hsl(var(--info))]" },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, color: "text-[hsl(var(--success))]" },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, color: "text-[hsl(var(--warning))]" },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, color: "text-muted-foreground" },
+    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, color: "text-[hsl(var(--destructive))]" },
   ];
 
   const handleKpiClick = (k: KpiKey) => {
@@ -179,30 +179,29 @@ const SellerSandboxList = () => {
         </Button>
       </div>
 
-      {/* Dashboard nhỏ - KPI cards */}
+      {/* KPI cards - same style as "Yêu cầu khai thác" */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {kpiCards.map((k) => {
-          const active = activeKpi === k.key;
           const Icon = k.icon;
+          const active = activeKpi === k.key;
           return (
-            <button
+            <Card
               key={k.key}
-              type="button"
               onClick={() => handleKpiClick(k.key)}
-              className={`relative text-left rounded-lg border-2 bg-card p-5 transition-all hover:shadow-md ${k.accent} ${
-                active ? "ring-2 ring-offset-1 ring-current" : ""
-              }`}
+              className={`cursor-pointer transition-all hover:shadow-md ${active ? "ring-2 ring-primary" : ""}`}
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{k.label}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{String(k.value).padStart(2, "0")}</p>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{k.label}</p>
+                    <p className="text-3xl font-bold text-foreground mt-2">{String(k.value).padStart(2, "0")}</p>
+                  </div>
+                  <div className={`w-12 h-12 rounded-xl bg-muted flex items-center justify-center ${k.color}`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
                 </div>
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${k.iconBg}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-              </div>
-            </button>
+              </CardContent>
+            </Card>
           );
         })}
       </div>
