@@ -995,7 +995,7 @@ const SellerSandboxNew = () => {
                           {expiryPolicies.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                         </SelectContent>
                       </Select>
-                      <Hint>Hành vi mặc định khi sandbox hết hạn sử dụng.</Hint>
+                      <Hint>Hành vi mặc định khi Khách hàng chạm tới giới hạn tổng số request.</Hint>
                     </div>
                   </div>
                 )}
