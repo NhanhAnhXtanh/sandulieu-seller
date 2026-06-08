@@ -58,7 +58,7 @@ const SellerFAQ = () => {
 
       <div className="relative max-w-lg">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input placeholder="Tìm kiếm câu hỏi..." className="pl-9 h-10" value={search} onChange={e => setSearch(e.target.value)} />
+        <Input placeholder="Tìm kiếm câu hỏi..." className="pl-9 h-11 text-base" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       <div className="flex gap-2 flex-wrap">
@@ -67,7 +67,7 @@ const SellerFAQ = () => {
           const c = categoryColors[cat];
           const isActive = activeCategory === cat;
           return (
-            <Badge key={cat} variant="outline" className={`cursor-pointer px-3 py-1 transition-colors ${isActive ? c.activeBadge : c.badge}`} onClick={() => setActiveCategory(cat)}>
+            <Badge key={cat} variant="outline" className={`cursor-pointer px-4 py-1.5 text-base transition-colors ${isActive ? c.activeBadge : c.badge}`} onClick={() => setActiveCategory(cat)}>
               {cat}
             </Badge>
           );
@@ -77,18 +77,18 @@ const SellerFAQ = () => {
       <Card>
         <CardContent className="p-4">
           {filtered.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">Không tìm thấy câu hỏi phù hợp</p>
+            <p className="text-center text-base text-muted-foreground py-8">Không tìm thấy câu hỏi phù hợp</p>
           ) : (
             <Accordion type="multiple" className="w-full">
               {filtered.map(faq => (
                 <AccordionItem key={faq.id} value={faq.id}>
-                  <AccordionTrigger className="text-left">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className={`shrink-0 text-xs ${categoryColors[faq.category]?.badge ?? ""}`}>{faq.category}</Badge>
-                      <span>{faq.question}</span>
+                  <AccordionTrigger className="text-left py-5">
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className={`shrink-0 text-sm px-2.5 py-0.5 ${categoryColors[faq.category]?.badge ?? ""}`}>{faq.category}</Badge>
+                      <span className="text-lg font-semibold text-foreground">{faq.question}</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground leading-relaxed pl-[72px]">
+                  <AccordionContent className="text-base text-muted-foreground leading-relaxed pl-[88px]">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>
