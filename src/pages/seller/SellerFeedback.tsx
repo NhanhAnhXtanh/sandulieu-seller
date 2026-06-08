@@ -134,15 +134,15 @@ const SellerFeedback = () => {
 
       <div className="grid grid-cols-4 gap-4">
         {[
-          { label: "Tổng phản ánh", value: data.length, icon: MessageSquare },
-          { label: "Đã gửi", value: data.filter(f => f.status === "Đã gửi").length, icon: Clock },
-          { label: "Đang xử lý", value: data.filter(f => f.status === "Đang xử lý" || f.status === "Đã tiếp nhận").length, icon: AlertCircle },
-          { label: "Đã hoàn thành", value: data.filter(f => f.status === "Đã hoàn thành").length, icon: CheckCircle },
+          { label: "Tổng phản ánh", value: data.length, icon: MessageSquare, tone: "bg-primary/10 text-primary" },
+          { label: "Đã gửi", value: data.filter(f => f.status === "Đã gửi").length, icon: Clock, tone: "bg-blue-100 text-blue-700" },
+          { label: "Đang xử lý", value: data.filter(f => f.status === "Đang xử lý" || f.status === "Đã tiếp nhận").length, icon: AlertCircle, tone: "bg-amber-100 text-amber-700" },
+          { label: "Đã hoàn thành", value: data.filter(f => f.status === "Đã hoàn thành").length, icon: CheckCircle, tone: "bg-green-100 text-green-700" },
         ].map(s => (
           <Card key={s.label}>
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <s.icon className="w-5 h-5 text-primary" />
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${s.tone}`}>
+                <s.icon className="w-5 h-5" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{s.value}</p>
