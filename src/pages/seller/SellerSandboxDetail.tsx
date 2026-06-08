@@ -127,15 +127,19 @@ const stackedStatsByRange = {
 // ----- Bảng lịch sử tương tác (LSTT) mock - common across formats -----
 interface CustomerInteraction {
   customer: string;
+  accessDate: string;     // ngày cấp phép truy cập
+  expiryDate: string;     // ngày hết hạn (File)
   // File
   fileViews?: number;
   totalViewSeconds?: number;
   viewLog?: { time: string; durationSec: number }[];
   // DB
   dbQueries?: number;
+  dbQueryLimit?: number;
   dbLog?: { time: string; query: string; result: string; code: string }[];
   // API
   apiRequests?: number;
+  apiRequestLimit?: number;
   apiLog?: { time: string; request: string; result: string; code: string }[];
   lastTime: string;
 }
