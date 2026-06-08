@@ -1027,7 +1027,7 @@ const SellerSandboxNew = () => {
                   placeholder="Quy định về việc chia sẻ kết quả ra ngoài sandbox"
                   className={errors.dataSharingPolicy ? "border-destructive" : ""}
                 />
-                <Hint>Quy định rõ ai được nhận, mục đích, thời hạn lưu trữ.</Hint>
+                <Hint>Quy định việc khách hàng sử dụng kết quả dữ liệu sandbox.</Hint>
                 {errMsg("dataSharingPolicy")}
               </div>
               <div>
