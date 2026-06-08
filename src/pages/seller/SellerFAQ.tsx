@@ -82,13 +82,13 @@ const SellerFAQ = () => {
             <Accordion type="multiple" className="w-full">
               {filtered.map(faq => (
                 <AccordionItem key={faq.id} value={faq.id}>
-                  <AccordionTrigger className="text-left">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className={`shrink-0 text-xs ${categoryColors[faq.category]?.badge ?? ""}`}>{faq.category}</Badge>
-                      <span>{faq.question}</span>
+                  <AccordionTrigger className="text-left py-5">
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className={`shrink-0 text-sm px-2.5 py-0.5 ${categoryColors[faq.category]?.badge ?? ""}`}>{faq.category}</Badge>
+                      <span className="text-lg font-semibold text-foreground">{faq.question}</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground leading-relaxed pl-[72px]">
+                  <AccordionContent className="text-base text-muted-foreground leading-relaxed pl-[88px]">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>
