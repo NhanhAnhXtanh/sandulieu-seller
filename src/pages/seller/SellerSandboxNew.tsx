@@ -663,9 +663,7 @@ const SellerSandboxNew = () => {
                     </div>
                   )}
                 </div>
-                <Hint>
-                  PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB/ảnh · Còn lại {10 - form.images.length}x ảnh
-                </Hint>
+                <Hint>PNG/JPG · Khuyến nghị 800×600px · Tối đa 2MB/ảnh</Hint>
               </div>
             </>
           )}
