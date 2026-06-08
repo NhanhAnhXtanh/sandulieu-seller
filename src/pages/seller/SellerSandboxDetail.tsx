@@ -127,15 +127,19 @@ const stackedStatsByRange = {
 // ----- Bảng lịch sử tương tác (LSTT) mock - common across formats -----
 interface CustomerInteraction {
   customer: string;
+  accessDate: string;     // ngày cấp phép truy cập
+  expiryDate: string;     // ngày hết hạn (File)
   // File
   fileViews?: number;
   totalViewSeconds?: number;
   viewLog?: { time: string; durationSec: number }[];
   // DB
   dbQueries?: number;
+  dbQueryLimit?: number;
   dbLog?: { time: string; query: string; result: string; code: string }[];
   // API
   apiRequests?: number;
+  apiRequestLimit?: number;
   apiLog?: { time: string; request: string; result: string; code: string }[];
   lastTime: string;
 }
@@ -143,6 +147,8 @@ interface CustomerInteraction {
 const customers: CustomerInteraction[] = [
   {
     customer: "Ngân hàng TMCP Ngoại thương VN",
+    accessDate: "01/04/2026",
+    expiryDate: "30/04/2026",
     lastTime: "08/04/2026 14:32",
     fileViews: 24, totalViewSeconds: 5400,
     viewLog: [
@@ -150,13 +156,13 @@ const customers: CustomerInteraction[] = [
       { time: "08/04/2026 11:15", durationSec: 305 },
       { time: "07/04/2026 16:08", durationSec: 612 },
     ],
-    dbQueries: 1820,
+    dbQueries: 1820, dbQueryLimit: 2000,
     dbLog: [
       { time: "08/04/2026 14:32", query: "SELECT COUNT(*) FROM sme_credit WHERE score >= 700", result: "1 dòng", code: "200" },
       { time: "08/04/2026 14:18", query: "SELECT AVG(score), industry FROM sme_credit GROUP BY industry", result: "12 dòng", code: "200" },
       { time: "08/04/2026 13:28", query: "SELECT * FROM sme_credit LIMIT 100", result: "Bị từ chối", code: "403" },
     ],
-    apiRequests: 1820,
+    apiRequests: 1820, apiRequestLimit: 2000,
     apiLog: [
       { time: "08/04/2026 14:32", request: "GET /v1/credit?score=700", result: "{ count: 12450 }", code: "200" },
       { time: "08/04/2026 14:18", request: "GET /v1/credit/avg?industry=all", result: "{ rows: 12 }", code: "200" },
@@ -165,34 +171,38 @@ const customers: CustomerInteraction[] = [
   },
   {
     customer: "Techcombank",
+    accessDate: "28/03/2026",
+    expiryDate: "27/04/2026",
     lastTime: "07/04/2026 16:20",
     fileViews: 12, totalViewSeconds: 2300,
     viewLog: [
       { time: "07/04/2026 16:20", durationSec: 240 },
       { time: "07/04/2026 09:10", durationSec: 380 },
     ],
-    dbQueries: 1240,
+    dbQueries: 1240, dbQueryLimit: 2000,
     dbLog: [
       { time: "07/04/2026 16:20", query: "SELECT AVG(credit_score) FROM scores WHERE industry='CNTT'", result: "1 dòng", code: "200" },
       { time: "07/04/2026 15:45", query: "SELECT COUNT(*) FROM companies GROUP BY revenue_tier", result: "5 dòng", code: "200" },
     ],
-    apiRequests: 1240,
+    apiRequests: 1240, apiRequestLimit: 2000,
     apiLog: [
       { time: "07/04/2026 16:20", request: "GET /v1/score/avg?industry=CNTT", result: "{ value: 682 }", code: "200" },
     ],
   },
   {
     customer: "Công ty CP Chứng khoán SSI",
+    accessDate: "25/03/2026",
+    expiryDate: "24/04/2026",
     lastTime: "06/04/2026 11:00",
     fileViews: 5, totalViewSeconds: 900,
     viewLog: [
       { time: "06/04/2026 11:00", durationSec: 540 },
     ],
-    dbQueries: 820,
+    dbQueries: 820, dbQueryLimit: 2000,
     dbLog: [
       { time: "06/04/2026 11:00", query: "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name", result: "22 dòng", code: "200" },
     ],
-    apiRequests: 820,
+    apiRequests: 820, apiRequestLimit: 2000,
     apiLog: [
       { time: "06/04/2026 11:00", request: "GET /v1/industries", result: "{ rows: 22 }", code: "200" },
     ],
@@ -206,6 +216,22 @@ const formatDuration = (sec: number) => {
   if (h > 0) return `${h}h ${m}m`;
   if (m > 0) return `${m}m ${s}s`;
   return `${s}s`;
+};
+
+const UsageGauge = ({ used, limit }: { used: number; limit: number }) => {
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const color = pct >= 90 ? "bg-destructive" : pct >= 70 ? "bg-warning" : "bg-success";
+  return (
+    <div className="min-w-[140px] space-y-1">
+      <div className="flex items-center justify-between text-xs">
+        <span className="tabular-nums text-muted-foreground">{used.toLocaleString()}/{limit.toLocaleString()}</span>
+        <span className="font-semibold tabular-nums">{pct}%</span>
+      </div>
+      <div className="h-2 bg-muted rounded-full overflow-hidden">
+        <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
 };
 
 // ---- Mock registration form for "Thông tin hoạt động" ----
@@ -678,7 +704,7 @@ const SellerSandboxDetail = () => {
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <Field label="Tổng số phiên" value={`${reg.totalSessions} phiên`} fk="totalSessions" />
-                    <Field label="Số phiên đồng thời" value={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
+                    
                     {reg.dataFormat === "File" && (
                       <Field label="Giới hạn ngày xem thử" value={`${reg.trialDays} ngày`} fk="trialDays" />
                     )}
@@ -742,23 +768,25 @@ const SellerSandboxDetail = () => {
                 <TableHead>Tên khách hàng</TableHead>
                 {sandbox.format === "File" && (
                   <>
-                    <TableHead>Thời điểm xem mới nhất</TableHead>
-                    <TableHead>Tổng số lần vào xem</TableHead>
+                    <TableHead>Ngày cấp phép truy cập – Ngày hết hạn</TableHead>
+                    <TableHead>Tổng số lần tương tác</TableHead>
                   </>
                 )}
                 {sandbox.format === "DB" && (
                   <>
-                    <TableHead>Thời điểm truy vấn mới nhất</TableHead>
-                    <TableHead>Tổng số truy vấn</TableHead>
+                    <TableHead>Ngày cấp phép truy cập</TableHead>
+                    <TableHead className="w-[200px]">% sử dụng query</TableHead>
+                    <TableHead>Lần tương tác gần nhất</TableHead>
                   </>
                 )}
                 {sandbox.format === "API" && (
                   <>
-                    <TableHead>Thời điểm request mới nhất</TableHead>
-                    <TableHead>Tổng số request</TableHead>
+                    <TableHead>Ngày cấp phép truy cập</TableHead>
+                    <TableHead className="w-[200px]">% sử dụng request</TableHead>
+                    <TableHead>Lần tương tác gần nhất</TableHead>
                   </>
                 )}
-                <TableHead className="text-right">Hành động</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -768,21 +796,22 @@ const SellerSandboxDetail = () => {
                   <TableCell className="font-medium">{c.customer}</TableCell>
                   {sandbox.format === "File" && (
                     <>
-                      <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate} – {c.expiryDate}</TableCell>
                       <TableCell className="tabular-nums">{c.fileViews}</TableCell>
-                      
                     </>
                   )}
                   {sandbox.format === "DB" && (
                     <>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate}</TableCell>
+                      <TableCell><UsageGauge used={c.dbQueries ?? 0} limit={c.dbQueryLimit ?? 1} /></TableCell>
                       <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
-                      <TableCell className="tabular-nums">{c.dbQueries?.toLocaleString()}</TableCell>
                     </>
                   )}
                   {sandbox.format === "API" && (
                     <>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate}</TableCell>
+                      <TableCell><UsageGauge used={c.apiRequests ?? 0} limit={c.apiRequestLimit ?? 1} /></TableCell>
                       <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
-                      <TableCell className="tabular-nums">{c.apiRequests?.toLocaleString()}</TableCell>
                     </>
                   )}
                   <TableCell className="text-right">
@@ -876,6 +905,46 @@ const SellerSandboxDetail = () => {
         <DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Lịch sử tương tác — {customerDialog.c?.customer}</DialogTitle>
+            {customerDialog.c && (
+              <div className="pt-2 text-sm text-muted-foreground space-y-1">
+                {sandbox.format === "File" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập – Ngày hết hạn:</span>{" "}
+                      {customerDialog.c.accessDate} – {customerDialog.c.expiryDate}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">Tổng số lần tương tác:</span>{" "}
+                      <span className="tabular-nums">{customerDialog.c.fileViews}</span>
+                    </p>
+                  </>
+                )}
+                {sandbox.format === "DB" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
+                      {customerDialog.c.accessDate}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium text-foreground">% sử dụng query:</span>
+                      <UsageGauge used={customerDialog.c.dbQueries ?? 0} limit={customerDialog.c.dbQueryLimit ?? 1} />
+                    </div>
+                  </>
+                )}
+                {sandbox.format === "API" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
+                      {customerDialog.c.accessDate}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium text-foreground">% sử dụng request:</span>
+                      <UsageGauge used={customerDialog.c.apiRequests ?? 0} limit={customerDialog.c.apiRequestLimit ?? 1} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </DialogHeader>
           {customerDialog.c && sandbox.format === "File" && (
             <Table>
