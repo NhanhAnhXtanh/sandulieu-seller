@@ -752,23 +752,25 @@ const SellerSandboxDetail = () => {
                 <TableHead>Tên khách hàng</TableHead>
                 {sandbox.format === "File" && (
                   <>
-                    <TableHead>Thời điểm xem mới nhất</TableHead>
-                    <TableHead>Tổng số lần vào xem</TableHead>
+                    <TableHead>Ngày cấp phép truy cập – Ngày hết hạn</TableHead>
+                    <TableHead>Tổng số lần tương tác</TableHead>
                   </>
                 )}
                 {sandbox.format === "DB" && (
                   <>
-                    <TableHead>Thời điểm truy vấn mới nhất</TableHead>
-                    <TableHead>Tổng số truy vấn</TableHead>
+                    <TableHead>Ngày cấp phép truy cập</TableHead>
+                    <TableHead className="w-[200px]">% sử dụng query</TableHead>
+                    <TableHead>Lần tương tác gần nhất</TableHead>
                   </>
                 )}
                 {sandbox.format === "API" && (
                   <>
-                    <TableHead>Thời điểm request mới nhất</TableHead>
-                    <TableHead>Tổng số request</TableHead>
+                    <TableHead>Ngày cấp phép truy cập</TableHead>
+                    <TableHead className="w-[200px]">% sử dụng request</TableHead>
+                    <TableHead>Lần tương tác gần nhất</TableHead>
                   </>
                 )}
-                <TableHead className="text-right">Hành động</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -778,21 +780,22 @@ const SellerSandboxDetail = () => {
                   <TableCell className="font-medium">{c.customer}</TableCell>
                   {sandbox.format === "File" && (
                     <>
-                      <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate} – {c.expiryDate}</TableCell>
                       <TableCell className="tabular-nums">{c.fileViews}</TableCell>
-                      
                     </>
                   )}
                   {sandbox.format === "DB" && (
                     <>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate}</TableCell>
+                      <TableCell><UsageGauge used={c.dbQueries ?? 0} limit={c.dbQueryLimit ?? 1} /></TableCell>
                       <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
-                      <TableCell className="tabular-nums">{c.dbQueries?.toLocaleString()}</TableCell>
                     </>
                   )}
                   {sandbox.format === "API" && (
                     <>
+                      <TableCell className="text-sm text-muted-foreground">{c.accessDate}</TableCell>
+                      <TableCell><UsageGauge used={c.apiRequests ?? 0} limit={c.apiRequestLimit ?? 1} /></TableCell>
                       <TableCell className="text-sm text-muted-foreground">{c.lastTime}</TableCell>
-                      <TableCell className="tabular-nums">{c.apiRequests?.toLocaleString()}</TableCell>
                     </>
                   )}
                   <TableCell className="text-right">
