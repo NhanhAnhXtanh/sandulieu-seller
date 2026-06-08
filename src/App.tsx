@@ -35,6 +35,9 @@ import SellerOrders from "./pages/seller/SellerOrders.tsx";
 import SellerOrderDetail from "./pages/seller/SellerOrderDetail.tsx";
 import SellerExploitRegistrations from "./pages/seller/SellerExploitRegistrations.tsx";
 import SellerRFQ from "./pages/seller/SellerRFQ.tsx";
+import SellerRFQDetail from "./pages/seller/SellerRFQDetail.tsx";
+import SellerRFQQuote from "./pages/seller/SellerRFQQuote.tsx";
+import SellerRFQHistory from "./pages/seller/SellerRFQHistory.tsx";
 import SellerCRM from "./pages/seller/SellerCRM.tsx";
 import SellerComplaints from "./pages/seller/SellerComplaints.tsx";
 import SellerWallet from "./pages/seller/SellerWallet.tsx";
@@ -120,6 +123,9 @@ const App = () => (
             <Route path="exploit-registrations" element={<SellerExploitRegistrations />} />
             <Route path="contracts" element={<SellerContracts />} />
             <Route path="rfq" element={<SellerRFQ />} />
+            <Route path="rfq/:id" element={<SellerRFQDetail />} />
+            <Route path="rfq/:id/chao-gia" element={<SellerRFQQuote />} />
+            <Route path="rfq/:id/lich-su" element={<SellerRFQHistory />} />
             <Route path="crm" element={<SellerCRM />} />
             <Route path="reviews" element={<SellerRatings />} />
             <Route path="ratings" element={<SellerRatings />} />
