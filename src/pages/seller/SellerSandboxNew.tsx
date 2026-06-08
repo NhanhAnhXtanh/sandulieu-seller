@@ -1153,13 +1153,6 @@ const SellerSandboxNew = () => {
   );
 };
 
-const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
-  <tr className="border-b last:border-0">
-    <td className="py-2 pr-4 text-sm text-muted-foreground w-1/3 align-top">{k}</td>
-    <td className="py-2 text-sm text-foreground align-top">{v || <span className="text-muted-foreground italic">—</span>}</td>
-  </tr>
-);
-
 const FileLink = ({ f }: { f: FileLike | null }) =>
   f ? (
     <a
@@ -1173,132 +1166,129 @@ const FileLink = ({ f }: { f: FileLike | null }) =>
     <span className="text-muted-foreground italic">—</span>
   );
 
+const RField = ({ label, value, full }: { label: string; value: React.ReactNode; full?: boolean }) => {
+  const isEmpty = value === null || value === undefined || value === "";
+  return (
+    <div className={full ? "col-span-2 md:col-span-4" : ""}>
+      <p className="text-xs mb-1 text-muted-foreground">{label}</p>
+      <div className="text-sm font-medium">
+        {isEmpty ? <span className="text-muted-foreground italic font-normal">—</span> : value}
+      </div>
+    </div>
+  );
+};
+
 const ReviewTable = ({ form, checklistItems }: { form: FormState; checklistItems: string[] }) => (
   <div className="space-y-6">
-    <div>
-      <h3 className="font-semibold mb-2">1. Thông tin chung</h3>
-      <table className="w-full border rounded-lg overflow-hidden">
-        <tbody>
-          <Row k="Mã sandbox" v={form.code} />
-          <Row k="Tên sandbox" v={form.name} />
-          <Row k="Tên tiếng Anh" v={form.nameEn} />
-          <Row k="Phiên bản" v={form.version} />
-          <Row k="Lĩnh vực chính" v={form.mainField} />
-          <Row k="Danh mục con" v={form.subCategory} />
-          <Row k="Mô tả (card catalog)" v={form.description} />
-          <Row k="Tổng quan" v={form.summary} />
-          <Row k="Nội dung sandbox phục vụ" v={form.servingContent} />
-          <Row
-            k="Tag & từ khoá"
-            v={form.tags.length ? (
-              <div className="flex flex-wrap gap-1">
-                {form.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
-              </div>
-            ) : ""}
-          />
-          <Row
-            k="Ảnh minh hoạ"
-            v={form.images.length ? (
-              <ul className="list-disc pl-5 space-y-0.5">
-                {form.images.map((img, i) => <li key={i}>{img.name}</li>)}
-              </ul>
-            ) : ""}
-          />
-          <Row k="Đăng ký nguồn Dataset" v={<FileLink f={form.datasetFile} />} />
-          <Row k="Giấy phép đăng ký" v={<FileLink f={form.licenseFile} />} />
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3 className="font-semibold mb-2">2. Thông tin khai thác</h3>
-      <table className="w-full border rounded-lg overflow-hidden">
-        <tbody>
-          <Row k="Định dạng dữ liệu" v={form.dataFormat} />
-          <Row k="Hình thức khai thác" v={exploitMethodFor(form.dataFormat)} />
-          {form.dataFormat === "File" && (
-            <>
-              <Row k="Dữ liệu đính kèm" v={<FileLink f={form.fileAttachment} />} />
-              <Row k="Data Dictionary" v={<FileLink f={form.fileDictionary} />} />
-            </>
-          )}
-          {form.dataFormat === "Database" && (
-            <>
-              <Row
-                k="Database demo"
-                v={form.dbDemoMode === "link"
-                  ? <span className="break-all">{form.dbDemoLink}</span>
-                  : <FileLink f={form.dbDemoFile} />}
-              />
-              <Row k="Data Dictionary" v={<FileLink f={form.dbDictionary} />} />
-            </>
-          )}
-          {form.dataFormat === "API" && (
-            <>
-              <Row k="Kiểu API" v={form.apiType} />
-              <Row k="Base URL" v={form.apiBaseUrl} />
-              <Row k="Cơ chế xác thực" v={form.apiAuth} />
-              <Row k="Định dạng response" v={form.apiResponseFormat} />
-              <Row
-                k="Schema response mẫu"
-                v={form.apiResponseSchema ? (
-                  <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap">{form.apiResponseSchema}</pre>
-                ) : ""}
-              />
-              <Row k="Tài liệu API sandbox" v={<FileLink f={form.apiDoc} />} />
-            </>
-          )}
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3 className="font-semibold mb-2">3. Chính sách khai thác</h3>
-      <table className="w-full border rounded-lg overflow-hidden">
-        <tbody>
-          <Row k="Tổng số phiên" v={form.totalSessions ? `${form.totalSessions} phiên` : ""} />
-          <Row k="Số phiên đồng thời" v={form.concurrentSessions ? `${form.concurrentSessions} phiên` : ""} />
-          {form.dataFormat === "File" && (
-            <Row k="Giới hạn số ngày xem thử" v={form.trialDays ? `${form.trialDays} ngày` : ""} />
-          )}
-          {form.dataFormat === "Database" && (
-            <>
-              <Row k="Giới hạn tổng số query" v={form.queryLimit} />
-              <Row k="Giới hạn tốc độ query" v={form.queryRateNumber ? `${form.queryRateNumber} ${form.queryRateUnit}` : ""} />
-              <Row k="Các ràng buộc an toàn" v={form.dbConstraints} />
-              <Row k="Chính sách hết hạn" v={form.dbExpiryPolicy} />
-            </>
-          )}
-          {form.dataFormat === "API" && (
-            <>
-              <Row k="Giới hạn số request" v={form.requestLimit} />
-              <Row k="Giới hạn tốc độ request" v={form.rateNumber ? `${form.rateNumber} ${form.rateUnit}` : ""} />
-              <Row k="Các ràng buộc an toàn" v={form.apiConstraints} />
-              <Row k="Chính sách hết hạn" v={form.apiExpiryPolicy} />
-            </>
-          )}
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3 className="font-semibold mb-2">4. Điều khoản bảo mật</h3>
-      <table className="w-full border rounded-lg overflow-hidden">
-        <tbody>
-          <Row k="Điều khoản sử dụng" v={form.termsOfUse} />
-          <Row k="Chính sách chia sẻ dữ liệu" v={form.dataSharingPolicy} />
-          <Row k="Mục đích sử dụng" v={form.usagePurpose} />
-          <Row k="Hạn chế khai thác" v={form.exploitRestrictions} />
-          <Row
-            k="Checklist bảo mật"
-            v={form.securityChecklist.length ? (
-              <ul className="list-disc pl-5 space-y-0.5">
-                {checklistItems
-                  .filter((i) => form.securityChecklist.includes(i))
-                  .map((i) => <li key={i}>{i}</li>)}
-              </ul>
-            ) : ""}
-          />
-        </tbody>
-      </table>
-    </div>
+    <section>
+      <p className="font-semibold text-base mb-3 flex items-center gap-2">
+        <FileText className="w-4 h-4 text-info" /> 1. Thông tin chung
+      </p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <RField label="Mã sandbox" value={form.code} />
+        <RField label="Tên sandbox" value={form.name} />
+        <RField label="Tên tiếng Anh" value={form.nameEn} />
+        <RField label="Phiên bản" value={form.version} />
+        <RField label="Lĩnh vực chính" value={form.mainField} />
+        <RField label="Danh mục con" value={form.subCategory} />
+        <RField label="Đăng ký nguồn Dataset" value={<FileLink f={form.datasetFile} />} />
+        <RField label="Giấy phép đăng ký" value={<FileLink f={form.licenseFile} />} />
+        <RField full label="Mô tả (card catalog)" value={form.description} />
+        <RField full label="Tổng quan" value={form.summary} />
+        <RField full label="Nội dung sandbox phục vụ" value={form.servingContent} />
+        <RField full label="Tag & từ khoá" value={form.tags.length ? (
+          <div className="flex flex-wrap gap-1">
+            {form.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
+          </div>
+        ) : ""} />
+        <RField full label="Ảnh minh hoạ" value={form.images.length ? (
+          <ul className="list-disc pl-5 space-y-0.5 font-normal">
+            {form.images.map((img, i) => <li key={i}>{img.name}</li>)}
+          </ul>
+        ) : ""} />
+      </div>
+    </section>
+
+    <section className="pt-4 border-t">
+      <p className="font-semibold text-base mb-3 flex items-center gap-2">
+        <FileText className="w-4 h-4 text-info" /> 2. Thông tin khai thác
+      </p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <RField label="Định dạng dữ liệu" value={form.dataFormat} />
+        <RField label="Hình thức khai thác" value={exploitMethodFor(form.dataFormat)} />
+        {form.dataFormat === "File" && (
+          <>
+            <RField label="Dữ liệu đính kèm" value={<FileLink f={form.fileAttachment} />} />
+            <RField label="Data Dictionary" value={<FileLink f={form.fileDictionary} />} />
+          </>
+        )}
+        {form.dataFormat === "Database" && (
+          <>
+            <RField full label="Database demo" value={form.dbDemoMode === "link"
+              ? <span className="break-all">{form.dbDemoLink}</span>
+              : <FileLink f={form.dbDemoFile} />} />
+            <RField label="Data Dictionary" value={<FileLink f={form.dbDictionary} />} />
+          </>
+        )}
+        {form.dataFormat === "API" && (
+          <>
+            <RField label="Kiểu API" value={form.apiType} />
+            <RField label="Cơ chế xác thực" value={form.apiAuth} />
+            <RField label="Định dạng response" value={form.apiResponseFormat} />
+            <RField label="Tài liệu API sandbox" value={<FileLink f={form.apiDoc} />} />
+            <RField full label="Base URL" value={<span className="break-all">{form.apiBaseUrl}</span>} />
+            <RField full label="Schema response mẫu" value={form.apiResponseSchema ? (
+              <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap font-normal">{form.apiResponseSchema}</pre>
+            ) : ""} />
+          </>
+        )}
+      </div>
+    </section>
+
+    <section className="pt-4 border-t">
+      <p className="font-semibold text-base mb-3 flex items-center gap-2">
+        <FileText className="w-4 h-4 text-info" /> 3. Chính sách khai thác
+      </p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <RField label="Tổng số phiên" value={form.totalSessions ? `${form.totalSessions} phiên` : ""} />
+        {form.dataFormat === "File" && (
+          <RField label="Giới hạn số ngày xem thử" value={form.trialDays ? `${form.trialDays} ngày` : ""} />
+        )}
+        {form.dataFormat === "Database" && (
+          <>
+            <RField label="Giới hạn tổng số query" value={form.queryLimit} />
+            <RField label="Giới hạn tốc độ query" value={form.queryRateNumber ? `${form.queryRateNumber} ${form.queryRateUnit}` : ""} />
+            <RField label="Chính sách hết hạn" value={form.dbExpiryPolicy} />
+            <RField full label="Các ràng buộc an toàn" value={form.dbConstraints} />
+          </>
+        )}
+        {form.dataFormat === "API" && (
+          <>
+            <RField label="Giới hạn số request" value={form.requestLimit} />
+            <RField label="Giới hạn tốc độ request" value={form.rateNumber ? `${form.rateNumber} ${form.rateUnit}` : ""} />
+            <RField label="Chính sách hết hạn" value={form.apiExpiryPolicy} />
+            <RField full label="Các ràng buộc an toàn" value={form.apiConstraints} />
+          </>
+        )}
+      </div>
+    </section>
+
+    <section className="pt-4 border-t">
+      <p className="font-semibold text-base mb-3 flex items-center gap-2">
+        <FileText className="w-4 h-4 text-info" /> 4. Điều khoản bảo mật
+      </p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <RField full label="Điều khoản sử dụng" value={form.termsOfUse} />
+        <RField full label="Chính sách chia sẻ dữ liệu" value={form.dataSharingPolicy} />
+        <RField full label="Mục đích sử dụng" value={form.usagePurpose} />
+        <RField full label="Hạn chế khai thác" value={form.exploitRestrictions} />
+        <RField full label="Checklist bảo mật" value={form.securityChecklist.length ? (
+          <ul className="list-disc pl-5 space-y-0.5 font-normal">
+            {checklistItems.filter((i) => form.securityChecklist.includes(i)).map((i) => <li key={i}>{i}</li>)}
+          </ul>
+        ) : ""} />
+      </div>
+    </section>
   </div>
 );
 
