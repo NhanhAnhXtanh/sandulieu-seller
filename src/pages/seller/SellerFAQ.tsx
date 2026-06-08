@@ -77,7 +77,7 @@ const SellerFAQ = () => {
       <Card>
         <CardContent className="p-4">
           {filtered.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">Không tìm thấy câu hỏi phù hợp</p>
+            <p className="text-center text-base text-muted-foreground py-8">Không tìm thấy câu hỏi phù hợp</p>
           ) : (
             <Accordion type="multiple" className="w-full">
               {filtered.map(faq => (
