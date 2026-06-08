@@ -218,6 +218,22 @@ const formatDuration = (sec: number) => {
   return `${s}s`;
 };
 
+const UsageGauge = ({ used, limit }: { used: number; limit: number }) => {
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const color = pct >= 90 ? "bg-destructive" : pct >= 70 ? "bg-warning" : "bg-success";
+  return (
+    <div className="min-w-[140px] space-y-1">
+      <div className="flex items-center justify-between text-xs">
+        <span className="tabular-nums text-muted-foreground">{used.toLocaleString()}/{limit.toLocaleString()}</span>
+        <span className="font-semibold tabular-nums">{pct}%</span>
+      </div>
+      <div className="h-2 bg-muted rounded-full overflow-hidden">
+        <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+};
+
 // ---- Mock registration form for "Thông tin hoạt động" ----
 const buildRegistration = (s: SandboxDetail) => {
   const fmtLabel: Record<DataFormat, "File" | "Database" | "API"> = { File: "File", DB: "Database", API: "API" };
