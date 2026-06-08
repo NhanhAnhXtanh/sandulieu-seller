@@ -62,15 +62,7 @@ const SellerFAQ = () => {
       </div>
 
       <div className="flex gap-2 flex-wrap">
-        {categories.map(cat => (
-          <Badge key={cat} variant={activeCategory === cat ? "default" : "outline"} className="cursor-pointer px-3 py-1" onClick={() => setActiveCategory(cat)}>
-            {cat}
-          </Badge>
-        ))}
-      </div>
 
-      <Card>
-        <CardContent className="p-4">
         {categories.map(cat => {
           const c = categoryColors[cat];
           const isActive = activeCategory === cat;
