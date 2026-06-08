@@ -889,7 +889,7 @@ const SellerSandboxNew = () => {
                       />
                       <span className="px-3 py-2 text-sm text-muted-foreground border rounded-md">ngày</span>
                     </div>
-                    <Hint>Số ngày người khai thác được preview/tải file.</Hint>
+                    <Hint>Số ngày khách được preview file.</Hint>
                     {errMsg("trialDays")}
                   </div>
                 )}
