@@ -868,22 +868,6 @@ const SellerSandboxNew = () => {
                   <Hint>Tổng số phiên khai thác được cấp cho toàn bộ sandbox.</Hint>
                   {errMsg("totalSessions")}
                 </div>
-                <div>
-                  <Label className="text-sm">Số phiên đồng thời *</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      value={form.concurrentSessions}
-                      onChange={(e) => set("concurrentSessions", e.target.value)}
-                      placeholder="3"
-                      className={errors.concurrentSessions ? "border-destructive" : ""}
-                    />
-                    <span className="px-3 py-2 text-sm text-muted-foreground border rounded-md">phiên</span>
-                  </div>
-                  <Hint>Số phiên tối đa chạy song song tại cùng thời điểm.</Hint>
-                  {errMsg("concurrentSessions")}
-                </div>
-              </div>
 
               <div className="border-t pt-4 space-y-4">
                 <p className="font-semibold text-sm">
