@@ -868,6 +868,8 @@ const SellerSandboxNew = () => {
                   <Hint>Tổng số phiên khai thác được cấp cho toàn bộ sandbox.</Hint>
                   {errMsg("totalSessions")}
                 </div>
+              </div>
+
 
               <div className="border-t pt-4 space-y-4">
                 <p className="font-semibold text-sm">
