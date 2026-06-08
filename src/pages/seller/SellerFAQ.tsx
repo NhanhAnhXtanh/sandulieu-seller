@@ -67,7 +67,7 @@ const SellerFAQ = () => {
           const c = categoryColors[cat];
           const isActive = activeCategory === cat;
           return (
-            <Badge key={cat} variant="outline" className={`cursor-pointer px-3 py-1 transition-colors ${isActive ? c.activeBadge : c.badge}`} onClick={() => setActiveCategory(cat)}>
+            <Badge key={cat} variant="outline" className={`cursor-pointer px-4 py-1.5 text-base transition-colors ${isActive ? c.activeBadge : c.badge}`} onClick={() => setActiveCategory(cat)}>
               {cat}
             </Badge>
           );
