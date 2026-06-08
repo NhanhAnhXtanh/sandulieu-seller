@@ -957,7 +957,7 @@ const SellerSandboxNew = () => {
                         onChange={(e) => set("requestLimit", e.target.value)}
                         placeholder="VD: 10000"
                       />
-                      <Hint>Tổng số request được phép gọi vào sandbox.</Hint>
+                      <Hint>Giới hạn tổng số request của khách được phép thực thi trên sandbox.</Hint>
                     </div>
                     <div>
                       <Label className="text-sm">Giới hạn tốc độ request</Label>
