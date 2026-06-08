@@ -71,6 +71,19 @@ const SellerFAQ = () => {
 
       <Card>
         <CardContent className="p-4">
+        {categories.map(cat => {
+          const c = categoryColors[cat];
+          const isActive = activeCategory === cat;
+          return (
+            <Badge key={cat} variant="outline" className={`cursor-pointer px-3 py-1 transition-colors ${isActive ? c.activeBadge : c.badge}`} onClick={() => setActiveCategory(cat)}>
+              {cat}
+            </Badge>
+          );
+        })}
+      </div>
+
+      <Card>
+        <CardContent className="p-4">
           {filtered.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">Không tìm thấy câu hỏi phù hợp</p>
           ) : (
@@ -79,7 +92,7 @@ const SellerFAQ = () => {
                 <AccordionItem key={faq.id} value={faq.id}>
                   <AccordionTrigger className="text-left">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="shrink-0 text-xs">{faq.category}</Badge>
+                      <Badge variant="outline" className={`shrink-0 text-xs ${categoryColors[faq.category]?.badge ?? ""}`}>{faq.category}</Badge>
                       <span>{faq.question}</span>
                     </div>
                   </AccordionTrigger>
