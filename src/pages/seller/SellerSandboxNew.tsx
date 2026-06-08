@@ -904,7 +904,7 @@ const SellerSandboxNew = () => {
                         onChange={(e) => set("queryLimit", e.target.value)}
                         placeholder="VD: 1000"
                       />
-                      <Hint>Tổng số query được phép thực thi trên sandbox.</Hint>
+                      <Hint>Giới hạn tổng số query của khách được phép thực thi trên sandbox.</Hint>
                     </div>
                     <div>
                       <Label className="text-sm">Giới hạn tốc độ query</Label>
