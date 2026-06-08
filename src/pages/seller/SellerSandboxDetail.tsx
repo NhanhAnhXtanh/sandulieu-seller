@@ -678,7 +678,7 @@ const SellerSandboxDetail = () => {
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <Field label="Tổng số phiên" value={`${reg.totalSessions} phiên`} fk="totalSessions" />
-                    <Field label="Số phiên đồng thời" value={`${reg.concurrentSessions} phiên`} fk="concurrentSessions" />
+                    
                     {reg.dataFormat === "File" && (
                       <Field label="Giới hạn ngày xem thử" value={`${reg.trialDays} ngày`} fk="trialDays" />
                     )}
