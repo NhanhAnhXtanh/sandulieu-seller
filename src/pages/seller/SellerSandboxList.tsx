@@ -171,7 +171,7 @@ const SellerSandboxList = () => {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Danh sách Sandbox</h1>
           <p className="text-base text-muted-foreground mt-2">
-            Môi trường isolated để test API, schema, rate limit trước khi publish sản phẩm tới production
+            Môi trường thử nghiệm mở cho bên mua trải nghiệm dữ liệu trước khi ký hợp đồng chính thức
           </p>
         </div>
         <Button className="gap-2 bg-info hover:bg-info/90 text-info-foreground" onClick={() => navigate("/seller/sandbox/new")}>
