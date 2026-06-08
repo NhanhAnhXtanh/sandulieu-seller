@@ -58,7 +58,7 @@ const SellerFAQ = () => {
 
       <div className="relative max-w-lg">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input placeholder="Tìm kiếm câu hỏi..." className="pl-9 h-10" value={search} onChange={e => setSearch(e.target.value)} />
+        <Input placeholder="Tìm kiếm câu hỏi..." className="pl-9 h-11 text-base" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       <div className="flex gap-2 flex-wrap">
