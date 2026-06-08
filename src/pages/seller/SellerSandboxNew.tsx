@@ -922,7 +922,7 @@ const SellerSandboxNew = () => {
                           </SelectContent>
                         </Select>
                       </div>
-                      <Hint>Số query tối đa theo đơn vị thời gian.</Hint>
+                      <Hint>Giới hạn tốc độ query của khách được phép thực thi trên sandbox.</Hint>
                     </div>
                     <div className="md:col-span-2">
                       <Label className="text-sm">Các ràng buộc an toàn</Label>
