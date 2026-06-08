@@ -354,7 +354,7 @@ const SellerSandboxNew = () => {
       const order: Array<[number, string[]]> = [
         [1, ["name", "summary", "datasetFile", "licenseFile"]],
         [2, ["fileAttachment", "dbDemoLink", "dbDemoFile", "apiType", "apiBaseUrl", "apiAuth", "apiResponseFormat", "apiResponseSchema"]],
-        [3, ["totalSessions", "concurrentSessions", "trialDays"]],
+        [3, ["totalSessions", "trialDays"]],
         [4, ["termsOfUse", "dataSharingPolicy"]],
       ];
       for (const [s, keys] of order) {
