@@ -310,7 +310,6 @@ const SellerSandboxNew = () => {
     if (s >= 3) {
       const isNum = (v: string) => v.trim() !== "" && !isNaN(Number(v));
       if (!isNum(form.totalSessions)) er.totalSessions = "Không được bỏ trường bắt buộc";
-      if (!isNum(form.concurrentSessions)) er.concurrentSessions = "Không được bỏ trường bắt buộc";
       if (form.dataFormat === "File" && !isNum(form.trialDays))
         er.trialDays = "Không được bỏ trường bắt buộc";
     }
