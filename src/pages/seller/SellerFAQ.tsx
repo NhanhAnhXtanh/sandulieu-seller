@@ -29,6 +29,16 @@ const faqData: FAQItem[] = [
 
 const categories = ["Tất cả", "Tài khoản", "Sản phẩm", "Giao dịch", "Thanh toán", "Bảo mật", "Kỹ thuật"];
 
+const categoryColors: Record<string, { badge: string; activeBadge: string }> = {
+  "Tài khoản":  { badge: "border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100",       activeBadge: "bg-blue-600 text-white border-blue-600 hover:bg-blue-700" },
+  "Sản phẩm":   { badge: "border-green-300 text-green-700 bg-green-50 hover:bg-green-100",   activeBadge: "bg-green-600 text-white border-green-600 hover:bg-green-700" },
+  "Giao dịch":  { badge: "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-100", activeBadge: "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" },
+  "Thanh toán": { badge: "border-orange-300 text-orange-700 bg-orange-50 hover:bg-orange-100", activeBadge: "bg-orange-600 text-white border-orange-600 hover:bg-orange-700" },
+  "Bảo mật":    { badge: "border-red-300 text-red-700 bg-red-50 hover:bg-red-100",           activeBadge: "bg-red-600 text-white border-red-600 hover:bg-red-700" },
+  "Kỹ thuật":   { badge: "border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100",       activeBadge: "bg-teal-600 text-white border-teal-600 hover:bg-teal-700" },
+  "Tất cả":     { badge: "border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100",   activeBadge: "bg-slate-700 text-white border-slate-700 hover:bg-slate-800" },
+};
+
 const SellerFAQ = () => {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Tất cả");
