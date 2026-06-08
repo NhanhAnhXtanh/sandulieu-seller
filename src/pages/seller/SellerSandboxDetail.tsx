@@ -147,6 +147,8 @@ interface CustomerInteraction {
 const customers: CustomerInteraction[] = [
   {
     customer: "Ngân hàng TMCP Ngoại thương VN",
+    accessDate: "01/04/2026",
+    expiryDate: "30/04/2026",
     lastTime: "08/04/2026 14:32",
     fileViews: 24, totalViewSeconds: 5400,
     viewLog: [
@@ -154,13 +156,13 @@ const customers: CustomerInteraction[] = [
       { time: "08/04/2026 11:15", durationSec: 305 },
       { time: "07/04/2026 16:08", durationSec: 612 },
     ],
-    dbQueries: 1820,
+    dbQueries: 1820, dbQueryLimit: 2000,
     dbLog: [
       { time: "08/04/2026 14:32", query: "SELECT COUNT(*) FROM sme_credit WHERE score >= 700", result: "1 dòng", code: "200" },
       { time: "08/04/2026 14:18", query: "SELECT AVG(score), industry FROM sme_credit GROUP BY industry", result: "12 dòng", code: "200" },
       { time: "08/04/2026 13:28", query: "SELECT * FROM sme_credit LIMIT 100", result: "Bị từ chối", code: "403" },
     ],
-    apiRequests: 1820,
+    apiRequests: 1820, apiRequestLimit: 2000,
     apiLog: [
       { time: "08/04/2026 14:32", request: "GET /v1/credit?score=700", result: "{ count: 12450 }", code: "200" },
       { time: "08/04/2026 14:18", request: "GET /v1/credit/avg?industry=all", result: "{ rows: 12 }", code: "200" },
@@ -169,34 +171,38 @@ const customers: CustomerInteraction[] = [
   },
   {
     customer: "Techcombank",
+    accessDate: "28/03/2026",
+    expiryDate: "27/04/2026",
     lastTime: "07/04/2026 16:20",
     fileViews: 12, totalViewSeconds: 2300,
     viewLog: [
       { time: "07/04/2026 16:20", durationSec: 240 },
       { time: "07/04/2026 09:10", durationSec: 380 },
     ],
-    dbQueries: 1240,
+    dbQueries: 1240, dbQueryLimit: 2000,
     dbLog: [
       { time: "07/04/2026 16:20", query: "SELECT AVG(credit_score) FROM scores WHERE industry='CNTT'", result: "1 dòng", code: "200" },
       { time: "07/04/2026 15:45", query: "SELECT COUNT(*) FROM companies GROUP BY revenue_tier", result: "5 dòng", code: "200" },
     ],
-    apiRequests: 1240,
+    apiRequests: 1240, apiRequestLimit: 2000,
     apiLog: [
       { time: "07/04/2026 16:20", request: "GET /v1/score/avg?industry=CNTT", result: "{ value: 682 }", code: "200" },
     ],
   },
   {
     customer: "Công ty CP Chứng khoán SSI",
+    accessDate: "25/03/2026",
+    expiryDate: "24/04/2026",
     lastTime: "06/04/2026 11:00",
     fileViews: 5, totalViewSeconds: 900,
     viewLog: [
       { time: "06/04/2026 11:00", durationSec: 540 },
     ],
-    dbQueries: 820,
+    dbQueries: 820, dbQueryLimit: 2000,
     dbLog: [
       { time: "06/04/2026 11:00", query: "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name", result: "22 dòng", code: "200" },
     ],
-    apiRequests: 820,
+    apiRequests: 820, apiRequestLimit: 2000,
     apiLog: [
       { time: "06/04/2026 11:00", request: "GET /v1/industries", result: "{ rows: 22 }", code: "200" },
     ],
