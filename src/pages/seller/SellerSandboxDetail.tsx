@@ -905,6 +905,46 @@ const SellerSandboxDetail = () => {
         <DialogContent className="sm:max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Lịch sử tương tác — {customerDialog.c?.customer}</DialogTitle>
+            {customerDialog.c && (
+              <div className="pt-2 text-sm text-muted-foreground space-y-1">
+                {sandbox.format === "File" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập – Ngày hết hạn:</span>{" "}
+                      {customerDialog.c.accessDate} – {customerDialog.c.expiryDate}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">Tổng số lần tương tác:</span>{" "}
+                      <span className="tabular-nums">{customerDialog.c.fileViews}</span>
+                    </p>
+                  </>
+                )}
+                {sandbox.format === "DB" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
+                      {customerDialog.c.accessDate}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium text-foreground">% sử dụng query:</span>
+                      <UsageGauge used={customerDialog.c.dbQueries ?? 0} limit={customerDialog.c.dbQueryLimit ?? 1} />
+                    </div>
+                  </>
+                )}
+                {sandbox.format === "API" && (
+                  <>
+                    <p>
+                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
+                      {customerDialog.c.accessDate}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium text-foreground">% sử dụng request:</span>
+                      <UsageGauge used={customerDialog.c.apiRequests ?? 0} limit={customerDialog.c.apiRequestLimit ?? 1} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </DialogHeader>
           {customerDialog.c && sandbox.format === "File" && (
             <Table>
