@@ -71,6 +71,19 @@ export const ticketsSeed: TicketRich[] = [
     requester: "Sở Kế hoạch và Đầu tư", requestDate: "28/05/2024",
     status: "Hết hạn", updatedAt: "16:20 28/05/2024",
     assignee: "Trần Thị Mai", priority: "Cao", category: "Hỗ trợ kỹ thuật" },
+  // === Tickets được tạo tự động từ Nhu cầu mua (RFQ) khi chào giá được chọn ===
+  { id: "TKT-2025-0091", kind: "Báo giá", title: "Thương thảo chào giá NCM-2025-0043 — Chỉ số ESG HoSE",
+    product: "NCM-2025-0043: Dữ liệu chỉ số ESG doanh nghiệp niêm yết HoSE",
+    productId: "ncm-0043", productCode: "NCM-2025-0043",
+    requester: "Quỹ Đầu tư Xanh ASEAN", buyerOrg: "Quỹ Đầu tư Xanh ASEAN",
+    requestDate: "06/06/2026", status: "Đang xử lý", updatedAt: "09:45 09/06/2026",
+    assignee: "Phạm Văn B", priority: "Cao", category: "Báo giá" },
+  { id: "TKT-2025-0087", kind: "Báo giá", title: "Thương thảo chào giá NCM-2025-0040 — Sản lượng lúa gạo ĐBSCL",
+    product: "NCM-2025-0040: Dữ liệu sản lượng lúa gạo theo huyện ĐBSCL 2020–2024",
+    productId: "ncm-0040", productCode: "NCM-2025-0040",
+    requester: "Bộ Nông nghiệp & PTNT", buyerOrg: "Bộ Nông nghiệp & PTNT",
+    requestDate: "05/06/2026", status: "Đang xử lý", updatedAt: "14:20 08/06/2026",
+    assignee: "Trần Thị Mai", priority: "Trung bình", category: "Báo giá" },
 ];
 
 const statusBadge: Record<TicketStatus, string> = {
