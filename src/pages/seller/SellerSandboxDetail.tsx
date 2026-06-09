@@ -144,70 +144,80 @@ interface CustomerInteraction {
   lastTime: string;
 }
 
-const customers: CustomerInteraction[] = [
-  {
-    customer: "Ngân hàng TMCP Ngoại thương VN",
-    accessDate: "01/04/2026",
-    expiryDate: "30/04/2026",
-    lastTime: "08/04/2026 14:32",
-    fileViews: 24, totalViewSeconds: 5400,
-    viewLog: [
-      { time: "08/04/2026 14:32", durationSec: 420 },
-      { time: "08/04/2026 11:15", durationSec: 305 },
-      { time: "07/04/2026 16:08", durationSec: 612 },
-    ],
-    dbQueries: 1820, dbQueryLimit: 2000,
-    dbLog: [
-      { time: "08/04/2026 14:32", query: "SELECT COUNT(*) FROM sme_credit WHERE score >= 700", result: "1 dòng", code: "200" },
-      { time: "08/04/2026 14:18", query: "SELECT AVG(score), industry FROM sme_credit GROUP BY industry", result: "12 dòng", code: "200" },
-      { time: "08/04/2026 13:28", query: "SELECT * FROM sme_credit LIMIT 100", result: "Bị từ chối", code: "403" },
-    ],
-    apiRequests: 1820, apiRequestLimit: 2000,
-    apiLog: [
-      { time: "08/04/2026 14:32", request: "GET /v1/credit?score=700", result: "{ count: 12450 }", code: "200" },
-      { time: "08/04/2026 14:18", request: "GET /v1/credit/avg?industry=all", result: "{ rows: 12 }", code: "200" },
-      { time: "08/04/2026 13:28", request: "GET /v1/credit/raw?limit=100", result: "Forbidden", code: "403" },
-    ],
-  },
-  {
-    customer: "Techcombank",
-    accessDate: "28/03/2026",
-    expiryDate: "27/04/2026",
-    lastTime: "07/04/2026 16:20",
-    fileViews: 12, totalViewSeconds: 2300,
-    viewLog: [
-      { time: "07/04/2026 16:20", durationSec: 240 },
-      { time: "07/04/2026 09:10", durationSec: 380 },
-    ],
-    dbQueries: 1240, dbQueryLimit: 2000,
-    dbLog: [
-      { time: "07/04/2026 16:20", query: "SELECT AVG(credit_score) FROM scores WHERE industry='CNTT'", result: "1 dòng", code: "200" },
-      { time: "07/04/2026 15:45", query: "SELECT COUNT(*) FROM companies GROUP BY revenue_tier", result: "5 dòng", code: "200" },
-    ],
-    apiRequests: 1240, apiRequestLimit: 2000,
-    apiLog: [
-      { time: "07/04/2026 16:20", request: "GET /v1/score/avg?industry=CNTT", result: "{ value: 682 }", code: "200" },
-    ],
-  },
-  {
-    customer: "Công ty CP Chứng khoán SSI",
-    accessDate: "25/03/2026",
-    expiryDate: "24/04/2026",
-    lastTime: "06/04/2026 11:00",
-    fileViews: 5, totalViewSeconds: 900,
-    viewLog: [
-      { time: "06/04/2026 11:00", durationSec: 540 },
-    ],
-    dbQueries: 820, dbQueryLimit: 2000,
-    dbLog: [
-      { time: "06/04/2026 11:00", query: "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name", result: "22 dòng", code: "200" },
-    ],
-    apiRequests: 820, apiRequestLimit: 2000,
-    apiLog: [
-      { time: "06/04/2026 11:00", request: "GET /v1/industries", result: "{ rows: 22 }", code: "200" },
-    ],
-  },
+const makeViewLog = (base: string, count = 10) =>
+  Array.from({ length: count }, (_, i) => ({
+    time: `${String(((i * 3) % 28) + 1).padStart(2, "0")}/04/2026 ${String(8 + (i % 10)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}`,
+    durationSec: 120 + ((i * 53) % 600),
+  }));
+
+const sampleQueries = [
+  "SELECT COUNT(*) FROM sme_credit WHERE score >= 700",
+  "SELECT AVG(score), industry FROM sme_credit GROUP BY industry",
+  "SELECT * FROM sme_credit LIMIT 100",
+  "SELECT industry_name, COUNT(*) FROM companies GROUP BY industry_name",
+  "SELECT AVG(credit_score) FROM scores WHERE industry='CNTT'",
+  "SELECT COUNT(*) FROM companies GROUP BY revenue_tier",
+  "SELECT MAX(score) FROM sme_credit WHERE region='HN'",
+  "SELECT * FROM scores WHERE updated_at > '2026-01-01' LIMIT 50",
+  "SELECT industry, AVG(revenue) FROM companies GROUP BY industry",
+  "SELECT COUNT(DISTINCT customer_id) FROM transactions",
 ];
+
+const sampleApis = [
+  "GET /v1/credit?score=700",
+  "GET /v1/credit/avg?industry=all",
+  "GET /v1/credit/raw?limit=100",
+  "GET /v1/industries",
+  "GET /v1/score/avg?industry=CNTT",
+  "GET /v1/companies?tier=premium",
+  "GET /v1/score/max?region=HN",
+  "GET /v1/scores?updated_after=2026-01-01",
+  "GET /v1/companies/revenue-avg",
+  "GET /v1/transactions/distinct",
+];
+
+const makeDbLog = (count = 10) =>
+  Array.from({ length: count }, (_, i) => ({
+    time: `${String(((i * 3) % 28) + 1).padStart(2, "0")}/04/2026 ${String(8 + (i % 10)).padStart(2, "0")}:${String((i * 11) % 60).padStart(2, "0")}`,
+    query: sampleQueries[i % sampleQueries.length],
+    result: i % 5 === 4 ? "Bị từ chối" : `${((i * 7) % 30) + 1} dòng`,
+    code: i % 5 === 4 ? "403" : "200",
+  }));
+
+const makeApiLog = (count = 10) =>
+  Array.from({ length: count }, (_, i) => ({
+    time: `${String(((i * 3) % 28) + 1).padStart(2, "0")}/04/2026 ${String(8 + (i % 10)).padStart(2, "0")}:${String((i * 13) % 60).padStart(2, "0")}`,
+    request: sampleApis[i % sampleApis.length],
+    result: i % 6 === 5 ? "Forbidden" : `{ rows: ${((i * 11) % 50) + 1} }`,
+    code: i % 6 === 5 ? "403" : "200",
+  }));
+
+const customerNames = [
+  { name: "Ngân hàng TMCP Ngoại thương VN", access: "01/04/2026", expiry: "30/04/2026", last: "28/04/2026 14:32" },
+  { name: "Techcombank", access: "28/03/2026", expiry: "27/04/2026", last: "27/04/2026 16:20" },
+  { name: "Công ty CP Chứng khoán SSI", access: "25/03/2026", expiry: "24/04/2026", last: "24/04/2026 11:00" },
+  { name: "Ngân hàng TMCP Á Châu (ACB)", access: "22/03/2026", expiry: "21/04/2026", last: "21/04/2026 10:15" },
+  { name: "Công ty CP Chứng khoán VNDIRECT", access: "20/03/2026", expiry: "19/04/2026", last: "19/04/2026 09:42" },
+  { name: "Ngân hàng TMCP Quân đội (MB)", access: "18/03/2026", expiry: "17/04/2026", last: "17/04/2026 15:28" },
+  { name: "Công ty CP FPT", access: "15/03/2026", expiry: "14/04/2026", last: "14/04/2026 13:05" },
+  { name: "Tập đoàn Vingroup", access: "12/03/2026", expiry: "11/04/2026", last: "11/04/2026 17:50" },
+];
+
+const customers: CustomerInteraction[] = customerNames.map((c) => ({
+  customer: c.name,
+  accessDate: c.access,
+  expiryDate: c.expiry,
+  lastTime: c.last,
+  fileViews: 10,
+  totalViewSeconds: 3600,
+  viewLog: makeViewLog(c.access, 10),
+  dbQueries: 1200 + Math.floor(Math.random() * 800),
+  dbQueryLimit: 2000,
+  dbLog: makeDbLog(10),
+  apiRequests: 1200 + Math.floor(Math.random() * 800),
+  apiRequestLimit: 2000,
+  apiLog: makeApiLog(10),
+}));
 
 const formatDuration = (sec: number) => {
   const h = Math.floor(sec / 3600);
