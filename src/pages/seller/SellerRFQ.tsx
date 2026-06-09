@@ -60,6 +60,7 @@ const SellerRFQ = () => {
         if (filter === "hetHan") return expired;
         if (filter === "chuaChaoGia") return n.trangThai === "chuaChaoGia" && !expired;
         if (filter === "daChaoGia") return n.trangThai === "daChaoGia" && !expired;
+        if (filter === "dangThuongThao") return n.trangThai === "dangThuongThao";
         return true;
       });
     }
