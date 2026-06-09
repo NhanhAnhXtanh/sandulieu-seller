@@ -117,12 +117,16 @@ const SellerSandboxList = () => {
     rejected: sessions.filter((s) => s.status === "Từ chối").length,
   }), [sessions]);
 
-  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; color: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, color: "text-[hsl(var(--info))]" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, color: "text-[hsl(var(--success))]" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, color: "text-[hsl(var(--warning))]" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, color: "text-muted-foreground" },
-    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, color: "text-[hsl(var(--destructive))]" },
+  // Delta so với tháng trước; positive = tốt cho total/active, xấu cho expiring/stopped/rejected
+  const kpiCards: {
+    key: KpiKey; label: string; icon: typeof Layers; value: number; color: string;
+    delta: number; deltaGood: boolean;
+  }[] = [
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, color: "text-[hsl(var(--info))]", delta: 2, deltaGood: true },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, color: "text-[hsl(var(--success))]", delta: 1, deltaGood: true },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, color: "text-[hsl(var(--warning))]", delta: 1, deltaGood: false },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, color: "text-muted-foreground", delta: -1, deltaGood: true },
+    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, color: "text-[hsl(var(--destructive))]", delta: 0, deltaGood: true },
   ];
 
   const handleKpiClick = (k: KpiKey) => {
