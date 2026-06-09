@@ -506,29 +506,47 @@ const SellerFeedback = () => {
                   </div>
                 )}
 
-                {/* Lịch sử trạng thái */}
+                {/* Lịch sử trạng thái - dạng ngang */}
                 <div>
-                  <p className="text-sm font-medium mb-3">Lịch sử trạng thái</p>
-                  <div className="relative pl-5">
-                    <div className="absolute left-2 top-1 bottom-1 w-px bg-border" />
-                    <div className="space-y-3">
-                      {detailDialog.history.map((h, idx) => {
-                        const hc = statusConfig[h.status];
-                        const last = idx === detailDialog.history.length - 1;
-                        return (
-                          <div key={idx} className="relative">
-                            <CircleDot className={`absolute -left-[14px] top-0.5 w-3 h-3 ${last ? "text-primary" : "text-muted-foreground"}`} />
-                            <div className="flex items-center gap-2">
-                              <Badge className={`${hc.color} border gap-1`} variant="outline">
-                                <hc.icon className="w-3 h-3" /> {h.status}
-                              </Badge>
-                              <span className="text-xs text-muted-foreground">{h.date}</span>
+                  <p className="text-sm font-medium mb-4">Lịch sử trạng thái</p>
+                  {(() => {
+                    const historyMap = new Map(detailDialog.history.map(h => [h.status, h.date]));
+                    const isRecalled = detailDialog.history.some(h => h.status === "Đã thu hồi");
+                    const steps: FeedbackStatus[] = isRecalled
+                      ? ["Đã gửi", "Đã thu hồi"]
+                      : ["Đã gửi", "Đã tiếp nhận", "Đang xử lý", "Đã xử lý"];
+                    const reachedIdx = steps.reduce((acc, s, i) => historyMap.has(s) ? i : acc, -1);
+                    return (
+                      <div className="flex items-start w-full">
+                        {steps.map((s, idx) => {
+                          const reached = idx <= reachedIdx;
+                          const Icon = statusConfig[s].icon;
+                          const date = historyMap.get(s);
+                          const isCurrent = idx === reachedIdx;
+                          return (
+                            <div key={s} className="flex items-start flex-1 min-w-0">
+                              <div className="flex flex-col items-center flex-1 min-w-0">
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+                                  reached
+                                    ? isCurrent
+                                      ? (s === "Đã thu hồi" ? "bg-red-100 border-red-500 text-red-600" : "bg-primary border-primary text-primary-foreground")
+                                      : "bg-emerald-100 border-emerald-500 text-emerald-600"
+                                    : "bg-muted border-border text-muted-foreground"
+                                }`}>
+                                  <Icon className="w-5 h-5" />
+                                </div>
+                                <p className={`mt-2 text-sm font-medium text-center ${reached ? "text-foreground" : "text-muted-foreground"}`}>{s}</p>
+                                <p className="text-xs text-muted-foreground text-center mt-0.5">{date || "—"}</p>
+                              </div>
+                              {idx < steps.length - 1 && (
+                                <div className={`h-0.5 flex-1 mt-5 ${idx < reachedIdx ? "bg-emerald-500" : "bg-border"}`} />
+                              )}
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <DialogFooter>
