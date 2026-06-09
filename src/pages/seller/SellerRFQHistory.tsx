@@ -147,8 +147,8 @@ const SellerRFQHistory = () => {
           <Button
             className="w-full bg-green-600 hover:bg-green-700 text-white text-sm"
             onClick={() => {
-              toast.info("Mở Ticket giao dịch (sẽ phát hành ở sprint tiếp theo)");
-              navigate(`/seller/orders`);
+              toast.success(`Vào ticket ${ticketId} để thương thảo & trao đổi với Bên mua`);
+              navigate(`/seller/tickets/${ticketId}`);
             }}
           >
             <ArrowRight className="w-4 h-4 mr-2" /> Vào Ticket giao dịch
