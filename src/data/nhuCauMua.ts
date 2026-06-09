@@ -1,5 +1,5 @@
 export type LinhVuc = "taiChinh" | "batDongSan" | "nongNghiep" | "thuongMai" | "yTe" | "khac";
-export type TrangThaiNCM = "chuaChaoGia" | "daChaoGia" | "hetHan";
+export type TrangThaiNCM = "chuaChaoGia" | "daChaoGia" | "dangThuongThao" | "hetHan";
 
 export interface NhuCauMua {
   id: string;
@@ -15,6 +15,8 @@ export interface NhuCauMua {
   ngayChaoGia?: string;
   ngayDang: string;
   khan?: boolean;
+  ticketId?: string;
+  benMua?: string;
 }
 
 export interface LichSuChaoGia {
@@ -118,6 +120,81 @@ export const mockNhuCauMua: NhuCauMua[] = [
     format: ["CSV", "XML"],
     trangThai: "hetHan",
     ngayDang: offsetDays(-29),
+  },
+  {
+    id: "NCM-2025-0052",
+    ten: "Dữ liệu hồ sơ bệnh án điện tử (đã ẩn danh) tuyến tỉnh",
+    moTa: "EMR đã ẩn danh hoá theo HIPAA, 12 bệnh viện tuyến tỉnh, 2022–2024, kèm ICD-10 và đơn thuốc.",
+    linhVuc: "yTe",
+    nganSachMin: 800,
+    nganSachMax: 1200,
+    hanChaoGia: offsetDays(20),
+    format: ["JSON", "FHIR"],
+    phamVi: "12 tỉnh phía Bắc",
+    trangThai: "chuaChaoGia",
+    ngayDang: offsetDays(-3),
+    benMua: "Viện Nghiên cứu Y học VN",
+  },
+  {
+    id: "NCM-2025-0049",
+    ten: "Dữ liệu giao thông camera AI nội đô Hà Nội",
+    moTa: "Lưu lượng phương tiện theo phút, 45 nút giao trọng điểm, đếm theo loại xe — phục vụ mô hình dự báo ùn tắc.",
+    linhVuc: "khac",
+    nganSachMin: 150,
+    nganSachMax: 220,
+    hanChaoGia: offsetDays(1),
+    format: ["CSV", "JSON"],
+    phamVi: "Hà Nội",
+    trangThai: "chuaChaoGia",
+    ngayDang: offsetDays(-9),
+    khan: true,
+    benMua: "Sở GTVT Hà Nội",
+  },
+  {
+    id: "NCM-2025-0046",
+    ten: "Dữ liệu tồn kho & doanh thu chuỗi bán lẻ FMCG 2024",
+    moTa: "SKU-level tồn kho và doanh thu theo tuần, ~180 cửa hàng FMCG miền Nam, phục vụ pricing analytics.",
+    linhVuc: "thuongMai",
+    nganSachMin: 300,
+    nganSachMax: 450,
+    hanChaoGia: offsetDays(15),
+    format: ["Parquet", "CSV"],
+    phamVi: "Miền Nam",
+    trangThai: "daChaoGia",
+    ngayChaoGia: offsetDays(-2),
+    ngayDang: offsetDays(-10),
+    benMua: "Công ty CP Phân tích Bán lẻ Việt",
+  },
+  {
+    id: "NCM-2025-0043",
+    ten: "Dữ liệu chỉ số ESG doanh nghiệp niêm yết HoSE",
+    moTa: "Bộ chỉ số ESG cho 350 doanh nghiệp HoSE năm 2023–2024, kèm phương pháp tính & nguồn dữ liệu.",
+    linhVuc: "taiChinh",
+    nganSachMin: 250,
+    nganSachMax: 380,
+    hanChaoGia: offsetDays(8),
+    format: ["Excel", "JSON"],
+    trangThai: "dangThuongThao",
+    ngayChaoGia: offsetDays(-6),
+    ngayDang: offsetDays(-15),
+    ticketId: "TKT-2025-0091",
+    benMua: "Quỹ Đầu tư Xanh ASEAN",
+  },
+  {
+    id: "NCM-2025-0040",
+    ten: "Dữ liệu sản lượng lúa gạo theo huyện ĐBSCL 2020–2024",
+    moTa: "Sản lượng, năng suất, diện tích gieo trồng lúa theo huyện/xã, 13 tỉnh ĐBSCL, phân theo vụ Đông Xuân/Hè Thu/Mùa.",
+    linhVuc: "nongNghiep",
+    nganSachMin: 60,
+    nganSachMax: 90,
+    hanChaoGia: offsetDays(10),
+    format: ["CSV", "Excel"],
+    phamVi: "13 tỉnh ĐBSCL",
+    trangThai: "dangThuongThao",
+    ngayChaoGia: offsetDays(-4),
+    ngayDang: offsetDays(-11),
+    ticketId: "TKT-2025-0087",
+    benMua: "Bộ Nông nghiệp & PTNT",
   },
 ];
 
