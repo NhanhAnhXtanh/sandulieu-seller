@@ -908,16 +908,26 @@ const SellerSandboxDetail = () => {
             {customerDialog.c && (
               <div className="pt-2 text-sm text-muted-foreground space-y-1">
                 {sandbox.format === "File" && (
-                  <>
-                    <p>
-                      <span className="font-medium text-foreground">Ngày cấp phép truy cập – Ngày hết hạn:</span>{" "}
-                      {customerDialog.c.accessDate} – {customerDialog.c.expiryDate}
-                    </p>
-                    <p>
-                      <span className="font-medium text-foreground">Tổng số lần tương tác:</span>{" "}
-                      <span className="tabular-nums">{customerDialog.c.fileViews}</span>
-                    </p>
-                  </>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                        <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép
+                      </div>
+                      <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                        <CalendarDays className="w-3.5 h-3.5" /> Ngày hết hạn
+                      </div>
+                      <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.expiryDate}</p>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                        <FileTextIcon className="w-3.5 h-3.5" /> Tổng lần tương tác
+                      </div>
+                      <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.fileViews}</p>
+                    </div>
+                  </div>
                 )}
                 {sandbox.format === "DB" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
