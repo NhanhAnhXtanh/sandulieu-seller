@@ -971,15 +971,15 @@ const SellerSandboxDetail = () => {
           {customerDialog.c && sandbox.format === "File" && (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-20">STT</TableHead>
-                  <TableHead>Thời điểm khách vào xem</TableHead>
+                <TableRow className="bg-primary/10 hover:bg-primary/10">
+                  <TableHead className="w-20 text-primary font-semibold">STT</TableHead>
+                  <TableHead className="text-primary font-semibold">Thời điểm khách vào xem</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {customerDialog.c.viewLog?.map((r, i) => (
                   <TableRow key={i}>
-                    <TableCell className="w-20">{i + 1}</TableCell>
+                    <TableCell className="w-20 font-medium">{i + 1}</TableCell>
                     <TableCell>{r.time}</TableCell>
                   </TableRow>
                 ))}
