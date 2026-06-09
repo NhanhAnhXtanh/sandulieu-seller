@@ -1017,12 +1017,12 @@ const SellerSandboxDetail = () => {
           {customerDialog.c && sandbox.format === "API" && (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-14">STT</TableHead>
-                  <TableHead>Thời điểm</TableHead>
-                  <TableHead>Câu request</TableHead>
-                  <TableHead>Kết quả trả về</TableHead>
-                  <TableHead className="w-24">Mã trạng thái</TableHead>
+                <TableRow className="bg-primary/10 hover:bg-primary/10">
+                  <TableHead className="w-14 text-primary font-semibold">STT</TableHead>
+                  <TableHead className="text-primary font-semibold">Thời điểm</TableHead>
+                  <TableHead className="text-primary font-semibold">Câu request</TableHead>
+                  <TableHead className="text-primary font-semibold">Kết quả trả về</TableHead>
+                  <TableHead className="w-24 text-primary font-semibold">Mã trạng thái</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
