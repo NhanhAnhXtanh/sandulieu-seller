@@ -34,13 +34,14 @@ const SellerRFQ = () => {
   const stats = useMemo(() => {
     const open = mockNhuCauMua.filter(n => n.trangThai === "chuaChaoGia" && !isHetHan(n.hanChaoGia)).length;
     const quoted = mockNhuCauMua.filter(n => n.trangThai === "daChaoGia").length;
+    const negotiating = mockNhuCauMua.filter(n => n.trangThai === "dangThuongThao").length;
     const soon = mockNhuCauMua.filter(n => {
       if (isHetHan(n.hanChaoGia)) return false;
       const d = ngayConLai(n.hanChaoGia);
       return d >= 0 && d <= 3;
     }).length;
     const expired = mockNhuCauMua.filter(n => n.trangThai === "hetHan" || isHetHan(n.hanChaoGia)).length;
-    return { open, quoted, soon, expired };
+    return { open, quoted, negotiating, soon, expired };
   }, []);
 
   const list = useMemo(() => {
