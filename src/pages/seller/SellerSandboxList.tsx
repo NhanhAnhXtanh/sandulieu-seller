@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import {
   Layers, Play, AlertTriangle, CircleStop, XCircle,
   Eye, Plus, ArrowUpDown, ArrowUp, ArrowDown, Star,
+  TrendingUp, TrendingDown,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TablePagination, usePagination } from "@/components/TablePagination";
@@ -116,12 +117,16 @@ const SellerSandboxList = () => {
     rejected: sessions.filter((s) => s.status === "Từ chối").length,
   }), [sessions]);
 
-  const kpiCards: { key: KpiKey; label: string; icon: typeof Layers; value: number; color: string }[] = [
-    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, color: "text-[hsl(var(--info))]" },
-    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, color: "text-[hsl(var(--success))]" },
-    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, color: "text-[hsl(var(--warning))]" },
-    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, color: "text-muted-foreground" },
-    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, color: "text-[hsl(var(--destructive))]" },
+  // Delta so với tháng trước; positive = tốt cho total/active, xấu cho expiring/stopped/rejected
+  const kpiCards: {
+    key: KpiKey; label: string; icon: typeof Layers; value: number; color: string;
+    delta: number; deltaGood: boolean;
+  }[] = [
+    { key: "total", label: "Tổng sandbox", icon: Layers, value: counts.total, color: "text-[hsl(var(--info))]", delta: 2, deltaGood: true },
+    { key: "active", label: "Đang hoạt động", icon: Play, value: counts.active, color: "text-[hsl(var(--success))]", delta: 1, deltaGood: true },
+    { key: "expiring", label: "Sắp hết hạn", icon: AlertTriangle, value: counts.expiring, color: "text-[hsl(var(--warning))]", delta: 1, deltaGood: false },
+    { key: "stopped", label: "Đã dừng", icon: CircleStop, value: counts.stopped, color: "text-muted-foreground", delta: -1, deltaGood: true },
+    { key: "rejected", label: "Bị từ chối", icon: XCircle, value: counts.rejected, color: "text-[hsl(var(--destructive))]", delta: 0, deltaGood: true },
   ];
 
   const handleKpiClick = (k: KpiKey) => {
@@ -200,6 +205,25 @@ const SellerSandboxList = () => {
                     <Icon className="w-6 h-6" />
                   </div>
                 </div>
+                {(() => {
+                  const up = k.delta > 0;
+                  const flat = k.delta === 0;
+                  const good = flat ? true : (up === k.deltaGood);
+                  const cls = flat
+                    ? "text-muted-foreground"
+                    : good ? "text-success" : "text-destructive";
+                  const TrendIcon = flat ? ArrowUpDown : up ? TrendingUp : TrendingDown;
+                  const sign = flat ? "" : up ? "+" : "";
+                  return (
+                    <div className={`mt-3 flex items-center gap-1 text-xs ${cls}`}>
+                      <TrendIcon className="w-3.5 h-3.5" />
+                      <span className="font-medium">
+                        {flat ? "Không đổi" : `${sign}${k.delta}`}
+                      </span>
+                      <span className="text-muted-foreground">so với tháng trước</span>
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           );
