@@ -162,7 +162,7 @@ const SellerSandboxRegistrations = () => {
     <button
       key={val}
       onClick={() => setTab(val)}
-      className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
+      className={`px-4 py-2 rounded-full text-base transition-colors ${
         tab === val
           ? "bg-primary text-primary-foreground"
           : "border border-border text-muted-foreground hover:bg-muted"
@@ -196,9 +196,9 @@ const SellerSandboxRegistrations = () => {
           { label: "Từ chối tuần này", value: counts.rejectedWeek, color: "text-destructive" },
           { label: "Tỉ lệ duyệt", value: `${counts.approvalRate}%`, color: "text-foreground" },
         ].map(k => (
-          <div key={k.label} className="bg-secondary rounded-lg px-3 py-2.5">
-            <p className="text-xs text-muted-foreground">{k.label}</p>
-            <p className={`text-[22px] font-medium leading-tight mt-1 ${k.color}`}>{k.value}</p>
+          <div key={k.label} className="bg-secondary rounded-lg px-4 py-3">
+            <p className="text-base text-muted-foreground">{k.label}</p>
+            <p className={`text-3xl font-bold leading-tight mt-1 ${k.color}`}>{k.value}</p>
           </div>
         ))}
       </div>
@@ -217,38 +217,38 @@ const SellerSandboxRegistrations = () => {
           return (
             <div
               key={r.id}
-              className="bg-card border border-border/50 rounded-lg px-4 py-3.5 space-y-3"
+              className="bg-card border border-border/50 rounded-lg px-5 py-4 space-y-3"
             >
               {/* Row 1 */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">{r.id}</span>
-                  <Badge className={statusBadgeCls[r.status]}>{r.status}</Badge>
+                  <span className="text-sm text-muted-foreground">{r.id}</span>
+                  <Badge className={`${statusBadgeCls[r.status]} text-sm`}>{r.status}</Badge>
                 </div>
-                <span className="text-xs text-muted-foreground/70">
+                <span className="text-sm text-muted-foreground/70">
                   {r.status === "Từ chối" ? r.rejectedAgo : r.requestedAgo}
                 </span>
               </div>
 
               {/* Row 2: buyer */}
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-info/15 text-info flex items-center justify-center text-xs font-semibold shrink-0">
+                <div className="w-11 h-11 rounded-full bg-info/15 text-info flex items-center justify-center text-sm font-semibold shrink-0">
                   {initials(r.buyer)}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-medium">{r.buyer}</span>
-                    <Badge variant="outline" className="text-[11px] font-normal py-0">{r.buyerType}</Badge>
+                    <span className="text-base font-medium">{r.buyer}</span>
+                    <Badge variant="outline" className="text-sm font-normal py-0">{r.buyerType}</Badge>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <ShieldCheck className={`w-3.5 h-3.5 ${kyc.color}`} />
-                    <span className="text-xs text-muted-foreground">{kyc.text}</span>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <ShieldCheck className={`w-4 h-4 ${kyc.color}`} />
+                    <span className="text-sm text-muted-foreground">{kyc.text}</span>
                   </div>
                 </div>
               </div>
 
               {/* Row 3: request line */}
-              <div className="text-[13px] text-muted-foreground">
+              <div className="text-base text-muted-foreground">
                 Xin dùng thử{" "}
                 <span className="text-info font-medium">
                   {r.productName} ({r.productCode})
@@ -262,12 +262,12 @@ const SellerSandboxRegistrations = () => {
 
               {/* Row 4 */}
               {r.status === "Từ chối" ? (
-                <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-[13px]">
+                <div className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-base">
                   Lý do từ chối: {r.rejectReason}
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                  <Target className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-1.5 text-base text-muted-foreground">
+                  <Target className="w-4 h-4" />
                   <span>{r.purpose}</span>
                 </div>
               )}
@@ -279,42 +279,42 @@ const SellerSandboxRegistrations = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 text-[13px] gap-1.5"
+                      className="h-9 text-base gap-1.5"
                       onClick={() => setDetailDialog({ open: true, reg: r })}
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-4 h-4" />
                       Xem hồ sơ
-                      <ArrowUpRight className="w-3 h-3" />
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 text-[13px] gap-1.5 border-success/40 text-success hover:bg-success/10 hover:text-success"
+                      className="h-9 text-base gap-1.5 border-success/40 text-success hover:bg-success/10 hover:text-success"
                       onClick={() => setApproveDialog({ open: true, reg: r })}
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-4 h-4" />
                       Duyệt
-                      <ArrowUpRight className="w-3 h-3" />
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 text-[13px] gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      className="h-9 text-base gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => setRejectDialog({ open: true, reg: r, reason: "" })}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                       Từ chối
-                      <ArrowUpRight className="w-3 h-3" />
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </Button>
                   </>
                 ) : (
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 text-[13px] gap-1.5"
+                    className="h-9 text-base gap-1.5"
                     onClick={() => setDetailDialog({ open: true, reg: r })}
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-4 h-4" />
                     Xem chi tiết
                   </Button>
                 )}
