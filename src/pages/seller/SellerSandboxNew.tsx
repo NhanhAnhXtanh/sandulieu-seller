@@ -172,7 +172,7 @@ const initialState = (code: string): FormState => ({
   dbDictionary: null,
   apiType: "",
   apiBaseUrl: "",
-  apiAuth: "",
+  apiAuth: "API keys",
   apiResponseFormat: "",
   apiResponseSchema: "",
   apiDoc: null,
