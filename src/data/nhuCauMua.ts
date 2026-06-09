@@ -1,5 +1,5 @@
 export type LinhVuc = "taiChinh" | "batDongSan" | "nongNghiep" | "thuongMai" | "yTe" | "khac";
-export type TrangThaiNCM = "chuaChaoGia" | "daChaoGia" | "hetHan";
+export type TrangThaiNCM = "chuaChaoGia" | "daChaoGia" | "dangThuongThao" | "hetHan";
 
 export interface NhuCauMua {
   id: string;
@@ -15,6 +15,8 @@ export interface NhuCauMua {
   ngayChaoGia?: string;
   ngayDang: string;
   khan?: boolean;
+  ticketId?: string;
+  benMua?: string;
 }
 
 export interface LichSuChaoGia {
