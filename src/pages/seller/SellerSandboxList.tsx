@@ -205,6 +205,25 @@ const SellerSandboxList = () => {
                     <Icon className="w-6 h-6" />
                   </div>
                 </div>
+                {(() => {
+                  const up = k.delta > 0;
+                  const flat = k.delta === 0;
+                  const good = flat ? true : (up === k.deltaGood);
+                  const cls = flat
+                    ? "text-muted-foreground"
+                    : good ? "text-success" : "text-destructive";
+                  const TrendIcon = flat ? ArrowUpDown : up ? TrendingUp : TrendingDown;
+                  const sign = flat ? "" : up ? "+" : "";
+                  return (
+                    <div className={`mt-3 flex items-center gap-1 text-xs ${cls}`}>
+                      <TrendIcon className="w-3.5 h-3.5" />
+                      <span className="font-medium">
+                        {flat ? "Không đổi" : `${sign}${k.delta}`}
+                      </span>
+                      <span className="text-muted-foreground">so với tháng trước</span>
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           );
