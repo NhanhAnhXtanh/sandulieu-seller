@@ -909,20 +909,20 @@ const SellerSandboxDetail = () => {
               <div className="pt-2 text-sm text-muted-foreground space-y-1">
                 {sandbox.format === "File" && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày hết hạn
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.expiryDate}</p>
                     </div>
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                         <FileTextIcon className="w-3.5 h-3.5" /> Tổng lần tương tác
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.fileViews}</p>
@@ -931,15 +931,15 @@ const SellerSandboxDetail = () => {
                 )}
                 {sandbox.format === "DB" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 mb-1.5">
+                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                           <Database className="w-3.5 h-3.5" /> % sử dụng query
                         </span>
                       </div>
@@ -949,15 +949,15 @@ const SellerSandboxDetail = () => {
                 )}
                 {sandbox.format === "API" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
-                    <div className="p-3 rounded-lg border bg-muted/40">
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                    <div className="p-3 rounded-lg border bg-muted/40 text-center">
+                      <div className="flex items-center justify-center gap-2 mb-1.5">
+                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
                           <Activity className="w-3.5 h-3.5" /> % sử dụng request
                         </span>
                       </div>
