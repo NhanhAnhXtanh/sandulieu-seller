@@ -79,6 +79,7 @@ const SellerRFQ = () => {
     { key: "all", label: "Tất cả" },
     { key: "chuaChaoGia", label: "Chưa chào giá" },
     { key: "daChaoGia", label: "Đã chào giá" },
+    { key: "dangThuongThao", label: "Đang thương thảo" },
     { key: "hetHan", label: "Hết hạn" },
   ];
 
