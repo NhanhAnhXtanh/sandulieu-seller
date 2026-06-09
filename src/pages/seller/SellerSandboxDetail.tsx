@@ -972,17 +972,15 @@ const SellerSandboxDetail = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-14">STT</TableHead>
+                  <TableHead className="w-20">STT</TableHead>
                   <TableHead>Thời điểm khách vào xem</TableHead>
-                  
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {customerDialog.c.viewLog?.map((r, i) => (
                   <TableRow key={i}>
-                    <TableCell>{i + 1}</TableCell>
+                    <TableCell className="w-20">{i + 1}</TableCell>
                     <TableCell>{r.time}</TableCell>
-                    
                   </TableRow>
                 ))}
               </TableBody>
