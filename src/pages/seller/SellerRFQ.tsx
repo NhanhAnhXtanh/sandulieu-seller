@@ -22,7 +22,7 @@ import {
   formatNgay, formatNganSach,
 } from "@/data/nhuCauMua";
 
-type FilterKey = "all" | "chuaChaoGia" | "daChaoGia" | "hetHan";
+type FilterKey = "all" | "chuaChaoGia" | "daChaoGia" | "dangThuongThao" | "hetHan";
 type SortKey = "deadline" | "budget" | "newest";
 
 const SellerRFQ = () => {
