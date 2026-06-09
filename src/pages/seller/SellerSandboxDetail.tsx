@@ -920,28 +920,40 @@ const SellerSandboxDetail = () => {
                   </>
                 )}
                 {sandbox.format === "DB" && (
-                  <>
-                    <p>
-                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
-                      {customerDialog.c.accessDate}
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <span className="font-medium text-foreground">% sử dụng query:</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                        <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
+                      </div>
+                      <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                          <Database className="w-3.5 h-3.5" /> % sử dụng query
+                        </span>
+                      </div>
                       <UsageGauge used={customerDialog.c.dbQueries ?? 0} limit={customerDialog.c.dbQueryLimit ?? 1} />
                     </div>
-                  </>
+                  </div>
                 )}
                 {sandbox.format === "API" && (
-                  <>
-                    <p>
-                      <span className="font-medium text-foreground">Ngày cấp phép truy cập:</span>{" "}
-                      {customerDialog.c.accessDate}
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <span className="font-medium text-foreground">% sử dụng request:</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                        <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
+                      </div>
+                      <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-muted/40">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                          <Activity className="w-3.5 h-3.5" /> % sử dụng request
+                        </span>
+                      </div>
                       <UsageGauge used={customerDialog.c.apiRequests ?? 0} limit={customerDialog.c.apiRequestLimit ?? 1} />
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             )}
