@@ -522,24 +522,27 @@ const SellerFeedback = () => {
                           const reached = idx <= reachedIdx;
                           const Icon = statusConfig[s].icon;
                           const date = historyMap.get(s);
-                          const isCurrent = idx === reachedIdx;
+                          const stepColors: Record<FeedbackStatus, { circle: string; label: string; line: string }> = {
+                            "Đã gửi":       { circle: "bg-blue-100 border-blue-500 text-blue-600",       label: "text-blue-700",   line: "bg-blue-500" },
+                            "Đã tiếp nhận": { circle: "bg-indigo-100 border-indigo-500 text-indigo-600", label: "text-indigo-700", line: "bg-indigo-500" },
+                            "Đang xử lý":   { circle: "bg-amber-100 border-amber-500 text-amber-600",    label: "text-amber-700",  line: "bg-amber-500" },
+                            "Đã xử lý":     { circle: "bg-green-100 border-green-500 text-green-600",    label: "text-green-700",  line: "bg-green-500" },
+                            "Đã thu hồi":   { circle: "bg-red-100 border-red-500 text-red-600",          label: "text-red-700",    line: "bg-red-500" },
+                          };
+                          const c = stepColors[s];
                           return (
                             <div key={s} className="flex items-start flex-1 min-w-0">
                               <div className="flex flex-col items-center flex-1 min-w-0">
                                 <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
-                                  reached
-                                    ? isCurrent
-                                      ? (s === "Đã thu hồi" ? "bg-red-100 border-red-500 text-red-600" : "bg-primary border-primary text-primary-foreground")
-                                      : "bg-emerald-100 border-emerald-500 text-emerald-600"
-                                    : "bg-muted border-border text-muted-foreground"
+                                  reached ? c.circle : "bg-muted border-border text-muted-foreground"
                                 }`}>
                                   <Icon className="w-5 h-5" />
                                 </div>
-                                <p className={`mt-2 text-sm font-medium text-center ${reached ? "text-foreground" : "text-muted-foreground"}`}>{s}</p>
+                                <p className={`mt-2 text-sm font-medium text-center ${reached ? c.label : "text-muted-foreground"}`}>{s}</p>
                                 <p className="text-xs text-muted-foreground text-center mt-0.5">{date || "—"}</p>
                               </div>
                               {idx < steps.length - 1 && (
-                                <div className={`h-0.5 flex-1 mt-5 ${idx < reachedIdx ? "bg-emerald-500" : "bg-border"}`} />
+                                <div className={`h-0.5 flex-1 mt-5 ${idx < reachedIdx ? stepColors[steps[idx + 1]].line : "bg-border"}`} />
                               )}
                             </div>
                           );
