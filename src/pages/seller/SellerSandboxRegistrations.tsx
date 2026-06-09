@@ -196,9 +196,9 @@ const SellerSandboxRegistrations = () => {
           { label: "Từ chối tuần này", value: counts.rejectedWeek, color: "text-destructive" },
           { label: "Tỉ lệ duyệt", value: `${counts.approvalRate}%`, color: "text-foreground" },
         ].map(k => (
-          <div key={k.label} className="bg-secondary rounded-lg px-3 py-2.5">
-            <p className="text-xs text-muted-foreground">{k.label}</p>
-            <p className={`text-[22px] font-medium leading-tight mt-1 ${k.color}`}>{k.value}</p>
+          <div key={k.label} className="bg-secondary rounded-lg px-4 py-3">
+            <p className="text-base text-muted-foreground">{k.label}</p>
+            <p className={`text-3xl font-bold leading-tight mt-1 ${k.color}`}>{k.value}</p>
           </div>
         ))}
       </div>
