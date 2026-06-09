@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import {
   Layers, Play, AlertTriangle, CircleStop, XCircle,
   Eye, Plus, ArrowUpDown, ArrowUp, ArrowDown, Star,
-  TrendingUp, TrendingDown,
+  TrendingUp, TrendingDown, Trophy, Users, Activity,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TablePagination, usePagination } from "@/components/TablePagination";
