@@ -177,18 +177,38 @@ const SellerRFQ = () => {
           const days = ngayConLai(n.hanChaoGia);
           const soon = !expired && days >= 0 && days <= 3;
           const quoted = n.trangThai === "daChaoGia" && !expired;
+          const negotiating = n.trangThai === "dangThuongThao";
 
           const borderClass = expired
             ? "border-l-[3px] border-l-border"
-            : quoted
-              ? "border-l-[3px] border-l-teal-500"
-              : "border-l-[3px] border-l-blue-500";
+            : negotiating
+              ? "border-l-[3px] border-l-indigo-500"
+              : quoted
+                ? "border-l-[3px] border-l-teal-500"
+                : "border-l-[3px] border-l-blue-500";
 
           const deadlineTone = expired
             ? "text-red-600 dark:text-red-400"
             : soon
               ? "text-amber-600 dark:text-amber-400"
               : "text-foreground";
+
+          const handleDetail = () => {
+            if (negotiating) {
+              toast.info("Yêu cầu đang trong giai đoạn thương thảo", {
+                description: `Chào giá của bạn đã được Bên mua chấp nhận. Trao đổi tiếp theo diễn ra tại Ticket ${n.ticketId ?? ""}.`,
+                action: n.ticketId
+                  ? {
+                      label: "Vào ticket",
+                      onClick: () => navigate(`/seller/tickets/${n.ticketId}`),
+                    }
+                  : undefined,
+                duration: 6000,
+              });
+              return;
+            }
+            navigate(`/seller/rfq/${n.id}`);
+          };
 
           return (
             <Card key={n.id} className={`${borderClass} ${expired ? "opacity-60" : "hover:shadow-md"} transition`}>
@@ -205,6 +225,10 @@ const SellerRFQ = () => {
                       <Badge className="bg-red-600 text-white border-transparent text-sm gap-1">
                         <Ban className="w-3.5 h-3.5" /> Hết hạn
                       </Badge>
+                    ) : negotiating ? (
+                      <Badge className="bg-indigo-600 text-white border-transparent text-sm gap-1">
+                        <MessagesSquare className="w-3.5 h-3.5" /> Đang thương thảo
+                      </Badge>
                     ) : quoted ? (
                       <Badge className="bg-teal-600 text-white border-transparent text-sm gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Đã chào giá
@@ -212,7 +236,7 @@ const SellerRFQ = () => {
                     ) : (
                       <Badge variant="outline" className="text-sm">Chưa chào giá</Badge>
                     )}
-                    {!expired && soon && (
+                    {!expired && !negotiating && soon && (
                       <Badge className="bg-amber-500 text-white border-transparent text-sm gap-1">
                         <Zap className="w-3.5 h-3.5" /> Sắp hết hạn
                       </Badge>
@@ -227,6 +251,15 @@ const SellerRFQ = () => {
                   <p className="text-base text-muted-foreground line-clamp-1">{n.moTa}</p>
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
+                    {n.benMua && (
+                      <>
+                        <span className="flex items-center gap-1.5">
+                          <Building2 className="w-4 h-4" />
+                          <span className="text-foreground font-medium">{n.benMua}</span>
+                        </span>
+                        <span className="h-4 w-px bg-border" />
+                      </>
+                    )}
                     <span className="flex items-center gap-1.5">
                       <Wallet className="w-4 h-4" />
                       <span className="text-foreground font-medium">{formatNganSach(n.nganSachMin, n.nganSachMax)}</span>
@@ -252,11 +285,19 @@ const SellerRFQ = () => {
                         </span>
                       </>
                     )}
-                    {quoted && n.ngayChaoGia && (
+                    {(quoted || negotiating) && n.ngayChaoGia && (
                       <>
                         <span className="h-4 w-px bg-border" />
-                        <span className="flex items-center gap-1.5 text-teal-700 dark:text-teal-300">
+                        <span className={`flex items-center gap-1.5 ${negotiating ? "text-indigo-700 dark:text-indigo-300" : "text-teal-700 dark:text-teal-300"}`}>
                           <Clock className="w-4 h-4" /> Chào giá: {formatNgay(n.ngayChaoGia)}
+                        </span>
+                      </>
+                    )}
+                    {negotiating && n.ticketId && (
+                      <>
+                        <span className="h-4 w-px bg-border" />
+                        <span className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 font-mono text-sm">
+                          <MessagesSquare className="w-4 h-4" /> {n.ticketId}
                         </span>
                       </>
                     )}
@@ -264,17 +305,24 @@ const SellerRFQ = () => {
                 </div>
 
                 {/* Right: actions */}
-                <div className="flex lg:flex-col gap-2 lg:w-[152px] shrink-0 lg:justify-center">
+                <div className="flex lg:flex-col gap-2 lg:w-[160px] shrink-0 lg:justify-center">
                   <Button
                     variant="ghost"
                     size="sm"
                     className="text-base lg:w-full justify-center"
-                    onClick={() => navigate(`/seller/rfq/${n.id}`)}
+                    onClick={handleDetail}
                   >
                     <Eye className="w-4 h-4 mr-1.5" /> Chi tiết yêu cầu
                   </Button>
                   {expired ? (
                     <Button disabled className="lg:w-full text-base">Đã hết hạn</Button>
+                  ) : negotiating ? (
+                    <Button
+                      className="lg:w-full text-base bg-indigo-600 hover:bg-indigo-700 text-white"
+                      onClick={() => navigate(n.ticketId ? `/seller/tickets/${n.ticketId}` : "/seller/tickets")}
+                    >
+                      <ArrowRight className="w-4 h-4 mr-1.5" /> Vào ticket
+                    </Button>
                   ) : quoted ? (
                     <Button
                       variant="outline"
