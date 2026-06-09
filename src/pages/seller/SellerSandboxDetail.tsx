@@ -910,19 +910,19 @@ const SellerSandboxDetail = () => {
                 {sandbox.format === "File" && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                      <div className="flex items-center justify-center gap-2 text-xs tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                      <div className="flex items-center justify-center gap-2 text-xs tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày hết hạn
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.expiryDate}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                      <div className="flex items-center justify-center gap-2 text-xs tracking-wide font-bold text-foreground">
                         <FileTextIcon className="w-3.5 h-3.5" /> Tổng lần tương tác
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.fileViews}</p>
@@ -932,14 +932,14 @@ const SellerSandboxDetail = () => {
                 {sandbox.format === "DB" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                      <div className="flex items-center justify-center gap-2 text-xs tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
                       <div className="flex items-center justify-center gap-2 mb-1.5">
-                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                        <span className="flex items-center gap-2 text-xs tracking-wide font-bold text-foreground">
                           <Database className="w-3.5 h-3.5" /> % sử dụng query
                         </span>
                       </div>
@@ -950,14 +950,14 @@ const SellerSandboxDetail = () => {
                 {sandbox.format === "API" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
-                      <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                      <div className="flex items-center justify-center gap-2 text-xs tracking-wide font-bold text-foreground">
                         <CalendarDays className="w-3.5 h-3.5" /> Ngày cấp phép truy cập
                       </div>
                       <p className="mt-1 text-base font-semibold text-foreground tabular-nums">{customerDialog.c.accessDate}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-muted/40 text-center">
                       <div className="flex items-center justify-center gap-2 mb-1.5">
-                        <span className="flex items-center gap-2 text-xs uppercase tracking-wide font-bold text-foreground">
+                        <span className="flex items-center gap-2 text-xs tracking-wide font-bold text-foreground">
                           <Activity className="w-3.5 h-3.5" /> % sử dụng request
                         </span>
                       </div>
@@ -971,15 +971,15 @@ const SellerSandboxDetail = () => {
           {customerDialog.c && sandbox.format === "File" && (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-20">STT</TableHead>
-                  <TableHead>Thời điểm khách vào xem</TableHead>
+                <TableRow className="bg-primary/10 hover:bg-primary/10">
+                  <TableHead className="w-20 text-primary font-semibold">STT</TableHead>
+                  <TableHead className="text-primary font-semibold">Thời điểm khách vào xem</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {customerDialog.c.viewLog?.map((r, i) => (
                   <TableRow key={i}>
-                    <TableCell className="w-20">{i + 1}</TableCell>
+                    <TableCell className="w-20 font-medium">{i + 1}</TableCell>
                     <TableCell>{r.time}</TableCell>
                   </TableRow>
                 ))}
