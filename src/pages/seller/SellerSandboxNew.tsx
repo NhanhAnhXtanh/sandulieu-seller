@@ -796,16 +796,8 @@ const SellerSandboxNew = () => {
                       </div>
                       <div>
                         <Label className="text-sm">Cơ chế xác thực *</Label>
-                        <Select value={form.apiAuth} onValueChange={(v) => set("apiAuth", v)}>
-                          <SelectTrigger className={errors.apiAuth ? "border-destructive" : ""}>
-                            <SelectValue placeholder="Chọn cơ chế xác thực" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {authMechanisms.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                        <Hint>API keys, OAuth2, JWT, Basic Auth, mTLS hoặc IP whitelist.</Hint>
-                        {errMsg("apiAuth")}
+                        <Input value="API keys" readOnly disabled className="bg-muted cursor-not-allowed" />
+                        <Hint>Sandbox API chỉ hỗ trợ xác thực bằng API keys (có thể thu hồi & xoay vòng).</Hint>
                       </div>
                       <div>
                         <Label className="text-sm">Định dạng response *</Label>
