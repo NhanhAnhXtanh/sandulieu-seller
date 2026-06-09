@@ -112,11 +112,13 @@ const SellerRFQ = () => {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <KpiCard icon={ClipboardList} value={stats.open} label="Đang mở"
           tone="text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-300" />
         <KpiCard icon={CheckCircle2} value={stats.quoted} label="Đã chào giá"
           tone="text-teal-600 bg-teal-50 dark:bg-teal-500/10 dark:text-teal-300" />
+        <KpiCard icon={MessagesSquare} value={stats.negotiating} label="Đang thương thảo"
+          tone="text-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 dark:text-indigo-300" />
         <KpiCard icon={AlarmClock} value={stats.soon} label="Sắp hết hạn"
           tone="text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-300" />
         <KpiCard icon={Ban} value={stats.expired} label="Hết hạn"
